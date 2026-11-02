@@ -1,0 +1,201 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ivory: #FFFDF9;
+  --color-ivory-dark: #FFF9E8;
+  --color-surface: #FFFFFF;
+  --color-ink: #300715;
+  --color-ink-muted: #784453;
+  --color-ink-subtle: #A87B8A;
+  --color-rose-clay: #850F37;
+  --color-rose-clay-hover: #700C2E;
+  --color-rose-clay-light: #FFF5F0;
+  --color-sage: #7C8F7A;
+  --color-sage-light: #EDF1EC;
+  --color-gold-soft: #C9A66B;
+  --color-gold-light: #FFF9E8;
+  --color-border-warm: #F5D9E5;
+
+  /* Official Brand Palette: Deva Studio Wedding Romance */
+  --color-wine: #850F37;
+  --color-wine-dark: #5E0824;
+  --color-wine-hover: #700C2E;
+  --color-rose: #E7627D;
+  --color-rose-light: #FDBEC0;
+  --color-lilac-blush: #F5D9E5;
+  --color-ivory-cream: #FFF9E8;
+
+  --font-sans: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-serif-elegant: "Cormorant Garamond", Georgia, serif;
+  --font-script: "Great Vibes", "Dancing Script", cursive;
+  --font-hand: "Dancing Script", cursive;
+
+  --shadow-soft: 0 4px 20px -2px rgba(43, 35, 32, 0.05), 0 2px 6px -1px rgba(43, 35, 32, 0.03);
+  --shadow-lifted: 0 12px 32px -4px rgba(43, 35, 32, 0.08), 0 4px 12px -2px rgba(43, 35, 32, 0.04);
+  --shadow-modal: 0 24px 48px -12px rgba(43, 35, 32, 0.16), 0 8px 16px -4px rgba(43, 35, 32, 0.06);
+}
+
+:root {
+  --bg-ivory: #FFFDF9;
+  --bg-surface: #FFFFFF;
+  --text-ink: #300715;
+  --text-muted: #784453;
+  --accent-primary: #850F37;
+  --accent-secondary: #E7627D;
+  --accent-gold: #C9A66B;
+  --border-warm: #F5D9E5;
+
+  /* Official Brand Palette Semantic Mappings */
+  --brand-wine: #850F37;
+  --brand-wine-dark: #5E0824;
+  --brand-wine-hover: #700C2E;
+  --brand-rose: #E7627D;
+  --brand-peach: #FDBEC0;
+  --brand-lilac: #F5D9E5;
+  --brand-ivory: #FFF9E8;
+}
+
+@layer base {
+  ::selection {
+    background-color: #F5D9E5;
+    color: #850F37;
+  }
+
+  input, textarea, [contenteditable="true"] {
+    caret-color: #850F37;
+  }
+
+  :focus-visible {
+    outline: 2px solid #850F37;
+    outline-offset: 2px;
+  }
+
+  a {
+    text-underline-offset: 3px;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-ivory);
+    color: var(--text-ink);
+    line-height: 1.6;
+  }
+
+  h1, h2, h3, .font-heading {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* ==========================================================================
+   LEGACY THEME ISOLATION (Folder A styles scoped to .legacy-theme)
+   ========================================================================== */
+
+.legacy-theme {
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-serif: "Playfair Display", "Cinzel", "Cormorant Garamond", Georgia, serif;
+  --font-display: "Playfair Display", "Cinzel", Georgia, serif;
+  --font-script: "Pinyon Script", "Alex Brush", "Great Vibes", cursive;
+  font-family: var(--font-sans);
+  background-color: #FFFDF9;
+  color: #300715;
+  line-height: 1.5;
+}
+
+@layer base {
+  .legacy-theme :is(h1, h2, h3, .font-heading) {
+    font-family: var(--font-sans);
+  }
+}
+
+.legacy-theme .font-amoresa {
+  font-family: "Pinyon Script", "Alex Brush", "Great Vibes", cursive;
+}
+
+.legacy-theme .font-seasons {
+  font-family: "Cinzel", "Playfair Display", Georgia, serif;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.legacy-theme .bg-palette-gradient {
+  background: linear-gradient(135deg, #FFF9E8 0%, #F5D9E5 30%, #E7627D 70%, #850F37 100%);
+}
+
+.legacy-theme .bg-palette-gradient-h {
+  background: linear-gradient(90deg, #850F37 0%, #E7627D 35%, #FDBEC0 65%, #F5D9E5 85%, #FFF9E8 100%);
+}
+
+@keyframes legacySpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes legacySwaySlow {
+  0%, 100% {
+    transform: rotate(-3deg) translateY(0);
+  }
+  50% {
+    transform: rotate(3deg) translateY(-4px);
+  }
+}
+
+@keyframes legacyPulseSoft {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+}
+
+.legacy-theme .animate-spin-slow {
+  animation: legacySpinSlow 12s linear infinite;
+}
+
+.legacy-theme .animate-sway {
+  animation: legacySwaySlow 6s ease-in-out infinite;
+}
+
+.legacy-theme .animate-pulse-soft {
+  animation: legacyPulseSoft 3s ease-in-out infinite;
+}
+
+/* Scrollbar and scroll-behavior for legacy pages */
+html:has(.legacy-theme) {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html:has(.legacy-theme) ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+html:has(.legacy-theme) ::-webkit-scrollbar-track {
+  background: #FFFDF9;
+}
+
+html:has(.legacy-theme) ::-webkit-scrollbar-thumb {
+  background: #F5D9E5;
+  border-radius: 9999px;
+}
+
+html:has(.legacy-theme) ::-webkit-scrollbar-thumb:hover {
+  background: #EAA4B8;
+}
+

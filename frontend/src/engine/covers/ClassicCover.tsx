@@ -1,0 +1,167 @@
+import React from 'react';
+import { motion } from 'motion/react';
+import { MailOpen } from 'lucide-react';
+import { CoverProps } from './registry';
+import { engineDictionaries } from '../i18n';
+import { formatTanggalLengkap } from '../../lib/date';
+import { SafeImage } from '../../components/ui';
+
+function getPortraitFrameClasses(style: string): string {
+  switch (style) {
+    case 'oval':
+      return 'rounded-full w-40 h-52 sm:w-48 sm:h-60';
+    case 'octagon':
+      return 'rounded-[28px] w-44 h-56 sm:w-48 sm:h-60';
+    case 'rectangle':
+      return 'rounded-2xl w-44 h-56 sm:w-48 sm:h-60';
+    case 'arch':
+    default:
+      return 'rounded-t-full rounded-b-2xl w-44 h-56 sm:w-48 sm:h-60';
+  }
+}
+
+export const ClassicCover: React.FC<CoverProps> = ({
+  config,
+  theme,
+  guestName,
+  onOpen,
+  opened,
+  reducedMotion,
+}) => {
+  const dict = engineDictionaries[config.bahasa || 'id'];
+  const accentColor = config.tampilan.warnaAksen || theme.colors.accent;
+  const headingFont = config.tampilan.fontJudul || theme.fonts.heading;
+  const coverPhoto =
+    config.galeri[0]?.url || config.mempelai.wanita.foto || config.mempelai.pria.foto;
+
+  const animProps = reducedMotion
+    ? {}
+    : {
+        initial: { opacity: 0, y: 14 },
+        animate: { opacity: 1, y: 0 },
+        transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] },
+      };
+
+  return (
+    <section
+      id="section-cover"
+      style={{
+        backgroundColor: theme.colors.background,
+        backgroundImage: theme.assets.backgroundPatternCss,
+        color: theme.colors.text,
+      }}
+      className="relative min-h-[100dvh] w-full flex flex-col items-center justify-between px-4 sm:px-8 py-8 sm:py-12 text-center overflow-hidden"
+    >
+      {/* Decorative Theme SVG Corners */}
+      <div
+        style={{ color: accentColor }}
+        className="pointer-events-none absolute top-3 left-3 w-12 h-12 sm:w-16 sm:h-16 opacity-70"
+        dangerouslySetInnerHTML={{ __html: theme.assets.cornerSvg }}
+      />
+      <div
+        style={{ color: accentColor }}
+        className="pointer-events-none absolute top-3 right-3 w-12 h-12 sm:w-16 sm:h-16 opacity-70 scale-x-[-1]"
+        dangerouslySetInnerHTML={{ __html: theme.assets.cornerSvg }}
+      />
+
+      {/* Top Kicker & Divider */}
+      <motion.div {...animProps} className="z-10 space-y-2 pt-2">
+        <p
+          style={{ color: theme.colors.textMuted }}
+          className="text-[11px] sm:text-xs uppercase tracking-[0.22em] font-medium"
+        >
+          {dict.theWeddingOf}
+        </p>
+        <div
+          style={{ color: accentColor }}
+          className="w-40 sm:w-52 h-6 mx-auto"
+          dangerouslySetInnerHTML={{ __html: theme.assets.dividerSvg }}
+        />
+      </motion.div>
+
+      {/* Center Portrait & Couple Names */}
+      <motion.div {...animProps} className="z-10 my-4 sm:my-6 space-y-4 max-w-full">
+        <div
+          style={{
+            borderColor: accentColor,
+            boxShadow: theme.shadow.card,
+          }}
+          className={`mx-auto p-1.5 border-2 overflow-hidden ${getPortraitFrameClasses(
+            theme.assets.portraitFrameStyle
+          )}`}
+        >
+          <SafeImage
+            src={coverPhoto}
+            alt={`${config.mempelai.wanita.namaPanggilan} & ${config.mempelai.pria.namaPanggilan}`}
+            fallbackColors={[theme.colors.background, accentColor, theme.colors.text]}
+            className="w-full h-full object-cover rounded-[inherit]"
+          />
+        </div>
+
+        <div className="space-y-1.5 px-2">
+          <h1
+            style={{ fontFamily: headingFont }}
+            className="text-3xl sm:text-5xl font-semibold tracking-tight leading-tight break-words"
+          >
+            {config.mempelai.wanita.namaPanggilan}{' '}
+            <span
+              style={{ fontFamily: theme.fonts.script, color: accentColor }}
+              className="font-normal px-1"
+            >
+              {dict.dan}
+            </span>{' '}
+            {config.mempelai.pria.namaPanggilan}
+          </h1>
+
+          {config.acara[0] && (
+            <p
+              style={{ color: theme.colors.textMuted }}
+              className="text-xs sm:text-sm font-medium"
+            >
+              {formatTanggalLengkap(config.acara[0].tanggal, config.bahasa)}
+            </p>
+          )}
+        </div>
+      </motion.div>
+
+      {/* Bottom Guest Name Card & Open Button */}
+      <motion.div
+        {...animProps}
+        style={{
+          backgroundColor: theme.colors.surface,
+          borderColor: theme.colors.border,
+          borderRadius: theme.radius.card,
+          boxShadow: theme.shadow.card,
+        }}
+        className="z-10 w-full max-w-xs sm:max-w-sm border p-4 sm:p-5 space-y-3"
+      >
+        <p style={{ color: theme.colors.textMuted }} className="text-xs">
+          {dict.kepadaYth}
+        </p>
+        <p className="text-base sm:text-lg font-semibold break-words leading-snug">
+          {guestName}
+        </p>
+
+        {!opened ? (
+          <button
+            type="button"
+            onClick={onOpen}
+            style={{
+              backgroundColor: accentColor,
+              color: theme.colors.accentContrast,
+              borderRadius: theme.radius.button,
+            }}
+            className="w-full min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-opacity hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-current"
+          >
+            <MailOpen className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{dict.bukaUndangan}</span>
+          </button>
+        ) : (
+          <p style={{ color: accentColor }} className="text-xs font-medium pt-1">
+            {dict.sudahDibuka} ↓
+          </p>
+        )}
+      </motion.div>
+    </section>
+  );
+};

@@ -1,0 +1,152 @@
+﻿diff --git "a/c:\\Users\\tazkya mutia\\Downloads\\wedding inv\\undangan-pernikahan-laras-&-bima/src/pages/LandingPage.tsx" "b/c:\\Users\\tazkya mutia\\Downloads\\wedding inv\\undangin-\342\200\224-platform-undangan-pernikahan-digital/src/legacy/pages/LandingPage.tsx"
+index 6d7cdd2..4ca1f04 100644
+--- "a/c:\\Users\\tazkya mutia\\Downloads\\wedding inv\\undangan-pernikahan-laras-&-bima/src/pages/LandingPage.tsx"	
++++ "b/c:\\Users\\tazkya mutia\\Downloads\\wedding inv\\undangin-\342\200\224-platform-undangan-pernikahan-digital/src/legacy/pages/LandingPage.tsx"	
+@@ -17,6 +17,7 @@ import { PRICING_PACKAGES } from '../data/packages';
+ import { APP_CONFIG } from '../data/constants';
+ import { useToast } from '../components/Toast';
+ import { AmoresaLockup } from '../components/AmoresaLockup';
++import { legacyTemplateLink } from '../links';
+ 
+ type PreviewTab = 'sampul' | 'mempelai' | 'acara' | 'amplop';
+ 
+@@ -122,7 +123,7 @@ export const LandingPage: React.FC = () => {
+               {/* Main Action CTAs */}
+               <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
+                 <Link
+-                  to="/jawa-watercolor"
++                  to="/u/laras-bima?tema=jawa-watercolor"
+                   className="w-full sm:w-auto px-7 py-4 rounded-2xl bg-[#7C8F5A] hover:bg-[#687a4a] text-[#FFF8F3] font-semibold text-sm shadow-xl shadow-[#7C8F5A]/25 border border-[#C9A66B] flex items-center justify-center gap-2.5 transition-all hover:scale-[1.02] active:scale-[0.98] min-h-[52px]"
+                 >
+                   <Sparkles className="w-4 h-4 text-[#FFF8F3]" />
+@@ -138,7 +139,7 @@ export const LandingPage: React.FC = () => {
+                 </Link>
+ 
+                 <Link
+-                  to="/editor/jawa-watercolor"
++                  to="/app"
+                   className="w-full sm:w-auto px-6 py-4 rounded-2xl bg-[#FFFFFF] hover:bg-[#FDF4FB] text-[#6E184E] border border-[#EDD4E8] font-semibold text-sm shadow-2xs flex items-center justify-center gap-2 transition-colors min-h-[52px]"
+                 >
+                   <Palette className="w-4 h-4 text-[#6E184E]" />
+@@ -481,13 +482,13 @@ export const LandingPage: React.FC = () => {
+                   </div>
+                   <div className="absolute inset-0 bg-[#6E184E]/0 group-hover:bg-[#6E184E]/40 transition-colors flex items-center justify-center gap-3 opacity-0 group-hover:opacity-100">
+                     <Link
+-                      to={`/template/${template.id}`}
++                      to={legacyTemplateLink(template.id)}
+                       className="px-4 py-2.5 rounded-xl bg-white text-[#6E184E] text-xs font-bold shadow-lg hover:scale-105 transition-transform"
+                     >
+                       Pratinjau
+                     </Link>
+                     <Link
+-                      to={`/editor/${template.id}`}
++                      to="/app"
+                       className="px-4 py-2.5 rounded-xl bg-[#6E184E] text-[#F6CAF2] text-xs font-bold shadow-lg hover:scale-105 transition-transform"
+                     >
+                       Gunakan Tema
+diff --git "a/c:\\Users\\tazkya mutia\\Downloads\\wedding inv\\undangan-pernikahan-laras-&-bima/src/pages/DashboardPage.tsx" "b/c:\\Users\\tazkya mutia\\Downloads\\wedding inv\\undangin-\342\200\224-platform-undangan-pernikahan-digital/src/legacy/pages/DashboardPage.tsx"
+index d8ba54e..66844d7 100644
+--- "a/c:\\Users\\tazkya mutia\\Downloads\\wedding inv\\undangan-pernikahan-laras-&-bima/src/pages/DashboardPage.tsx"	
++++ "b/c:\\Users\\tazkya mutia\\Downloads\\wedding inv\\undangin-\342\200\224-platform-undangan-pernikahan-digital/src/legacy/pages/DashboardPage.tsx"	
+@@ -49,7 +49,7 @@ export const DashboardPage: React.FC = () => {
+   });
+ 
+   const handleCopyPersonalLink = (guest: Guest) => {
+-    const personalUrl = `${window.location.origin}/template/amoresa-the-seasons?to=${encodeURIComponent(guest.name)}`;
++    const personalUrl = `${window.location.origin}${window.location.pathname}#/u/laras-bima?to=${encodeURIComponent(guest.name)}`;
+     navigator.clipboard?.writeText(personalUrl);
+     setCopiedGuestId(guest.id);
+     showToast(`Tautan personal untuk "${guest.name}" berhasil disalin!`, 'success');
+@@ -57,7 +57,7 @@ export const DashboardPage: React.FC = () => {
+   };
+ 
+   const handleSendWhatsApp = (guest: Guest) => {
+-    const personalUrl = `${window.location.origin}/template/amoresa-the-seasons?to=${encodeURIComponent(guest.name)}`;
++    const personalUrl = `${window.location.origin}${window.location.pathname}#/u/laras-bima?to=${encodeURIComponent(guest.name)}`;
+     const text = encodeURIComponent(
+       `Yth. ${guest.name},\n\nTanpa mengurangi rasa hormat, perkenankan kami mengundang Anda untuk hadir dan memberikan doa restu pada pernikahan kami:\n\nLaras Wulandari & Bima Pratama\nSabtu, 20 Desember 2026\n\nUntuk informasi acara lengkap silakan buka tautan undangan digital Anda berikut:\n${personalUrl}\n\nMerupakan suatu kehormatan bagi kami atas kehadiran Anda.`
+     );
+@@ -194,7 +194,7 @@ export const DashboardPage: React.FC = () => {
+ 
+           <div className="mt-8 pt-5 border-t border-[#F5D9E5] space-y-2">
+             <Link
+-              to="/template/amoresa-the-seasons"
++              to="/u/laras-bima"
+               target="_blank"
+               className="w-full py-2.5 px-3 rounded-xl bg-white hover:bg-[#FFF9E8] text-[#850F37] text-xs font-semibold flex items-center justify-center gap-2 border border-[#F5D9E5] transition-colors"
+             >
+@@ -203,7 +203,7 @@ export const DashboardPage: React.FC = () => {
+             </Link>
+ 
+             <Link
+-              to="/editor/amoresa-the-seasons"
++              to="/app/undangan/inv-laras-bima/editor"
+               className="w-full py-2.5 px-3 rounded-xl bg-[#FFF9E8] hover:bg-[#F5D9E5]/50 text-[#850F37] text-xs font-semibold flex items-center justify-center gap-2 border border-[#F5D9E5] transition-colors"
+             >
+               <Edit3 className="w-3.5 h-3.5" />
+@@ -502,7 +502,7 @@ export const DashboardPage: React.FC = () => {
+                 </p>
+               </div>
+               <Link
+-                to="/editor/amoresa-the-seasons"
++                to="/app/undangan/inv-laras-bima/editor"
+                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#850F37] text-[#FFF9E8] text-xs font-semibold hover:bg-[#700C2E] transition-colors"
+               >
+                 <span>Buka Studio Editor Lengkap</span>
+diff --git "a/c:\\Users\\tazkya mutia\\Downloads\\wedding inv\\undangan-pernikahan-laras-&-bima/src/components/Navbar.tsx" "b/c:\\Users\\tazkya mutia\\Downloads\\wedding inv\\undangin-\342\200\224-platform-undangan-pernikahan-digital/src/legacy/components/Navbar.tsx"
+index ec6c6b8..197393a 100644
+--- "a/c:\\Users\\tazkya mutia\\Downloads\\wedding inv\\undangan-pernikahan-laras-&-bima/src/components/Navbar.tsx"	
++++ "b/c:\\Users\\tazkya mutia\\Downloads\\wedding inv\\undangin-\342\200\224-platform-undangan-pernikahan-digital/src/legacy/components/Navbar.tsx"	
+@@ -10,7 +10,7 @@ export const Navbar: React.FC = () => {
+ 
+   const navLinks = [
+     { label: 'Beranda', path: '/' },
+-    { label: 'Jawa Watercolor Γ£¿', path: '/jawa-watercolor' },
++    { label: 'Jawa Watercolor Γ£¿', path: '/u/laras-bima?tema=jawa-watercolor' },
+     { label: 'Katalog Desain', path: '/template' },
+     { label: 'Paket & Biaya', path: '/#harga' },
+     { label: 'Dasbor Demo', path: '/dashboard' },
+diff --git "a/c:\\Users\\tazkya mutia\\Downloads\\wedding inv\\undangan-pernikahan-laras-&-bima/src/components/Footer.tsx" "b/c:\\Users\\tazkya mutia\\Downloads\\wedding inv\\undangin-\342\200\224-platform-undangan-pernikahan-digital/src/legacy/components/Footer.tsx"
+index 53471c0..ae998af 100644
+--- "a/c:\\Users\\tazkya mutia\\Downloads\\wedding inv\\undangan-pernikahan-laras-&-bima/src/components/Footer.tsx"	
++++ "b/c:\\Users\\tazkya mutia\\Downloads\\wedding inv\\undangin-\342\200\224-platform-undangan-pernikahan-digital/src/legacy/components/Footer.tsx"	
+@@ -58,22 +58,22 @@ export const Footer: React.FC = () => {
+                 </Link>
+               </li>
+               <li>
+-                <Link to="/template?cat=Floral+%26+Elegan" className="hover:text-white transition-colors">
++                <Link to="/template?kategori=Floral+%26+Elegan" className="hover:text-white transition-colors">
+                   Amoresa The Seasons
+                 </Link>
+               </li>
+               <li>
+-                <Link to="/template?cat=Minimalis" className="hover:text-white transition-colors">
++                <Link to="/template?kategori=Minimalis" className="hover:text-white transition-colors">
+                   Minimalist Editorial
+                 </Link>
+               </li>
+               <li>
+-                <Link to="/template?cat=Adat+Nusantara" className="hover:text-white transition-colors">
++                <Link to="/template?kategori=Adat+Nusantara" className="hover:text-white transition-colors">
+                   Adat Nusantara Royal
+                 </Link>
+               </li>
+               <li>
+-                <Link to="/#harga" className="hover:text-white transition-colors">
++                <Link to="/harga" className="hover:text-white transition-colors">
+                   Paket &amp; Harga
+                 </Link>
+               </li>
+diff --git "a/c:\\Users\\tazkya mutia\\Downloads\\wedding inv\\undangan-pernikahan-laras-&-bima/src/components/PricingCard.tsx" "b/c:\\Users\\tazkya mutia\\Downloads\\wedding inv\\undangin-\342\200\224-platform-undangan-pernikahan-digital/src/legacy/components/PricingCard.tsx"
+index b77ee19..5f7574b 100644
+--- "a/c:\\Users\\tazkya mutia\\Downloads\\wedding inv\\undangan-pernikahan-laras-&-bima/src/components/PricingCard.tsx"	
++++ "b/c:\\Users\\tazkya mutia\\Downloads\\wedding inv\\undangin-\342\200\224-platform-undangan-pernikahan-digital/src/legacy/components/PricingCard.tsx"	
+@@ -89,7 +89,7 @@ export const PricingCard: React.FC<PricingCardProps> = ({ pkg }) => {
+ 
+       {/* CTA Button */}
+       <Link
+-        to={`/template?tier=${pkg.id}`}
++        to={`/template?paket=${pkg.id}`}
+         className={`w-full py-3.5 px-4 rounded-full text-center text-sm font-semibold transition-all flex items-center justify-center gap-2 min-h-[48px] ${
+           pkg.isPopular
+             ? 'bg-[#850F37] hover:bg-[#700C2E] text-[#FFF9E8] shadow-lg shadow-[#850F37]/30'

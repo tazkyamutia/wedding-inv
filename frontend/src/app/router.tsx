@@ -1,0 +1,162 @@
+import React, { Suspense } from 'react';
+import { HashRouter, Route, Routes } from 'react-router-dom';
+import { PlatformLayout } from './layout';
+import { ProtectedRoute } from '../components/auth/ProtectedRoute';
+import { Skeleton } from '../components/ui';
+import { LegacyShell } from '../legacy/LegacyShell';
+
+// Route-level code splitting for optimal initial bundle size & fast LCP
+const LegacyLanding = React.lazy(() =>
+  import('../legacy/pages/LandingPage').then((m) => ({ default: m.LandingPage }))
+);
+const LegacyDashboard = React.lazy(() =>
+  import('../legacy/pages/DashboardPage').then((m) => ({ default: m.DashboardPage }))
+);
+const CatalogPage = React.lazy(() =>
+  import('../pages/CatalogPage').then((m) => ({ default: m.CatalogPage }))
+);
+const TemplateDetailPage = React.lazy(() =>
+  import('../pages/TemplateDetailPage').then((m) => ({ default: m.TemplateDetailPage }))
+);
+const PricingPage = React.lazy(() =>
+  import('../pages/PricingPage').then((m) => ({ default: m.PricingPage }))
+);
+const PublicInvitationPage = React.lazy(() =>
+  import('../pages/PublicInvitationPage').then((m) => ({ default: m.PublicInvitationPage }))
+);
+const InvitationEditorPage = React.lazy(() =>
+  import('../pages/InvitationEditorPage').then((m) => ({ default: m.InvitationEditorPage }))
+);
+const LoginPage = React.lazy(() =>
+  import('../pages/AuthPages').then((m) => ({ default: m.LoginPage }))
+);
+const RegisterPage = React.lazy(() =>
+  import('../pages/AuthPages').then((m) => ({ default: m.RegisterPage }))
+);
+const DashboardPage = React.lazy(() =>
+  import('../pages/DashboardPage').then((m) => ({ default: m.DashboardPage }))
+);
+const InvitationWorkspacePage = React.lazy(() =>
+  import('../pages/InvitationWorkspacePage').then((m) => ({ default: m.InvitationWorkspacePage }))
+);
+const CheckoutPage = React.lazy(() =>
+  import('../pages/CheckoutPage').then((m) => ({ default: m.CheckoutPage }))
+);
+const AdminPage = React.lazy(() =>
+  import('../pages/AdminPage').then((m) => ({ default: m.AdminPage }))
+);
+const Dev3DPage = React.lazy(() =>
+  import('../pages/Dev3DPage').then((m) => ({ default: m.Dev3DPage }))
+);
+const NotFoundPage = React.lazy(() =>
+  import('../pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
+);
+
+const RouteLoadingFallback: React.FC = () => (
+  <div className="max-w-5xl mx-auto px-4 py-12 space-y-6" aria-busy="true" aria-label="Memuat halaman">
+    <Skeleton className="h-10 w-64 rounded-2xl" />
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <Skeleton className="h-56 w-full rounded-2xl" />
+      <Skeleton className="h-56 w-full rounded-2xl" />
+      <Skeleton className="h-56 w-full rounded-2xl" />
+    </div>
+  </div>
+);
+
+export const AppRouter: React.FC = () => {
+  return (
+    <HashRouter>
+      <Suspense fallback={<RouteLoadingFallback />}>
+        <Routes>
+          {/* Rute Beranda dan Dasbor Legacy (membawa Navbar/Footer sendiri, dibungkus LegacyShell) */}
+          <Route
+            path="/"
+            element={
+              <LegacyShell>
+                <LegacyLanding />
+              </LegacyShell>
+            }
+          />
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <LegacyShell>
+                  <LegacyDashboard />
+                </LegacyShell>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/undangan/:id"
+            element={
+              <ProtectedRoute>
+                <LegacyShell>
+                  <LegacyDashboard />
+                </LegacyShell>
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Rute undangan publik, editor layar penuh, & panel admin dengan sidebar khusus */}
+          <Route path="/u/:slug" element={<PublicInvitationPage />} />
+          <Route
+            path="/app/undangan/:id/editor"
+            element={
+              <ProtectedRoute>
+                <InvitationEditorPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute requiredRole="admin">
+                <AdminPage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Rute platform dengan Navbar & Footer */}
+          <Route element={<PlatformLayout />}>
+            <Route path="/template" element={<CatalogPage />} />
+            <Route path="/template/:slug" element={<TemplateDetailPage />} />
+            <Route path="/harga" element={<PricingPage />} />
+            <Route path="/masuk" element={<LoginPage />} />
+            <Route path="/daftar" element={<RegisterPage />} />
+            <Route path="/dev/3d" element={<Dev3DPage />} />
+
+            {/* Rute Dasbor & Checkout terlindungi guard */}
+            <Route
+              path="/app"
+              element={
+                <ProtectedRoute>
+                  <DashboardPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/app/undangan/:id/kelola"
+              element={
+                <ProtectedRoute>
+                  <InvitationWorkspacePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/app/checkout/:orderId"
+              element={
+                <ProtectedRoute>
+                  <CheckoutPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Halaman 404 */}
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Routes>
+      </Suspense>
+    </HashRouter>
+  );
+};

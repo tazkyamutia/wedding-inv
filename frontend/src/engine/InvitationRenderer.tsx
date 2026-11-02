@@ -1,0 +1,441 @@
+import React, { Suspense, useEffect, useRef, useState } from 'react';
+import { Box } from 'lucide-react';
+import { InvitationConfig, SectionId } from '../types';
+import { getThemeBySlug, ThemeDefinition } from '../themes';
+import { getCoverVariant } from './covers/registry';
+import { engineDictionaries } from './i18n';
+import { formatTanggalLengkap, sanitizeGuestName } from '../lib/date';
+import { useReducedMotion } from '../hooks/useReducedMotion';
+import { useCapability3D } from '../hooks/useCapability3D';
+import { FloatingNav } from './FloatingNav';
+import { MusicButton } from './MusicButton';
+import { Particles } from './Particles';
+import { SafeImage, Skeleton } from '../components/ui';
+import { Cover3DErrorBoundary } from '../components/system/ErrorBoundary';
+
+// Code-split sections for fast initial render
+const CoupleSection = React.lazy(() => import('./sections/CoupleSection'));
+const CountdownSection = React.lazy(() => import('./sections/CountdownSection'));
+const EventsSection = React.lazy(() => import('./sections/EventsSection'));
+const LoveStorySection = React.lazy(() => import('./sections/LoveStorySection'));
+const GallerySection = React.lazy(() => import('./sections/GallerySection'));
+const RsvpSection = React.lazy(() => import('./sections/RsvpSection'));
+const GiftSection = React.lazy(() => import('./sections/GiftSection'));
+const WishesSection = React.lazy(() => import('./sections/WishesSection'));
+const ClosingSection = React.lazy(() => import('./sections/ClosingSection'));
+
+export interface InvitationRendererProps {
+  config: InvitationConfig;
+  theme?: ThemeDefinition;
+  themeSlug?: string;
+  mode?: 'live' | 'preview';
+  guestName?: string;
+  embedded?: boolean;
+  invitationId?: string;
+  disableWebGL?: boolean;
+  /** Gulir otomatis pelan pada mode pratinjau (berhenti saat disentuh/di-scroll manual atau reducedMotion aktif) */
+  autoScroll?: boolean;
+  /** Bagian awal yang ditampilkan saat pratinjau dimuat atau tab berganti */
+  initialSection?: SectionId;
+}
+
+export const InvitationRenderer: React.FC<InvitationRendererProps> = ({
+  config,
+  theme: propTheme,
+  themeSlug = 'minimal-ivory',
+  mode = 'preview',
+  guestName: rawGuestName,
+  embedded = false,
+  invitationId = 'inv-laras-bima',
+  disableWebGL = false,
+  autoScroll = false,
+  initialSection,
+}) => {
+  const reducedMotion = useReducedMotion();
+  const theme = propTheme || getThemeBySlug(themeSlug);
+  const dict = engineDictionaries[config.bahasa || 'id'];
+  const sanitizedGuest = sanitizeGuestName(rawGuestName, dict.tamuDefault);
+
+  // Check 3D device capability + config.tampilan.efek3D + localStorage user preference
+  const { canUse3D, report, toggleUser3D } = useCapability3D(config.tampilan.efek3D);
+
+  // In 'live' mode, scroll is locked until user clicks "Buka Undangan"
+  const [opened, setOpened] = useState<boolean>(mode === 'preview' || embedded);
+  const [activeSection, setActiveSection] = useState<SectionId>(initialSection || 'cover');
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const userInteractedRef = useRef<boolean>(false);
+
+  const requestedCoverId = config.tampilan.jenisSampul || theme.defaultCover;
+  const requestedVariant = getCoverVariant(requestedCoverId, true);
+  // Automatically falls back to "classic" 2D when canUse3D is false
+  const effectiveCoverVariant = getCoverVariant(requestedCoverId, canUse3D);
+  const CoverComponent = effectiveCoverVariant.Component;
+
+  const accentColor = config.tampilan.warnaAksen || theme.colors.accent;
+  const headingFont = config.tampilan.fontJudul || theme.fonts.heading;
+  const bodyFont = config.tampilan.fontIsi || theme.fonts.body;
+  const particleType =
+    config.tampilan.partikel !== undefined ? config.tampilan.partikel : theme.defaultParticles;
+
+  const handleOpenInvitation = () => {
+    setOpened(true);
+    const firstNonCover = config.sections.find((s) => s.aktif && s.id !== 'cover');
+    if (firstNonCover) {
+      setTimeout(() => {
+        scrollToSection(firstNonCover.id);
+      }, 120);
+    }
+  };
+
+  const scrollToSection = (sectionId: SectionId) => {
+    setActiveSection(sectionId);
+    const container = scrollContainerRef.current;
+    const targetEl = container
+      ? (container.querySelector(`#section-${sectionId}`) as HTMLElement | null)
+      : document.getElementById(`section-${sectionId}`);
+
+    if (targetEl) {
+      targetEl.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+    }
+  };
+
+  // Scroll to initialSection when specified/changed
+  useEffect(() => {
+    if (!initialSection || !opened) return;
+    const timer = window.setTimeout(() => {
+      scrollToSection(initialSection);
+    }, 140);
+    return () => window.clearTimeout(timer);
+  }, [initialSection, opened]);
+
+  // Gentle auto-scroll in preview mode when autoScroll=true and reducedMotion=false
+  useEffect(() => {
+    if (!autoScroll || reducedMotion || !embedded || !opened) return;
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    let rafId = 0;
+    let direction = 1;
+    let lastTick = performance.now();
+
+    const stopOnUserInteraction = () => {
+      userInteractedRef.current = true;
+    };
+
+    container.addEventListener('pointerdown', stopOnUserInteraction, { passive: true });
+    container.addEventListener('wheel', stopOnUserInteraction, { passive: true });
+    container.addEventListener('touchstart', stopOnUserInteraction, { passive: true });
+
+    const step = (now: number) => {
+      if (userInteractedRef.current) return;
+      if (!document.hidden) {
+        const dt = now - lastTick;
+        if (dt >= 32) {
+          lastTick = now;
+          const maxScroll = container.scrollHeight - container.clientHeight;
+          if (maxScroll > 20) {
+            container.scrollTop += direction * 0.65;
+            if (container.scrollTop >= maxScroll - 4) {
+              direction = -1;
+            } else if (container.scrollTop <= 2) {
+              direction = 1;
+            }
+          }
+        }
+      }
+      rafId = window.requestAnimationFrame(step);
+    };
+
+    const startDelay = window.setTimeout(() => {
+      rafId = window.requestAnimationFrame(step);
+    }, 900);
+
+    return () => {
+      window.clearTimeout(startDelay);
+      window.cancelAnimationFrame(rafId);
+      container.removeEventListener('pointerdown', stopOnUserInteraction);
+      container.removeEventListener('wheel', stopOnUserInteraction);
+      container.removeEventListener('touchstart', stopOnUserInteraction);
+    };
+  }, [autoScroll, reducedMotion, embedded, opened]);
+
+  // Track active section on scroll
+  useEffect(() => {
+    if (!opened) return;
+    const rootEl = embedded ? scrollContainerRef.current : null;
+    const sectionIds = config.sections.filter((s) => s.aktif).map((s) => s.id);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const id = entry.target.id.replace('section-', '') as SectionId;
+            setActiveSection(id);
+            break;
+          }
+        }
+      },
+      {
+        root: rootEl,
+        threshold: 0.3,
+      }
+    );
+
+    sectionIds.forEach((id) => {
+      const el = rootEl
+        ? rootEl.querySelector(`#section-${id}`)
+        : document.getElementById(`section-${id}`);
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, [opened, embedded, config.sections]);
+
+  // Lock window body scroll when in live full-page mode and cover is not yet opened
+  useEffect(() => {
+    if (embedded || mode === 'preview') return;
+    if (!opened) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [opened, embedded, mode]);
+
+  const renderSectionById = (id: SectionId) => {
+    const commonProps = {
+      config,
+      theme,
+      reducedMotion,
+      invitationId,
+      guestName: sanitizedGuest,
+      mode,
+    };
+
+    switch (id) {
+      case 'cover': {
+        const coverProps = {
+          config,
+          theme,
+          guestName: sanitizedGuest,
+          onOpen: handleOpenInvitation,
+          opened,
+          reducedMotion,
+          disableWebGL,
+        };
+        return (
+          <Cover3DErrorBoundary key={`cover-eb-${effectiveCoverVariant.id}`} fallbackProps={coverProps}>
+            <CoverComponent key={`cover-${effectiveCoverVariant.id}`} {...coverProps} />
+          </Cover3DErrorBoundary>
+        );
+      }
+      case 'couple':
+        return <CoupleSection key="couple" {...commonProps} />;
+      case 'countdown':
+        return <CountdownSection key="countdown" {...commonProps} />;
+      case 'events':
+        return <EventsSection key="events" {...commonProps} />;
+      case 'loveStory':
+        return <LoveStorySection key="loveStory" {...commonProps} />;
+      case 'gallery':
+        return <GallerySection key="gallery" {...commonProps} />;
+      case 'rsvp':
+        return <RsvpSection key="rsvp" {...commonProps} />;
+      case 'gift':
+        return <GiftSection key="gift" {...commonProps} />;
+      case 'wishes':
+        return <WishesSection key="wishes" {...commonProps} />;
+      case 'closing':
+        return <ClosingSection key="closing" {...commonProps} />;
+      default:
+        return null;
+    }
+  };
+
+  const orderedSections = config.sections.filter((s) => s.aktif);
+  const coverEnabled = orderedSections.some((s) => s.id === 'cover');
+  const bodySections = orderedSections.filter((s) => s.id !== 'cover');
+
+  const coverPhoto =
+    config.galeri[0]?.url || config.mempelai.wanita.foto || config.mempelai.pria.foto;
+
+  // Show user 3D preference button whenever a 3D cover is configured & config.tampilan.efek3D is true
+  const show3DToggleControl = requestedVariant.is3D && config.tampilan.efek3D;
+
+  return (
+    <div
+      ref={scrollContainerRef}
+      style={{
+        backgroundColor: theme.colors.background,
+        color: theme.colors.text,
+        fontFamily: bodyFont,
+      }}
+      className={`${
+        embedded
+          ? 'h-full overflow-y-auto overflow-x-hidden'
+          : !opened && coverEnabled
+          ? 'h-[100dvh] overflow-hidden'
+          : 'min-h-screen overflow-x-hidden'
+      } w-full relative`}
+    >
+      {/* Small Floating Button: "Matikan efek 3D" / "Aktifkan efek 3D" (saved in localStorage) */}
+      {show3DToggleControl && (
+        <div
+          className={`${
+            embedded ? 'sticky top-2 ml-2' : 'fixed top-3 left-3'
+          } z-40 w-fit`}
+        >
+          <button
+            type="button"
+            onClick={() => toggleUser3D(report.userDisabled3D)}
+            style={{
+              backgroundColor: theme.colors.surfaceElevated,
+              borderColor: theme.colors.border,
+              color: theme.colors.text,
+              boxShadow: theme.shadow.card,
+            }}
+            className="min-h-[36px] px-3 py-1.5 rounded-full border text-[11px] font-medium inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity cursor-pointer"
+          >
+            <Box className="w-3.5 h-3.5" style={{ color: accentColor }} aria-hidden="true" />
+            <span>
+              {canUse3D
+                ? 'Matikan efek 3D'
+                : report.userDisabled3D
+                ? 'Aktifkan efek 3D'
+                : 'Mode 2D (Otomatis)'}
+            </span>
+          </button>
+        </div>
+      )}
+
+      {/* Decorative Particles (auto-disabled on reducedMotion) */}
+      {!embedded && (
+        <Particles
+          tipe={particleType}
+          theme={theme}
+          accentColor={accentColor}
+          reducedMotion={reducedMotion}
+        />
+      )}
+
+      {/* Two-Column Layout on Large Screens when in standalone (!embedded) view */}
+      <div className={embedded ? 'w-full' : 'lg:grid lg:grid-cols-12 min-h-screen w-full'}>
+        {/* Left Sticky Visual Pane on Desktop (lg:col-span-5) */}
+        {!embedded && (
+          <aside
+            style={{
+              backgroundColor: theme.colors.backgroundAlt,
+              backgroundImage: theme.assets.backgroundPatternCss,
+              borderColor: theme.colors.border,
+            }}
+            className="hidden lg:flex lg:col-span-5 lg:sticky lg:top-0 lg:h-screen border-r flex-col items-center justify-between p-10 text-center relative overflow-hidden"
+          >
+            <div className="space-y-2 z-10">
+              <p
+                style={{ color: theme.colors.textMuted }}
+                className="text-xs uppercase tracking-[0.25em]"
+              >
+                {dict.theWeddingOf}
+              </p>
+              <div
+                style={{ color: accentColor }}
+                className="w-40 h-6 mx-auto"
+                dangerouslySetInnerHTML={{ __html: theme.assets.dividerSvg }}
+              />
+            </div>
+
+            <div className="space-y-5 z-10 max-w-sm">
+              <div
+                style={{ borderColor: accentColor, boxShadow: theme.shadow.card }}
+                className="w-56 h-72 mx-auto rounded-t-full rounded-b-3xl overflow-hidden border-2 p-1.5"
+              >
+                <SafeImage
+                  src={coverPhoto}
+                  alt={`${config.mempelai.wanita.namaPanggilan} & ${config.mempelai.pria.namaPanggilan}`}
+                  fallbackColors={[theme.colors.background, accentColor, theme.colors.text]}
+                  className="w-full h-full object-cover rounded-t-full rounded-b-2xl"
+                />
+              </div>
+
+              <h2
+                style={{ fontFamily: headingFont }}
+                className="text-4xl font-semibold tracking-tight"
+              >
+                {config.mempelai.wanita.namaPanggilan}{' '}
+                <span style={{ fontFamily: theme.fonts.script, color: accentColor }}>
+                  {dict.dan}
+                </span>{' '}
+                {config.mempelai.pria.namaPanggilan}
+              </h2>
+
+              {config.acara[0] && (
+                <p style={{ color: theme.colors.textMuted }} className="text-sm">
+                  {formatTanggalLengkap(config.acara[0].tanggal, config.bahasa)}
+                </p>
+              )}
+            </div>
+
+            <div
+              style={{
+                backgroundColor: theme.colors.surface,
+                borderColor: theme.colors.border,
+                borderRadius: theme.radius.card,
+              }}
+              className="w-full max-w-xs border p-4 z-10 space-y-1"
+            >
+              <p style={{ color: theme.colors.textMuted }} className="text-xs">
+                {dict.kepadaYth}
+              </p>
+              <p className="text-sm font-semibold truncate">{sanitizedGuest}</p>
+            </div>
+          </aside>
+        )}
+
+        {/* Right Scrollable Content Column */}
+        <div className={embedded ? 'w-full' : 'lg:col-span-7 w-full min-w-0'}>
+          {/* Cover Section */}
+          {coverEnabled && renderSectionById('cover')}
+
+          {/* Remaining Sections (rendered once opened, or immediately in preview) */}
+          {(opened || !coverEnabled) && (
+            <Suspense
+              fallback={
+                <div className="p-8 space-y-4">
+                  <Skeleton className="h-40 w-full" />
+                  <Skeleton className="h-40 w-full" />
+                </div>
+              }
+            >
+              <div className="divide-y divide-black/5">
+                {bodySections.map((sec) => renderSectionById(sec.id))}
+              </div>
+            </Suspense>
+          )}
+        </div>
+      </div>
+
+      {/* Floating Music Control & Bottom Section Navigation */}
+      {opened && (
+        <>
+          <MusicButton
+            config={config}
+            theme={theme}
+            opened={opened}
+            reducedMotion={reducedMotion}
+            embedded={embedded}
+            mode={mode}
+          />
+          <FloatingNav
+            config={config}
+            theme={theme}
+            activeSection={activeSection}
+            onSelectSection={scrollToSection}
+            embedded={embedded}
+          />
+        </>
+      )}
+    </div>
+  );
+};

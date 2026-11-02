@@ -1,0 +1,6 @@
+{
+  "name": "Undangin — Platform Undangan Pernikahan Digital",
+  "description": "Platform web pembuat undangan pernikahan digital modern dengan tema kustom, manajemen tamu, RSVP real-time, dan amplop digital.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,237 @@
+import React, { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
+import { MessageSquareHeart, Send } from 'lucide-react';
+import { getSectionMotionProps, SectionCommonProps } from './sectionMotion';
+import { engineDictionaries } from '../i18n';
+import { dataLayer } from '../../lib/dataLayer';
+import { escapeHtmlText, formatTanggalSingkat } from '../../lib/date';
+import { Wish } from '../../types';
+import { useToast } from '../../components/ui';
+
+const PAGE_SIZE = 5;
+
+export const WishesSection: React.FC<SectionCommonProps> = ({
+  config,
+  theme,
+  reducedMotion,
+  invitationId = 'inv-laras-bima',
+  guestName = '',
+}) => {
+  const dict = engineDictionaries[config.bahasa || 'id'];
+  const accentColor = config.tampilan.warnaAksen || theme.colors.accent;
+  const headingFont = config.tampilan.fontJudul || theme.fonts.heading;
+  const motionProps = getSectionMotionProps(theme.animationPreset, reducedMotion);
+  const { showToast } = useToast();
+
+  const [wishes, setWishes] = useState<Wish[]>([]);
+  const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
+  const [nama, setNama] = useState(
+    guestName && guestName !== dict.tamuDefault ? guestName : ''
+  );
+  const [isi, setIsi] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    dataLayer.listWishes(invitationId, false).then((list) => {
+      if (mounted) setWishes(list);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, [invitationId]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanNama = escapeHtmlText(nama);
+    const cleanIsi = escapeHtmlText(isi);
+    if (!cleanNama || !cleanIsi) return;
+
+    setSubmitting(true);
+    try {
+      const created = await dataLayer.submitWish({
+        invitationId,
+        nama: cleanNama,
+        isi: cleanIsi.slice(0, 400),
+      });
+      setWishes((prev) => [created, ...prev]);
+      setIsi('');
+      showToast({
+        judul: config.bahasa === 'en' ? 'Wish submitted' : 'Ucapan berhasil dikirim',
+        tipe: 'success',
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const displayedWishes = wishes.slice(0, visibleCount);
+
+  return (
+    <section
+      id="section-wishes"
+      style={{
+        backgroundColor: theme.colors.backgroundAlt,
+        color: theme.colors.text,
+      }}
+      className="py-14 sm:py-20 px-4 sm:px-8"
+    >
+      <motion.div {...motionProps} className="max-w-lg mx-auto space-y-6">
+        <div className="text-center space-y-2">
+          <div
+            style={{ color: accentColor }}
+            className="w-36 sm:w-44 h-6 mx-auto"
+            dangerouslySetInnerHTML={{ __html: theme.assets.dividerSvg }}
+          />
+          <h2
+            style={{ fontFamily: headingFont }}
+            className="text-2xl sm:text-3xl font-semibold"
+          >
+            {dict.ucapanDoaJudul} ({wishes.length})
+          </h2>
+          <p
+            style={{ color: theme.colors.textMuted }}
+            className="text-xs sm:text-sm leading-relaxed"
+          >
+            {dict.ucapanDoaSubjudul}
+          </p>
+        </div>
+
+        {/* Wish Form */}
+        <form
+          onSubmit={handleSubmit}
+          style={{
+            backgroundColor: theme.colors.surface,
+            borderColor: theme.colors.border,
+            borderRadius: theme.radius.card,
+            boxShadow: theme.shadow.card,
+          }}
+          className="p-5 sm:p-6 border space-y-4"
+        >
+          <div className="space-y-1.5">
+            <label htmlFor="wish-nama" className="block text-xs font-medium">
+              {dict.namaAnda} *
+            </label>
+            <input
+              id="wish-nama"
+              type="text"
+              required
+              value={nama}
+              onChange={(e) => setNama(e.target.value)}
+              style={{
+                backgroundColor: theme.colors.background,
+                borderColor: theme.colors.border,
+                color: theme.colors.text,
+              }}
+              className="w-full min-h-[44px] px-4 py-2.5 rounded-xl border text-sm transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-current"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="wish-isi" className="block text-xs font-medium">
+              {dict.tulisUcapanLabel} *
+            </label>
+            <textarea
+              id="wish-isi"
+              rows={3}
+              required
+              value={isi}
+              onChange={(e) => setIsi(e.target.value)}
+              placeholder={dict.tulisUcapanPlaceholder}
+              style={{
+                backgroundColor: theme.colors.background,
+                borderColor: theme.colors.border,
+                color: theme.colors.text,
+              }}
+              className="w-full p-3.5 rounded-xl border text-sm transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-current"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={submitting}
+            style={{
+              backgroundColor: accentColor,
+              color: theme.colors.accentContrast,
+              borderRadius: theme.radius.button,
+            }}
+            className="w-full min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 hover:opacity-90 transition-opacity disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-current"
+          >
+            <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{dict.kirimUcapan}</span>
+          </button>
+        </form>
+
+        {/* Wishes Feed */}
+        {displayedWishes.length === 0 ? (
+          <div
+            style={{
+              backgroundColor: theme.colors.surface,
+              borderColor: theme.colors.border,
+              borderRadius: theme.radius.card,
+            }}
+            className="p-6 border text-center text-xs sm:text-sm"
+          >
+            {dict.belumAdaUcapan}
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {displayedWishes.map((w) => (
+              <div
+                key={w.id}
+                style={{
+                  backgroundColor: theme.colors.surface,
+                  borderColor: theme.colors.border,
+                  borderRadius: theme.radius.card,
+                }}
+                className="p-4 border space-y-1.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs sm:text-sm font-semibold flex items-center gap-1.5 break-words">
+                    <MessageSquareHeart
+                      className="w-3.5 h-3.5 shrink-0"
+                      style={{ color: accentColor }}
+                      aria-hidden="true"
+                    />
+                    <span>{w.nama}</span>
+                  </span>
+                  <span
+                    style={{ color: theme.colors.textMuted }}
+                    className="text-[11px] shrink-0 tabular-nums"
+                  >
+                    {formatTanggalSingkat(w.waktu)}
+                  </span>
+                </div>
+                <p
+                  style={{ color: theme.colors.textMuted }}
+                  className="text-xs sm:text-sm leading-relaxed break-words"
+                >
+                  {w.isi}
+                </p>
+              </div>
+            ))}
+
+            {visibleCount < wishes.length && (
+              <div className="pt-2 text-center">
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+                  style={{
+                    borderColor: theme.colors.border,
+                    color: theme.colors.text,
+                    borderRadius: theme.radius.button,
+                  }}
+                  className="min-h-[42px] px-5 py-2 text-xs font-medium border hover:opacity-80 transition-opacity cursor-pointer"
+                >
+                  {dict.muatLebihBanyak} ({wishes.length - visibleCount})
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </motion.div>
+    </section>
+  );
+};
+
+export default WishesSection;
