@@ -11,48 +11,48 @@ export const Footer: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-[#5E0824]">
           {/* Brand Info */}
-          <div className="lg:col-span-2 space-y-4">
+          <div className="lg:col-span-2 space-y-3.5">
             <Link to="/">
               <BrandLogo size="lg" variant="dark" />
             </Link>
-            <p className="text-sm text-[#F5D9E5]/90 max-w-sm leading-relaxed">
+            <p className="text-xs text-[#F5D9E5]/90 max-w-sm leading-relaxed">
               Platform pembuatan undangan pernikahan online yang rapi, elegan, dan 100% bebas iklan. Memudahkan calon pengantin membagikan momen bahagia dengan tautan personal WhatsApp.
             </p>
-            <div className="pt-2 flex items-center gap-3">
+            <div className="pt-1 flex items-center gap-3">
               <a
                 href="https://instagram.com"
                 target="_blank"
                 rel="noreferrer"
-                className="w-9 h-9 rounded-full bg-[#5E0824] hover:bg-[#850F37] flex items-center justify-center text-[#FDBEC0] transition-colors"
+                className="w-8 h-8 rounded-full bg-[#5E0824] hover:bg-[#850F37] flex items-center justify-center text-[#FDBEC0] transition-colors"
                 aria-label="Instagram Undangin"
               >
-                <Instagram className="w-4 h-4" />
+                <Instagram className="w-3.5 h-3.5" />
               </a>
               <a
                 href="https://wa.me/6281234567890"
                 target="_blank"
                 rel="noreferrer"
-                className="w-9 h-9 rounded-full bg-[#5E0824] hover:bg-[#850F37] flex items-center justify-center text-[#FDBEC0] transition-colors"
+                className="w-8 h-8 rounded-full bg-[#5E0824] hover:bg-[#850F37] flex items-center justify-center text-[#FDBEC0] transition-colors"
                 aria-label="WhatsApp CS Undangin"
               >
-                <Phone className="w-4 h-4" />
+                <Phone className="w-3.5 h-3.5" />
               </a>
               <a
                 href="mailto:halo@undangin.id"
-                className="w-9 h-9 rounded-full bg-[#5E0824] hover:bg-[#850F37] flex items-center justify-center text-[#FDBEC0] transition-colors"
+                className="w-8 h-8 rounded-full bg-[#5E0824] hover:bg-[#850F37] flex items-center justify-center text-[#FDBEC0] transition-colors"
                 aria-label="Email Undangin"
               >
-                <Mail className="w-4 h-4" />
+                <Mail className="w-3.5 h-3.5" />
               </a>
             </div>
           </div>
 
           {/* Quick Links */}
           <div className="space-y-3">
-            <h4 className="text-xs uppercase tracking-widest font-mono font-semibold text-[#FDBEC0]">
+            <h4 className="text-[11px] uppercase tracking-[0.16em] font-sans font-semibold text-[#FDBEC0]">
               Koleksi Desain
             </h4>
-            <ul className="space-y-2 text-sm text-[#F5D9E5]/80">
+            <ul className="space-y-2 text-xs text-[#F5D9E5]/80">
               <li>
                 <Link to="/template" className="hover:text-white transition-colors">
                   Katalog Template
@@ -83,10 +83,10 @@ export const Footer: React.FC = () => {
 
           {/* Fitur Utama */}
           <div className="space-y-3">
-            <h4 className="text-xs uppercase tracking-widest font-mono font-semibold text-[#FDBEC0]">
+            <h4 className="text-[11px] uppercase tracking-[0.16em] font-sans font-semibold text-[#FDBEC0]">
               Fitur Platform
             </h4>
-            <ul className="space-y-2 text-sm text-[#F5D9E5]/80">
+            <ul className="space-y-2 text-xs text-[#F5D9E5]/80">
               <li>RSVP &amp; Buku Tamu Online</li>
               <li>Amplop Digital &amp; QRIS</li>
               <li>WhatsApp Blast 1-Klik</li>
@@ -102,20 +102,20 @@ export const Footer: React.FC = () => {
 
           {/* Kontak & Layanan */}
           <div className="space-y-3">
-            <h4 className="text-xs uppercase tracking-widest font-mono font-semibold text-[#FDBEC0]">
+            <h4 className="text-[11px] uppercase tracking-[0.16em] font-sans font-semibold text-[#FDBEC0]">
               Bantuan &amp; CS
             </h4>
             <div className="space-y-2 text-xs text-[#F5D9E5]/80 leading-relaxed">
               <p className="flex items-start gap-2">
-                <MapPin className="w-4 h-4 text-[#FDBEC0] shrink-0 mt-0.5" />
+                <MapPin className="w-3.5 h-3.5 text-[#FDBEC0] shrink-0 mt-0.5" />
                 <span>Bandung &amp; Jakarta, Indonesia</span>
               </p>
               <p className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-[#FDBEC0] shrink-0" />
+                <Clock className="w-3.5 h-3.5 text-[#FDBEC0] shrink-0" />
                 <span>Layanan Setiap Hari 08.00 - 22.00 WIB</span>
               </p>
               <p className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[#FDBEC0] shrink-0" />
+                <ShieldCheck className="w-3.5 h-3.5 text-[#FDBEC0] shrink-0" />
                 <span>100% Bebas Iklan &amp; Aman</span>
               </p>
             </div>

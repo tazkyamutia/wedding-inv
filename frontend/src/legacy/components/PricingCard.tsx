@@ -29,30 +29,30 @@ export const PricingCard: React.FC<PricingCardProps> = ({ pkg }) => {
 
         <div>
           <div className="flex items-center justify-between mb-2">
-            <h3 className="font-['Playfair_Display'] text-xl font-semibold text-[#300715]">
+            <h3 className="font-['Cormorant_Garamond'] text-lg sm:text-xl font-semibold text-[#300715] tracking-tight">
               {pkg.name}
             </h3>
             {pkg.isPopular && (
-              <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#FFF9E8] text-[#850F37] border border-[#F5D9E5]">
+              <span className="text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-[#FFF9E8] text-[#850F37] border border-[#F5D9E5]">
                 Paling Diminati
               </span>
             )}
           </div>
 
-          <p className="text-xs text-[#784453] min-h-[32px] mb-5 leading-relaxed">
+          <p className="text-xs text-[#784453] min-h-[32px] mb-4 leading-relaxed">
             {pkg.tagline}
           </p>
 
           {/* Pricing display */}
-          <div className="pb-5 mb-5 border-b border-[#F5D9E5]/70">
+          <div className="pb-4 mb-4 border-b border-[#F5D9E5]/70">
             <div className="flex items-baseline gap-2">
-              <span className="font-['Playfair_Display'] text-3xl sm:text-4xl font-semibold text-[#850F37]">
+              <span className="font-['Cormorant_Garamond'] text-2xl sm:text-[1.85rem] font-semibold text-[#850F37] tracking-tight">
                 Rp {pkg.price.toLocaleString('id-ID')}
               </span>
               <span className="text-xs text-[#784453] font-medium">/ {pkg.period}</span>
             </div>
 
-            <div className="flex items-center gap-2 mt-1.5">
+            <div className="flex items-center gap-2 mt-1">
               <span className="text-xs text-[#784453]/60 line-through">
                 Rp {pkg.originalPrice.toLocaleString('id-ID')}
               </span>
@@ -63,7 +63,7 @@ export const PricingCard: React.FC<PricingCardProps> = ({ pkg }) => {
           </div>
 
           {/* Features Checklist */}
-          <div className="space-y-3 mb-6">
+          <div className="space-y-2.5 mb-5">
             <p className="text-xs font-semibold text-[#300715] tracking-wide">
               Fitur Lengkap:
             </p>

@@ -82,22 +82,22 @@ export const LandingPage: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
             
             {/* Left Column: Headline & Value Proposition */}
-            <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
-              {/* Headline */}
-              <h1 className="font-['Playfair_Display'] text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold tracking-[-0.015em] text-[#300715] leading-[1.2] text-balance">
+            <div className="lg:col-span-7 space-y-5 text-center lg:text-left">
+              {/* Headline: Compact, Neat, Haute-Couture Serif */}
+              <h1 className="font-['Cormorant_Garamond'] text-2xl sm:text-3xl lg:text-[2.25rem] font-semibold tracking-[-0.015em] text-[#300715] leading-[1.2] text-balance">
                 Undangan pernikahan digital berestetika editorial yang{' '}
                 <span className="italic font-normal text-[#850F37]">anggun</span> dan personal.
               </h1>
 
-              <p className="text-sm sm:text-base text-[#784453] max-w-xl mx-auto lg:mx-0 leading-relaxed font-normal">
+              <p className="text-xs sm:text-[13.5px] text-[#784453] max-w-xl mx-auto lg:mx-0 leading-relaxed font-normal">
                 Hadirkan kesan pertama yang berharga bagi keluarga dan sahabat. Website undangan tanpa iklan komersial, amplop digital langsung ke rekening pribadi, dan tautan unik terpersonalisasi via WhatsApp.
               </p>
 
               {/* Main Action CTAs */}
-              <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
+              <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-1">
                 <Link
                   to="/template"
-                  className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#850F37] hover:bg-[#700C2E] text-[#FFF9E8] font-medium text-sm shadow-2xs flex items-center justify-center gap-2 transition-colors min-h-[44px]"
+                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#850F37] hover:bg-[#700C2E] text-[#FFF9E8] font-medium text-xs sm:text-[13px] shadow-2xs flex items-center justify-center gap-2 transition-colors min-h-[42px]"
                 >
                   <span>Jelajahi Katalog Desain</span>
                   <ArrowRight className="w-4 h-4 text-[#FFF9E8]" />
@@ -105,15 +105,15 @@ export const LandingPage: React.FC = () => {
 
                 <Link
                   to="/u/laras-bima?tema=jawa-watercolor"
-                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#FFFFFF] hover:bg-[#FFF5F0] text-[#850F37] border border-[#F5D9E5]/90 font-medium text-sm shadow-2xs flex items-center justify-center gap-2 transition-colors min-h-[44px]"
+                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#FFFFFF] hover:bg-[#FFF5F0] text-[#850F37] border border-[#F5D9E5]/90 font-medium text-xs sm:text-[13px] shadow-2xs flex items-center justify-center gap-2 transition-colors min-h-[42px]"
                 >
                   <Eye className="w-4 h-4 text-[#850F37]" />
                   <span>Lihat Contoh Undangan</span>
                 </Link>
               </div>
 
-              {/* Refined Atelier Guarantee Strip - Quiet & Editorial */}
-              <div className="pt-6 border-t border-[#F5D9E5]/70 flex flex-wrap items-center justify-center lg:justify-start gap-y-2 gap-x-5 text-xs text-[#784453]">
+              {/* Refined Atelier Guarantee Strip - Quiet, Neat & Editorial */}
+              <div className="pt-5 border-t border-[#F5D9E5]/70 flex flex-wrap items-center justify-center lg:justify-start gap-y-2 gap-x-5 text-xs text-[#784453]">
                 <div className="flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-[#850F37]" />
                   <span className="font-medium text-[#300715]">100% Bebas Iklan</span>
@@ -185,13 +185,13 @@ export const LandingPage: React.FC = () => {
       {/* ========================================================
           STANDAR KENYAMANAN & KUALITAS ATELIER
          ======================================================== */}
-      <section className="py-16 lg:py-24 bg-[#FFFFFF] border-b border-[#F5D9E5]/60">
+      <section className="py-14 lg:py-20 bg-[#FFFFFF] border-b border-[#F5D9E5]/60">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto space-y-2.5 mb-14">
-            <h2 className="font-['Playfair_Display'] text-2xl sm:text-3xl font-semibold text-[#300715]">
+          <div className="text-center max-w-2xl mx-auto space-y-2 mb-12">
+            <h2 className="font-['Cormorant_Garamond'] text-xl sm:text-2xl lg:text-[1.75rem] font-semibold text-[#300715] tracking-tight">
               Standar Kenyamanan untuk Anda dan Tamu
             </h2>
-            <p className="text-sm text-[#784453] leading-relaxed">
+            <p className="text-xs sm:text-[13px] text-[#784453] leading-relaxed">
               Dirancang untuk menghormati setiap tamu yang Anda undang, menjaga kekhidmatan momen sakral, dan memudahkan persiapan hari bahagia.
             </p>
           </div>
@@ -199,19 +199,19 @@ export const LandingPage: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto items-stretch">
             {/* Pillar 1 */}
             <TiltCard3D maxTiltDeg={2} className="h-full">
-              <div className="p-7 sm:p-8 rounded-3xl bg-[#FFFDF9] border border-[#F5D9E5]/80 space-y-4 h-full flex flex-col justify-between shadow-2xs hover:border-[#850F37]/30 transition-all">
-                <div className="space-y-3">
-                  <div className="w-10 h-10 rounded-2xl bg-[#FFF9E8] border border-[#F5D9E5] text-[#850F37] flex items-center justify-center shadow-2xs">
-                    <ShieldCheck className="w-5 h-5" />
+              <div className="p-6 sm:p-7 rounded-3xl bg-[#FFFDF9] border border-[#F5D9E5]/80 space-y-3.5 h-full flex flex-col justify-between shadow-2xs hover:border-[#850F37]/30 transition-all">
+                <div className="space-y-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-[#FFF9E8] border border-[#F5D9E5] text-[#850F37] flex items-center justify-center shadow-2xs">
+                    <ShieldCheck className="w-4 h-4" />
                   </div>
-                  <h3 className="font-['Playfair_Display'] text-lg font-semibold text-[#300715]">
+                  <h3 className="font-['Cormorant_Garamond'] text-base sm:text-[1.125rem] font-semibold text-[#300715] tracking-tight">
                     100% Bebas Iklan Komersial
                   </h3>
                   <p className="text-xs text-[#784453] leading-relaxed font-normal">
                     Pernikahan adalah momen sakral keluarga. Website undangan Anda bersih sepenuhnya dari banner iklan pihak ketiga, pop-up promosi, maupun video sponsor yang mengganggu kenyamanan membaca para tamu.
                   </p>
                 </div>
-                <div className="pt-3 border-t border-[#F5D9E5]/70 flex items-center gap-1.5 text-xs text-[#850F37]/90 font-medium">
+                <div className="pt-3 border-t border-[#F5D9E5]/70 flex items-center gap-1.5 text-[11.5px] text-[#850F37]/90 font-medium">
                   <CheckCircle2 className="w-3.5 h-3.5 text-[#850F37]" />
                   <span>Tampilan privat &amp; tenang</span>
                 </div>
@@ -220,19 +220,19 @@ export const LandingPage: React.FC = () => {
 
             {/* Pillar 2 - Calm, unified atelier styling */}
             <TiltCard3D maxTiltDeg={2} className="h-full">
-              <div className="p-7 sm:p-8 rounded-3xl bg-[#FFFDF9] border border-[#F5D9E5]/80 space-y-4 h-full flex flex-col justify-between shadow-2xs hover:border-[#850F37]/30 transition-all">
-                <div className="space-y-3">
-                  <div className="w-10 h-10 rounded-2xl bg-[#FFF9E8] border border-[#F5D9E5] text-[#850F37] flex items-center justify-center shadow-2xs">
-                    <Gift className="w-5 h-5" />
+              <div className="p-6 sm:p-7 rounded-3xl bg-[#FFFDF9] border border-[#F5D9E5]/80 space-y-3.5 h-full flex flex-col justify-between shadow-2xs hover:border-[#850F37]/30 transition-all">
+                <div className="space-y-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-[#FFF9E8] border border-[#F5D9E5] text-[#850F37] flex items-center justify-center shadow-2xs">
+                    <Gift className="w-4 h-4" />
                   </div>
-                  <h3 className="font-['Playfair_Display'] text-lg font-semibold text-[#300715]">
+                  <h3 className="font-['Cormorant_Garamond'] text-base sm:text-[1.125rem] font-semibold text-[#300715] tracking-tight">
                     0% Potongan Amplop &amp; QRIS
                   </h3>
                   <p className="text-xs text-[#784453] leading-relaxed font-normal">
                     Setiap amplop digital dan transfer hadiah pernikahan langsung terkirim utuh ke rekening bank pribadi (BCA, Mandiri, BRI) atau QRIS Anda tanpa perantara dan tanpa potongan komisi sepeser pun.
                   </p>
                 </div>
-                <div className="pt-3 border-t border-[#F5D9E5]/70 flex items-center gap-1.5 text-xs text-[#850F37]/90 font-medium">
+                <div className="pt-3 border-t border-[#F5D9E5]/70 flex items-center gap-1.5 text-[11.5px] text-[#850F37]/90 font-medium">
                   <CheckCircle2 className="w-3.5 h-3.5 text-[#850F37]" />
                   <span>Langsung masuk ke rekening pribadi</span>
                 </div>
@@ -241,19 +241,19 @@ export const LandingPage: React.FC = () => {
 
             {/* Pillar 3 */}
             <TiltCard3D maxTiltDeg={2} className="h-full">
-              <div className="p-7 sm:p-8 rounded-3xl bg-[#FFFDF9] border border-[#F5D9E5]/80 space-y-4 h-full flex flex-col justify-between shadow-2xs hover:border-[#850F37]/30 transition-all">
-                <div className="space-y-3">
-                  <div className="w-10 h-10 rounded-2xl bg-[#FFF9E8] border border-[#F5D9E5] text-[#850F37] flex items-center justify-center shadow-2xs">
-                    <MessageSquareHeart className="w-5 h-5" />
+              <div className="p-6 sm:p-7 rounded-3xl bg-[#FFFDF9] border border-[#F5D9E5]/80 space-y-3.5 h-full flex flex-col justify-between shadow-2xs hover:border-[#850F37]/30 transition-all">
+                <div className="space-y-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-[#FFF9E8] border border-[#F5D9E5] text-[#850F37] flex items-center justify-center shadow-2xs">
+                    <MessageSquareHeart className="w-4 h-4" />
                   </div>
-                  <h3 className="font-['Playfair_Display'] text-lg font-semibold text-[#300715]">
+                  <h3 className="font-['Cormorant_Garamond'] text-base sm:text-[1.125rem] font-semibold text-[#300715] tracking-tight">
                     Pesan WhatsApp Personal Otomatis
                   </h3>
                   <p className="text-xs text-[#784453] leading-relaxed font-normal">
                     Sapa setiap keluarga dan sahabat dengan nama terhormat mereka. Sistem secara instan menyusun salam pembuka resmi yang sopan lengkap dengan tautan unik, siap dikirimkan dalam satu sentuhan.
                   </p>
                 </div>
-                <div className="pt-3 border-t border-[#F5D9E5]/70 flex items-center gap-1.5 text-xs text-[#850F37]/90 font-medium">
+                <div className="pt-3 border-t border-[#F5D9E5]/70 flex items-center gap-1.5 text-[11.5px] text-[#850F37]/90 font-medium">
                   <CheckCircle2 className="w-3.5 h-3.5 text-[#850F37]" />
                   <span>Kirim ke ribuan tamu tanpa ketik ulang</span>
                 </div>
@@ -266,14 +266,14 @@ export const LandingPage: React.FC = () => {
       {/* ========================================================
           INTERACTIVE WHATSAPP BROADCAST GENERATOR SANDBOX
          ======================================================== */}
-      <section className="py-16 lg:py-24 bg-[#FFFDF9] border-b border-[#F5D9E5]/60">
+      <section className="py-14 lg:py-20 bg-[#FFFDF9] border-b border-[#F5D9E5]/60">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-4xl mx-auto bg-[#FFFFFF] rounded-3xl border border-[#F5D9E5]/80 shadow-2xs p-6 sm:p-10 space-y-8">
-            <div className="text-center space-y-2">
-              <h2 className="font-['Playfair_Display'] text-2xl sm:text-3xl font-semibold text-[#300715]">
+          <div className="max-w-4xl mx-auto bg-[#FFFFFF] rounded-3xl border border-[#F5D9E5]/80 shadow-2xs p-6 sm:p-10 space-y-6">
+            <div className="text-center space-y-1.5">
+              <h2 className="font-['Cormorant_Garamond'] text-xl sm:text-2xl lg:text-[1.75rem] font-semibold text-[#300715] tracking-tight">
                 Kirim Undangan ke WhatsApp Lebih Personal &amp; Cepat
               </h2>
-              <p className="text-xs sm:text-sm text-[#784453] max-w-lg mx-auto leading-relaxed">
+              <p className="text-xs sm:text-[13px] text-[#784453] max-w-lg mx-auto leading-relaxed">
                 Uji coba langsung bagaimana nama tamu otomatis terpasang rapi ke dalam teks salam pembuka dan tautan resmi undangan Anda:
               </p>
             </div>
@@ -290,7 +290,7 @@ export const LandingPage: React.FC = () => {
                     value={demoGuestName}
                     onChange={e => setDemoGuestName(e.target.value)}
                     placeholder="Contoh: Bpk. Prof. Hendra & Istri"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#F5D9E5] bg-[#FFFDF9] text-xs text-[#300715] focus:outline-none focus:border-[#850F37]"
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#F5D9E5] bg-[#FFFDF9] text-xs text-[#300715] focus:outline-none focus:border-[#850F37]"
                   />
                 </div>
 
@@ -303,15 +303,15 @@ export const LandingPage: React.FC = () => {
                     value={simulatedWaNumber}
                     onChange={e => setSimulatedWaNumber(e.target.value)}
                     placeholder="081234567890"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#F5D9E5] bg-[#FFFDF9] text-xs text-[#300715] focus:outline-none focus:border-[#850F37]"
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#F5D9E5] bg-[#FFFDF9] text-xs text-[#300715] focus:outline-none focus:border-[#850F37]"
                   />
                 </div>
 
-                <div className="pt-2 flex flex-col sm:flex-row gap-2.5">
+                <div className="pt-1.5 flex flex-col sm:flex-row gap-2.5">
                   <button
                     type="button"
                     onClick={handleCopyWaText}
-                    className="flex-1 py-2.5 px-4 rounded-xl bg-[#850F37] text-[#FFF9E8] text-xs font-medium flex items-center justify-center gap-2 shadow-2xs hover:bg-[#700C2E] transition-colors cursor-pointer min-h-[42px]"
+                    className="flex-1 py-2 px-4 rounded-xl bg-[#850F37] text-[#FFF9E8] text-xs font-medium flex items-center justify-center gap-2 shadow-2xs hover:bg-[#700C2E] transition-colors cursor-pointer min-h-[40px]"
                   >
                     {copiedWaMessage ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                     <span>{copiedWaMessage ? 'Pesan Tersalin!' : 'Salin Pesan WhatsApp'}</span>
@@ -321,7 +321,7 @@ export const LandingPage: React.FC = () => {
                     href={`https://wa.me/?text=${encodeURIComponent(`Kepada Yth. ${demoGuestName},\n\nTanpa mengurangi rasa hormat, kami mengundang Anda ke pernikahan Laras & Bima. Tautan resmi: https://undangin.id/laras-bima?to=${encodeURIComponent(demoGuestName)}`)}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="py-2.5 px-4 rounded-xl bg-[#1E7145] hover:bg-[#165634] text-white text-xs font-medium flex items-center justify-center gap-2 transition-colors min-h-[42px]"
+                    className="py-2 px-4 rounded-xl bg-[#1E7145] hover:bg-[#165634] text-white text-xs font-medium flex items-center justify-center gap-2 transition-colors min-h-[40px]"
                   >
                     <Send className="w-4 h-4" />
                     <span>Kirim via WA</span>
@@ -333,7 +333,7 @@ export const LandingPage: React.FC = () => {
               <TiltCard3D maxTiltDeg={2} className="w-full">
                 <div className="bg-[#F8F5EE] p-4 sm:p-5 rounded-2xl border border-stone-200/80 shadow-2xs space-y-3 font-sans">
                   <div className="flex items-center gap-2 pb-2 border-b border-stone-200 text-xs font-medium text-stone-700">
-                    <div className="w-7 h-7 rounded-full bg-[#1E7145] text-white flex items-center justify-center font-bold text-xs">
+                    <div className="w-6 h-6 rounded-full bg-[#1E7145] text-white flex items-center justify-center font-bold text-[10px]">
                       WA
                     </div>
                     <div>
@@ -345,9 +345,9 @@ export const LandingPage: React.FC = () => {
                   <div className="bg-[#FFFFFF] p-3.5 rounded-xl rounded-tl-none shadow-2xs text-xs text-stone-800 space-y-2 leading-relaxed">
                     <p>Kepada Yth. <strong>{demoGuestName}</strong>,</p>
                     <p>Tanpa mengurangi rasa hormat, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk menghadiri perayaan pernikahan kami:</p>
-                    <p className="font-serif font-semibold text-[#850F37]">Laras &amp; Bima</p>
+                    <p className="font-['Cormorant_Garamond'] text-base font-semibold text-[#850F37]">Laras &amp; Bima</p>
                     <p className="text-[11px] text-[#784453]">Sabtu, 20 Desember 2026 • Bandung</p>
-                    <div className="p-2.5 rounded-lg bg-[#FFF9E8] border border-[#F5D9E5]/80 text-[11px] text-[#850F37] font-mono break-all flex items-center gap-1.5">
+                    <div className="p-2 rounded-lg bg-[#FFF9E8] border border-[#F5D9E5]/80 text-[11px] text-[#850F37] font-mono break-all flex items-center gap-1.5">
                       <ExternalLink className="w-3.5 h-3.5 shrink-0 text-[#850F37]" />
                       <span>https://undangin.id/laras-bima?to={encodeURIComponent(demoGuestName)}</span>
                     </div>
@@ -363,14 +363,14 @@ export const LandingPage: React.FC = () => {
       {/* ========================================================
           CURATED DESIGNER TEMPLATES CATALOG
          ======================================================== */}
-      <section className="py-16 lg:py-24 bg-[#FFFFFF] border-b border-[#F5D9E5]/60">
+      <section className="py-14 lg:py-20 bg-[#FFFFFF] border-b border-[#F5D9E5]/60">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
-            <div className="space-y-2">
-              <h2 className="font-['Playfair_Display'] text-2xl sm:text-3xl font-semibold text-[#300715]">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+            <div className="space-y-1.5">
+              <h2 className="font-['Cormorant_Garamond'] text-xl sm:text-2xl lg:text-[1.75rem] font-semibold text-[#300715] tracking-tight">
                 Katalog Desain Siap Pakai
               </h2>
-              <p className="text-sm text-[#784453]">
+              <p className="text-xs sm:text-[13px] text-[#784453]">
                 Pilihan tema berestetika tinggi, dari keagungan adat nusantara hingga modern minimalis beraksen emas.
               </p>
             </div>
@@ -397,32 +397,32 @@ export const LandingPage: React.FC = () => {
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-102"
                     />
                     <div className="absolute top-3 left-3 flex gap-1.5">
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#850F37]/90 text-[#FFF9E8] text-[10px] font-medium uppercase tracking-wide">
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#850F37]/90 text-[#FFF9E8] text-[9.5px] font-medium uppercase tracking-wider">
                         {template.category}
                       </span>
-                      <span className="px-2.5 py-0.5 rounded-full bg-white/95 text-[#300715] text-[10px] font-medium uppercase tracking-wide">
+                      <span className="px-2.5 py-0.5 rounded-full bg-white/95 text-[#300715] text-[9.5px] font-medium uppercase tracking-wider">
                         {template.tier}
                       </span>
                     </div>
-                    <div className="absolute inset-0 bg-[#300715]/35 transition-opacity flex items-center justify-center gap-2.5 opacity-0 group-hover:opacity-100">
+                    <div className="absolute inset-0 bg-[#300715]/35 transition-opacity flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100">
                       <Link
                         to={legacyTemplateLink(template.id)}
-                        className="px-3.5 py-2 rounded-lg bg-white text-[#850F37] text-xs font-medium shadow-xs hover:bg-[#FFF9E8] transition-colors"
+                        className="px-3 py-1.5 rounded-lg bg-white text-[#850F37] text-xs font-medium shadow-xs hover:bg-[#FFF9E8] transition-colors"
                       >
                         Pratinjau
                       </Link>
                       <Link
                         to="/app"
-                        className="px-3.5 py-2 rounded-lg bg-[#850F37] text-[#FFF9E8] text-xs font-medium shadow-xs hover:bg-[#700C2E] transition-colors"
+                        className="px-3 py-1.5 rounded-lg bg-[#850F37] text-[#FFF9E8] text-xs font-medium shadow-xs hover:bg-[#700C2E] transition-colors"
                       >
                         Gunakan Tema
                       </Link>
                     </div>
                   </div>
 
-                  <div className="p-5 space-y-2.5 flex-1 flex flex-col justify-between">
+                  <div className="p-4.5 space-y-2 flex-1 flex flex-col justify-between">
                     <div>
-                      <h3 className="font-['Playfair_Display'] text-lg font-semibold text-[#300715]">
+                      <h3 className="font-['Cormorant_Garamond'] text-base sm:text-[1.125rem] font-semibold text-[#300715] tracking-tight">
                         {template.name}
                       </h3>
                       <p className="text-xs text-[#784453] line-clamp-2 mt-1">
@@ -430,7 +430,7 @@ export const LandingPage: React.FC = () => {
                       </p>
                     </div>
 
-                    <div className="pt-2.5 border-t border-[#F5D9E5]/70 flex items-center justify-between text-xs">
+                    <div className="pt-2 border-t border-[#F5D9E5]/70 flex items-center justify-between text-xs">
                       <span className="text-[#784453]">{template.usedCount.toLocaleString('id-ID')} pasangan</span>
                       <span className="font-medium text-[#850F37] flex items-center gap-1">
                         <Star className="w-3.5 h-3.5 fill-[#850F37] text-[#850F37]" />
@@ -448,13 +448,13 @@ export const LandingPage: React.FC = () => {
       {/* ========================================================
           PRICING PACKAGES
          ======================================================== */}
-      <section id="harga" className="py-16 lg:py-24 bg-[#FFFDF9] border-b border-[#F5D9E5]/60">
+      <section id="harga" className="py-14 lg:py-20 bg-[#FFFDF9] border-b border-[#F5D9E5]/60">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto space-y-2.5 mb-12">
-            <h2 className="font-['Playfair_Display'] text-2xl sm:text-3xl font-semibold text-[#300715]">
+          <div className="text-center max-w-2xl mx-auto space-y-1.5 mb-10">
+            <h2 className="font-['Cormorant_Garamond'] text-xl sm:text-2xl lg:text-[1.75rem] font-semibold text-[#300715] tracking-tight">
               Pilihan Paket yang Jelas &amp; Terjangkau
             </h2>
-            <p className="text-sm text-[#784453]">
+            <p className="text-xs sm:text-[13px] text-[#784453]">
               Bayar sekali untuk selamanya. Tanpa biaya langganan bulanan dan 0% potongan amplop digital.
             </p>
           </div>
@@ -470,10 +470,10 @@ export const LandingPage: React.FC = () => {
       {/* ========================================================
           FAQ ACCORDION
          ======================================================== */}
-      <section className="py-16 lg:py-24 bg-[#FFFFFF]">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <div className="text-center space-y-2">
-            <h2 className="font-['Playfair_Display'] text-2xl sm:text-3xl font-semibold text-[#300715]">
+      <section className="py-14 lg:py-20 bg-[#FFFFFF]">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          <div className="text-center space-y-1.5">
+            <h2 className="font-['Cormorant_Garamond'] text-xl sm:text-2xl lg:text-[1.75rem] font-semibold text-[#300715] tracking-tight">
               Hal yang Sering Ditanyakan
             </h2>
           </div>

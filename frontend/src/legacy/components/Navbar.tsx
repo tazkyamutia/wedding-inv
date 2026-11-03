@@ -91,7 +91,7 @@ export const Navbar: React.FC = () => {
         </Link>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden md:flex items-center gap-8 text-sm font-medium">
+        <nav className="hidden md:flex items-center gap-7 text-xs sm:text-[13px] font-medium">
           {navLinks.map((link) => {
             const active = isLinkActive(link.path);
             return (
@@ -101,7 +101,7 @@ export const Navbar: React.FC = () => {
                 onClick={(e) => handleNavClick(link.path, e)}
                 className={`transition-colors relative py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#850F37] rounded-sm ${
                   active
-                    ? 'text-[#850F37] font-bold'
+                    ? 'text-[#850F37] font-semibold'
                     : 'text-[#784453] hover:text-[#850F37]'
                 }`}
               >
@@ -115,12 +115,12 @@ export const Navbar: React.FC = () => {
         </nav>
 
         {/* Desktop Action Buttons */}
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden md:flex items-center gap-2.5">
           <Link
             to="/masuk"
-            className={`px-4 py-2 text-sm font-medium rounded-xl transition-colors min-h-[44px] inline-flex items-center ${
+            className={`px-3.5 py-2 text-xs sm:text-[13px] font-medium rounded-xl transition-colors min-h-[40px] inline-flex items-center ${
               location.pathname === '/masuk'
-                ? 'bg-[#FFF5F0] text-[#850F37] font-bold'
+                ? 'bg-[#FFF5F0] text-[#850F37] font-semibold'
                 : 'text-[#850F37] hover:bg-[#FFF5F0]'
             }`}
           >
@@ -128,10 +128,10 @@ export const Navbar: React.FC = () => {
           </Link>
           <Link
             to="/template"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#850F37] hover:bg-[#700C2E] text-[#FFF9E8] text-sm font-semibold shadow-md shadow-[#850F37]/20 hover:shadow-lg transition-all min-h-[44px]"
+            className="inline-flex items-center gap-1.5 px-4.5 py-2 rounded-full bg-[#850F37] hover:bg-[#700C2E] text-[#FFF9E8] text-xs sm:text-[13px] font-medium shadow-xs transition-colors min-h-[40px]"
           >
             <span>Mulai Desain</span>
-            <ArrowRight className="w-4 h-4 text-[#FDBEC0]" />
+            <ArrowRight className="w-3.5 h-3.5 text-[#FDBEC0]" />
           </Link>
         </div>
 
