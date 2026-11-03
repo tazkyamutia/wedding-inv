@@ -103,7 +103,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
 
             <Link
               to={`/template/${template.slug}`}
-              className="font-['Playfair_Display'] text-lg sm:text-xl font-semibold text-[#300715] group-hover:text-[#850F37] transition-colors block truncate"
+              className="font-display text-lg sm:text-xl font-semibold text-[#300715] group-hover:text-[#850F37] transition-colors block truncate"
             >
               {template.nama}
             </Link>

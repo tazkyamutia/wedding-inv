@@ -61,7 +61,7 @@ export const Modal: React.FC<ModalProps> = ({
               </div>
             )}
             <div>
-              <h3 className="font-['Playfair_Display'] text-xl font-bold text-[#2B2B2B]">
+              <h3 className="font-display text-xl font-bold text-[#2B2B2B]">
                 {title}
               </h3>
               {subtitle && (

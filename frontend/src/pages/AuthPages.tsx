@@ -94,7 +94,7 @@ export const LoginPage: React.FC = () => {
               <Link to="/" className="hover:opacity-90 transition-opacity pb-1">
                 <BrandLogo size="md" variant="light" />
               </Link>
-              <h1 className="font-['Playfair_Display'] text-2xl font-semibold text-[#300715]">
+              <h1 className="font-display text-2xl font-semibold text-[#300715]">
                 Masuk ke Akun Anda
               </h1>
               <p className="text-xs text-[#784453] max-w-xs mx-auto leading-relaxed">
@@ -255,7 +255,7 @@ export const LoginPage: React.FC = () => {
             </div>
 
             <div className="space-y-1">
-              <h2 className="font-['Playfair_Display'] text-2xl font-semibold text-[#300715]">
+              <h2 className="font-display text-2xl font-semibold text-[#300715]">
                 Atur Ulang Kata Sandi
               </h2>
               <p className="text-xs sm:text-sm text-[#784453]">
@@ -290,7 +290,7 @@ export const LoginPage: React.FC = () => {
               <CheckCircle2 className="w-6 h-6" />
             </div>
             <div className="space-y-1.5">
-              <h2 className="font-['Playfair_Display'] text-2xl font-semibold text-[#300715]">
+              <h2 className="font-display text-2xl font-semibold text-[#300715]">
                 Tautan Pemulihan Terkirim
               </h2>
               <p className="text-xs sm:text-sm text-[#784453]">
@@ -334,7 +334,7 @@ export const LoginPage: React.FC = () => {
             </div>
 
             <div className="space-y-1">
-              <h2 className="font-['Playfair_Display'] text-2xl font-semibold text-[#300715]">
+              <h2 className="font-display text-2xl font-semibold text-[#300715]">
                 Verifikasi Alamat Email
               </h2>
               <p className="text-xs sm:text-sm text-[#784453]">
@@ -474,7 +474,7 @@ export const RegisterPage: React.FC = () => {
               <Link to="/" className="hover:opacity-90 transition-opacity pb-1">
                 <BrandLogo size="md" variant="light" />
               </Link>
-              <h1 className="font-['Playfair_Display'] text-2xl font-semibold text-[#300715]">
+              <h1 className="font-display text-2xl font-semibold text-[#300715]">
                 Daftar &amp; Buat Undangan
               </h1>
               <p className="text-xs text-[#784453] max-w-xs mx-auto leading-relaxed">
@@ -560,7 +560,7 @@ export const RegisterPage: React.FC = () => {
               <span className="text-[10px] uppercase tracking-wider font-semibold text-[#850F37] block">
                 Langkah 2 dari 2
               </span>
-              <h2 className="font-['Playfair_Display'] text-2xl font-semibold text-[#300715]">
+              <h2 className="font-display text-2xl font-semibold text-[#300715]">
                 Verifikasi Email Anda
               </h2>
               <p className="text-xs sm:text-sm text-[#784453] leading-relaxed">

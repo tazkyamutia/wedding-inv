@@ -45,7 +45,7 @@ export const StatCard: React.FC<StatCardProps> = ({
           <p className="text-xs font-semibold uppercase tracking-wider text-[#737370]">
             {title}
           </p>
-          <h3 className="font-['Playfair_Display'] text-3xl font-bold text-[#2B2B2B] mt-1">
+          <h3 className="font-display text-3xl font-bold text-[#2B2B2B] mt-1">
             {value}
           </h3>
         </div>

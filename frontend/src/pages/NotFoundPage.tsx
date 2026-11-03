@@ -15,7 +15,7 @@ export const NotFoundPage: React.FC = () => {
           <span className="inline-block text-xs font-semibold uppercase tracking-widest text-amber-800">
             Kesalahan 404
           </span>
-          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-stone-900">
+          <h1 className="font-display text-3xl sm:text-4xl font-bold text-stone-900">
             Halaman tidak ditemukan
           </h1>
           <p className="text-sm sm:text-base text-stone-600 leading-relaxed">

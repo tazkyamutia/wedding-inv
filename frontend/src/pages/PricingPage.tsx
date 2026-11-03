@@ -129,7 +129,7 @@ export const PricingPage: React.FC = () => {
       <div className="relative rounded-3xl bg-white/80 border border-[#F5D9E5] p-6 sm:p-10 text-center max-w-4xl mx-auto space-y-6 overflow-hidden shadow-xs">
         <FloatingOrnaments3D variant="header" className="absolute inset-0" />
         <FloralDivider className="mx-auto relative z-10" />
-        <h1 className="relative z-10 font-['Playfair_Display'] text-3xl sm:text-4xl lg:text-[2.65rem] font-semibold text-[#300715] tracking-tight leading-[1.2] text-balance">
+        <h1 className="relative z-10 font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-semibold text-[#300715] tracking-tight leading-[1.2] text-balance">
           Pilih Paket Sesuai Kebutuhan Acara Pernikahan Anda
         </h1>
         <p className="relative z-10 text-sm sm:text-base text-[#784453] leading-relaxed max-w-2xl mx-auto">
@@ -219,7 +219,7 @@ export const PricingPage: React.FC = () => {
                     <div className="space-y-4">
                       <div className="flex items-center justify-between gap-2">
                         <DepthLayer3D depthZ={14}>
-                          <h2 className="font-['Playfair_Display'] text-2xl font-semibold text-[#300715]">
+                          <h2 className="font-display text-2xl font-semibold text-[#300715]">
                             {plan.nama}
                           </h2>
                         </DepthLayer3D>
@@ -247,7 +247,7 @@ export const PricingPage: React.FC = () => {
                         </div>
 
                         <div className="flex items-baseline gap-2 mt-1">
-                          <span className="font-['Playfair_Display'] text-3xl sm:text-4xl font-semibold text-[#850F37] tabular-nums">
+                          <span className="font-display text-3xl sm:text-4xl font-semibold text-[#850F37] tabular-nums">
                             {formatRupiah(finalPrice)}
                           </span>
                           <span className="text-xs text-[#784453]">
@@ -333,7 +333,7 @@ export const PricingPage: React.FC = () => {
       <section className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="font-['Playfair_Display'] text-2xl sm:text-3xl font-semibold text-[#300715]">
+            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#300715]">
               Perbandingan Detail Antar Paket
             </h2>
             <p className="text-sm text-[#784453] mt-1">
@@ -428,7 +428,7 @@ export const PricingPage: React.FC = () => {
       {/* FAQ Harga */}
       <section className="max-w-4xl mx-auto space-y-8">
         <div className="text-center">
-          <h2 className="font-['Playfair_Display'] text-2xl sm:text-3xl font-semibold text-[#300715]">
+          <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#300715]">
             Pertanyaan Seputar Harga &amp; Pembayaran
           </h2>
           <p className="text-sm text-[#784453] mt-2">

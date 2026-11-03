@@ -84,7 +84,7 @@ export const LandingPage: React.FC = () => {
             {/* Left Column: Headline & Value Proposition */}
             <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
               {/* Headline */}
-              <h1 className="font-['Playfair_Display'] text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold tracking-tight text-[#300715] leading-[1.18] text-balance">
+              <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold tracking-tight text-[#300715] leading-[1.18] text-balance">
                 Undangan pernikahan digital berestetika editorial yang{' '}
                 <span className="italic font-normal text-[#850F37]">anggun</span> dan personal.
               </h1>
@@ -116,19 +116,19 @@ export const LandingPage: React.FC = () => {
               {/* Refined Trust Credentials */}
               <div className="pt-4 grid grid-cols-3 gap-4 border-t border-[#F5D9E5] max-w-lg mx-auto lg:mx-0 text-center lg:text-left">
                 <div>
-                  <p className="font-['Playfair_Display'] text-xl sm:text-2xl font-semibold text-[#850F37]">
+                  <p className="font-display text-xl sm:text-2xl font-semibold text-[#850F37]">
                     100%
                   </p>
                   <p className="text-xs text-[#784453] mt-0.5">Bebas Iklan Promosi</p>
                 </div>
                 <div>
-                  <p className="font-['Playfair_Display'] text-xl sm:text-2xl font-semibold text-[#850F37]">
+                  <p className="font-display text-xl sm:text-2xl font-semibold text-[#850F37]">
                     0%
                   </p>
                   <p className="text-xs text-[#784453] mt-0.5">Potongan Dana Hadiah</p>
                 </div>
                 <div>
-                  <p className="font-['Playfair_Display'] text-xl sm:text-2xl font-semibold text-[#850F37]">
+                  <p className="font-display text-xl sm:text-2xl font-semibold text-[#850F37]">
                     3D &amp; 2D
                   </p>
                   <p className="text-xs text-[#784453] mt-0.5">Sampul Interaktif</p>
@@ -190,10 +190,10 @@ export const LandingPage: React.FC = () => {
       {/* ========================================================
           STANDAR KENYAMANAN & KUALITAS ATELIER
          ======================================================== */}
-      <section className="py-14 lg:py-20 bg-[#FFFFFF] border-b border-[#F5D9E5]">
+      <section className="py-10 lg:py-14 bg-[#FFFFFF] border-b border-[#F5D9E5]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto space-y-2 mb-12">
-            <h2 className="font-['Playfair_Display'] text-2xl sm:text-3xl font-semibold text-[#300715]">
+            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#300715]">
               Standar Kenyamanan untuk Anda dan Tamu
             </h2>
             <p className="text-sm text-[#784453] leading-relaxed">
@@ -209,7 +209,7 @@ export const LandingPage: React.FC = () => {
                   <div className="w-11 h-11 rounded-2xl bg-[#FFF9E8] border border-[#F5D9E5] text-[#850F37] flex items-center justify-center shadow-2xs">
                     <ShieldCheck className="w-5 h-5" />
                   </div>
-                  <h3 className="font-['Playfair_Display'] text-lg font-semibold text-[#300715]">
+                  <h3 className="font-display text-lg font-semibold text-[#300715]">
                     100% Bebas Iklan Komersial
                   </h3>
                   <p className="text-xs text-[#784453] leading-relaxed">
@@ -230,7 +230,7 @@ export const LandingPage: React.FC = () => {
                   <div className="w-11 h-11 rounded-2xl bg-[#850F37] text-[#FFF9E8] flex items-center justify-center shadow-xs">
                     <Gift className="w-5 h-5" />
                   </div>
-                  <h3 className="font-['Playfair_Display'] text-lg font-semibold text-[#300715]">
+                  <h3 className="font-display text-lg font-semibold text-[#300715]">
                     0% Potongan Amplop &amp; QRIS
                   </h3>
                   <p className="text-xs text-[#784453] leading-relaxed">
@@ -251,7 +251,7 @@ export const LandingPage: React.FC = () => {
                   <div className="w-11 h-11 rounded-2xl bg-[#FFF9E8] border border-[#F5D9E5] text-[#850F37] flex items-center justify-center shadow-2xs">
                     <MessageSquareHeart className="w-5 h-5" />
                   </div>
-                  <h3 className="font-['Playfair_Display'] text-lg font-semibold text-[#300715]">
+                  <h3 className="font-display text-lg font-semibold text-[#300715]">
                     Pesan WhatsApp Personal Otomatis
                   </h3>
                   <p className="text-xs text-[#784453] leading-relaxed">
@@ -275,7 +275,7 @@ export const LandingPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto bg-[#FFFFFF] rounded-3xl border border-[#F5D9E5] shadow-xs p-6 sm:p-8 space-y-6">
             <div className="text-center space-y-2">
-              <h2 className="font-['Playfair_Display'] text-2xl sm:text-3xl font-semibold text-[#300715]">
+              <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#300715]">
                 Kirim Undangan ke WhatsApp Lebih Personal &amp; Cepat
               </h2>
               <p className="text-xs sm:text-sm text-[#784453] max-w-lg mx-auto leading-relaxed">
@@ -350,7 +350,7 @@ export const LandingPage: React.FC = () => {
                   <div className="bg-[#FFFFFF] p-3 rounded-xl rounded-tl-none shadow-2xs text-xs text-stone-800 space-y-2 leading-relaxed">
                     <p>Kepada Yth. <strong>{demoGuestName}</strong>,</p>
                     <p>Tanpa mengurangi rasa hormat, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk menghadiri perayaan pernikahan kami:</p>
-                    <p className="font-serif font-semibold text-[#850F37]">Laras &amp; Bima</p>
+                    <p className="font-display font-semibold text-[#850F37]">Laras &amp; Bima</p>
                     <p className="text-[11px] text-stone-600">Sabtu, 20 Desember 2026 • Bandung</p>
                     <div className="p-2 rounded-lg bg-[#FFFDF9] border border-[#F5D9E5] text-[11px] text-[#850F37] font-mono break-all flex items-center gap-1.5">
                       <ExternalLink className="w-3.5 h-3.5 shrink-0 text-[#850F37]" />
@@ -368,11 +368,11 @@ export const LandingPage: React.FC = () => {
       {/* ========================================================
           CURATED DESIGNER TEMPLATES CATALOG
          ======================================================== */}
-      <section className="py-14 lg:py-20 bg-[#FFFFFF] border-b border-[#F5D9E5]">
+      <section className="py-10 lg:py-14 bg-[#FFFFFF] border-b border-[#F5D9E5]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 max-w-5xl mx-auto">
             <div className="space-y-1.5">
-              <h2 className="font-['Playfair_Display'] text-2xl sm:text-3xl font-semibold text-[#300715]">
+              <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#300715]">
                 Katalog Desain Siap Pakai
               </h2>
               <p className="text-sm text-[#784453]">
@@ -389,13 +389,13 @@ export const LandingPage: React.FC = () => {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto items-stretch">
             {TEMPLATES.slice(0, 3).map(template => (
               <TiltCard3D key={template.id} maxTiltDeg={5} className="h-full">
                 <div 
                   className="bg-[#FFFDF9] rounded-2xl border border-[#F5D9E5] overflow-hidden group shadow-2xs hover:shadow-md transition-all duration-300 flex flex-col h-full"
                 >
-                  <div className="relative aspect-[9/13] overflow-hidden bg-stone-200">
+                  <div className="relative aspect-[4/3] overflow-hidden bg-stone-200">
                     <img
                       src={template.thumbnail}
                       alt={template.name}
@@ -427,7 +427,7 @@ export const LandingPage: React.FC = () => {
 
                   <div className="p-5 space-y-2.5 flex-1 flex flex-col justify-between">
                     <div>
-                      <h3 className="font-['Playfair_Display'] text-lg font-semibold text-[#300715]">
+                      <h3 className="font-display text-lg font-semibold text-[#300715]">
                         {template.name}
                       </h3>
                       <p className="text-xs text-[#784453] line-clamp-2 mt-1">
@@ -456,7 +456,7 @@ export const LandingPage: React.FC = () => {
       <section id="harga" className="py-14 lg:py-20 bg-[#FFFDF9] border-b border-[#F5D9E5]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto space-y-2 mb-10">
-            <h2 className="font-['Playfair_Display'] text-2xl sm:text-3xl font-semibold text-[#300715]">
+            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#300715]">
               Pilihan Paket yang Jelas &amp; Terjangkau
             </h2>
             <p className="text-sm text-[#784453]">
@@ -478,7 +478,7 @@ export const LandingPage: React.FC = () => {
       <section className="py-14 lg:py-20 bg-[#FFFFFF]">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="text-center space-y-1.5">
-            <h2 className="font-['Playfair_Display'] text-2xl sm:text-3xl font-semibold text-[#300715]">
+            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#300715]">
               Hal yang Sering Ditanyakan
             </h2>
           </div>

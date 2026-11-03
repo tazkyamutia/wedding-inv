@@ -30,7 +30,7 @@ export const PricingCard: React.FC<PricingCardProps> = ({ pkg }) => {
 
         <div>
           <div className="flex items-center justify-between mb-2">
-            <h3 className="font-['Playfair_Display'] text-xl font-semibold text-[#300715]">
+            <h3 className="font-display text-xl font-semibold text-[#300715]">
               {pkg.name}
             </h3>
             {pkg.isPopular && (
@@ -47,7 +47,7 @@ export const PricingCard: React.FC<PricingCardProps> = ({ pkg }) => {
           {/* Pricing display */}
           <div className="pb-5 mb-5 border-b border-[#F5D9E5]">
             <div className="flex items-baseline gap-2">
-              <span className="font-['Playfair_Display'] text-3xl sm:text-4xl font-semibold text-[#850F37]">
+              <span className="font-display text-3xl sm:text-4xl font-semibold text-[#850F37]">
                 Rp {pkg.price.toLocaleString('id-ID')}
               </span>
               <span className="text-xs text-[#784453] font-medium">/ {pkg.period}</span>
