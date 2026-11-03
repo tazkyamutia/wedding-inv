@@ -1,140 +1,119 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Instagram, Mail, Phone, MapPin, ShieldCheck, Clock, Heart } from 'lucide-react';
+import { Instagram, Mail, Phone } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import { APP_CONFIG } from '../data/constants';
-import { Toggle3D } from '../../components/three-d/Toggle3D';
+import { Modal } from './Modal';
 
 export const Footer: React.FC = () => {
+  const [activeModal, setActiveModal] = useState<'terms' | 'privacy' | null>(null);
+
   return (
-    <footer className="bg-[#2B0512] text-[#FFF9E8] pt-16 pb-12 border-t border-[#5E0824]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-[#5E0824]">
+    <footer className="bg-[#1C020B] text-[#FFF9E8] py-8 sm:py-9 border-t border-[#380616]">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Main Row: Minimalist Atelier Branding & Quick Contacts */}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-5 text-center sm:text-left">
           {/* Brand Info */}
-          <div className="lg:col-span-2 space-y-3.5">
-            <Link to="/">
-              <BrandLogo size="lg" variant="dark" />
+          <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4">
+            <Link to="/" className="inline-block">
+              <BrandLogo size="md" variant="on-wine" withTagline={false} />
             </Link>
-            <p className="text-xs text-[#F5D9E5]/90 max-w-sm leading-relaxed">
-              Platform pembuatan undangan pernikahan online yang rapi, elegan, dan 100% bebas iklan. Memudahkan calon pengantin membagikan momen bahagia dengan tautan personal WhatsApp.
+            <span className="hidden sm:inline text-[#4A0A1F]">•</span>
+            <p className="text-xs text-[#F5D9E5]/80 font-normal">
+              Atelier undangan pernikahan digital editorial • 100% Bebas Iklan
             </p>
-            <div className="pt-1 flex items-center gap-3">
-              <a
-                href="https://instagram.com"
-                target="_blank"
-                rel="noreferrer"
-                className="w-8 h-8 rounded-full bg-[#5E0824] hover:bg-[#850F37] flex items-center justify-center text-[#FDBEC0] transition-colors"
-                aria-label="Instagram Undangin"
-              >
-                <Instagram className="w-3.5 h-3.5" />
-              </a>
-              <a
-                href="https://wa.me/6281234567890"
-                target="_blank"
-                rel="noreferrer"
-                className="w-8 h-8 rounded-full bg-[#5E0824] hover:bg-[#850F37] flex items-center justify-center text-[#FDBEC0] transition-colors"
-                aria-label="WhatsApp CS Undangin"
-              >
-                <Phone className="w-3.5 h-3.5" />
-              </a>
-              <a
-                href="mailto:halo@undangin.id"
-                className="w-8 h-8 rounded-full bg-[#5E0824] hover:bg-[#850F37] flex items-center justify-center text-[#FDBEC0] transition-colors"
-                aria-label="Email Undangin"
-              >
-                <Mail className="w-3.5 h-3.5" />
-              </a>
-            </div>
           </div>
 
-          {/* Quick Links */}
-          <div className="space-y-3">
-            <h4 className="text-[11px] uppercase tracking-[0.16em] font-sans font-semibold text-[#FDBEC0]">
-              Koleksi Desain
-            </h4>
-            <ul className="space-y-2 text-xs text-[#F5D9E5]/80">
-              <li>
-                <Link to="/template" className="hover:text-white transition-colors">
-                  Katalog Template
-                </Link>
-              </li>
-              <li>
-                <Link to="/template?kategori=Floral+%26+Elegan" className="hover:text-white transition-colors">
-                  Amoresa The Seasons
-                </Link>
-              </li>
-              <li>
-                <Link to="/template?kategori=Minimalis" className="hover:text-white transition-colors">
-                  Minimalist Editorial
-                </Link>
-              </li>
-              <li>
-                <Link to="/template?kategori=Adat+Nusantara" className="hover:text-white transition-colors">
-                  Adat Nusantara Royal
-                </Link>
-              </li>
-              <li>
-                <Link to="/harga" className="hover:text-white transition-colors">
-                  Paket &amp; Harga
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Fitur Utama */}
-          <div className="space-y-3">
-            <h4 className="text-[11px] uppercase tracking-[0.16em] font-sans font-semibold text-[#FDBEC0]">
-              Fitur Platform
-            </h4>
-            <ul className="space-y-2 text-xs text-[#F5D9E5]/80">
-              <li>RSVP &amp; Buku Tamu Online</li>
-              <li>Amplop Digital &amp; QRIS</li>
-              <li>WhatsApp Blast 1-Klik</li>
-              <li>Pilihan Musik Latar</li>
-              <li>Navigasi Peta Google Maps</li>
-              <li>
-                <Link to="/dashboard" className="text-[#FDBEC0] hover:underline font-medium">
-                  Dasbor Manajemen Tamu →
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Kontak & Layanan */}
-          <div className="space-y-3">
-            <h4 className="text-[11px] uppercase tracking-[0.16em] font-sans font-semibold text-[#FDBEC0]">
-              Bantuan &amp; CS
-            </h4>
-            <div className="space-y-2 text-xs text-[#F5D9E5]/80 leading-relaxed">
-              <p className="flex items-start gap-2">
-                <MapPin className="w-3.5 h-3.5 text-[#FDBEC0] shrink-0 mt-0.5" />
-                <span>Bandung &amp; Jakarta, Indonesia</span>
-              </p>
-              <p className="flex items-center gap-2">
-                <Clock className="w-3.5 h-3.5 text-[#FDBEC0] shrink-0" />
-                <span>Layanan Setiap Hari 08.00 - 22.00 WIB</span>
-              </p>
-              <p className="flex items-center gap-2">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#FDBEC0] shrink-0" />
-                <span>100% Bebas Iklan &amp; Aman</span>
-              </p>
-            </div>
+          {/* Social Channels */}
+          <div className="flex items-center gap-3 text-[#FDBEC0]">
+            <a
+              href="https://instagram.com"
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-white transition-colors p-1"
+              aria-label="Instagram Undangin"
+            >
+              <Instagram className="w-4 h-4" />
+            </a>
+            <a
+              href="https://wa.me/6281234567890"
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-white transition-colors p-1"
+              aria-label="WhatsApp CS Undangin"
+            >
+              <Phone className="w-4 h-4" />
+            </a>
+            <a
+              href="mailto:halo@undangin.id"
+              className="hover:text-white transition-colors p-1"
+              aria-label="Email Resmi Undangin"
+            >
+              <Mail className="w-4 h-4" />
+            </a>
           </div>
         </div>
 
-        {/* Bottom copyright & 3D Toggle */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#F5D9E5]/60">
+        {/* Quiet Sub-bar: Copyright & Policies */}
+        <div className="mt-6 pt-5 border-t border-[#2B0512] flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#F5D9E5]/65">
           <p>
             &copy; {new Date().getFullYear()} {APP_CONFIG.BRAND_NAME} Atelier. Hak Cipta Dilindungi Undang-Undang.
           </p>
-          <div className="flex items-center gap-6">
-            <Toggle3D className="!bg-[#5E0824] !border-[#850F37] !text-[#FFF9E8] hover:!border-[#FDBEC0]/60" />
-            <span>Syarat &amp; Ketentuan</span>
-            <span>Kebijakan Privasi</span>
-            <span>Bantuan Pelanggan</span>
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => setActiveModal('terms')}
+              className="hover:text-[#FFF9E8] transition-colors cursor-pointer"
+            >
+              Syarat &amp; Ketentuan
+            </button>
+            <span className="text-[#4A0A1F]">•</span>
+            <button
+              type="button"
+              onClick={() => setActiveModal('privacy')}
+              className="hover:text-[#FFF9E8] transition-colors cursor-pointer"
+            >
+              Kebijakan Privasi
+            </button>
           </div>
         </div>
       </div>
+
+      {/* Lightweight Modals for Terms & Privacy */}
+      <Modal
+        isOpen={activeModal === 'terms'}
+        onClose={() => setActiveModal(null)}
+        title="Syarat & Ketentuan Layanan"
+        subtitle="Transparansi & Komitmen Bebas Iklan"
+      >
+        <div className="space-y-3 text-xs text-[#4A4A48] leading-relaxed">
+          <p>
+            <strong>1. Bebas Iklan:</strong> Undangin menjamin seluruh undangan Anda bebas dari banner promosi pihak ketiga dan video sponsor.
+          </p>
+          <p>
+            <strong>2. 0% Potongan Hadiah:</strong> Seluruh amplop digital dan transfer masuk 100% langsung ke rekening bank atau QRIS pribadi calon pengantin tanpa potongan platform.
+          </p>
+          <p>
+            <strong>3. Masa Aktif:</strong> Undangan aktif sesuai paket yang dipilih (3 bulan, 1 tahun, atau selamanya) dengan data arsip yang aman.
+          </p>
+        </div>
+      </Modal>
+
+      <Modal
+        isOpen={activeModal === 'privacy'}
+        onClose={() => setActiveModal(null)}
+        title="Kebijakan Privasi"
+        subtitle="Perlindungan Data Calon Pengantin & Tamu"
+      >
+        <div className="space-y-3 text-xs text-[#4A4A48] leading-relaxed">
+          <p>
+            <strong>1. Privasi Kontak:</strong> Nama dan nomor WhatsApp tamu Anda hanya digunakan untuk kebutuhan pengiriman undangan Anda dan tidak pernah diperjualbelikan kepada pihak ketiga.
+          </p>
+          <p>
+            <strong>2. Tanpa Pelacak Iklan:</strong> Tidak ada cookie pelacak iklan komersial pihak ketiga yang disematkan pada undangan Anda.
+          </p>
+        </div>
+      </Modal>
     </footer>
   );
 };

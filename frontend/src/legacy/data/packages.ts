@@ -1,3 +1,10 @@
+export interface PricingFeature {
+  text: string;
+  included: boolean;
+  highlight?: boolean;
+  tag?: string;
+}
+
 export interface PricingPackage {
   id: string;
   name: string;
@@ -7,7 +14,7 @@ export interface PricingPackage {
   period: string;
   isPopular?: boolean;
   badge?: string;
-  features: { text: string; included: boolean }[];
+  features: PricingFeature[];
   ctaText: string;
 }
 
@@ -15,66 +22,54 @@ export const PRICING_PACKAGES: PricingPackage[] = [
   {
     id: 'basic',
     name: 'Basic',
-    tagline: 'Pilihan hemat untuk perayaan intim keluarga dan sahabat dekat',
+    tagline: 'Akad & perayaan intim keluarga',
     price: 99000,
     originalPrice: 199000,
     period: 'sekali bayar',
     features: [
       { text: 'Masa aktif undangan 3 bulan', included: true },
       { text: 'Hingga 150 nama tamu personal', included: true },
-      { text: 'Formulir RSVP standar', included: true },
+      { text: 'Formulir RSVP & ucapan doa', included: true },
       { text: 'Amplop digital (1 rekening bank)', included: true },
-      { text: 'Galeri foto (maks. 6 foto)', included: true },
-      { text: 'Peta lokasi Google Maps terintegrasi', included: true },
-      { text: 'Hitung mundur hari H', included: true },
-      { text: 'Pilihan musik latar bebas', included: false },
-      { text: 'Kirim personal via WhatsApp sekali klik', included: false },
-      { text: 'QR Code Check-in kehadiran di venue', included: false },
+      { text: 'Galeri foto & peta Google Maps', included: true },
     ],
-    ctaText: 'Pilih Paket Basic',
+    ctaText: 'Pilih Basic',
   },
   {
     id: 'premium',
     name: 'Premium',
-    tagline: 'Paling diminati calon pengantin! Fitur lengkap tanpa batasan',
+    tagline: 'Pilihan favorit calon pengantin',
     price: 189000,
     originalPrice: 349000,
     period: 'sekali bayar',
     isPopular: true,
-    badge: 'Paling Populer & Rekomendasi',
+    badge: 'Rekomendasi',
     features: [
-      { text: 'Masa aktif undangan 1 tahun penuh', included: true },
-      { text: 'Bebas sebar ke ribuan tamu tanpa batas', included: true },
-      { text: 'Kirim personal via WhatsApp otomatis', included: true },
-      { text: 'Formulir RSVP interaktif & rekap Excel', included: true },
-      { text: 'Amplop digital (banyak bank + QRIS)', included: true },
-      { text: 'Galeri foto & video prewedding (20 item)', included: true },
-      { text: 'Timeline Love Story & ucapan doa', included: true },
-      { text: 'Katalog musik latar romantis lengkap', included: true },
-      { text: 'Panduan dresscode & protokol acara', included: true },
-      { text: 'QR Code Check-in kehadiran di venue', included: false },
+      { text: 'Masa aktif undangan 1 tahun', included: true, highlight: true },
+      { text: 'Tamu & sebar WhatsApp tanpa batas', included: true, highlight: true, tag: 'Favorit' },
+      { text: 'RSVP interaktif & ekspor Excel', included: true },
+      { text: 'Amplop digital (multi-rekening & QRIS)', included: true },
+      { text: 'Galeri foto, video & Love Story', included: true },
+      { text: 'Musik latar piano akustik pilihan', included: true },
     ],
-    ctaText: 'Pilih Paket Premium',
+    ctaText: 'Pilih Rekomendasi',
   },
   {
     id: 'eksklusif',
     name: 'Eksklusif',
-    tagline: 'Paket terlengkap dengan dukungan VIP dan fitur resepsi modern',
+    tagline: 'Fitur VIP & buku tamu digital',
     price: 349000,
     originalPrice: 599000,
     period: 'sekali bayar',
+    badge: 'Mahakarya VIP',
     features: [
-      { text: 'Masa aktif undangan selamanya (arsip digital)', included: true },
-      { text: 'Bebas sebar tamu unlimited', included: true },
+      { text: 'Masa aktif selamanya (arsip digital)', included: true, highlight: true },
       { text: 'Semua fitur paket Premium', included: true },
-      { text: 'Buku Tamu Digital & QR Check-in di meja penerima tamu', included: true },
-      { text: 'Custom link / subdomain unik nama mempelai', included: true },
-      { text: 'Template filter Instagram Story bertema senada', included: true },
+      { text: 'Buku Tamu Digital & QR Check-in venue', included: true, highlight: true, tag: 'VIP Venue' },
+      { text: 'Custom link / subdomain nama mempelai', included: true },
       { text: 'Bebas watermark brand Undangin', included: true },
-      { text: 'Pendampingan input data oleh tim desainer VIP', included: true },
-      { text: 'Revisi minor tanpa batas hingga hari H', included: true },
-      { text: 'Dukungan WhatsApp Prioritas 24/7', included: true },
+      { text: 'Dukungan prioritas tim desainer', included: true },
     ],
-    ctaText: 'Pilih Paket Eksklusif',
+    ctaText: 'Pilih Eksklusif',
   },
 ];

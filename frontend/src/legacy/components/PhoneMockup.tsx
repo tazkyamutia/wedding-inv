@@ -42,37 +42,39 @@ export const PhoneMockup: React.FC<PhoneMockupProps> = ({
   }
 
   return (
-    <div className={`relative mx-auto w-[280px] sm:w-[320px] h-[560px] sm:h-[620px] bg-[#1C1917] rounded-[44px] p-2.5 shadow-xl border border-stone-800 ${className}`}>
+    <div className={`relative mx-auto w-[270px] sm:w-[295px] lg:w-[305px] h-[490px] sm:h-[520px] lg:h-[540px] max-h-[calc(100vh-210px)] bg-[#1C1917] rounded-[40px] p-2 sm:p-2.5 shadow-xl border border-stone-800 flex flex-col ${className}`}>
       {/* Side Hardware Buttons */}
-      <div className="absolute -left-1 top-20 w-0.5 h-6 bg-stone-700 rounded-l-xs" />
-      <div className="absolute -left-1 top-30 w-0.5 h-10 bg-stone-700 rounded-l-xs" />
-      <div className="absolute -left-1 top-44 w-0.5 h-10 bg-stone-700 rounded-l-xs" />
-      <div className="absolute -right-1 top-28 w-0.5 h-12 bg-stone-700 rounded-r-xs" />
+      <div className="absolute -left-1 top-16 w-0.5 h-5 bg-stone-700 rounded-l-xs" />
+      <div className="absolute -left-1 top-24 w-0.5 h-8 bg-stone-700 rounded-l-xs" />
+      <div className="absolute -left-1 top-35 w-0.5 h-8 bg-stone-700 rounded-l-xs" />
+      <div className="absolute -right-1 top-22 w-0.5 h-10 bg-stone-700 rounded-r-xs" />
 
       {/* Screen Container */}
-      <div className="relative w-full h-full bg-[#FFFDF9] rounded-[34px] overflow-hidden flex flex-col shadow-inner">
+      <div className="relative w-full h-full bg-[#FFFDF9] rounded-[32px] overflow-hidden flex flex-col shadow-inner">
         {/* iOS / Mobile Status Bar with Dynamic Island */}
-        <div className="sticky top-0 z-40 bg-[#FFFDF9]/95 backdrop-blur-md px-5 pt-2.5 pb-2 flex items-center justify-between text-[11px] font-semibold text-[#300715] select-none">
+        <div className="shrink-0 bg-[#FFFDF9]/95 backdrop-blur-md px-4 pt-2 pb-1 flex items-center justify-between text-[10px] font-semibold text-[#300715] select-none border-b border-stone-100/60 z-30">
           <span>09:41</span>
           
           {/* Dynamic Island pill */}
-          <div className="w-18 h-3.5 bg-[#1C1917] rounded-full flex items-center justify-end px-2 border border-stone-700/40">
-            <div className="w-1.5 h-1.5 rounded-full bg-[#E7627D]" />
+          <div className="w-16 h-3 bg-[#1C1917] rounded-full flex items-center justify-end px-1.5 border border-stone-700/40">
+            <div className="w-1 h-1 rounded-full bg-[#E7627D]" />
           </div>
 
           <div className="flex items-center gap-1 text-[#784453]">
-            <Wifi className="w-3 h-3 text-[#850F37]" />
-            <Battery className="w-3.5 h-3.5 text-[#850F37]" />
+            <Wifi className="w-2.5 h-2.5 text-[#850F37]" />
+            <Battery className="w-3 h-3 text-[#850F37]" />
           </div>
         </div>
 
         {/* Scrollable Mobile Web Content */}
-        <div className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-none relative">
+        <div className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-none relative flex flex-col min-h-0">
           {children}
         </div>
 
         {/* Bottom Home Indicator Bar */}
-        <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 w-28 h-1 bg-[#300715]/30 rounded-full pointer-events-none z-40" />
+        <div className="shrink-0 h-3 bg-[#FFFDF9] flex items-center justify-center relative pointer-events-none z-30">
+          <div className="w-24 h-1 bg-[#300715]/25 rounded-full" />
+        </div>
       </div>
     </div>
   );

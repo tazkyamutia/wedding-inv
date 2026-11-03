@@ -207,47 +207,47 @@ export const PricingPage: React.FC = () => {
                   plan.populer ? 'md:-translate-y-2 z-10' : ''
                 }`}
               >
-                <TiltCard3D maxTiltDeg={5} className="h-full">
+                <TiltCard3D maxTiltDeg={2} className="h-full">
                   <div
                     className={[
-                      'h-full rounded-3xl bg-white p-6 sm:p-7 flex flex-col justify-between border transition-all',
+                      'h-full rounded-2xl bg-white p-4.5 sm:p-5 flex flex-col justify-between border transition-all',
                       plan.populer
-                        ? 'border-2 border-[#850F37] shadow-md ring-4 ring-[#850F37]/10'
-                        : 'border-[#F5D9E5] shadow-xs',
+                        ? 'border-2 border-[#850F37]/80 shadow-xs ring-1 ring-[#850F37]/10'
+                        : 'border-[#F5D9E5]/80 shadow-2xs',
                     ].join(' ')}
                   >
-                    <div className="space-y-4">
+                    <div className="space-y-3.5">
                       <div className="flex items-center justify-between gap-2">
                         <DepthLayer3D depthZ={14}>
-                          <h2 className="font-['Playfair_Display'] text-2xl font-semibold text-[#300715]">
+                          <h2 className="font-['Cormorant_Garamond'] text-xl font-semibold text-[#300715]">
                             {plan.nama}
                           </h2>
                         </DepthLayer3D>
                         {plan.populer && (
-                          <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#850F37] text-[#FFF9E8]">
+                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-[#850F37] text-[#FFF9E8]">
                             Rekomendasi
                           </span>
                         )}
                       </div>
 
-                      <p className="text-xs sm:text-sm text-[#784453] leading-relaxed min-h-[36px]">
+                      <p className="text-xs text-[#784453] leading-relaxed">
                         {plan.deskripsi}
                       </p>
 
-                      <DepthLayer3D depthZ={18} className="pt-4 border-t border-[#F5D9E5]">
+                      <DepthLayer3D depthZ={18} className="pt-3 border-t border-[#F5D9E5]/70">
                         <div className="flex items-center gap-2">
                           <span className="text-xs text-stone-400 line-through tabular-nums">
                             {formatRupiah(appliedPromo ? plan.harga : plan.hargaCoret)}
                           </span>
                           {appliedPromo && (
-                            <span className="text-[11px] font-medium text-[#850F37] bg-[#F5D9E5]/60 px-2 py-0.5 rounded-md">
+                            <span className="text-[10px] font-medium text-[#850F37] bg-[#F5D9E5]/60 px-1.5 py-0.5 rounded">
                               Hemat {appliedPromo.diskonPersen}%
                             </span>
                           )}
                         </div>
 
-                        <div className="flex items-baseline gap-2 mt-1">
-                          <span className="font-['Playfair_Display'] text-3xl sm:text-4xl font-semibold text-[#850F37] tabular-nums">
+                        <div className="flex items-baseline gap-2 mt-0.5">
+                          <span className="font-['Cormorant_Garamond'] text-2xl sm:text-3xl font-semibold text-[#850F37] tabular-nums">
                             {formatRupiah(finalPrice)}
                           </span>
                           <span className="text-xs text-[#784453]">
@@ -259,7 +259,7 @@ export const PricingPage: React.FC = () => {
                       {/* Quick Quota Summary */}
                       <DepthLayer3D
                         depthZ={12}
-                        className="grid grid-cols-3 gap-2 p-3 rounded-2xl bg-[#FFFDF9] border border-[#F5D9E5] text-center text-xs"
+                        className="grid grid-cols-3 gap-2 p-2 rounded-xl bg-[#FFFDF9] border border-[#F5D9E5] text-center text-xs"
                       >
                         <div>
                           <span className="text-[#784453] block text-[11px]">Tamu</span>

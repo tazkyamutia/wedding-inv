@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Heart, Calendar, Clock, MapPin, Copy, Check, Sparkles, 
   Send, Disc3, VolumeX, Share2, Compass, ShieldCheck,
   ExternalLink, QrCode, X, Gift, CheckCircle2, ChevronRight,
-  Maximize2
+  ChevronLeft, Maximize2
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { useToast } from './Toast';
@@ -49,7 +49,7 @@ export const DEFAULT_INVITATION_DATA: InvitationData = {
   groomParents: 'Putra tercinta Bpk. Dedi Suryadi & Ibu Ratna Dewi',
   groomPhoto: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
   coverImage: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
-  heroImage: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=900&q=80',
+  heroImage: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80',
   akadDate: 'Sabtu, 20 Desember 2026',
   akadTime: '08.00 - 10.00 WIB',
   akadVenue: 'Masjid Agung Bandung',
@@ -67,17 +67,29 @@ export const DEFAULT_INVITATION_DATA: InvitationData = {
   musicTitle: 'Canon in D - Romantic Acoustic Atelier',
 };
 
-interface InvitationLiveRendererProps {
+export interface InvitationLiveRendererProps {
   data?: Partial<InvitationData>;
   startOpened?: boolean;
+  isOpened?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
   data = {},
   startOpened = false,
+  isOpened,
+  onOpenChange,
 }) => {
   const merged: InvitationData = { ...DEFAULT_INVITATION_DATA, ...data };
-  const [isOpen, setIsOpen] = useState(startOpened);
+  const [internalOpen, setInternalOpen] = useState(isOpened !== undefined ? isOpened : startOpened);
+
+  useEffect(() => {
+    if (isOpened !== undefined) {
+      setInternalOpen(isOpened);
+    }
+  }, [isOpened]);
+
+  const isOpen = isOpened !== undefined ? isOpened : internalOpen;
   const [isPlayingMusic, setIsPlayingMusic] = useState(false);
   const [copiedAccount, setCopiedAccount] = useState(false);
   const [copiedAddress, setCopiedAddress] = useState(false);
@@ -121,7 +133,8 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
   const { showToast } = useToast();
 
   const handleOpenInvitation = () => {
-    setIsOpen(true);
+    setInternalOpen(true);
+    onOpenChange?.(true);
     setIsPlayingMusic(true);
     try {
       confetti({
@@ -133,6 +146,11 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
     } catch {
       // ignore
     }
+  };
+
+  const handleCloseInvitation = () => {
+    setInternalOpen(false);
+    onOpenChange?.(false);
   };
 
   const handleCopyAccount = () => {
@@ -186,20 +204,20 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
   const galleryImages = [
     'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80',
     'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=800&q=80',
-    'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=800&q=80',
+    'https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=800&q=80',
     'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=800&q=80',
     'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=800&q=80',
     'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=800&q=80',
   ];
 
   return (
-    <div className="w-full min-h-full select-none text-left relative overflow-x-hidden bg-[#FFFDF9] text-[#300715] font-sans">
+    <div className="w-full h-full min-h-full select-none text-left relative overflow-x-hidden bg-[#FFFDF9] text-[#300715] font-sans flex flex-col">
       {/* ========================================================
           1. COVER SCREEN: HAUTE COUTURE EDITORIAL POSTER
           (Palette: Deep Wine #850F37, Coral Rose #E7627D, Ivory #FFF9E8)
          ======================================================== */}
       {!isOpen && (
-        <div className="relative min-h-[640px] sm:min-h-[720px] flex flex-col justify-between p-6 sm:p-8 bg-[#2B0512] text-[#FFFFFF] overflow-hidden">
+        <div className="relative h-full flex-1 flex flex-col justify-between p-4 sm:p-5 bg-[#2B0512] text-[#FFFFFF] overflow-hidden">
           {/* Background Photography with Deep Wine gradient vignette */}
           <div 
             className="absolute inset-0 bg-cover bg-center transition-transform duration-1000 scale-105"
@@ -211,50 +229,50 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
           <div className="absolute inset-0 bg-[radial-gradient(#FDBEC0_1px,transparent_1px)] [background-size:24px_24px] opacity-25 pointer-events-none" />
 
           {/* Top Header Badge */}
-          <div className="relative z-10 flex items-center justify-between border-b border-[#F5D9E5]/25 pb-3">
-            <div className="flex items-center gap-2">
+          <div className="relative z-10 flex items-center justify-between border-b border-[#F5D9E5]/25 pb-2">
+            <div className="flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-[#E7627D]" />
-              <span className="text-[10px] tracking-[0.25em] font-mono uppercase text-[#FDBEC0]">
+              <span className="text-[9.5px] tracking-[0.2em] font-mono uppercase text-[#FDBEC0]">
                 UNDANGAN PERNIKAHAN
               </span>
             </div>
-            <span className="text-[10px] font-mono tracking-wider text-[#FFF9E8]/90">
+            <span className="text-[9.5px] font-mono tracking-wider text-[#FFF9E8]/90">
               20 • 12 • 2026
             </span>
           </div>
 
           {/* Center Typography: Wedding Title */}
-          <div className="relative z-10 my-auto text-center py-4 space-y-1.5">
-            <p className="font-['Playfair_Display'] text-[10px] uppercase tracking-[0.25em] text-[#FDBEC0] font-medium">
+          <div className="relative z-10 my-auto text-center py-2 space-y-1">
+            <p className="font-['Playfair_Display'] text-[9.5px] uppercase tracking-[0.25em] text-[#FDBEC0] font-medium">
               The Wedding of
             </p>
             <div className="space-y-0.5">
-              <h2 className="font-['Playfair_Display'] text-2xl sm:text-3xl font-semibold text-[#FFF9E8] tracking-tight">
+              <h2 className="font-['Playfair_Display'] text-xl sm:text-2xl font-semibold text-[#FFF9E8] tracking-tight">
                 {merged.brideNickname}
               </h2>
-              <span className="font-serif italic text-lg text-[#E7627D] block">
+              <span className="font-serif italic text-base text-[#E7627D] block leading-none">
                 &amp;
               </span>
-              <h2 className="font-['Playfair_Display'] text-2xl sm:text-3xl font-semibold text-[#FFF9E8] tracking-tight">
+              <h2 className="font-['Playfair_Display'] text-xl sm:text-2xl font-semibold text-[#FFF9E8] tracking-tight">
                 {merged.groomNickname}
               </h2>
             </div>
 
-            <p className="text-[10px] font-mono tracking-wider text-[#FFF9E8]/80 uppercase pt-1">
+            <p className="text-[9px] font-mono tracking-wider text-[#FFF9E8]/80 uppercase pt-0.5">
               BANDUNG • 20 DESEMBER 2026
             </p>
           </div>
 
           {/* Guest Invitation Pass */}
-          <div className="relative z-10 space-y-3">
-            <div className="backdrop-blur-md bg-[#2B0512]/90 border border-[#FDBEC0]/35 rounded-2xl p-3.5 shadow-lg text-center space-y-1">
-              <div className="flex items-center justify-center gap-1.5 text-[10px] tracking-widest uppercase font-mono text-[#FDBEC0]">
+          <div className="relative z-10 space-y-2">
+            <div className="backdrop-blur-md bg-[#2B0512]/90 border border-[#FDBEC0]/35 rounded-xl p-2.5 shadow-md text-center space-y-0.5">
+              <div className="flex items-center justify-center gap-1 text-[9px] tracking-widest uppercase font-mono text-[#FDBEC0]">
                 <span>KEPADA YTH.</span>
               </div>
-              <p className="font-['Playfair_Display'] text-lg font-semibold text-white tracking-wide">
+              <p className="font-['Playfair_Display'] text-base font-semibold text-white tracking-wide truncate px-1">
                 {merged.guestName}
               </p>
-              <p className="text-[10px] text-[#F5D9E5]/90 italic">
+              <p className="text-[9px] text-[#F5D9E5]/90 italic leading-snug">
                 Tanpa mengurangi rasa hormat, kami mengundang Anda untuk hadir berbagi kebahagiaan.
               </p>
             </div>
@@ -263,9 +281,9 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
             <button
               type="button"
               onClick={handleOpenInvitation}
-              className="w-full py-3 px-5 rounded-xl bg-[#850F37] hover:bg-[#700C2E] text-[#FFFFFF] font-medium text-xs shadow-lg shadow-[#850F37]/40 border border-[#FDBEC0]/60 flex items-center justify-center gap-2 transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer group"
+              className="w-full py-2.5 px-4 rounded-xl bg-[#850F37] hover:bg-[#700C2E] text-[#FFFFFF] font-medium text-xs shadow-md shadow-[#850F37]/40 border border-[#FDBEC0]/60 flex items-center justify-center gap-1.5 transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer group"
             >
-              <span className="tracking-wider uppercase font-medium text-xs text-[#FFF9E8]">
+              <span className="tracking-wider uppercase font-semibold text-[11px] text-[#FFF9E8]">
                 Buka Undangan
               </span>
               <ChevronRight className="w-3.5 h-3.5 text-[#FDBEC0] group-hover:translate-x-0.5 transition-transform" />
@@ -278,7 +296,7 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
           2. INSIDE THE INVITATION (AFTER UNLOCKING)
          ======================================================== */}
       {isOpen && (
-        <div className="animate-in fade-in duration-700">
+        <div className="animate-in fade-in duration-700 flex-1 flex flex-col">
           {/* Floating Music Control */}
           <div className="fixed bottom-6 right-6 z-50">
             <button
@@ -297,7 +315,20 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
           </div>
 
           {/* HERO BANNER SECTION */}
-          <div className="relative h-[480px] bg-[#2B0512] text-white flex flex-col justify-end p-6 overflow-hidden">
+          <div className="relative h-[340px] sm:h-[370px] bg-[#2B0512] text-white flex flex-col justify-end p-5 overflow-hidden shrink-0">
+            {/* Quick Return to Cover Button inside phone */}
+            <div className="absolute top-4 left-4 z-40">
+              <button
+                type="button"
+                onClick={handleCloseInvitation}
+                className="py-1 px-2.5 rounded-full bg-[#2B0512]/85 hover:bg-[#850F37] text-[#FFF9E8] text-[10.5px] font-medium backdrop-blur-md border border-[#FDBEC0]/40 flex items-center gap-1 transition-all shadow-md cursor-pointer hover:scale-105 active:scale-95"
+                title="Kembali ke Sampul"
+              >
+                <ChevronLeft className="w-3 h-3 text-[#FDBEC0]" />
+                <span>Lihat Sampul</span>
+              </button>
+            </div>
+
             <div 
               className="absolute inset-0 bg-cover bg-center"
               style={{ backgroundImage: `url(${merged.heroImage})` }}
