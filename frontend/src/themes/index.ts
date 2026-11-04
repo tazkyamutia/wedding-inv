@@ -3,6 +3,9 @@ import { jawaWatercolorTheme } from './jawa-watercolor/theme';
 import { minimalIvoryTheme } from './minimal-ivory/theme';
 import { midnightLuxeTheme } from './midnight-luxe/theme';
 import { gerbangNusantara3DTheme } from './gerbang-nusantara-3d/theme';
+import { rosewoodGardenTheme } from './rosewood-garden/theme';
+import { vintageParchmentTheme } from './vintage-parchment/theme';
+import { storybookMeadowTheme } from './storybook-meadow/theme';
 
 export * from './types';
 
@@ -11,6 +14,10 @@ export const themesRegistry: Record<string, ThemeDefinition> = {
   'jawa-watercolor': jawaWatercolorTheme,
   'midnight-luxe': midnightLuxeTheme,
   'gerbang-nusantara-3d': gerbangNusantara3DTheme,
+  // Tema katalog tambahan
+  'rosewood-garden': rosewoodGardenTheme,
+  'vintage-parchment': vintageParchmentTheme,
+  'storybook-meadow': storybookMeadowTheme,
   // Legacy/alias mappings for other catalog templates
   'botanical-sage': jawaWatercolorTheme,
   'javanese-heritage': gerbangNusantara3DTheme,
@@ -21,6 +28,9 @@ export const AVAILABLE_THEME_LIST: ThemeDefinition[] = [
   jawaWatercolorTheme,
   midnightLuxeTheme,
   gerbangNusantara3DTheme,
+  rosewoodGardenTheme,
+  vintageParchmentTheme,
+  storybookMeadowTheme,
 ];
 
 export function getThemeBySlug(slug = 'minimal-ivory'): ThemeDefinition {

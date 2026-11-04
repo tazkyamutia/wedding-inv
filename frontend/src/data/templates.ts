@@ -89,7 +89,7 @@ export const mockTemplates: Template[] = [
     populer: 274,
     dibuatPada: '2026-02-05',
     deskripsi: 'Nuansa mawar senja yang hangat dengan pembuka amplop segel lilin 3D interaktif.',
-    themeSlug: 'minimal-ivory',
+    themeSlug: 'rosewood-garden',
   },
   {
     id: 'tpl-06',
@@ -107,7 +107,7 @@ export const mockTemplates: Template[] = [
     populer: 168,
     dibuatPada: '2026-02-12',
     deskripsi: 'Estetika surat kabar lawas dan prangko klasik untuk pasangan pecinta nostalgia.',
-    themeSlug: 'jawa-watercolor',
+    themeSlug: 'vintage-parchment',
   },
   {
     id: 'tpl-07',
@@ -125,7 +125,7 @@ export const mockTemplates: Template[] = [
     populer: 119,
     dibuatPada: '2026-02-18',
     deskripsi: 'Lembaran puisi bernuansa coklat sepia dengan bingkai klasik tipis.',
-    themeSlug: 'minimal-ivory',
+    themeSlug: 'vintage-parchment',
   },
   {
     id: 'tpl-08',
@@ -215,7 +215,7 @@ export const mockTemplates: Template[] = [
     populer: 184,
     dibuatPada: '2026-04-02',
     deskripsi: 'Ilustrasi berlapis seperti buku cerita pop-up dengan gerakan paralaks lembut.',
-    themeSlug: 'jawa-watercolor',
+    themeSlug: 'storybook-meadow',
   },
   {
     id: 'tpl-13',
@@ -233,7 +233,7 @@ export const mockTemplates: Template[] = [
     populer: 153,
     dibuatPada: '2026-04-10',
     deskripsi: 'Tema kasual yang menyenangkan untuk menceritakan perjalanan cinta secara bertahap.',
-    themeSlug: 'minimal-ivory',
+    themeSlug: 'storybook-meadow',
   },
   {
     id: 'tpl-14',
@@ -251,6 +251,6 @@ export const mockTemplates: Template[] = [
     populer: 177,
     dibuatPada: '2026-04-18',
     deskripsi: 'Hangatnya warna terakota Mediterania berpadu dengan lekuk kubah arsitektural.',
-    themeSlug: 'minimal-ivory',
+    themeSlug: 'rosewood-garden',
   },
 ];
