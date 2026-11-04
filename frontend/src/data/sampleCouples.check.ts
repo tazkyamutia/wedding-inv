@@ -61,3 +61,22 @@ const landmarks = new Set(ADAT_INPUTS.map(a => a.landmark));
 console.log(
   `OK: ${ADAT_INPUTS.length} tema adat punya bingkai + siluet (${landmarks.size} jenis rumah adat)`
 );
+
+/* Sampul undangan (bukan hanya kartu katalog) harus memakai ornamen tema. */
+import { readFileSync } from 'node:fs';
+
+const COVERS = [
+  'src/engine/covers/ClassicCover.tsx',
+  'src/engine/covers/Gate3DCover.tsx',
+  'src/engine/covers/Parallax3DCover.tsx',
+  'src/engine/covers/Envelope3DCover.tsx',
+];
+const tanpaOrnamenCover = COVERS.filter(f => {
+  const src = readFileSync(f, 'utf8');
+  return !src.includes('ThemeBorder') || !src.includes('ThemeLandmark');
+});
+if (tanpaOrnamenCover.length > 0) {
+  throw new Error(`Sampul tanpa ornamen tema: ${tanpaOrnamenCover.join(', ')}`);
+}
+
+console.log(`OK: ${COVERS.length} varian sampul memakai bingkai + siluet tema`);

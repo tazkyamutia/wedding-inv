@@ -5,6 +5,8 @@ import { engineDictionaries } from '../i18n';
 import { formatTanggalLengkap } from '../../lib/date';
 import { useAnimationPause } from '../../hooks/useAnimationPause';
 import { SafeImage } from '../../components/ui';
+import { ThemeBorder, ThemeLandmark } from '../ThemeOrnaments';
+import { useInkAccent } from '../contrastInk';
 
 interface DeviceOrientationEventiOS extends DeviceOrientationEvent {
   requestPermission?: () => Promise<'granted' | 'denied'>;
@@ -34,6 +36,8 @@ export const Parallax3DCover: React.FC<CoverProps> = ({
 
   const dict = engineDictionaries[config.bahasa || 'id'];
   const accentColor = config.tampilan.warnaAksen || theme.colors.accent;
+  // Aksen tema dipilih demi karakter budaya, bukan keterbacaan; varian ini untuk TEKS.
+  const inkAccent = useInkAccent(accentColor, theme.colors.background);
   const headingFont = config.tampilan.fontJudul || theme.fonts.heading;
   const coverPhoto =
     config.galeri[0]?.url || config.mempelai.wanita.foto || config.mempelai.pria.foto;
@@ -137,6 +141,8 @@ export const Parallax3DCover: React.FC<CoverProps> = ({
       }}
       className="relative min-h-[100dvh] w-full flex flex-col items-center justify-between px-4 sm:px-8 py-8 sm:py-12 text-center overflow-hidden select-none"
     >
+      <ThemeBorder theme={theme} color={accentColor} className="opacity-70" />
+
       {/* 3D Stage Container */}
       <div
         style={{ transformStyle: 'preserve-3d' }}
@@ -146,7 +152,7 @@ export const Parallax3DCover: React.FC<CoverProps> = ({
         <div
           style={{
             transform: layerTransform(-12, -80),
-            color: accentColor,
+            color: inkAccent,
           }}
           className="absolute inset-0 flex items-center justify-center opacity-30 transition-transform duration-75"
         >
@@ -186,7 +192,7 @@ export const Parallax3DCover: React.FC<CoverProps> = ({
         <div
           style={{
             transform: layerTransform(14, -15),
-            color: accentColor,
+            color: inkAccent,
           }}
           className="absolute inset-0 opacity-35 transition-transform duration-75"
         >
@@ -209,7 +215,7 @@ export const Parallax3DCover: React.FC<CoverProps> = ({
         <div
           style={{
             transform: layerTransform(32, 35),
-            color: accentColor,
+            color: inkAccent,
           }}
           className="absolute inset-0 opacity-65 transition-transform duration-75"
         >
@@ -245,6 +251,12 @@ export const Parallax3DCover: React.FC<CoverProps> = ({
         >
           {dict.theWeddingOf}
         </p>
+        {/* Siluet rumah adat sebagai mahkota di atas ornamen pemisah */}
+        <ThemeLandmark
+          theme={theme}
+          color={accentColor}
+          className="mx-auto w-40 sm:w-52 h-20 sm:h-24 opacity-70"
+        />
         <div
           style={{ color: accentColor }}
           className="w-40 sm:w-52 h-6 mx-auto"
@@ -261,7 +273,7 @@ export const Parallax3DCover: React.FC<CoverProps> = ({
             }}
             className="mt-1 min-h-[36px] px-3.5 py-1.5 rounded-full border text-[11px] inline-flex items-center gap-1.5 shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-current"
           >
-            <Compass className="w-3 h-3" style={{ color: accentColor }} />
+            <Compass className="w-3 h-3" style={{ color: inkAccent }} />
             <span>Aktifkan Sensor Gerak 3D</span>
           </button>
         )}
@@ -294,7 +306,7 @@ export const Parallax3DCover: React.FC<CoverProps> = ({
           >
             {config.mempelai.wanita.namaPanggilan}{' '}
             <span
-              style={{ fontFamily: theme.fonts.script, color: accentColor }}
+              style={{ fontFamily: theme.fonts.script, color: inkAccent }}
               className="font-normal px-1"
             >
               {dict.dan}
@@ -346,7 +358,7 @@ export const Parallax3DCover: React.FC<CoverProps> = ({
             <span>{dict.bukaUndangan}</span>
           </button>
         ) : (
-          <p style={{ color: accentColor }} className="text-xs font-medium pt-1">
+          <p style={{ color: inkAccent }} className="text-xs font-medium pt-1">
             {dict.sudahDibuka} ↓
           </p>
         )}

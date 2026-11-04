@@ -5,6 +5,8 @@ import { CoverProps } from './registry';
 import { engineDictionaries } from '../i18n';
 import { formatTanggalLengkap } from '../../lib/date';
 import { SafeImage } from '../../components/ui';
+import { ThemeBorder, ThemeLandmark } from '../ThemeOrnaments';
+import { useInkAccent } from '../contrastInk';
 
 function getPortraitFrameClasses(style: string): string {
   switch (style) {
@@ -30,6 +32,8 @@ export const ClassicCover: React.FC<CoverProps> = ({
 }) => {
   const dict = engineDictionaries[config.bahasa || 'id'];
   const accentColor = config.tampilan.warnaAksen || theme.colors.accent;
+  // Aksen tema dipilih demi karakter budaya, bukan keterbacaan; varian ini untuk TEKS.
+  const inkAccent = useInkAccent(accentColor, theme.colors.background);
   const headingFont = config.tampilan.fontJudul || theme.fonts.heading;
   const coverPhoto =
     config.galeri[0]?.url || config.mempelai.wanita.foto || config.mempelai.pria.foto;
@@ -52,6 +56,11 @@ export const ClassicCover: React.FC<CoverProps> = ({
       }}
       className="relative min-h-[100dvh] w-full flex flex-col items-center justify-between px-4 sm:px-8 py-8 sm:py-12 text-center overflow-hidden"
     >
+      {/* Bingkai ornamen penuh tema (diam bila tema tidak menyediakannya) */}
+      <ThemeBorder theme={theme} color={accentColor} className="opacity-70" />
+
+      {/* Siluet rumah adat sebagai lanskap sampul */}
+
       {/* Decorative Theme SVG Corners */}
       <div
         style={{ color: accentColor }}
@@ -72,6 +81,12 @@ export const ClassicCover: React.FC<CoverProps> = ({
         >
           {dict.theWeddingOf}
         </p>
+        {/* Siluet rumah adat sebagai mahkota di atas ornamen pemisah */}
+        <ThemeLandmark
+          theme={theme}
+          color={accentColor}
+          className="mx-auto w-40 sm:w-52 h-20 sm:h-24 opacity-70"
+        />
         <div
           style={{ color: accentColor }}
           className="w-40 sm:w-52 h-6 mx-auto"
@@ -105,7 +120,7 @@ export const ClassicCover: React.FC<CoverProps> = ({
           >
             {config.mempelai.wanita.namaPanggilan}{' '}
             <span
-              style={{ fontFamily: theme.fonts.script, color: accentColor }}
+              style={{ fontFamily: theme.fonts.script, color: inkAccent }}
               className="font-normal px-1"
             >
               {dict.dan}
@@ -157,7 +172,7 @@ export const ClassicCover: React.FC<CoverProps> = ({
             <span>{dict.bukaUndangan}</span>
           </button>
         ) : (
-          <p style={{ color: accentColor }} className="text-xs font-medium pt-1">
+          <p style={{ color: inkAccent }} className="text-xs font-medium pt-1">
             {dict.sudahDibuka} ↓
           </p>
         )}

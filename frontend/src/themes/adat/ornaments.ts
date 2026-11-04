@@ -47,6 +47,26 @@ export const BORDERS: Record<MotifKey, string> = {
 <path d="M120 12v14M150 12v14M180 12v14M120 494v14M150 494v14M180 494v14"/>
 </g>
 </svg>`,
+  tanduk: `<svg viewBox="0 0 300 520" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+<rect x="12" y="12" width="276" height="496" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.6"/>
+<rect x="22" y="22" width="256" height="476" stroke="currentColor" stroke-width="0.7" stroke-opacity="0.35"/>
+<g stroke="currentColor" stroke-width="1.3" stroke-linecap="round" fill="currentColor" fill-opacity="0.12">
+<path d="M150 12c-12-7-26-7-34 2 8 4 16 6 22 4M150 12c12-7 26-7 34 2-8 4-16 6-22 4"/>
+<path d="M150 508c-12 7-26 7-34-2 8-4 16-6 22-4M150 508c12 7 26 7 34-2-8-4-16-6-22-4"/>
+</g>
+<g fill="currentColor" fill-opacity="0.4">
+<path d="M12 150h12v12H12zM12 220h12v12H12zM12 290h12v12H12zM12 360h12v12H12z"/>
+<path d="M276 150h12v12h-12zM276 220h12v12h-12zM276 290h12v12h-12zM276 360h12v12h-12z"/>
+</g>
+</svg>`,
+  bintang: `<svg viewBox="0 0 300 520" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+<rect x="14" y="14" width="272" height="492" rx="10" stroke="currentColor" stroke-width="1.4" stroke-opacity="0.6"/>
+<rect x="24" y="24" width="252" height="472" rx="6" stroke="currentColor" stroke-width="0.7" stroke-opacity="0.32"/>
+<g fill="currentColor" fill-opacity="0.35">
+<path d="M150 6l4 10 10 4-10 4-4 10-4-10-10-4 10-4zM150 486l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>
+<path d="M8 250l4 10 10 4-10 4-4 10-4-10-10-4 10-4zM282 250l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>
+</g>
+</svg>`,
 };
 
 /**

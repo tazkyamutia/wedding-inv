@@ -14,7 +14,7 @@ import { BORDERS, LANDMARKS, LandmarkKey } from './ornaments';
  * Representasi adat spesifik untuk produksi wajib ditinjau narasumber daerah terkait.
  */
 
-export type MotifKey = 'tenun' | 'ukir' | 'sulur' | 'geometris';
+export type MotifKey = 'tenun' | 'ukir' | 'sulur' | 'geometris' | 'tanduk' | 'bintang';
 
 const MOTIFS: Record<MotifKey, Pick<ThemeAssets, 'dividerSvg' | 'cornerSvg'>> = {
   tenun: {
@@ -32,6 +32,16 @@ const MOTIFS: Record<MotifKey, Pick<ThemeAssets, 'dividerSvg' | 'cornerSvg'>> = 
   geometris: {
     dividerSvg: `<svg viewBox="0 0 320 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14 12H128M192 12H306" stroke="currentColor" stroke-width="1" stroke-opacity="0.45"/><rect x="150" y="2" width="20" height="20" transform="rotate(45 160 12)" stroke="currentColor" stroke-width="1.1" fill="currentColor" fill-opacity="0.14"/><rect x="132" y="8" width="8" height="8" fill="currentColor" fill-opacity="0.6"/><rect x="180" y="8" width="8" height="8" fill="currentColor" fill-opacity="0.6"/></svg>`,
     cornerSvg: `<svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 76V4H76" stroke="currentColor" stroke-width="1.3" stroke-opacity="0.6"/><path d="M14 58V14H58" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.4"/><rect x="10" y="10" width="10" height="10" stroke="currentColor" stroke-width="1"/><rect x="26" y="26" width="6" height="6" fill="currentColor" fill-opacity="0.45"/></svg>`,
+  },
+  // Siluet tanduk kerbau bertingkat — dipakai daerah yang kerbaunya jadi lambang kehormatan.
+  tanduk: {
+    dividerSvg: `<svg viewBox="0 0 320 36" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M18 20H118M202 20H302" stroke="currentColor" stroke-width="1" stroke-opacity="0.45"/><path d="M160 10c-14-8-30-8-40 2 10 4 18 6 26 4M160 10c14-8 30-8 40 2-10 4-18 6-26 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="currentColor" fill-opacity="0.14"/><path d="M160 10v10M150 24h20" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="118" cy="20" r="2.4" fill="currentColor"/><circle cx="202" cy="20" r="2.4" fill="currentColor"/></svg>`,
+    cornerSvg: `<svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 76V4H76" stroke="currentColor" stroke-width="1.3" stroke-opacity="0.6"/><path d="M14 58V14H58" stroke="currentColor" stroke-width="0.8" stroke-opacity="0.4"/><path d="M20 34c-8-6-8-16 0-20 4 6 6 14 0 20M20 34c8-6 8-16 0-20" stroke="currentColor" stroke-width="1.2" fill="currentColor" fill-opacity="0.16"/></svg>`,
+  },
+  // Bintang kejora / pancaran delapan arah.
+  bintang: {
+    dividerSvg: `<svg viewBox="0 0 320 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 16H126M194 16H304" stroke="currentColor" stroke-width="1" stroke-opacity="0.45"/><path d="M160 2l5 9 9-5-5 9 9 5-9 5 5 9-9-5-5 9-5-9-9 5 5-9-9-5 9-5-5-9 9 5z" stroke="currentColor" stroke-width="1.1" fill="currentColor" fill-opacity="0.18"/><circle cx="126" cy="16" r="2.4" fill="currentColor"/><circle cx="194" cy="16" r="2.4" fill="currentColor"/></svg>`,
+    cornerSvg: `<svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 76V4H76" stroke="currentColor" stroke-width="1.3" stroke-opacity="0.6"/><path d="M26 14l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="currentColor" fill-opacity="0.3"/><path d="M14 58V14H58" stroke="currentColor" stroke-width="0.8" stroke-opacity="0.4"/></svg>`,
   },
 };
 

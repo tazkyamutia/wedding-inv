@@ -12,6 +12,7 @@ import { MusicButton } from './MusicButton';
 import { Particles } from './Particles';
 import { SafeImage, Skeleton } from '../components/ui';
 import { Cover3DErrorBoundary } from '../components/system/ErrorBoundary';
+import { useInkAccent } from './contrastInk';
 
 // Code-split sections for fast initial render
 const CoupleSection = React.lazy(() => import('./sections/CoupleSection'));
@@ -72,6 +73,8 @@ export const InvitationRenderer: React.FC<InvitationRendererProps> = ({
   const CoverComponent = effectiveCoverVariant.Component;
 
   const accentColor = config.tampilan.warnaAksen || theme.colors.accent;
+  // Aksen tema dipilih demi karakter budaya, bukan keterbacaan; varian ini untuk TEKS.
+  const inkAccent = useInkAccent(accentColor, theme.colors.background);
   const headingFont = config.tampilan.fontJudul || theme.fonts.heading;
   const bodyFont = config.tampilan.fontIsi || theme.fonts.body;
   const particleType =
@@ -298,7 +301,7 @@ export const InvitationRenderer: React.FC<InvitationRendererProps> = ({
             }}
             className="min-h-[36px] px-3 py-1.5 rounded-full border text-[11px] font-medium inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity cursor-pointer"
           >
-            <Box className="w-3.5 h-3.5" style={{ color: accentColor }} aria-hidden="true" />
+            <Box className="w-3.5 h-3.5" style={{ color: inkAccent }} aria-hidden="true" />
             <span>
               {canUse3D
                 ? 'Matikan efek 3D'
@@ -364,7 +367,7 @@ export const InvitationRenderer: React.FC<InvitationRendererProps> = ({
                 className="text-4xl font-semibold tracking-tight"
               >
                 {config.mempelai.wanita.namaPanggilan}{' '}
-                <span style={{ fontFamily: theme.fonts.script, color: accentColor }}>
+                <span style={{ fontFamily: theme.fonts.script, color: inkAccent }}>
                   {dict.dan}
                 </span>{' '}
                 {config.mempelai.pria.namaPanggilan}
