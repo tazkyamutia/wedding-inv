@@ -4,6 +4,7 @@ import { ArrowLeft, Check, Lock, Maximize2, Sparkles, X } from 'lucide-react';
 import { Invitation, PlanTier, Template } from '../types';
 import { COVER_VARIANT_MIN_PLAN, canAccessCoverVariant } from '../data/plans';
 import { dataLayer } from '../lib/dataLayer';
+import { getSampleCouple } from '../data/sampleCouples';
 import { storage } from '../lib/storage';
 import { getCoverVariant } from '../engine/covers/registry';
 import { Badge, Button, Skeleton } from '../components/ui';
@@ -54,11 +55,39 @@ export const TemplateDetailPage: React.FC = () => {
     };
   }, [slug]);
 
+  const previewCouple = useMemo(
+    () => getSampleCouple(template?.themeSlug),
+    [template]
+  );
+
   const previewConfig = useMemo(() => {
     if (!sampleInv || !template) return null;
     const activeCover = efek3DAktif ? selectedCoverId : 'classic';
+    const couple = getSampleCouple(template.themeSlug);
+    const amplop = sampleInv.config.amplopDigital;
     return {
       ...sampleInv.config,
+      mempelai: {
+        wanita: {
+          ...sampleInv.config.mempelai.wanita,
+          namaLengkap: couple.wanita,
+          namaPanggilan: couple.wanita.split(' ').slice(-1)[0],
+        },
+        pria: {
+          ...sampleInv.config.mempelai.pria,
+          namaLengkap: couple.pria,
+          namaPanggilan: couple.pria.split(' ').slice(-1)[0],
+        },
+      },
+      amplopDigital: amplop
+        ? {
+            ...amplop,
+            rekening: (amplop.rekening || []).map((r, i) => ({
+              ...r,
+              atasNama: i === 0 ? couple.wanita : couple.pria,
+            })),
+          }
+        : amplop,
       tampilan: {
         ...sampleInv.config.tampilan,
         warnaAksen: template.warnaDominan[1] || sampleInv.config.tampilan.warnaAksen,
@@ -190,7 +219,7 @@ export const TemplateDetailPage: React.FC = () => {
             </div>
           </div>
           <p className="text-xs text-center text-ink-muted">
-            Pratinjau ini menggunakan data pasangan contoh (Laras &amp; Bima) sehingga Anda dapat menguji seluruh bagian tanpa perlu mendaftar terlebih dahulu.
+            Pratinjau ini menggunakan data pasangan contoh ({previewCouple.wanita} &amp; {previewCouple.pria}) sehingga Anda dapat menguji seluruh bagian tanpa perlu mendaftar terlebih dahulu.
           </p>
         </div>
 

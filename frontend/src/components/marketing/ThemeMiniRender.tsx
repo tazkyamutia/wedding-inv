@@ -1,7 +1,7 @@
 import React from 'react';
 import { Template } from '../../types';
 import { getThemeBySlug } from '../../themes';
-import { SafeImage } from '../ui';
+import { getSampleCouple } from '../../data/sampleCouples';
 
 export interface ThemeMiniRenderProps {
   template: Template;
@@ -9,9 +9,14 @@ export interface ThemeMiniRenderProps {
 }
 
 /**
- * Mini-render 9:16 autentik dari tema undangan:
- * Menggunakan token warna asli tema (background, surface, accent, text),
- * tipografi pasangan ("Laras & Bima"), ornamen divider SVG tema, dan foto sampul.
+ * Mini-render 9:16 dari tema undangan.
+ *
+ * Pratinjau memakai token tema (warna, tipografi, ornamen SVG) dan nama mempelai
+ * contoh khas daerah, bukan foto stok acak: foto adalah milik pengantin, bukan milik
+ * tema, sehingga stok acak membuat semua kartu terasa sama dan tidak mewakili adatnya.
+ *
+ * ponytail: medalion monogram menggantikan slot foto. Kembalikan <SafeImage> di slot
+ * medalion begitu ada aset foto art-direction resmi per tema.
  */
 export const ThemeMiniRender: React.FC<ThemeMiniRenderProps> = ({
   template,
@@ -20,6 +25,8 @@ export const ThemeMiniRender: React.FC<ThemeMiniRenderProps> = ({
   const theme = getThemeBySlug(template.themeSlug || 'minimal-ivory');
   const accent = template.warnaDominan[1] || theme.colors.accent;
   const bg = template.warnaDominan[0] || theme.colors.background;
+  const couple = getSampleCouple(template.themeSlug);
+  const initials = `${couple.wanita.trim()[0]}${couple.pria.trim()[0]}`.toUpperCase();
 
   return (
     <div
@@ -30,6 +37,7 @@ export const ThemeMiniRender: React.FC<ThemeMiniRenderProps> = ({
         backgroundImage: theme.assets.backgroundPatternCss,
       }}
       className={`relative aspect-[9/16] w-full overflow-hidden select-none flex flex-col justify-between p-4 text-center ${className}`}
+      aria-label={`Pratinjau tema ${template.nama}`}
     >
       {/* Ornamen Sudut Atas Tema */}
       <div
@@ -49,7 +57,7 @@ export const ThemeMiniRender: React.FC<ThemeMiniRenderProps> = ({
           style={{ color: theme.colors.textMuted }}
           className="block text-[9px] uppercase tracking-[0.22em] font-semibold"
         >
-          The Wedding Of
+          {couple.salam}
         </span>
         <div
           style={{ color: accent }}
@@ -58,31 +66,39 @@ export const ThemeMiniRender: React.FC<ThemeMiniRenderProps> = ({
         />
       </div>
 
-      {/* Bingkai Foto & Tipografi Mempelai */}
+      {/* Medalion Monogram & Tipografi Mempelai */}
       <div className="relative z-10 my-auto space-y-2.5">
         <div
           style={{
             borderColor: accent,
             backgroundColor: theme.colors.surface,
+            boxShadow: theme.shadow.card,
           }}
-          className="w-24 h-30 sm:w-26 sm:h-32 mx-auto rounded-t-full rounded-b-2xl border-2 p-1 shadow-md overflow-hidden"
+          className="relative w-24 h-30 sm:w-26 sm:h-32 mx-auto rounded-t-full rounded-b-2xl border p-1 overflow-hidden transition-transform duration-500 group-hover:scale-[1.03]"
         >
-          <SafeImage
-            src={template.thumbnail}
-            alt={`Mini-render tema ${template.nama}`}
-            fallbackColors={template.warnaDominan}
-            className="w-full h-full object-cover rounded-t-full rounded-b-xl transition-transform duration-500 group-hover:scale-105"
+          <div
+            style={{ color: accent }}
+            className="pointer-events-none absolute inset-x-1 bottom-1 h-4 opacity-40"
+            dangerouslySetInnerHTML={{ __html: theme.assets.dividerSvg }}
           />
+          <div className="relative h-full flex items-center justify-center">
+            <span
+              style={{ fontFamily: theme.fonts.heading, color: accent }}
+              className="text-2xl tracking-[0.12em]"
+            >
+              {initials}
+            </span>
+          </div>
         </div>
 
         <div className="space-y-0.5 px-1">
           <p
             style={{ fontFamily: theme.fonts.heading, color: theme.colors.text }}
-            className="text-lg sm:text-xl font-semibold leading-tight tracking-tight"
+            className="text-base sm:text-lg font-semibold leading-tight tracking-tight text-balance"
           >
-            Laras{' '}
+            {couple.wanita}{' '}
             <span style={{ fontFamily: theme.fonts.script, color: accent }}>&amp;</span>{' '}
-            Bima
+            {couple.pria}
           </p>
           <p
             style={{ color: theme.colors.textMuted }}
@@ -105,7 +121,7 @@ export const ThemeMiniRender: React.FC<ThemeMiniRenderProps> = ({
           Kepada Yth. Tamu Undangan
         </p>
         <div
-          style={{ backgroundColor: accent, color: '#FFFFFF' }}
+          style={{ backgroundColor: accent, color: theme.colors.accentContrast }}
           className="mx-auto inline-flex items-center justify-center px-3 py-1 rounded-full text-[9px] font-semibold tracking-wide"
         >
           Buka Undangan

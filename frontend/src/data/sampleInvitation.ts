@@ -123,7 +123,7 @@ export const sampleInvitation: Invitation = {
         },
       ],
       qris: 'https://picsum.photos/seed/qris-sample-code/600/600',
-      alamatKado: 'Jl. Cempaka Putih Tengah No. 42, Jakarta Pusat 10510 (Penerima: Laras / Bima)',
+      alamatKado: 'Jl. Cempaka Putih Tengah No. 42, Jakarta Pusat 10510 (Penerima: kedua mempelai)',
     },
     sections: [
       { id: 'cover', aktif: true },
