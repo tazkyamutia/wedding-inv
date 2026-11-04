@@ -1,6 +1,7 @@
 import { Template } from '../types';
+import { ADAT_INPUTS } from '../themes/adat';
 
-export const mockTemplates: Template[] = [
+const baseTemplates: Template[] = [
   {
     id: 'tpl-01',
     slug: 'minimal-ivory',
@@ -128,42 +129,6 @@ export const mockTemplates: Template[] = [
     themeSlug: 'vintage-parchment',
   },
   {
-    id: 'tpl-08',
-    slug: 'minang-songket',
-    nama: 'Swarna Songket',
-    kategori: 'Adat Nusantara',
-    paketMinimal: 'eksklusif',
-    warnaDominan: ['#5C1D24', '#C9A66B', '#FBF7F2'],
-    schemaVersion: 1,
-    thumbnail: 'https://picsum.photos/seed/swarna-songket-gold/800/1000',
-    fitur: ['Ornamen Songket', 'Sampul Gerbang 3D', 'Amplop Digital', 'Musik Tradisional'],
-    punya3D: true,
-    varianSampul: ['gate3d', 'classic'],
-    aktif: true,
-    populer: 205,
-    dibuatPada: '2026-03-01',
-    deskripsi: 'Perpaduan warna marun tua dan benang emas terinspirasi tenun songket Sumatra.',
-    themeSlug: 'gerbang-nusantara-3d',
-  },
-  {
-    id: 'tpl-09',
-    slug: 'bali-frangipani',
-    nama: 'Puri Jepun Bali',
-    kategori: 'Adat Nusantara',
-    paketMinimal: 'premium',
-    warnaDominan: ['#F9F4EB', '#C9A66B', '#42382C'],
-    schemaVersion: 1,
-    thumbnail: 'https://picsum.photos/seed/puri-jepun-bali/800/1000',
-    fitur: ['Ukiran Bali Halus', 'Sampul Parallax 3D', 'Peta Venue', 'RSVP Real-time'],
-    punya3D: true,
-    varianSampul: ['parallax3d', 'classic'],
-    aktif: true,
-    populer: 192,
-    dibuatPada: '2026-03-08',
-    deskripsi: 'Keanggunan tropis pulau dewata dengan siluet ukiran batu dan bunga kamboja.',
-    themeSlug: 'jawa-watercolor',
-  },
-  {
     id: 'tpl-10',
     slug: 'palais-dor',
     nama: 'Palais d’Or',
@@ -254,3 +219,28 @@ export const mockTemplates: Template[] = [
     themeSlug: 'rosewood-garden',
   },
 ];
+
+/**
+ * Template katalog keluarga Adat Nusantara dibangkitkan dari satu sumber (`ADAT_INPUTS`),
+ * sehingga menambah daerah cukup di `themes/adat/index.ts`.
+ */
+const adatTemplates: Template[] = ADAT_INPUTS.map((a, i) => ({
+  id: `tpl-adat-${String(i + 1).padStart(2, '0')}`,
+  slug: a.slug,
+  nama: a.nama,
+  kategori: 'Adat Nusantara',
+  paketMinimal: a.paket,
+  warnaDominan: a.palette,
+  schemaVersion: 1,
+  thumbnail: `https://picsum.photos/seed/${a.slug}/800/1000`,
+  fitur: [a.fiturUtama, 'Sampul Gerbang 3D', 'Amplop Digital', 'RSVP Real-time'],
+  punya3D: true,
+  varianSampul: ['gate3d', 'parallax3d', 'envelope3d', 'classic'],
+  aktif: true,
+  populer: 150 + ((i * 37) % 180),
+  dibuatPada: '2026-05-02',
+  deskripsi: a.deskripsi,
+  themeSlug: a.slug,
+}));
+
+export const mockTemplates: Template[] = [...baseTemplates, ...adatTemplates];
