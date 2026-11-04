@@ -99,6 +99,36 @@ const Cta: React.FC<PartProps & { className?: string }> = ({ theme, accent, clas
   </div>
 );
 
+/**
+ * Bingkai ornamen penuh sampul; dilewati bila tema belum punya asetnya.
+ * Digambar di z-20, DI ATAS bidang warna layout, supaya pita aksen pada
+ * arketipe horizon/banner tidak memotong sisi bingkai.
+ */
+const Border: React.FC<{ theme: ThemeDefinition; accent: string }> = ({ theme, accent }) =>
+  theme.assets.borderSvg ? (
+    <div
+      aria-hidden="true"
+      style={{ color: accent }}
+      className="pointer-events-none absolute inset-0 z-20 opacity-70 [&>svg]:w-full [&>svg]:h-full"
+      dangerouslySetInnerHTML={{ __html: theme.assets.borderSvg }}
+    />
+  ) : null;
+
+/** Siluet rumah adat daerah — penanda identitas paling cepat terbaca di grid. */
+const Landmark: React.FC<{ theme: ThemeDefinition; color: string; className?: string }> = ({
+  theme,
+  color,
+  className = '',
+}) =>
+  theme.assets.landmarkSvg ? (
+    <div
+      aria-hidden="true"
+      style={{ color }}
+      className={`pointer-events-none [&>svg]:w-full [&>svg]:h-full ${className}`}
+      dangerouslySetInnerHTML={{ __html: theme.assets.landmarkSvg }}
+    />
+  ) : null;
+
 const Medallion: React.FC<PartProps> = ({ theme, accent, inkAccent, initials }) => (
   <div
     style={{
@@ -132,7 +162,12 @@ const MedallionLayout: React.FC<PartProps> = (p) => (
       <Salam {...p} />
       <Ornament svg={p.theme.assets.dividerSvg} color={p.accent} className="w-20 h-3 mx-auto opacity-85" />
     </div>
-    <div className="my-auto space-y-2.5">
+    <div className="relative my-auto space-y-2.5">
+      <Landmark
+        theme={p.theme}
+        color={p.accent}
+        className="absolute inset-x-4 -top-3 h-20 opacity-25"
+      />
       <Medallion {...p} />
       <div className="space-y-0.5 px-1">
         <Names {...p} />
@@ -158,7 +193,7 @@ const BannerLayout: React.FC<PartProps> = (p) => (
     </div>
     <div
       style={{ backgroundColor: p.accent, color: readableOn(p.theme.colors.accentContrast, p.accent) }}
-      className="relative my-4 -mx-4 py-2.5 flex flex-col items-center gap-1"
+      className="relative my-4 -mx-1 py-2.5 flex flex-col items-center gap-1 rounded-lg"
     >
       <Ornament
         svg={p.theme.assets.dividerSvg}
@@ -167,13 +202,8 @@ const BannerLayout: React.FC<PartProps> = (p) => (
       />
       <span className="text-[9px] uppercase tracking-[0.3em] font-semibold">{p.couple.salam}</span>
     </div>
-    <div className="mt-auto space-y-2 pb-1">
-      <span
-        style={{ fontFamily: p.theme.fonts.heading, color: p.inkAccent }}
-        className="block text-3xl tracking-[0.18em]"
-      >
-        {p.initials}
-      </span>
+    <div className="mt-auto space-y-1.5 pb-1">
+      <Landmark theme={p.theme} color={p.inkAccent} className="mx-auto w-32 h-20 opacity-85" />
       <Tanggal {...p} />
       <Cta {...p} />
     </div>
@@ -186,6 +216,11 @@ const PillarLayout: React.FC<PartProps> = (p) => (
       aria-hidden="true"
       style={{ backgroundColor: p.accent }}
       className="absolute left-0 top-6 bottom-6 w-[3px] rounded-full opacity-70"
+    />
+    <Landmark
+      theme={p.theme}
+      color={p.accent}
+      className="absolute -right-2 bottom-12 w-32 h-20 opacity-30"
     />
     <div className="pt-2">
       <Salam {...p} className="text-left" />
@@ -217,7 +252,8 @@ const FrameLayout: React.FC<PartProps> = (p) => (
       <Ornament svg={p.theme.assets.cornerSvg} color={p.accent} flipX className="absolute top-1 right-1 w-10 h-10 opacity-60" />
       <Ornament svg={p.theme.assets.cornerSvg} color={p.accent} flipY className="absolute bottom-1 left-1 w-10 h-10 opacity-60" />
       <Ornament svg={p.theme.assets.cornerSvg} color={p.accent} flipX flipY className="absolute bottom-1 right-1 w-10 h-10 opacity-60" />
-      <div className="flex-1 flex flex-col items-center justify-center gap-2">
+      <div className="flex-1 flex flex-col items-center justify-center gap-1.5">
+        <Landmark theme={p.theme} color={p.inkAccent} className="w-24 h-14 opacity-85" />
         <Salam {...p} />
         <Names {...p} size="text-lg sm:text-xl" stacked />
         <Ornament svg={p.theme.assets.dividerSvg} color={p.accent} className="w-20 h-3 opacity-80" />
@@ -232,20 +268,17 @@ const FrameLayout: React.FC<PartProps> = (p) => (
 const HorizonLayout: React.FC<PartProps> = (p) => {
   // Separuh bawah dicat dengan aksen, jadi setiap teks di sana diukur ulang terhadap aksen.
   const onBand = readableOn(p.theme.colors.accentContrast, p.accent);
+  // Pita diberi inset (px-4 pb-4) agar bingkai ornamen tetap menutup keempat sisi.
   return (
-    <div className="relative z-10 h-full flex flex-col">
+    <div className="relative z-10 h-full flex flex-col px-4 pb-4">
       <div className="flex-1 flex flex-col items-center justify-center gap-2 px-4 text-center">
         <Salam {...p} />
-        <span
-          style={{ fontFamily: p.theme.fonts.heading, color: p.inkAccent }}
-          className="text-4xl tracking-[0.16em] leading-[1.18] py-0.5"
-        >
-          {p.initials}
-        </span>
         <Ornament svg={p.theme.assets.dividerSvg} color={p.accent} className="w-20 h-3 opacity-80" />
       </div>
+      {/* Siluet duduk tepat di garis horizon, menyatu dengan pita aksen di bawahnya. */}
+      <Landmark theme={p.theme} color={p.accent} className="mx-auto -mb-1 w-36 h-20 opacity-90" />
       <div
-        style={{ backgroundColor: p.accent, color: onBand }}
+        style={{ backgroundColor: p.accent, color: onBand, borderRadius: p.theme.radius.card }}
         className="relative px-4 pt-5 pb-4 space-y-1.5 text-center"
       >
         <Ornament
@@ -255,10 +288,15 @@ const HorizonLayout: React.FC<PartProps> = (p) => {
         />
         <p
           style={{ fontFamily: p.theme.fonts.heading }}
-          className="text-base sm:text-lg font-semibold leading-tight text-balance"
+          className="text-base sm:text-lg font-semibold leading-[1.15] text-balance"
         >
-          {p.couple.wanita}{' '}
-          <span style={{ fontFamily: p.theme.fonts.script }}>&amp;</span>{' '}
+          {p.couple.wanita}
+          <span
+            style={{ fontFamily: p.theme.fonts.script }}
+            className="block py-0.5 text-[0.85em] font-normal"
+          >
+            &amp;
+          </span>
           {p.couple.pria}
         </p>
         <p className="text-[10px] tracking-wide">{TANGGAL}</p>
@@ -315,6 +353,7 @@ export const ThemeMiniRender: React.FC<ThemeMiniRenderProps> = ({
       aria-label={`Pratinjau tema ${template.nama}`}
       data-layout={theme.coverLayout ?? 'medallion'}
     >
+      <Border theme={theme} accent={accent} />
       <Layout
         theme={theme}
         accent={accent}

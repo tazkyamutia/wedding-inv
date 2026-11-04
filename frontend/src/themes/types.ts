@@ -25,6 +25,17 @@ export interface ThemeAssets {
   cornerSvg: string;
   backgroundPatternCss: string;
   portraitFrameStyle: 'arch' | 'oval' | 'rectangle' | 'octagon';
+  /**
+   * Bingkai ornamen penuh (viewBox 0 0 300 520, rasio 9:16) yang melingkupi
+   * seluruh sampul. Tanpa ini sampul hanya punya ornamen sudut, sehingga tema
+   * adat kehilangan ciri "undangan berukir" yang jadi daya jualnya.
+   */
+  borderSvg?: string;
+  /**
+   * Siluet ikonik daerah (viewBox 0 0 200 120) — rumah adat, gerbang, atau
+   * lanskapnya. Ini yang membuat satu adat langsung dikenali, bukan paletnya.
+   */
+  landmarkSvg?: string;
 }
 
 /**

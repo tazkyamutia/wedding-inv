@@ -46,3 +46,18 @@ console.log(
   `OK: ${AVAILABLE_THEME_LIST.length} tema memakai ${used.size} arketipe — ` +
     LAYOUTS.map(l => `${l}:${used.get(l)}`).join(' ')
 );
+
+/* Tema adat wajib membawa bingkai ornamen penuh dan siluet rumah adat: itu yang
+   membuat kartu terbaca sebagai undangan adat, bukan kartu berwarna. */
+const tanpaOrnamen = ADAT_INPUTS.map(a => a.slug).filter(slug => {
+  const t = AVAILABLE_THEME_LIST.find(x => x.slug === slug);
+  return !t?.assets.borderSvg || !t?.assets.landmarkSvg;
+});
+if (tanpaOrnamen.length > 0) {
+  throw new Error(`Tema adat tanpa bingkai/siluet: ${tanpaOrnamen.join(', ')}`);
+}
+
+const landmarks = new Set(ADAT_INPUTS.map(a => a.landmark));
+console.log(
+  `OK: ${ADAT_INPUTS.length} tema adat punya bingkai + siluet (${landmarks.size} jenis rumah adat)`
+);

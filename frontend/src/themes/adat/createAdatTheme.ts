@@ -1,5 +1,6 @@
 import { CoverLayout, ThemeAssets, ThemeDefinition } from '../types';
 import { bestOn, readableOn } from '../contrast';
+import { BORDERS, LANDMARKS, LandmarkKey } from './ornaments';
 
 /**
  * Keluarga tema "Adat Nusantara".
@@ -50,6 +51,8 @@ export interface AdatThemeInput {
   heading?: string;
   frame?: ThemeAssets['portraitFrameStyle'];
   layout?: CoverLayout;
+  /** Siluet rumah adat / landmark daerah. */
+  landmark: LandmarkKey;
   defaultCover?: string;
   particles?: ThemeDefinition['defaultParticles'];
 }
@@ -110,6 +113,8 @@ export function createAdatTheme(input: AdatThemeInput): ThemeDefinition {
       ...MOTIFS[input.motif],
       backgroundPatternCss: `radial-gradient(circle at 15% 12%, ${withAlpha(accent, 0.16)} 0%, transparent 48%), radial-gradient(circle at 85% 88%, ${withAlpha(accent, 0.1)} 0%, transparent 52%)`,
       portraitFrameStyle: input.frame ?? 'arch',
+      borderSvg: BORDERS[input.motif],
+      landmarkSvg: LANDMARKS[input.landmark],
     },
   };
 }
