@@ -37,6 +37,7 @@ export const rosewoodGardenTheme: ThemeDefinition = {
     floating: '0 18px 40px -8px rgba(74, 46, 42, 0.22)',
   },
   animationPreset: 'gentle-fade',
+  coverLayout: 'medallion',
   defaultCover: 'envelope3d',
   supportedCovers: ['envelope3d', 'parallax3d', 'classic'],
   defaultParticles: 'petals',

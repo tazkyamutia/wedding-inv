@@ -37,6 +37,7 @@ export const vintageParchmentTheme: ThemeDefinition = {
     floating: '0 12px 30px -6px rgba(46, 37, 29, 0.3)',
   },
   animationPreset: 'minimal-slide',
+  coverLayout: 'frame',
   defaultCover: 'envelope3d',
   supportedCovers: ['envelope3d', 'parallax3d', 'classic'],
   defaultParticles: 'none',

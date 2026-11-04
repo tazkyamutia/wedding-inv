@@ -37,6 +37,7 @@ export const storybookMeadowTheme: ThemeDefinition = {
     floating: '0 20px 44px -10px rgba(47, 58, 44, 0.26)',
   },
   animationPreset: 'cinematic-scale',
+  coverLayout: 'horizon',
   defaultCover: 'parallax3d',
   supportedCovers: ['parallax3d', 'gate3d', 'classic'],
   defaultParticles: 'leaves',

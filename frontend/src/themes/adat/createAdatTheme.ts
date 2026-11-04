@@ -1,4 +1,5 @@
-import { ThemeAssets, ThemeDefinition } from '../types';
+import { CoverLayout, ThemeAssets, ThemeDefinition } from '../types';
+import { bestOn, readableOn } from '../contrast';
 
 /**
  * Keluarga tema "Adat Nusantara".
@@ -48,6 +49,7 @@ export interface AdatThemeInput {
   script?: string;
   heading?: string;
   frame?: ThemeAssets['portraitFrameStyle'];
+  layout?: CoverLayout;
   defaultCover?: string;
   particles?: ThemeDefinition['defaultParticles'];
 }
@@ -82,7 +84,10 @@ export function createAdatTheme(input: AdatThemeInput): ThemeDefinition {
       textMuted: withAlpha(text, 0.68),
       accent,
       accentSoft: withAlpha(accent, 0.15),
-      accentContrast: isDark(accent) ? '#FFFFFF' : text,
+      accentContrast: readableOn(
+        bestOn(accent, [text, bg, '#FFFFFF', '#1A1A1A']),
+        accent
+      ),
       border: withAlpha(accent, 0.3),
       scrim: withAlpha(text, 0.6),
     },
@@ -97,6 +102,7 @@ export function createAdatTheme(input: AdatThemeInput): ThemeDefinition {
       floating: `0 18px 40px -8px ${withAlpha(text, 0.3)}`,
     },
     animationPreset: 'gentle-fade',
+    coverLayout: input.layout ?? 'medallion',
     defaultCover: input.defaultCover ?? 'gate3d',
     supportedCovers: ['gate3d', 'parallax3d', 'envelope3d', 'classic'],
     defaultParticles: input.particles ?? 'petals',

@@ -37,6 +37,7 @@ export const midnightLuxeTheme: ThemeDefinition = {
     floating: '0 20px 44px -8px rgba(0, 0, 0, 0.65)',
   },
   animationPreset: 'cinematic-scale',
+  coverLayout: 'frame',
   defaultCover: 'parallax3d',
   supportedCovers: ['parallax3d', 'envelope3d', 'gate3d', 'classic'],
   defaultParticles: 'sparkles',

@@ -27,6 +27,18 @@ export interface ThemeAssets {
   portraitFrameStyle: 'arch' | 'oval' | 'rectangle' | 'octagon';
 }
 
+/**
+ * Arketipe komposisi sampul. Menentukan SUSUNAN elemen (bukan warna), supaya dua
+ * tema berpalet beda tidak terlihat seperti template yang sama diberi filter warna.
+ *
+ * - `medallion`: salam di atas, medalion monogram tengah, kartu tamu di bawah (klasik).
+ * - `banner`: nama mempelai besar di atas, pita ornamen melintang, tanggal di kaki.
+ * - `pillar`: komposisi rata kiri dengan garis vertikal aksen, nama bertumpuk.
+ * - `frame`: bingkai ornamen penuh mengelilingi blok nama di tengah.
+ * - `horizon`: bidang warna aksen di separuh bawah, nama duduk di garis horizon.
+ */
+export type CoverLayout = 'medallion' | 'banner' | 'pillar' | 'frame' | 'horizon';
+
 export interface ThemeDefinition {
   slug: string;
   nama: string;
@@ -43,6 +55,8 @@ export interface ThemeDefinition {
     floating: string;
   };
   animationPreset: AnimationPreset;
+  /** Arketipe komposisi sampul; default 'medallion' bila tema belum menentukan. */
+  coverLayout?: CoverLayout;
   defaultCover: string;
   supportedCovers: string[];
   defaultParticles: 'none' | 'petals' | 'sparkles' | 'leaves';

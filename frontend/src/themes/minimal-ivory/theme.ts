@@ -37,6 +37,7 @@ export const minimalIvoryTheme: ThemeDefinition = {
     floating: '0 14px 32px -4px rgba(43, 35, 32, 0.14)',
   },
   animationPreset: 'minimal-slide',
+  coverLayout: 'pillar',
   defaultCover: 'classic',
   supportedCovers: ['classic', 'envelope3d', 'parallax3d'],
   defaultParticles: 'petals',

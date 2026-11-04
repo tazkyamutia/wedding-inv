@@ -26,3 +26,23 @@ if (new Set(pairs).size !== pairs.length) {
 }
 
 console.log(`OK: ${pairs.length} tema adat punya pasangan contoh unik`);
+
+/* Setiap tema wajib menyatakan arketipe komposisi, dan semua arketipe harus terpakai
+   agar katalog tidak kembali jadi satu template berbeda warna. */
+import { AVAILABLE_THEME_LIST } from '../themes';
+
+const LAYOUTS = ['medallion', 'banner', 'pillar', 'frame', 'horizon'] as const;
+const used = new Map<string, number>();
+for (const t of AVAILABLE_THEME_LIST) {
+  if (!t.coverLayout) throw new Error(`${t.slug} belum punya coverLayout`);
+  used.set(t.coverLayout, (used.get(t.coverLayout) || 0) + 1);
+}
+const unused = LAYOUTS.filter(l => !used.has(l));
+if (unused.length > 0) {
+  throw new Error(`Arketipe komposisi tidak terpakai: ${unused.join(', ')}`);
+}
+
+console.log(
+  `OK: ${AVAILABLE_THEME_LIST.length} tema memakai ${used.size} arketipe — ` +
+    LAYOUTS.map(l => `${l}:${used.get(l)}`).join(' ')
+);

@@ -1,22 +1,294 @@
 import React from 'react';
 import { Template } from '../../types';
 import { getThemeBySlug } from '../../themes';
-import { getSampleCouple } from '../../data/sampleCouples';
+import { ThemeDefinition } from '../../themes/types';
+import { getSampleCouple, SampleCouple } from '../../data/sampleCouples';
+import { flatten, readableOn } from '../../themes/contrast';
 
 export interface ThemeMiniRenderProps {
   template: Template;
   className?: string;
 }
 
+interface PartProps {
+  theme: ThemeDefinition;
+  /** Warna teks sekunder yang sudah lolos kontras terhadap latar kartu. */
+  muted: string;
+  /** Warna aksen untuk bidang/garis — dipakai apa adanya. */
+  accent: string;
+  /** Varian aksen yang lolos kontras saat dipakai sebagai TEKS di atas latar. */
+  inkAccent: string;
+  couple: SampleCouple;
+  initials: string;
+}
+
+const TANGGAL = 'Sabtu, 12 Desember 2026';
+
+const Ornament: React.FC<{
+  svg: string;
+  color: string;
+  className?: string;
+  flipX?: boolean;
+  flipY?: boolean;
+}> = ({ svg, color, className = '', flipX, flipY }) => (
+  <div
+    aria-hidden="true"
+    style={{
+      color,
+      transform: `scale(${flipX ? -1 : 1}, ${flipY ? -1 : 1})`,
+    }}
+    className={`pointer-events-none ${className}`}
+    dangerouslySetInnerHTML={{ __html: svg }}
+  />
+);
+
+const Names: React.FC<PartProps & { size?: string; align?: string; stacked?: boolean }> = ({
+  theme,
+  inkAccent,
+  couple,
+  size = 'text-base sm:text-lg',
+  align = 'text-center',
+  stacked = false,
+}) =>
+  stacked ? (
+    <p
+      style={{ fontFamily: theme.fonts.heading, color: theme.colors.text }}
+      className={`${size} ${align} font-semibold leading-[1.15] tracking-tight text-balance`}
+    >
+      {couple.wanita}
+      <span
+        style={{ fontFamily: theme.fonts.script, color: inkAccent }}
+        className="block py-0.5 text-[0.85em] font-normal"
+      >
+        &amp;
+      </span>
+      {couple.pria}
+    </p>
+  ) : (
+    <p
+      style={{ fontFamily: theme.fonts.heading, color: theme.colors.text }}
+      className={`${size} ${align} font-semibold leading-tight tracking-tight text-balance`}
+    >
+      {couple.wanita}{' '}
+      <span style={{ fontFamily: theme.fonts.script, color: inkAccent }}>&amp;</span>{' '}
+      {couple.pria}
+    </p>
+  );
+
+const Salam: React.FC<PartProps & { className?: string }> = ({ muted, couple, className = '' }) => (
+  <span
+    style={{ color: muted }}
+    className={`block text-[9px] uppercase tracking-[0.22em] font-semibold ${className}`}
+  >
+    {couple.salam}
+  </span>
+);
+
+const Tanggal: React.FC<PartProps & { className?: string }> = ({ muted, className = '' }) => (
+  <p style={{ color: muted }} className={`text-[10px] tracking-wide ${className}`}>
+    {TANGGAL}
+  </p>
+);
+
+const Cta: React.FC<PartProps & { className?: string }> = ({ theme, accent, className = '' }) => (
+  <div
+    style={{ backgroundColor: accent, color: readableOn(theme.colors.accentContrast, accent) }}
+    className={`inline-flex items-center justify-center px-3 py-1 rounded-full text-[9px] font-semibold tracking-wide ${className}`}
+  >
+    Buka Undangan
+  </div>
+);
+
+const Medallion: React.FC<PartProps> = ({ theme, accent, inkAccent, initials }) => (
+  <div
+    style={{
+      borderColor: accent,
+      backgroundColor: theme.colors.surface,
+      boxShadow: theme.shadow.card,
+    }}
+    className="relative w-24 h-30 mx-auto rounded-t-full rounded-b-2xl border p-1 overflow-hidden transition-transform duration-500 group-hover:scale-[1.03]"
+  >
+    <Ornament
+      svg={theme.assets.dividerSvg}
+      color={accent}
+      className="absolute inset-x-1 bottom-1 h-4 opacity-40"
+    />
+    <span
+      style={{ fontFamily: theme.fonts.heading, color: inkAccent }}
+      className="absolute inset-0 flex items-center justify-center text-2xl tracking-[0.12em]"
+    >
+      {initials}
+    </span>
+  </div>
+);
+
+/* ---- Lima arketipe komposisi ---- */
+
+const MedallionLayout: React.FC<PartProps> = (p) => (
+  <div className="relative z-10 h-full flex flex-col justify-between p-4 text-center">
+    <Ornament svg={p.theme.assets.cornerSvg} color={p.accent} className="absolute top-2 left-2 w-12 h-12 opacity-55" />
+    <Ornament svg={p.theme.assets.cornerSvg} color={p.accent} flipX className="absolute top-2 right-2 w-12 h-12 opacity-55" />
+    <div className="pt-2 space-y-1">
+      <Salam {...p} />
+      <Ornament svg={p.theme.assets.dividerSvg} color={p.accent} className="w-20 h-3 mx-auto opacity-85" />
+    </div>
+    <div className="my-auto space-y-2.5">
+      <Medallion {...p} />
+      <div className="space-y-0.5 px-1">
+        <Names {...p} />
+        <Tanggal {...p} />
+      </div>
+    </div>
+    <div
+      style={{ backgroundColor: p.theme.colors.surfaceElevated, borderColor: p.theme.colors.border }}
+      className="rounded-xl border px-2.5 py-2 space-y-1"
+    >
+      <p style={{ color: p.muted }} className="text-[8px] uppercase tracking-wider">
+        Kepada Yth. Tamu Undangan
+      </p>
+      <Cta {...p} />
+    </div>
+  </div>
+);
+
+const BannerLayout: React.FC<PartProps> = (p) => (
+  <div className="relative z-10 h-full flex flex-col p-4 text-center">
+    <div className="pt-3 space-y-1.5">
+      <Names {...p} size="text-xl sm:text-2xl" stacked />
+    </div>
+    <div
+      style={{ backgroundColor: p.accent, color: readableOn(p.theme.colors.accentContrast, p.accent) }}
+      className="relative my-4 -mx-4 py-2.5 flex flex-col items-center gap-1"
+    >
+      <Ornament
+        svg={p.theme.assets.dividerSvg}
+        color={readableOn(p.theme.colors.accentContrast, p.accent)}
+        className="w-24 h-3 opacity-90"
+      />
+      <span className="text-[9px] uppercase tracking-[0.3em] font-semibold">{p.couple.salam}</span>
+    </div>
+    <div className="mt-auto space-y-2 pb-1">
+      <span
+        style={{ fontFamily: p.theme.fonts.heading, color: p.inkAccent }}
+        className="block text-3xl tracking-[0.18em]"
+      >
+        {p.initials}
+      </span>
+      <Tanggal {...p} />
+      <Cta {...p} />
+    </div>
+  </div>
+);
+
+const PillarLayout: React.FC<PartProps> = (p) => (
+  <div className="relative z-10 h-full flex flex-col justify-between p-4 pl-5 text-left">
+    <div
+      aria-hidden="true"
+      style={{ backgroundColor: p.accent }}
+      className="absolute left-0 top-6 bottom-6 w-[3px] rounded-full opacity-70"
+    />
+    <div className="pt-2">
+      <Salam {...p} className="text-left" />
+    </div>
+    <div className="my-auto space-y-3">
+      <Names {...p} size="text-xl sm:text-2xl" align="text-left" stacked />
+      <Ornament svg={p.theme.assets.dividerSvg} color={p.accent} className="w-16 h-3 opacity-70" />
+      <Tanggal {...p} className="text-left" />
+    </div>
+    <div className="flex items-center justify-between gap-2">
+      <span
+        style={{ fontFamily: p.theme.fonts.heading, color: p.inkAccent }}
+        className="text-lg tracking-[0.14em]"
+      >
+        {p.initials}
+      </span>
+      <Cta {...p} />
+    </div>
+  </div>
+);
+
+const FrameLayout: React.FC<PartProps> = (p) => (
+  <div className="relative z-10 h-full p-3">
+    <div
+      style={{ borderColor: p.accent, backgroundColor: p.theme.colors.surface }}
+      className="relative h-full border rounded-[inherit] flex flex-col items-center gap-2 px-4 pt-4 text-center"
+    >
+      <Ornament svg={p.theme.assets.cornerSvg} color={p.accent} className="absolute top-1 left-1 w-10 h-10 opacity-60" />
+      <Ornament svg={p.theme.assets.cornerSvg} color={p.accent} flipX className="absolute top-1 right-1 w-10 h-10 opacity-60" />
+      <Ornament svg={p.theme.assets.cornerSvg} color={p.accent} flipY className="absolute bottom-1 left-1 w-10 h-10 opacity-60" />
+      <Ornament svg={p.theme.assets.cornerSvg} color={p.accent} flipX flipY className="absolute bottom-1 right-1 w-10 h-10 opacity-60" />
+      <div className="flex-1 flex flex-col items-center justify-center gap-2">
+        <Salam {...p} />
+        <Names {...p} size="text-lg sm:text-xl" stacked />
+        <Ornament svg={p.theme.assets.dividerSvg} color={p.accent} className="w-20 h-3 opacity-80" />
+        <Tanggal {...p} />
+      </div>
+      {/* CTA duduk di kaki bingkai agar sejajar dengan arketipe lain di grid. */}
+      <Cta {...p} className="mb-5" />
+    </div>
+  </div>
+);
+
+const HorizonLayout: React.FC<PartProps> = (p) => {
+  // Separuh bawah dicat dengan aksen, jadi setiap teks di sana diukur ulang terhadap aksen.
+  const onBand = readableOn(p.theme.colors.accentContrast, p.accent);
+  return (
+    <div className="relative z-10 h-full flex flex-col">
+      <div className="flex-1 flex flex-col items-center justify-center gap-2 px-4 text-center">
+        <Salam {...p} />
+        <span
+          style={{ fontFamily: p.theme.fonts.heading, color: p.inkAccent }}
+          className="text-4xl tracking-[0.16em] leading-[1.18] py-0.5"
+        >
+          {p.initials}
+        </span>
+        <Ornament svg={p.theme.assets.dividerSvg} color={p.accent} className="w-20 h-3 opacity-80" />
+      </div>
+      <div
+        style={{ backgroundColor: p.accent, color: onBand }}
+        className="relative px-4 pt-5 pb-4 space-y-1.5 text-center"
+      >
+        <Ornament
+          svg={p.theme.assets.dividerSvg}
+          color={onBand}
+          className="absolute inset-x-6 top-1 h-3 opacity-60"
+        />
+        <p
+          style={{ fontFamily: p.theme.fonts.heading }}
+          className="text-base sm:text-lg font-semibold leading-tight text-balance"
+        >
+          {p.couple.wanita}{' '}
+          <span style={{ fontFamily: p.theme.fonts.script }}>&amp;</span>{' '}
+          {p.couple.pria}
+        </p>
+        <p className="text-[10px] tracking-wide">{TANGGAL}</p>
+        <div
+          style={{ backgroundColor: onBand, color: readableOn(p.accent, onBand) }}
+          className="inline-flex items-center justify-center px-3 py-1 rounded-full text-[9px] font-semibold tracking-wide"
+        >
+          Buka Undangan
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const LAYOUTS = {
+  medallion: MedallionLayout,
+  banner: BannerLayout,
+  pillar: PillarLayout,
+  frame: FrameLayout,
+  horizon: HorizonLayout,
+} as const;
+
 /**
  * Mini-render 9:16 dari tema undangan.
  *
- * Pratinjau memakai token tema (warna, tipografi, ornamen SVG) dan nama mempelai
- * contoh khas daerah, bukan foto stok acak: foto adalah milik pengantin, bukan milik
- * tema, sehingga stok acak membuat semua kartu terasa sama dan tidak mewakili adatnya.
+ * Komposisi dipilih lewat token `coverLayout` tema, bukan hanya warna: dua tema
+ * berpalet beda harus terbaca sebagai desain berbeda, bukan satu template difilter.
  *
- * ponytail: medalion monogram menggantikan slot foto. Kembalikan <SafeImage> di slot
- * medalion begitu ada aset foto art-direction resmi per tema.
+ * ponytail: medalion monogram menggantikan slot foto. Kembalikan <SafeImage> begitu
+ * ada aset foto art-direction resmi per tema.
  */
 export const ThemeMiniRender: React.FC<ThemeMiniRenderProps> = ({
   template,
@@ -27,6 +299,9 @@ export const ThemeMiniRender: React.FC<ThemeMiniRenderProps> = ({
   const bg = template.warnaDominan[0] || theme.colors.background;
   const couple = getSampleCouple(template.themeSlug);
   const initials = `${couple.wanita.trim()[0]}${couple.pria.trim()[0]}`.toUpperCase();
+  const inkAccent = readableOn(accent, bg);
+  const muted = readableOn(flatten(theme.colors.textMuted, bg), bg);
+  const Layout = LAYOUTS[theme.coverLayout ?? 'medallion'];
 
   return (
     <div
@@ -36,97 +311,18 @@ export const ThemeMiniRender: React.FC<ThemeMiniRenderProps> = ({
         fontFamily: theme.fonts.body,
         backgroundImage: theme.assets.backgroundPatternCss,
       }}
-      className={`relative aspect-[9/16] w-full overflow-hidden select-none flex flex-col justify-between p-4 text-center ${className}`}
+      className={`relative aspect-[9/16] w-full overflow-hidden select-none ${className}`}
       aria-label={`Pratinjau tema ${template.nama}`}
+      data-layout={theme.coverLayout ?? 'medallion'}
     >
-      {/* Ornamen Sudut Atas Tema */}
-      <div
-        style={{ color: accent }}
-        className="pointer-events-none absolute top-2 left-2 w-12 h-12 opacity-55"
-        dangerouslySetInnerHTML={{ __html: theme.assets.cornerSvg }}
+      <Layout
+        theme={theme}
+        accent={accent}
+        inkAccent={inkAccent}
+        muted={muted}
+        couple={couple}
+        initials={initials}
       />
-      <div
-        style={{ color: accent, transform: 'scaleX(-1)' }}
-        className="pointer-events-none absolute top-2 right-2 w-12 h-12 opacity-55"
-        dangerouslySetInnerHTML={{ __html: theme.assets.cornerSvg }}
-      />
-
-      {/* Header Mini-Render */}
-      <div className="relative z-10 pt-2 space-y-1">
-        <span
-          style={{ color: theme.colors.textMuted }}
-          className="block text-[9px] uppercase tracking-[0.22em] font-semibold"
-        >
-          {couple.salam}
-        </span>
-        <div
-          style={{ color: accent }}
-          className="w-20 h-3 mx-auto opacity-85"
-          dangerouslySetInnerHTML={{ __html: theme.assets.dividerSvg }}
-        />
-      </div>
-
-      {/* Medalion Monogram & Tipografi Mempelai */}
-      <div className="relative z-10 my-auto space-y-2.5">
-        <div
-          style={{
-            borderColor: accent,
-            backgroundColor: theme.colors.surface,
-            boxShadow: theme.shadow.card,
-          }}
-          className="relative w-24 h-30 sm:w-26 sm:h-32 mx-auto rounded-t-full rounded-b-2xl border p-1 overflow-hidden transition-transform duration-500 group-hover:scale-[1.03]"
-        >
-          <div
-            style={{ color: accent }}
-            className="pointer-events-none absolute inset-x-1 bottom-1 h-4 opacity-40"
-            dangerouslySetInnerHTML={{ __html: theme.assets.dividerSvg }}
-          />
-          <div className="relative h-full flex items-center justify-center">
-            <span
-              style={{ fontFamily: theme.fonts.heading, color: accent }}
-              className="text-2xl tracking-[0.12em]"
-            >
-              {initials}
-            </span>
-          </div>
-        </div>
-
-        <div className="space-y-0.5 px-1">
-          <p
-            style={{ fontFamily: theme.fonts.heading, color: theme.colors.text }}
-            className="text-base sm:text-lg font-semibold leading-tight tracking-tight text-balance"
-          >
-            {couple.wanita}{' '}
-            <span style={{ fontFamily: theme.fonts.script, color: accent }}>&amp;</span>{' '}
-            {couple.pria}
-          </p>
-          <p
-            style={{ color: theme.colors.textMuted }}
-            className="text-[10px] tracking-wide"
-          >
-            Sabtu, 12 Desember 2026
-          </p>
-        </div>
-      </div>
-
-      {/* Kartu Kepada Yth. Mini di Bawah */}
-      <div
-        style={{
-          backgroundColor: theme.colors.surfaceElevated,
-          borderColor: theme.colors.border,
-        }}
-        className="relative z-10 rounded-xl border px-2.5 py-2 space-y-1 backdrop-blur-xs"
-      >
-        <p style={{ color: theme.colors.textMuted }} className="text-[8px] uppercase tracking-wider">
-          Kepada Yth. Tamu Undangan
-        </p>
-        <div
-          style={{ backgroundColor: accent, color: theme.colors.accentContrast }}
-          className="mx-auto inline-flex items-center justify-center px-3 py-1 rounded-full text-[9px] font-semibold tracking-wide"
-        >
-          Buka Undangan
-        </div>
-      </div>
     </div>
   );
 };

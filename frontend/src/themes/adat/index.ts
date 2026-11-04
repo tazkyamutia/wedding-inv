@@ -8,6 +8,7 @@ import { createAdatTheme, AdatThemeInput } from './createAdatTheme';
 export const ADAT_INPUTS: AdatThemeInput[] = [
   {
     slug: 'adat-aceh-serambi',
+    layout: 'frame',
     deskripsi: 'Hijau zamrud Serambi Mekkah dengan ornamen pintu Aceh yang simetris dan khidmat.',
     fiturUtama: 'Pintu Aceh Geometris',
     paket: 'premium',
@@ -19,6 +20,7 @@ export const ADAT_INPUTS: AdatThemeInput[] = [
   },
   {
     slug: 'adat-batak-ulos',
+    layout: 'banner',
     deskripsi: 'Latar arang pekat dengan jalinan benang ulos merah yang hangat dan berwibawa.',
     fiturUtama: 'Jalinan Ulos',
     paket: 'eksklusif',
@@ -30,6 +32,7 @@ export const ADAT_INPUTS: AdatThemeInput[] = [
   },
   {
     slug: 'adat-minang-songket',
+    layout: 'frame',
     deskripsi: 'Marun tua dan benang emas terinspirasi tenun songket serta gonjong rumah gadang.',
     fiturUtama: 'Songket & Gonjong',
     paket: 'eksklusif',
@@ -41,6 +44,7 @@ export const ADAT_INPUTS: AdatThemeInput[] = [
   },
   {
     slug: 'adat-melayu-riau',
+    layout: 'pillar',
     deskripsi: 'Kuning tepak Melayu pada latar terang dengan sulur awan larat yang lembut.',
     fiturUtama: 'Sulur Awan Larat',
     paket: 'premium',
@@ -51,6 +55,7 @@ export const ADAT_INPUTS: AdatThemeInput[] = [
   },
   {
     slug: 'adat-palembang-songket',
+    layout: 'horizon',
     deskripsi: 'Ungu kesultanan Sriwijaya berpadu kilau songket lepus bernuansa megah.',
     fiturUtama: 'Songket Lepus',
     paket: 'eksklusif',
@@ -62,6 +67,7 @@ export const ADAT_INPUTS: AdatThemeInput[] = [
   },
   {
     slug: 'adat-lampung-tapis',
+    layout: 'banner',
     deskripsi: 'Krem tapis dengan garis geometris merah khas kain sulam Lampung.',
     fiturUtama: 'Sulam Tapis',
     paket: 'premium',
@@ -72,6 +78,7 @@ export const ADAT_INPUTS: AdatThemeInput[] = [
   },
   {
     slug: 'adat-betawi-abang-none',
+    layout: 'horizon',
     deskripsi: 'Ceria merah delima Betawi dengan motif gigi balang yang ramah dan hangat.',
     fiturUtama: 'Gigi Balang',
     paket: 'basic',
@@ -83,6 +90,7 @@ export const ADAT_INPUTS: AdatThemeInput[] = [
   },
   {
     slug: 'adat-sunda-priangan',
+    layout: 'pillar',
     deskripsi: 'Hijau pucuk teh Priangan dengan sulur daun halus bernuansa sejuk.',
     fiturUtama: 'Sulur Priangan',
     paket: 'basic',
@@ -94,6 +102,7 @@ export const ADAT_INPUTS: AdatThemeInput[] = [
   },
   {
     slug: 'adat-jawa-solo-putri',
+    layout: 'medallion',
     deskripsi: 'Krem gading keraton Surakarta dengan sulur emas bergaya Solo Putri.',
     fiturUtama: 'Sulur Keraton',
     paket: 'premium',
@@ -104,6 +113,7 @@ export const ADAT_INPUTS: AdatThemeInput[] = [
   },
   {
     slug: 'adat-jogja-paes-ageng',
+    layout: 'frame',
     deskripsi: 'Hitam legam dan prada emas Paes Ageng Yogyakarta yang agung dan sakral.',
     fiturUtama: 'Prada Emas',
     paket: 'eksklusif',
@@ -115,6 +125,7 @@ export const ADAT_INPUTS: AdatThemeInput[] = [
   },
   {
     slug: 'adat-madura-pesisir',
+    layout: 'banner',
     deskripsi: 'Merah pesisir Madura dengan motif geometris tegas bernuansa berani.',
     fiturUtama: 'Geometris Pesisir',
     paket: 'basic',
@@ -125,6 +136,7 @@ export const ADAT_INPUTS: AdatThemeInput[] = [
   },
   {
     slug: 'adat-bali-puri',
+    layout: 'medallion',
     deskripsi: 'Keanggunan tropis Pulau Dewata dengan siluet ukiran batu dan bunga kamboja.',
     fiturUtama: 'Ukiran Puri Bali',
     paket: 'premium',
@@ -136,6 +148,7 @@ export const ADAT_INPUTS: AdatThemeInput[] = [
   },
   {
     slug: 'adat-sasak-lombok',
+    layout: 'pillar',
     deskripsi: 'Cokelat tanah Sasak dengan tenun Sukarara bergaris tenang.',
     fiturUtama: 'Tenun Sukarara',
     paket: 'basic',
@@ -146,6 +159,7 @@ export const ADAT_INPUTS: AdatThemeInput[] = [
   },
   {
     slug: 'adat-dayak-borneo',
+    layout: 'frame',
     deskripsi: 'Hijau rimba Borneo dan kuning mandau dengan ukiran tameng Dayak.',
     fiturUtama: 'Ukiran Tameng',
     paket: 'eksklusif',
@@ -157,6 +171,7 @@ export const ADAT_INPUTS: AdatThemeInput[] = [
   },
   {
     slug: 'adat-banjar-kalsel',
+    layout: 'medallion',
     deskripsi: 'Hijau lumut Banjar dengan ukiran rumah bubungan tinggi yang teduh.',
     fiturUtama: 'Ukiran Bubungan',
     paket: 'premium',
@@ -167,6 +182,7 @@ export const ADAT_INPUTS: AdatThemeInput[] = [
   },
   {
     slug: 'adat-bugis-makassar',
+    layout: 'horizon',
     deskripsi: 'Emas bosara Bugis Makassar di atas gading hangat penuh kehormatan.',
     fiturUtama: 'Motif Bosara',
     paket: 'premium',
@@ -178,6 +194,7 @@ export const ADAT_INPUTS: AdatThemeInput[] = [
   },
   {
     slug: 'adat-toraja-tongkonan',
+    layout: 'banner',
     deskripsi: 'Merah hitam Toraja dengan ragam geometris pa\'tedong rumah tongkonan.',
     fiturUtama: 'Ragam Tongkonan',
     paket: 'eksklusif',
@@ -188,6 +205,7 @@ export const ADAT_INPUTS: AdatThemeInput[] = [
   },
   {
     slug: 'adat-minahasa-sulut',
+    layout: 'pillar',
     deskripsi: 'Biru laut Minahasa yang bersih dengan sulur kaweruan bernuansa pesisir.',
     fiturUtama: 'Sulur Kaweruan',
     paket: 'basic',
@@ -198,6 +216,7 @@ export const ADAT_INPUTS: AdatThemeInput[] = [
   },
   {
     slug: 'adat-nusa-tenggara-timur',
+    layout: 'horizon',
     deskripsi: 'Cokelat tanah dan oranye senja dengan tenun ikat Sumba yang berkarakter.',
     fiturUtama: 'Tenun Ikat Sumba',
     paket: 'premium',
@@ -208,6 +227,7 @@ export const ADAT_INPUTS: AdatThemeInput[] = [
   },
   {
     slug: 'adat-maluku-pala',
+    layout: 'medallion',
     deskripsi: 'Nuansa rempah pala Maluku dengan sulur cengkih dan aksen bata lembut.',
     fiturUtama: 'Sulur Cengkih',
     paket: 'basic',
@@ -219,6 +239,7 @@ export const ADAT_INPUTS: AdatThemeInput[] = [
   },
   {
     slug: 'adat-papua-asmat',
+    layout: 'frame',
     deskripsi: 'Cokelat kayu dan oranye tanah Papua dengan ukiran Asmat yang khas dan kuat.',
     fiturUtama: 'Ukiran Asmat',
     paket: 'eksklusif',
