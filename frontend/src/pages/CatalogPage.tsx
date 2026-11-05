@@ -136,11 +136,11 @@ export const CatalogPage: React.FC = () => {
       {/* Header with Soft Romantic 3D Floating Ornaments */}
       <div className="relative rounded-3xl bg-[#FFFFFF] border border-[#F5D9E5] p-6 sm:p-8 overflow-hidden shadow-xs">
         <FloatingOrnaments3D variant="header" className="absolute inset-0" />
-        <div className="relative z-10 max-w-2xl space-y-2">
-          <h1 className="font-['Playfair_Display'] text-3xl sm:text-4xl font-semibold text-[#300715]">
+        <div className="relative z-10 max-w-2xl space-y-1.5">
+          <h1 className="font-['Cormorant_Garamond'] text-2xl sm:text-3xl font-semibold text-[#300715] tracking-tight leading-snug">
             Katalog Template Undangan
           </h1>
-          <p className="text-sm sm:text-base text-[#784453] leading-relaxed">
+          <p className="text-xs sm:text-[13px] text-[#784453] leading-relaxed font-normal">
             Temukan desain undangan digital yang paling serasi dengan konsep pernikahan Anda. Bebas
             uji pratinjau langsung sebelum memilih.
           </p>
@@ -148,10 +148,10 @@ export const CatalogPage: React.FC = () => {
       </div>
 
       {/* Filter & Search Panel */}
-      <div className="rounded-3xl bg-[#FFFFFF] border border-[#F5D9E5] p-5 sm:p-6 space-y-5 shadow-xs">
-        {/* Top Row: Search, Paket, Sort, 3D Toggle */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-          <div className="md:col-span-5">
+      <div className="rounded-3xl bg-[#FFFFFF] border border-[#F5D9E5] p-4 sm:p-6 space-y-4 sm:space-y-5 shadow-xs">
+        {/* Top Row: Responsive Search, Paket, Sort, 3D Toggle */}
+        <div className="grid grid-cols-2 md:grid-cols-12 gap-3 sm:gap-4 items-center">
+          <div className="col-span-2 md:col-span-5">
             <Input
               aria-label="Cari nama atau kategori tema"
               placeholder="Cari nama tema, adat, atau fitur..."
@@ -161,7 +161,7 @@ export const CatalogPage: React.FC = () => {
             />
           </div>
 
-          <div className="md:col-span-3">
+          <div className="col-span-1 md:col-span-3">
             <Select
               aria-label="Filter berdasarkan paket"
               options={PAKET_OPTIONS}
@@ -170,7 +170,7 @@ export const CatalogPage: React.FC = () => {
             />
           </div>
 
-          <div className="md:col-span-2">
+          <div className="col-span-1 md:col-span-2">
             <Select
               aria-label="Urutkan template"
               options={URUTAN_OPTIONS}
@@ -179,13 +179,13 @@ export const CatalogPage: React.FC = () => {
             />
           </div>
 
-          <div className="md:col-span-2 flex items-center">
+          <div className="col-span-2 md:col-span-2 flex items-center">
             <button
               type="button"
               aria-pressed={tigaDParam}
               onClick={() => updateFilter('tigaD', !tigaDParam)}
               className={[
-                'w-full min-h-[44px] px-4 py-2 rounded-2xl text-xs font-medium border flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0',
+                'w-full min-h-[44px] px-3.5 py-2 rounded-2xl text-xs font-medium border flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0',
                 tigaDParam
                   ? 'bg-[#FFF5F0] border-2 border-[#850F37] text-[#850F37] font-semibold shadow-2xs'
                   : 'bg-[#FFFDF9] border-[#F5D9E5] text-[#784453] hover:text-[#850F37] hover:border-[#850F37]/40',
@@ -198,7 +198,7 @@ export const CatalogPage: React.FC = () => {
         </div>
 
         {/* Category Horizontal Scroll Filter Bar */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none]">
           {KATEGORI_LIST.map((kat) => {
             const active = kategoriParam === kat;
             return (
@@ -207,7 +207,7 @@ export const CatalogPage: React.FC = () => {
                 type="button"
                 onClick={() => updateFilter('kategori', kat)}
                 className={[
-                  'min-h-[40px] px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer',
+                  'min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer',
                   active
                     ? 'bg-[#850F37] text-[#FFF9E8] shadow-xs font-semibold'
                     : 'bg-[#FFFDF9] text-[#784453] hover:text-[#850F37] border border-[#F5D9E5] hover:bg-[#FFF5F0]/50',
@@ -220,9 +220,9 @@ export const CatalogPage: React.FC = () => {
         </div>
 
         {/* Bottom Row: Dominant Color Swatches + Result Count + Reset */}
-        <div className="pt-4 border-t border-[#F5D9E5] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <span className="text-xs font-medium text-[#784453] mr-1">Warna Dominan:</span>
+        <div className="pt-3.5 sm:pt-4 border-t border-[#F5D9E5] flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-xs font-medium text-[#784453] mr-1">Palet:</span>
             {FILTER_COLOR_SWATCHES.map((swatch) => {
               const active = warnaParam === swatch.id;
               return (
@@ -231,7 +231,7 @@ export const CatalogPage: React.FC = () => {
                   type="button"
                   onClick={() => updateFilter('warna', swatch.id)}
                   className={[
-                    'min-h-[36px] px-3 py-1.5 rounded-xl text-xs flex items-center gap-2 border transition-colors cursor-pointer whitespace-nowrap shrink-0',
+                    'min-h-[34px] px-2.5 py-1 rounded-xl text-xs flex items-center gap-1.5 border transition-colors cursor-pointer whitespace-nowrap shrink-0',
                     active
                       ? 'border-2 border-[#850F37] bg-[#FFF5F0] text-[#850F37] font-semibold'
                       : 'border-[#F5D9E5] bg-[#FFFDF9] text-[#784453] hover:text-[#300715]',
@@ -240,7 +240,7 @@ export const CatalogPage: React.FC = () => {
                   {swatch.id !== 'all' && (
                     <span
                       style={{ backgroundColor: swatch.hex }}
-                      className="w-3.5 h-3.5 rounded-full border border-black/20 shrink-0"
+                      className="w-3 h-3 rounded-full border border-black/20 shrink-0"
                     />
                   )}
                   <span>{swatch.label}</span>
@@ -249,7 +249,7 @@ export const CatalogPage: React.FC = () => {
             })}
           </div>
 
-          <div className="flex items-center justify-between sm:justify-end gap-3">
+          <div className="flex items-center justify-between sm:justify-end gap-3 pt-1 sm:pt-0">
             <span className="text-xs text-[#784453] tabular-nums">
               Menampilkan <strong className="text-[#300715]">{filteredTemplates.length}</strong> tema
             </span>
@@ -258,7 +258,7 @@ export const CatalogPage: React.FC = () => {
                 size="sm"
                 variant="ghost"
                 onClick={handleResetFilters}
-                className="text-[#850F37] hover:bg-[#FFF5F0]"
+                className="text-[#850F37] hover:bg-[#FFF5F0] text-xs py-1"
                 leftIcon={<RotateCcw className="w-3.5 h-3.5 text-[#850F37]" />}
               >
                 Reset Filter
@@ -277,24 +277,24 @@ export const CatalogPage: React.FC = () => {
           </Button>
         </div>
       ) : loading ? (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
           {Array.from({ length: 8 }).map((_, idx) => (
             <div
               key={idx}
-              className="rounded-3xl bg-[#FFFFFF] border border-[#F5D9E5] p-4 space-y-3 shadow-xs"
+              className="rounded-2xl bg-[#FFFFFF] border border-[#F5D9E5] p-3 space-y-3 shadow-xs"
             >
-              <Skeleton className="aspect-[9/16] w-full" />
+              <Skeleton className="aspect-[3/4] w-full rounded-xl" />
               <Skeleton className="h-4 w-2/3" />
               <Skeleton className="h-5 w-1/2" />
             </div>
           ))}
         </div>
       ) : filteredTemplates.length === 0 ? (
-        <div className="rounded-3xl bg-[#FFFFFF] border border-[#F5D9E5] p-12 text-center space-y-4 shadow-xs">
-          <h2 className="font-['Playfair_Display'] text-2xl font-semibold text-[#300715]">
+        <div className="rounded-3xl bg-[#FFFFFF] border border-[#F5D9E5] p-12 text-center space-y-3 shadow-xs">
+          <h2 className="font-['Cormorant_Garamond'] text-xl sm:text-2xl font-semibold text-[#300715] tracking-tight">
             Tidak Ada Template yang Cocok
           </h2>
-          <p className="text-sm text-[#784453] max-w-md mx-auto">
+          <p className="text-xs sm:text-[13px] text-[#784453] max-w-md mx-auto leading-relaxed">
             Kami tidak menemukan tema dengan kombinasi pencarian dan filter yang Anda pilih. Coba
             aturan filter lain atau reset pencarian.
           </p>
@@ -307,7 +307,7 @@ export const CatalogPage: React.FC = () => {
           </Button>
         </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
           {filteredTemplates.map((tpl) => (
             <TemplateCard key={tpl.id} template={tpl} mode="catalog" />
           ))}

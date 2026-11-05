@@ -94,10 +94,10 @@ export const LoginPage: React.FC = () => {
               <Link to="/" className="hover:opacity-90 transition-opacity pb-1">
                 <BrandLogo size="md" variant="light" />
               </Link>
-              <h1 className="font-['Playfair_Display'] text-2xl font-semibold text-[#300715]">
+              <h1 className="font-['Cormorant_Garamond'] text-2xl sm:text-3xl font-semibold text-[#300715] tracking-tight leading-snug">
                 Masuk ke Akun Anda
               </h1>
-              <p className="text-xs text-[#784453] max-w-xs mx-auto leading-relaxed">
+              <p className="text-xs sm:text-[13px] text-[#784453] max-w-xs mx-auto leading-relaxed font-normal">
                 Kelola undangan pernikahan digital, daftar tamu, RSVP, dan amplop digital Anda.
               </p>
             </div>
@@ -255,10 +255,10 @@ export const LoginPage: React.FC = () => {
             </div>
 
             <div className="space-y-1">
-              <h2 className="font-['Playfair_Display'] text-2xl font-semibold text-[#300715]">
+              <h2 className="font-['Cormorant_Garamond'] text-xl sm:text-2xl font-semibold text-[#300715] tracking-tight">
                 Atur Ulang Kata Sandi
               </h2>
-              <p className="text-xs sm:text-sm text-[#784453]">
+              <p className="text-xs sm:text-[13px] text-[#784453] leading-relaxed">
                 Masukkan alamat email terdaftar Anda. Kami akan mengirimkan tautan simulasi pemulihan kata sandi.
               </p>
             </div>
@@ -290,10 +290,10 @@ export const LoginPage: React.FC = () => {
               <CheckCircle2 className="w-6 h-6" />
             </div>
             <div className="space-y-1.5">
-              <h2 className="font-['Playfair_Display'] text-2xl font-semibold text-[#300715]">
+              <h2 className="font-['Cormorant_Garamond'] text-xl sm:text-2xl font-semibold text-[#300715] tracking-tight">
                 Tautan Pemulihan Terkirim
               </h2>
-              <p className="text-xs sm:text-sm text-[#784453]">
+              <p className="text-xs sm:text-[13px] text-[#784453] leading-relaxed">
                 Instruksi pengaturan ulang kata sandi telah dikirimkan secara simulasi ke{' '}
                 <strong className="text-[#300715]">{email}</strong>.
               </p>
@@ -334,10 +334,10 @@ export const LoginPage: React.FC = () => {
             </div>
 
             <div className="space-y-1">
-              <h2 className="font-['Playfair_Display'] text-2xl font-semibold text-[#300715]">
+              <h2 className="font-['Cormorant_Garamond'] text-xl sm:text-2xl font-semibold text-[#300715] tracking-tight">
                 Verifikasi Alamat Email
               </h2>
-              <p className="text-xs sm:text-sm text-[#784453]">
+              <p className="text-xs sm:text-[13px] text-[#784453] leading-relaxed">
                 Masukkan 6 digit kode OTP simulasi yang dikirimkan ke <strong className="text-[#300715]">{email}</strong>.
               </p>
             </div>
@@ -474,10 +474,10 @@ export const RegisterPage: React.FC = () => {
               <Link to="/" className="hover:opacity-90 transition-opacity pb-1">
                 <BrandLogo size="md" variant="light" />
               </Link>
-              <h1 className="font-['Playfair_Display'] text-2xl font-semibold text-[#300715]">
+              <h1 className="font-['Cormorant_Garamond'] text-2xl sm:text-3xl font-semibold text-[#300715] tracking-tight leading-snug">
                 Daftar &amp; Buat Undangan
               </h1>
-              <p className="text-xs text-[#784453] max-w-xs mx-auto leading-relaxed">
+              <p className="text-xs sm:text-[13px] text-[#784453] max-w-xs mx-auto leading-relaxed font-normal">
                 {templateSlug
                   ? `Melanjutkan dengan template "${templateSlug}".`
                   : planId
@@ -560,10 +560,10 @@ export const RegisterPage: React.FC = () => {
               <span className="text-[10px] uppercase tracking-wider font-semibold text-[#850F37] block">
                 Langkah 2 dari 2
               </span>
-              <h2 className="font-['Playfair_Display'] text-2xl font-semibold text-[#300715]">
+              <h2 className="font-['Cormorant_Garamond'] text-xl sm:text-2xl font-semibold text-[#300715] tracking-tight">
                 Verifikasi Email Anda
               </h2>
-              <p className="text-xs sm:text-sm text-[#784453] leading-relaxed">
+              <p className="text-xs sm:text-[13px] text-[#784453] leading-relaxed">
                 Kami telah mengirimkan kode verifikasi 6 digit ke{' '}
                 <strong className="text-[#300715] break-all">{email}</strong>. Kode simulasi sudah terisi
                 otomatis di bawah ini.

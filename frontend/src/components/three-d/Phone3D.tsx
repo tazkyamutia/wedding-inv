@@ -186,14 +186,14 @@ export const Phone3D: React.FC<Phone3DProps> = ({
               }
             : undefined
         }
-        className="relative w-[290px] sm:w-[316px] h-[540px] sm:h-[568px]"
+        className="relative w-[310px] sm:w-[340px] h-[560px] sm:h-[600px]"
       >
         {/* Floor Cast Shadow (only in 3D mode) */}
         {css3d && (
           <div
             aria-hidden="true"
             style={{
-              transform: 'translateY(290px) translateZ(-45px) rotateX(80deg) scale(0.88)',
+              transform: 'translateY(305px) translateZ(-45px) rotateX(80deg) scale(0.88)',
             }}
             className="pointer-events-none absolute inset-x-4 h-14 rounded-full bg-ink/25 blur-xl"
           />

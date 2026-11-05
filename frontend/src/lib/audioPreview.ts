@@ -7,6 +7,7 @@ export interface MockMusicTrack {
   durasi: string;
   url: string;
   paketMinimal: PlanTier;
+  penyanyi?: string;
   notes: number[]; // Frekuensi nada (Hz) untuk pratinjau instan Web Audio API
 }
 
@@ -14,10 +15,11 @@ export const MOCK_MUSIC_TRACKS: MockMusicTrack[] = [
   {
     id: 'trk-01',
     judul: 'Alunan Harpa & Piano Senja (Instrumental)',
-    kategori: 'Klasik Romantis',
+    kategori: 'Klasik & Piano',
     durasi: '03:18',
     url: 'https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3',
     paketMinimal: 'basic',
+    penyanyi: 'Undangin Romantic Ensemble',
     notes: [261.63, 329.63, 392.0, 523.25, 392.0, 329.63],
   },
   {
@@ -27,6 +29,7 @@ export const MOCK_MUSIC_TRACKS: MockMusicTrack[] = [
     durasi: '04:05',
     url: 'https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8c8a73467.mp3',
     paketMinimal: 'basic',
+    penyanyi: 'Gamelan Nusantara Studio',
     notes: [293.66, 329.63, 392.0, 440.0, 587.33, 440.0],
   },
   {
@@ -36,25 +39,58 @@ export const MOCK_MUSIC_TRACKS: MockMusicTrack[] = [
     durasi: '02:54',
     url: 'https://cdn.pixabay.com/download/audio/2022/10/25/audio_946b0939c8.mp3',
     paketMinimal: 'premium',
+    penyanyi: 'Vienna Philharmonic Chamber',
     notes: [349.23, 440.0, 523.25, 698.46, 523.25, 440.0],
   },
   {
     id: 'trk-04',
     judul: 'Petikan Gitar Taman Sore (Folk)',
-    kategori: 'Minimalis & Intim',
+    kategori: 'Minimalis & Folk',
     durasi: '03:42',
     url: 'https://cdn.pixabay.com/download/audio/2022/01/18/audio_d0a13f69d2.mp3',
     paketMinimal: 'basic',
+    penyanyi: 'Acoustic Folk Romance',
     notes: [329.63, 392.0, 493.88, 659.25, 493.88, 392.0],
   },
   {
     id: 'trk-05',
     judul: 'Simfoni Biola & Cello Abadi',
-    kategori: 'Floral & Elegan',
+    kategori: 'Luxury & Ballroom',
     durasi: '03:55',
     url: 'https://cdn.pixabay.com/download/audio/2022/08/02/audio_884fe92c21.mp3',
     paketMinimal: 'eksklusif',
+    penyanyi: 'Symphony Strings Quintet',
     notes: [220.0, 277.18, 329.63, 440.0, 554.37, 440.0],
+  },
+  {
+    id: 'trk-06',
+    judul: 'Petikan Gambus & Kasih Syahdu',
+    kategori: 'Islami & Khidmat',
+    durasi: '03:30',
+    url: 'https://cdn.pixabay.com/download/audio/2022/11/06/audio_c1c4a004eb.mp3',
+    paketMinimal: 'basic',
+    penyanyi: 'Undangin Islamic Ensemble',
+    notes: [293.66, 329.63, 369.99, 440.0, 493.88, 440.0],
+  },
+  {
+    id: 'trk-07',
+    judul: 'Gamelan Pelog Asmaradana Sakral',
+    kategori: 'Adat Nusantara',
+    durasi: '04:12',
+    url: 'https://cdn.pixabay.com/download/audio/2021/09/06/audio_73e7c8ec87.mp3',
+    paketMinimal: 'premium',
+    penyanyi: 'Karawitan Tradisi',
+    notes: [261.63, 277.18, 349.23, 392.0, 415.3, 392.0],
+  },
+  {
+    id: 'trk-08',
+    judul: 'Petikan Ukulele & Akustik Tropis',
+    kategori: 'Minimalis & Folk',
+    durasi: '02:48',
+    url: 'https://cdn.pixabay.com/download/audio/2022/03/24/audio_34b3e34b95.mp3',
+    paketMinimal: 'basic',
+    penyanyi: 'Sunset Coast Duo',
+    notes: [329.63, 392.0, 523.25, 440.0, 392.0, 329.63],
   },
 ];
 

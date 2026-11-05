@@ -244,9 +244,9 @@ export const TemplateDetailPage: React.FC = () => {
 
   if (!template || !previewConfig) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-20 text-center space-y-4">
-        <h1 className="font-display text-3xl font-semibold text-ink">Template Tidak Ditemukan</h1>
-        <p className="text-sm text-ink-muted">
+      <div className="max-w-3xl mx-auto px-4 py-20 text-center space-y-3">
+        <h1 className="font-['Cormorant_Garamond'] text-2xl sm:text-3xl font-semibold text-[#300715] tracking-tight">Template Tidak Ditemukan</h1>
+        <p className="text-xs sm:text-[13px] text-[#784453] leading-relaxed">
           Maaf, tema yang Anda cari tidak tersedia di katalog kami.
         </p>
         <Button variant="outline" onClick={() => navigate('/template')}>
@@ -257,12 +257,12 @@ export const TemplateDetailPage: React.FC = () => {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-16">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-12 space-y-12 sm:space-y-16">
       {/* Breadcrumb Back Link */}
       <div>
         <Link
           to="/template"
-          className="inline-flex items-center gap-2 text-sm font-medium text-ink-muted hover:text-ink transition-colors"
+          className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[#784453] hover:text-[#850F37] transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Kembali ke Katalog Template</span>
@@ -270,21 +270,21 @@ export const TemplateDetailPage: React.FC = () => {
       </div>
 
       {/* Main Split: Interactive 3D Preview Left + Info Right */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
         {/* Left Column: Device Toolbar + <Phone3D> / <Laptop3DFrame> Stage */}
         <div className="lg:col-span-7 space-y-4">
           {/* Preview Controls Bar */}
-          <div className="rounded-2xl bg-surface border border-border-warm p-3 flex flex-wrap items-center justify-between gap-3 shadow-[var(--shadow-soft)]">
+          <div className="rounded-2xl bg-[#FFFFFF] border border-[#F5D9E5] p-2.5 sm:p-3 flex flex-wrap items-center justify-between gap-2.5 shadow-2xs">
             {/* Viewport Switcher: HP (<Phone3D>) / Desktop (Bingkai Laptop 3D) */}
-            <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-ivory-dark border border-border-warm">
+            <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#FFFDF9] border border-[#F5D9E5]">
               <button
                 type="button"
                 onClick={() => setViewportMode('mobile')}
                 className={[
-                  'min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer',
+                  'min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer',
                   viewportMode === 'mobile'
-                    ? 'bg-surface text-ink shadow-xs'
-                    : 'text-ink-muted hover:text-ink',
+                    ? 'bg-[#850F37] text-[#FFF9E8] shadow-xs font-semibold'
+                    : 'text-[#784453] hover:text-[#300715]',
                 ].join(' ')}
               >
                 <Smartphone className="w-3.5 h-3.5" />
@@ -294,10 +294,10 @@ export const TemplateDetailPage: React.FC = () => {
                 type="button"
                 onClick={() => setViewportMode('desktop')}
                 className={[
-                  'min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer',
+                  'min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer',
                   viewportMode === 'desktop'
-                    ? 'bg-surface text-ink shadow-xs'
-                    : 'text-ink-muted hover:text-ink',
+                    ? 'bg-[#850F37] text-[#FFF9E8] shadow-xs font-semibold'
+                    : 'text-[#784453] hover:text-[#300715]',
                 ].join(' ')}
               >
                 <Monitor className="w-3.5 h-3.5" />
@@ -311,7 +311,7 @@ export const TemplateDetailPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setDeviceRotation({ x: 4, y: -8, z: 0 })}
-                  className="min-h-[36px] px-2.5 py-1.5 rounded-xl text-xs font-medium bg-ivory border border-border-warm text-ink-muted hover:text-ink inline-flex items-center gap-1 cursor-pointer"
+                  className="min-h-[34px] px-2.5 py-1 rounded-xl text-xs font-medium bg-[#FFFDF9] border border-[#F5D9E5] text-[#784453] hover:text-[#300715] inline-flex items-center gap-1 cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Reset Sudut</span>
@@ -325,7 +325,7 @@ export const TemplateDetailPage: React.FC = () => {
                   aria-checked={efek3DAktif}
                   onClick={() => setEfek3DAktif((prev) => !prev)}
                   className={[
-                    'min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-medium border inline-flex items-center gap-1.5 transition-colors cursor-pointer',
+                    'min-h-[34px] px-3 py-1 rounded-xl text-xs font-medium border inline-flex items-center gap-1.5 transition-colors cursor-pointer',
                     efek3DAktif
                       ? 'bg-[#FFF5F0] border-2 border-[#850F37] text-[#850F37] font-semibold shadow-2xs'
                       : 'bg-white border-[#F5D9E5] text-[#784453] hover:text-[#850F37]',
@@ -341,6 +341,7 @@ export const TemplateDetailPage: React.FC = () => {
                 variant="outline"
                 onClick={() => setFullScreenOpen(true)}
                 leftIcon={<Maximize2 className="w-3.5 h-3.5" />}
+                className="text-xs py-1"
               >
                 Layar Penuh
               </Button>
@@ -348,7 +349,7 @@ export const TemplateDetailPage: React.FC = () => {
           </div>
 
           {/* Panggung Pratinjau 3D dengan Pegangan Drag untuk Memiringkan */}
-          <div className="rounded-3xl bg-ivory-dark/70 border border-border-warm p-4 sm:p-6 flex flex-col items-center justify-between min-h-[660px]">
+          <div className="rounded-3xl bg-[#FFFDF9] border border-[#F5D9E5] p-3 sm:p-6 flex flex-col items-center justify-between min-h-[580px] sm:min-h-[660px] shadow-xs">
             {/* Handle Drag untuk Memiringkan Sudut 3D */}
             {css3d && (
               <div
@@ -356,17 +357,17 @@ export const TemplateDetailPage: React.FC = () => {
                 onPointerMove={handleTiltPointerMove}
                 onPointerUp={handleTiltPointerUp}
                 onPointerCancel={handleTiltPointerUp}
-                className="mb-3 px-4 py-2 rounded-full bg-surface/95 border border-border-warm shadow-xs inline-flex items-center gap-2 text-xs font-medium text-ink cursor-grab active:cursor-grabbing select-none touch-none"
+                className="mb-3 px-3.5 py-1.5 rounded-full bg-[#FFFFFF]/95 border border-[#F5D9E5] shadow-2xs inline-flex items-center gap-2 text-xs font-medium text-[#300715] cursor-grab active:cursor-grabbing select-none touch-none"
               >
-                <Move3d className="w-4 h-4 text-rose-clay" />
-                <span>Geser di sini untuk memutar sudut {viewportMode === 'mobile' ? 'HP 3D' : 'Laptop 3D'}</span>
-                <span className="text-ink-subtle tabular-nums">
+                <Move3d className="w-4 h-4 text-[#850F37]" />
+                <span>Geser untuk memutar {viewportMode === 'mobile' ? 'HP 3D' : 'Laptop 3D'}</span>
+                <span className="text-[#A87B8A] tabular-nums">
                   ({deviceRotation.x}°, {deviceRotation.y}°)
                 </span>
               </div>
             )}
 
-            <div className="flex-1 w-full flex items-center justify-center">
+            <div className="flex-1 w-full flex items-center justify-center overflow-hidden">
               {viewportMode === 'mobile' ? (
                 <Phone3D
                   rotation={deviceRotation}
@@ -399,23 +400,23 @@ export const TemplateDetailPage: React.FC = () => {
               )}
             </div>
           </div>
-          <p className="text-xs text-center text-ink-muted">
+          <p className="text-xs text-center text-[#784453]">
             Pratinjau ini menggunakan data pasangan contoh (Laras &amp; Bima) sehingga Anda dapat menguji seluruh bagian tanpa perlu mendaftar terlebih dahulu.
           </p>
         </div>
 
         {/* Right Column: Template Information, Cover Variant Selector & CTA */}
-        <div className="lg:col-span-5 rounded-3xl bg-surface border border-border-warm p-6 sm:p-8 space-y-6 shadow-[var(--shadow-soft)] lg:sticky lg:top-24">
+        <div className="lg:col-span-5 rounded-3xl bg-[#FFFFFF] border border-[#F5D9E5] p-5 sm:p-8 space-y-6 shadow-xs lg:sticky lg:top-24">
           <div className="space-y-2">
             <div className="flex items-center gap-2 flex-wrap">
               <Badge tone="neutral">{template.kategori}</Badge>
-              <span className="text-xs text-ink-subtle" aria-hidden="true">
+              <span className="text-xs text-[#A87B8A]" aria-hidden="true">
                 ·
               </span>
               <Badge tone="rose">{paketLabelMap[template.paketMinimal]}</Badge>
               {template.punya3D && (
                 <>
-                  <span className="text-xs text-ink-subtle" aria-hidden="true">
+                  <span className="text-xs text-[#A87B8A]" aria-hidden="true">
                     ·
                   </span>
                   <Badge tone="gold">Mendukung Sampul 3D</Badge>
@@ -423,16 +424,16 @@ export const TemplateDetailPage: React.FC = () => {
               )}
             </div>
 
-            <h1 className="font-display text-3xl sm:text-4xl font-semibold text-ink">
+            <h1 className="font-['Cormorant_Garamond'] text-2xl sm:text-3xl font-semibold text-[#300715] tracking-tight leading-snug">
               {template.nama}
             </h1>
-            <p className="text-sm text-ink-muted leading-relaxed">{template.deskripsi}</p>
+            <p className="text-xs sm:text-[13px] text-[#784453] leading-relaxed font-normal">{template.deskripsi}</p>
           </div>
 
           {/* Interactive Cover Variants & Plan Tier Gate */}
-          <div className="pt-4 border-t border-border-warm space-y-3">
+          <div className="pt-4 border-t border-[#F5D9E5] space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="font-sans text-xs font-semibold uppercase tracking-wider text-ink-muted">
+              <h2 className="font-sans text-xs font-semibold uppercase tracking-wider text-[#784453]">
                 Pilihan Varian Sampul ({template.varianSampul.length})
               </h2>
               <div className="flex items-center gap-1 text-[11px] text-[#784453]">
@@ -508,35 +509,35 @@ export const TemplateDetailPage: React.FC = () => {
           </div>
 
           {/* Dominant Colors */}
-          <div className="pt-4 border-t border-border-warm space-y-2.5">
-            <h2 className="font-sans text-xs font-semibold uppercase tracking-wider text-ink-muted">
+          <div className="pt-4 border-t border-[#F5D9E5] space-y-2.5">
+            <h2 className="font-sans text-xs font-semibold uppercase tracking-wider text-[#784453]">
               Palet Warna Dominan
             </h2>
             <div className="flex items-center gap-2.5 flex-wrap">
               {template.warnaDominan.map((hex) => (
                 <div
                   key={hex}
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-ivory border border-border-warm text-xs"
+                  className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#FFFDF9] border border-[#F5D9E5] text-xs"
                 >
                   <span
                     style={{ backgroundColor: hex }}
-                    className="w-4 h-4 rounded-full border border-black/15"
+                    className="w-4 h-4 rounded-full border border-black/15 shrink-0"
                   />
-                  <span className="font-mono text-ink-muted">{hex}</span>
+                  <span className="font-mono text-[#784453]">{hex}</span>
                 </div>
               ))}
             </div>
           </div>
 
           {/* Included Features */}
-          <div className="pt-4 border-t border-border-warm space-y-3">
-            <h2 className="font-sans text-xs font-semibold uppercase tracking-wider text-ink-muted">
+          <div className="pt-4 border-t border-[#F5D9E5] space-y-3">
+            <h2 className="font-sans text-xs font-semibold uppercase tracking-wider text-[#784453]">
               Fitur Unggulan Template Ini
             </h2>
-            <ul className="space-y-2.5 text-sm text-ink">
+            <ul className="space-y-2.5 text-xs sm:text-sm text-[#300715]">
               {template.fitur.map((f) => (
                 <li key={f} className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-sage shrink-0" aria-hidden="true" />
+                  <Check className="w-4 h-4 text-[#5F7A61] shrink-0" aria-hidden="true" />
                   <span>{f}</span>
                 </li>
               ))}
@@ -544,7 +545,7 @@ export const TemplateDetailPage: React.FC = () => {
           </div>
 
           {/* Primary Actions */}
-          <div className="pt-5 border-t border-border-warm space-y-3">
+          <div className="pt-5 border-t border-[#F5D9E5] space-y-3">
             <Button size="lg" fullWidth onClick={handleUseTemplate}>
               Pakai Template Ini
             </Button>
@@ -562,22 +563,22 @@ export const TemplateDetailPage: React.FC = () => {
       </div>
 
       {/* Similar Templates (4 Kartu <TiltCard>) */}
-      <section className="pt-10 border-t border-border-warm space-y-6">
+      <section className="pt-10 border-t border-[#F5D9E5] space-y-6">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-ink">
+            <h2 className="font-['Cormorant_Garamond'] text-xl sm:text-2xl font-semibold text-[#300715] tracking-tight">
               Template Serupa
             </h2>
-            <p className="text-sm text-ink-muted mt-1">
+            <p className="text-xs sm:text-[13px] text-[#784453] mt-0.5 leading-relaxed">
               Rekomendasi 4 tema lain dengan nuansa yang berdekatan.
             </p>
           </div>
-          <Link to="/template" className="text-sm font-medium text-rose-clay hover:underline">
+          <Link to="/template" className="text-xs font-semibold text-[#850F37] hover:underline">
             Lihat Semua →
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
           {similarTemplates.map((item) => (
             <TemplateCard key={item.id} template={item} mode="catalog" />
           ))}
@@ -587,14 +588,14 @@ export const TemplateDetailPage: React.FC = () => {
       {/* Fullscreen Preview Overlay Modal */}
       {fullScreenOpen && (
         <div
-          className="fixed inset-0 z-50 bg-ink/85 flex flex-col"
+          className="fixed inset-0 z-50 bg-[#300715]/80 backdrop-blur-xs flex flex-col"
           role="dialog"
           aria-modal="true"
           aria-label={`Pratinjau penuh ${template.nama}`}
         >
-          <div className="flex items-center justify-between px-4 sm:px-6 py-3 bg-surface border-b border-border-warm">
+          <div className="flex items-center justify-between px-4 sm:px-6 py-3 bg-[#FFFFFF] border-b border-[#F5D9E5]">
             <div className="flex items-center gap-3">
-              <span className="font-display text-lg font-semibold text-ink">{template.nama}</span>
+              <span className="font-['Cormorant_Garamond'] text-base sm:text-lg font-semibold text-[#300715] tracking-tight">{template.nama}</span>
               <Badge tone="rose">{paketLabelMap[template.paketMinimal]}</Badge>
             </div>
             <div className="flex items-center gap-2">
@@ -605,15 +606,15 @@ export const TemplateDetailPage: React.FC = () => {
                 type="button"
                 onClick={() => setFullScreenOpen(false)}
                 aria-label="Tutup pratinjau layar penuh"
-                className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-xl text-ink hover:bg-ivory-dark cursor-pointer"
+                className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-xl text-[#300715] hover:bg-[#FFF5F0] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto flex justify-center bg-ivory-dark/40 p-0 sm:p-6">
-            <div className="w-full max-w-lg bg-ivory shadow-2xl sm:rounded-3xl overflow-hidden">
+          <div className="flex-1 overflow-y-auto flex justify-center bg-[#FFFDF9]/40 p-0 sm:p-6">
+            <div className="w-full max-w-lg bg-[#FFFDF9] shadow-2xl sm:rounded-3xl overflow-hidden border border-[#F5D9E5]/60">
               <InvitationRenderer
                 config={previewConfig}
                 themeSlug={template.themeSlug || 'minimal-ivory'}

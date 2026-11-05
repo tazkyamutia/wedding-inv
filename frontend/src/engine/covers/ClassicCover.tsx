@@ -6,7 +6,20 @@ import { engineDictionaries } from '../i18n';
 import { formatTanggalLengkap } from '../../lib/date';
 import { SafeImage } from '../../components/ui';
 
-function getPortraitFrameClasses(style: string): string {
+function getPortraitFrameClasses(style: string, embedded: boolean = false): string {
+  if (embedded) {
+    switch (style) {
+      case 'oval':
+        return 'rounded-full w-28 h-36';
+      case 'octagon':
+        return 'rounded-[20px] w-28 h-36';
+      case 'rectangle':
+        return 'rounded-xl w-28 h-36';
+      case 'arch':
+      default:
+        return 'rounded-t-full rounded-b-xl w-28 h-36';
+    }
+  }
   switch (style) {
     case 'oval':
       return 'rounded-full w-40 h-52 sm:w-48 sm:h-60';
@@ -27,6 +40,7 @@ export const ClassicCover: React.FC<CoverProps> = ({
   onOpen,
   opened,
   reducedMotion,
+  embedded = false,
 }) => {
   const dict = engineDictionaries[config.bahasa || 'id'];
   const accentColor = config.tampilan.warnaAksen || theme.colors.accent;
@@ -50,44 +64,47 @@ export const ClassicCover: React.FC<CoverProps> = ({
         backgroundImage: theme.assets.backgroundPatternCss,
         color: theme.colors.text,
       }}
-      className="relative min-h-[100dvh] w-full flex flex-col items-center justify-between px-4 sm:px-8 py-8 sm:py-12 text-center overflow-hidden"
+      className={`relative ${
+        embedded ? 'min-h-full py-4 px-3' : 'min-h-[100dvh] py-8 sm:py-12 px-4 sm:px-8'
+      } w-full flex flex-col items-center justify-between text-center overflow-hidden`}
     >
       {/* Decorative Theme SVG Corners */}
       <div
         style={{ color: accentColor }}
-        className="pointer-events-none absolute top-3 left-3 w-12 h-12 sm:w-16 sm:h-16 opacity-70"
+        className={`pointer-events-none absolute top-2 left-2 ${embedded ? 'w-8 h-8' : 'w-12 h-12 sm:w-16 sm:h-16'} opacity-70`}
         dangerouslySetInnerHTML={{ __html: theme.assets.cornerSvg }}
       />
       <div
         style={{ color: accentColor }}
-        className="pointer-events-none absolute top-3 right-3 w-12 h-12 sm:w-16 sm:h-16 opacity-70 scale-x-[-1]"
+        className={`pointer-events-none absolute top-2 right-2 ${embedded ? 'w-8 h-8' : 'w-12 h-12 sm:w-16 sm:h-16'} opacity-70 scale-x-[-1]`}
         dangerouslySetInnerHTML={{ __html: theme.assets.cornerSvg }}
       />
 
       {/* Top Kicker & Divider */}
-      <motion.div {...animProps} className="z-10 space-y-2 pt-2">
+      <motion.div {...animProps} className={`z-10 ${embedded ? 'space-y-1 pt-1' : 'space-y-2 pt-2'}`}>
         <p
           style={{ color: theme.colors.textMuted }}
-          className="text-[11px] sm:text-xs uppercase tracking-[0.22em] font-medium"
+          className={`${embedded ? 'text-[10px]' : 'text-[11px] sm:text-xs'} uppercase tracking-[0.22em] font-medium`}
         >
           {dict.theWeddingOf}
         </p>
         <div
           style={{ color: accentColor }}
-          className="w-40 sm:w-52 h-6 mx-auto"
+          className={`${embedded ? 'w-28 h-4' : 'w-40 sm:w-52 h-6'} mx-auto`}
           dangerouslySetInnerHTML={{ __html: theme.assets.dividerSvg }}
         />
       </motion.div>
 
       {/* Center Portrait & Couple Names */}
-      <motion.div {...animProps} className="z-10 my-4 sm:my-6 space-y-4 max-w-full">
+      <motion.div {...animProps} className={`z-10 ${embedded ? 'my-2 space-y-2' : 'my-4 sm:my-6 space-y-4'} max-w-full`}>
         <div
           style={{
             borderColor: accentColor,
             boxShadow: theme.shadow.card,
           }}
           className={`mx-auto p-1.5 border-2 overflow-hidden ${getPortraitFrameClasses(
-            theme.assets.portraitFrameStyle
+            theme.assets.portraitFrameStyle,
+            embedded
           )}`}
         >
           <SafeImage
@@ -98,10 +115,10 @@ export const ClassicCover: React.FC<CoverProps> = ({
           />
         </div>
 
-        <div className="space-y-1.5 px-2">
+        <div className="space-y-1 px-2">
           <h1
             style={{ fontFamily: headingFont }}
-            className="text-3xl sm:text-5xl font-semibold tracking-tight leading-tight break-words"
+            className={`${embedded ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-5xl'} font-semibold tracking-tight leading-tight break-words`}
           >
             {config.mempelai.wanita.namaPanggilan}{' '}
             <span
@@ -116,7 +133,7 @@ export const ClassicCover: React.FC<CoverProps> = ({
           {config.acara[0] && (
             <p
               style={{ color: theme.colors.textMuted }}
-              className="text-xs sm:text-sm font-medium"
+              className={`${embedded ? 'text-[11px]' : 'text-xs sm:text-sm'} font-medium`}
             >
               {formatTanggalLengkap(config.acara[0].tanggal, config.bahasa)}
             </p>
@@ -133,12 +150,12 @@ export const ClassicCover: React.FC<CoverProps> = ({
           borderRadius: theme.radius.card,
           boxShadow: theme.shadow.card,
         }}
-        className="z-10 w-full max-w-xs sm:max-w-sm border p-4 sm:p-5 space-y-3"
+        className={`z-10 w-full ${embedded ? 'max-w-[260px] p-2.5 space-y-1.5' : 'max-w-xs sm:max-w-sm p-4 sm:p-5 space-y-3'} border`}
       >
-        <p style={{ color: theme.colors.textMuted }} className="text-xs">
+        <p style={{ color: theme.colors.textMuted }} className="text-[10px] sm:text-xs">
           {dict.kepadaYth}
         </p>
-        <p className="text-base sm:text-lg font-semibold break-words leading-snug">
+        <p className={`${embedded ? 'text-xs sm:text-sm' : 'text-base sm:text-lg'} font-semibold break-words leading-snug`}>
           {guestName}
         </p>
 
@@ -151,13 +168,13 @@ export const ClassicCover: React.FC<CoverProps> = ({
               color: theme.colors.accentContrast,
               borderRadius: theme.radius.button,
             }}
-            className="w-full min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-opacity hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-current"
+            className={`w-full ${embedded ? 'min-h-[38px] py-2 text-xs' : 'min-h-[44px] py-2.5 text-xs sm:text-sm'} font-semibold inline-flex items-center justify-center gap-2 transition-opacity hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-current`}
           >
-            <MailOpen className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <MailOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>{dict.bukaUndangan}</span>
           </button>
         ) : (
-          <p style={{ color: accentColor }} className="text-xs font-medium pt-1">
+          <p style={{ color: accentColor }} className="text-xs font-medium pt-0.5">
             {dict.sudahDibuka} ↓
           </p>
         )}

@@ -20,7 +20,7 @@ export const ClosingSection: React.FC<SectionCommonProps> = ({
         backgroundColor: theme.colors.background,
         color: theme.colors.text,
       }}
-      className="py-16 sm:py-24 px-4 sm:px-8 pb-28 text-center"
+      className="py-14 sm:py-20 px-4 sm:px-6 pb-28 text-center"
     >
       <motion.div {...motionProps} className="max-w-md mx-auto space-y-5">
         <div

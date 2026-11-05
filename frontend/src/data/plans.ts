@@ -31,8 +31,8 @@ export const mockPlans: Plan[] = [
     id: 'basic',
     nama: 'Basic',
     deskripsi: 'Cocok untuk acara akad atau pemberkatan intim bersama keluarga terdekat.',
-    harga: 99000, // contoh harga placeholder
-    hargaCoret: 149000, // contoh harga coret placeholder
+    harga: 99000,
+    hargaCoret: 199000,
     populer: false,
     batas: {
       tamu: 100,
@@ -54,13 +54,13 @@ export const mockPlans: Plan[] = [
     id: 'premium',
     nama: 'Premium',
     deskripsi: 'Pilihan terpopuler dengan fitur lengkap untuk resepsi pernikahan modern.',
-    harga: 179000, // contoh harga placeholder
-    hargaCoret: 279000, // contoh harga coret placeholder
+    harga: 189000,
+    hargaCoret: 349000,
     populer: true,
     batas: {
-      tamu: 500,
+      tamu: 'Tanpa Batas',
       foto: 12,
-      masaAktif: '6 Bulan',
+      masaAktif: '1 Tahun',
     },
     fitur: [
       { nama: 'Akses tema Basic & Premium', termasuk: true },
@@ -77,13 +77,13 @@ export const mockPlans: Plan[] = [
     id: 'eksklusif',
     nama: 'Eksklusif',
     deskripsi: 'Pengalaman visual terbaik dengan sampul 3D interaktif dan tamu tanpa batas.',
-    harga: 299000, // contoh harga placeholder
-    hargaCoret: 449000, // contoh harga coret placeholder
+    harga: 349000,
+    hargaCoret: 599000,
     populer: false,
     batas: {
-      tamu: 'Tak Terbatas',
+      tamu: 'Tanpa Batas',
       foto: 24,
-      masaAktif: '12 Bulan',
+      masaAktif: 'Selamanya',
     },
     fitur: [
       { nama: 'Akses seluruh tema termasuk Luxury & Adat 3D', termasuk: true },

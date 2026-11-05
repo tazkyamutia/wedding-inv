@@ -224,6 +224,7 @@ export const InvitationRenderer: React.FC<InvitationRendererProps> = ({
           opened,
           reducedMotion,
           disableWebGL,
+          embedded,
         };
         return (
           <Cover3DErrorBoundary key={`cover-eb-${effectiveCoverVariant.id}`} fallbackProps={coverProps}>
@@ -261,8 +262,9 @@ export const InvitationRenderer: React.FC<InvitationRendererProps> = ({
   const coverPhoto =
     config.galeri[0]?.url || config.mempelai.wanita.foto || config.mempelai.pria.foto;
 
-  // Show user 3D preference button whenever a 3D cover is configured & config.tampilan.efek3D is true
-  const show3DToggleControl = requestedVariant.is3D && config.tampilan.efek3D;
+  // Show user 3D preference button ONLY on standalone cover screen (!embedded && !opened)
+  // Inside embedded phone preview or after opening, the parent toolbar controls 3D to avoid overlapping section headers
+  const show3DToggleControl = !embedded && !opened && requestedVariant.is3D && config.tampilan.efek3D;
 
   return (
     <div
@@ -274,7 +276,7 @@ export const InvitationRenderer: React.FC<InvitationRendererProps> = ({
       }}
       className={`${
         embedded
-          ? 'h-full overflow-y-auto overflow-x-hidden'
+          ? 'h-full overflow-y-auto overflow-x-hidden no-scrollbar scrollbar-none'
           : !opened && coverEnabled
           ? 'h-[100dvh] overflow-hidden'
           : 'min-h-screen overflow-x-hidden'
@@ -394,7 +396,19 @@ export const InvitationRenderer: React.FC<InvitationRendererProps> = ({
         )}
 
         {/* Right Scrollable Content Column */}
-        <div className={embedded ? 'w-full' : 'lg:col-span-7 w-full min-w-0'}>
+        <div className={`${embedded ? 'w-full' : 'lg:col-span-7 w-full min-w-0'} pb-24 sm:pb-28 relative`}>
+          {/* Floating Music Control at Top-Right when Opened */}
+          {opened && (
+            <MusicButton
+              config={config}
+              theme={theme}
+              opened={opened}
+              reducedMotion={reducedMotion}
+              embedded={embedded}
+              mode={mode}
+            />
+          )}
+
           {/* Cover Section */}
           {coverEnabled && renderSectionById('cover')}
 
@@ -416,25 +430,15 @@ export const InvitationRenderer: React.FC<InvitationRendererProps> = ({
         </div>
       </div>
 
-      {/* Floating Music Control & Bottom Section Navigation */}
+      {/* Bottom Section Navigation */}
       {opened && (
-        <>
-          <MusicButton
-            config={config}
-            theme={theme}
-            opened={opened}
-            reducedMotion={reducedMotion}
-            embedded={embedded}
-            mode={mode}
-          />
-          <FloatingNav
-            config={config}
-            theme={theme}
-            activeSection={activeSection}
-            onSelectSection={scrollToSection}
-            embedded={embedded}
-          />
-        </>
+        <FloatingNav
+          config={config}
+          theme={theme}
+          activeSection={activeSection}
+          onSelectSection={scrollToSection}
+          embedded={embedded}
+        />
       )}
     </div>
   );

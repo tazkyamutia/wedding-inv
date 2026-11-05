@@ -74,7 +74,7 @@ export const WishesSection: React.FC<SectionCommonProps> = ({
         backgroundColor: theme.colors.backgroundAlt,
         color: theme.colors.text,
       }}
-      className="py-14 sm:py-20 px-4 sm:px-8"
+      className="py-12 sm:py-16 px-4 sm:px-6"
     >
       <motion.div {...motionProps} className="max-w-lg mx-auto space-y-6">
         <div className="text-center space-y-2">
@@ -85,13 +85,13 @@ export const WishesSection: React.FC<SectionCommonProps> = ({
           />
           <h2
             style={{ fontFamily: headingFont }}
-            className="text-2xl sm:text-3xl font-semibold"
+            className="text-2xl sm:text-3xl font-semibold tracking-tight text-balance"
           >
             {dict.ucapanDoaJudul} ({wishes.length})
           </h2>
           <p
             style={{ color: theme.colors.textMuted }}
-            className="text-xs sm:text-sm leading-relaxed"
+            className="text-xs sm:text-sm leading-relaxed max-w-sm mx-auto text-balance"
           >
             {dict.ucapanDoaSubjudul}
           </p>
@@ -106,7 +106,7 @@ export const WishesSection: React.FC<SectionCommonProps> = ({
             borderRadius: theme.radius.card,
             boxShadow: theme.shadow.card,
           }}
-          className="p-5 sm:p-6 border space-y-4"
+          className="p-4 sm:p-5 border space-y-4"
         >
           <div className="space-y-1.5">
             <label htmlFor="wish-nama" className="block text-xs font-medium">
@@ -123,7 +123,7 @@ export const WishesSection: React.FC<SectionCommonProps> = ({
                 borderColor: theme.colors.border,
                 color: theme.colors.text,
               }}
-              className="w-full min-h-[44px] px-4 py-2.5 rounded-xl border text-sm transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-current"
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border text-xs sm:text-sm transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-current"
             />
           </div>
 

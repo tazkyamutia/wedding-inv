@@ -14,6 +14,7 @@ export interface CoverProps {
   opened: boolean;
   reducedMotion: boolean;
   disableWebGL?: boolean;
+  embedded?: boolean;
 }
 
 export interface CoverVariant {

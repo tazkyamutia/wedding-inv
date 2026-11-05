@@ -93,6 +93,17 @@ export interface InvitationSectionState {
   aktif: boolean;
 }
 
+export interface MusikConfig {
+  judul: string;
+  url: string;
+  mulaiOtomatis: boolean;
+  penyanyi?: string;
+  volume?: number; // 0 - 100, default 70
+  loop?: boolean; // default true
+  mulaiDariDetik?: number; // offset detik awal putar, default 0
+  posisiTombol?: 'top-right' | 'top-left' | 'bottom-right';
+}
+
 export interface InvitationConfig {
   schemaVersion: number;
   bahasa: 'id' | 'en';
@@ -104,11 +115,7 @@ export interface InvitationConfig {
   acara: AcaraItem[];
   kisahCinta: KisahCintaItem[];
   galeri: GaleriItem[];
-  musik: {
-    judul: string;
-    url: string;
-    mulaiOtomatis: boolean;
-  };
+  musik: MusikConfig;
   amplopDigital: {
     rekening: RekeningItem[];
     qris?: string;

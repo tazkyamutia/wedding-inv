@@ -49,7 +49,7 @@ export const GiftSection: React.FC<SectionCommonProps> = ({
         backgroundColor: theme.colors.background,
         color: theme.colors.text,
       }}
-      className="py-14 sm:py-20 px-4 sm:px-8"
+      className="py-12 sm:py-16 px-4 sm:px-6"
     >
       <motion.div {...motionProps} className="max-w-lg mx-auto space-y-6">
         <div className="text-center space-y-2">
@@ -60,13 +60,13 @@ export const GiftSection: React.FC<SectionCommonProps> = ({
           />
           <h2
             style={{ fontFamily: headingFont }}
-            className="text-2xl sm:text-3xl font-semibold"
+            className="text-2xl sm:text-3xl font-semibold tracking-tight text-balance"
           >
             {dict.amplopDigitalJudul}
           </h2>
           <p
             style={{ color: theme.colors.textMuted }}
-            className="text-xs sm:text-sm leading-relaxed"
+            className="text-xs sm:text-sm leading-relaxed max-w-sm mx-auto text-balance"
           >
             {dict.amplopDigitalSubjudul}
           </p>
@@ -83,7 +83,7 @@ export const GiftSection: React.FC<SectionCommonProps> = ({
                 borderRadius: theme.radius.card,
                 boxShadow: theme.shadow.card,
               }}
-              className="p-4 sm:p-5 border flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              className="p-4 sm:p-5 border space-y-3"
             >
               <div className="space-y-1 min-w-0">
                 <div
@@ -93,7 +93,7 @@ export const GiftSection: React.FC<SectionCommonProps> = ({
                   <CreditCard className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>{rek.bank}</span>
                 </div>
-                <p className="text-base sm:text-lg font-bold tabular-nums tracking-wide break-all">
+                <p className="text-base sm:text-lg font-bold tabular-nums tracking-wide">
                   {rek.nomor}
                 </p>
                 <p style={{ color: theme.colors.textMuted }} className="text-xs">
@@ -109,7 +109,7 @@ export const GiftSection: React.FC<SectionCommonProps> = ({
                   color: theme.colors.accentContrast,
                   borderRadius: theme.radius.button,
                 }}
-                className="min-h-[44px] px-4 py-2.5 text-xs font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 hover:opacity-90 transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-current"
+                className="w-full min-h-[42px] px-4 py-2 text-xs font-semibold inline-flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-current"
               >
                 <Copy className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>{dict.salinRekening}</span>

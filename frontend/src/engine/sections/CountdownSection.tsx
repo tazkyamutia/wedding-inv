@@ -43,7 +43,7 @@ export const CountdownSection: React.FC<SectionCommonProps> = ({
         backgroundColor: theme.colors.backgroundAlt,
         color: theme.colors.text,
       }}
-      className="py-12 sm:py-16 px-4 sm:px-8 text-center"
+      className="py-12 sm:py-16 px-4 sm:px-6 text-center"
     >
       <motion.div {...motionProps} className="max-w-lg mx-auto space-y-6">
         <div className="space-y-2">

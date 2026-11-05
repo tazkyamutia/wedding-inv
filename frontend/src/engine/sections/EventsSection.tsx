@@ -35,7 +35,7 @@ export const EventsSection: React.FC<SectionCommonProps> = ({
         backgroundColor: theme.colors.background,
         color: theme.colors.text,
       }}
-      className="py-14 sm:py-20 px-4 sm:px-8"
+      className="py-12 sm:py-16 px-4 sm:px-6"
     >
       <motion.div {...motionProps} className="max-w-xl mx-auto space-y-8">
         <div className="text-center space-y-2">
@@ -46,7 +46,7 @@ export const EventsSection: React.FC<SectionCommonProps> = ({
           />
           <h2
             style={{ fontFamily: headingFont }}
-            className="text-2xl sm:text-3xl font-semibold"
+            className="text-2xl sm:text-3xl font-semibold tracking-tight text-balance"
           >
             {dict.rangkaianAcara}
           </h2>
@@ -62,7 +62,7 @@ export const EventsSection: React.FC<SectionCommonProps> = ({
                 borderRadius: theme.radius.card,
                 boxShadow: theme.shadow.card,
               }}
-              className="p-5 sm:p-6 border space-y-4"
+              className="p-4 sm:p-5 border space-y-3.5"
             >
               <div className="space-y-1">
                 <h3

@@ -64,7 +64,7 @@ export const GallerySection: React.FC<SectionCommonProps> = ({
         backgroundColor: theme.colors.background,
         color: theme.colors.text,
       }}
-      className="py-14 sm:py-20 px-4 sm:px-8"
+      className="py-12 sm:py-16 px-4 sm:px-6"
     >
       <motion.div {...motionProps} className="max-w-xl mx-auto space-y-6">
         <div className="text-center space-y-2">
@@ -75,17 +75,17 @@ export const GallerySection: React.FC<SectionCommonProps> = ({
           />
           <h2
             style={{ fontFamily: headingFont }}
-            className="text-2xl sm:text-3xl font-semibold"
+            className="text-2xl sm:text-3xl font-semibold tracking-tight text-balance"
           >
             {dict.galeriJudul}
           </h2>
-          <p style={{ color: theme.colors.textMuted }} className="text-xs">
+          <p style={{ color: theme.colors.textMuted }} className="text-xs sm:text-sm text-balance max-w-sm mx-auto">
             {dict.galeriSubjudul}
           </p>
         </div>
 
-        {/* 2-3 Column Responsive Photo Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+        {/* 2-Column Responsive Photo Grid */}
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
           {photos.map((photo, index) => (
             <button
               key={`${photo.url}-${index}`}

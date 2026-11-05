@@ -48,7 +48,7 @@ export const TemplateSwitchModal: React.FC<TemplateSwitchModalProps> = ({
     >
       <div className="space-y-5">
         {/* Template Grid Picker */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-[300px] overflow-y-auto pr-1">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-[320px] overflow-y-auto pr-1">
           {templates.map((tpl) => {
             const isSelected = tpl.id === selectedTemplate?.id;
             const isCurrent = tpl.id === currentTemplateId || tpl.slug === currentTemplateId;
@@ -60,11 +60,11 @@ export const TemplateSwitchModal: React.FC<TemplateSwitchModalProps> = ({
                 onClick={() => setSelectedTemplateId(tpl.id)}
                 className={`text-left rounded-2xl border p-2.5 transition-all flex flex-col gap-2 cursor-pointer ${
                   isSelected
-                    ? 'bg-rose-clay/10 border-rose-clay ring-2 ring-rose-clay/25'
-                    : 'bg-ivory border-border-warm hover:border-rose-clay/50'
+                    ? 'bg-[#FFF5F0] border-2 border-[#850F37] ring-2 ring-[#850F37]/20 shadow-2xs'
+                    : 'bg-[#FFFDF9] border-[#F5D9E5] hover:border-[#850F37]/50'
                 }`}
               >
-                <div className="w-full aspect-[16/10] rounded-xl overflow-hidden bg-surface relative border border-border-warm">
+                <div className="w-full aspect-[4/3] rounded-xl overflow-hidden bg-[#FFFFFF] relative border border-[#F5D9E5]">
                   <SafeImage
                     src={tpl.thumbnail}
                     alt={tpl.nama}
@@ -72,13 +72,13 @@ export const TemplateSwitchModal: React.FC<TemplateSwitchModalProps> = ({
                     className="w-full h-full object-cover"
                   />
                   {tpl.punya3D && (
-                    <span className="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-ink/85 text-ivory text-[10px] font-semibold inline-flex items-center gap-1">
-                      <Box className="w-2.5 h-2.5 text-champagne" />
+                    <span className="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-[#300715]/85 text-[#FFF9E8] text-[9.5px] font-semibold inline-flex items-center gap-1 shadow-xs">
+                      <Box className="w-2.5 h-2.5 text-[#C9A66B]" />
                       3D
                     </span>
                   )}
                   {isCurrent && (
-                    <span className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-full bg-sage text-white text-[10px] font-semibold">
+                    <span className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-full bg-[#5F7A61] text-white text-[9.5px] font-semibold shadow-xs">
                       Aktif Saat Ini
                     </span>
                   )}
@@ -86,11 +86,13 @@ export const TemplateSwitchModal: React.FC<TemplateSwitchModalProps> = ({
 
                 <div>
                   <div className="flex items-center justify-between gap-1">
-                    <p className="text-xs font-semibold text-ink truncate">{tpl.nama}</p>
-                    {isSelected && <Check className="w-3.5 h-3.5 text-rose-clay shrink-0" />}
+                    <p className="font-['Cormorant_Garamond'] text-sm sm:text-base font-semibold text-[#300715] tracking-tight truncate">
+                      {tpl.nama}
+                    </p>
+                    {isSelected && <Check className="w-3.5 h-3.5 text-[#850F37] shrink-0" />}
                   </div>
-                  <p className="text-[11px] text-ink-muted">
-                    {tpl.kategori} • {tpl.paketMinimal.toUpperCase()}
+                  <p className="text-[11px] text-[#784453]">
+                    {tpl.kategori} • <span className="font-semibold text-[#850F37]">{tpl.paketMinimal.toUpperCase()}</span>
                   </p>
                 </div>
               </button>
@@ -100,11 +102,11 @@ export const TemplateSwitchModal: React.FC<TemplateSwitchModalProps> = ({
 
         {/* Compatibility & Non-Carried-Over Fields Inspection before Confirmation */}
         {selectedTemplate && migrationPreview && (
-          <div className="rounded-2xl bg-ivory border border-border-warm p-4 space-y-3">
+          <div className="rounded-2xl bg-[#FFFDF9] border border-[#F5D9E5] p-4 space-y-3 shadow-xs">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-rose-clay" />
-                <span className="text-xs sm:text-sm font-semibold text-ink">
+                <Sparkles className="w-4 h-4 text-[#850F37]" />
+                <span className="text-xs sm:text-sm font-semibold text-[#300715]">
                   Ringkasan Pemetaan ke &ldquo;{selectedTemplate.nama}&rdquo;
                 </span>
               </div>
@@ -112,11 +114,11 @@ export const TemplateSwitchModal: React.FC<TemplateSwitchModalProps> = ({
             </div>
 
             <div className="space-y-1.5">
-              <p className="text-xs font-semibold text-sage flex items-center gap-1.5">
+              <p className="text-xs font-semibold text-[#5F7A61] flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                 Data yang Terbawa Utuh:
               </p>
-              <ul className="text-xs text-ink-muted space-y-1 pl-5 list-disc">
+              <ul className="text-xs text-[#784453] space-y-1 pl-5 list-disc">
                 {migrationPreview.compatibleSummary.map((item, i) => (
                   <li key={i}>{item}</li>
                 ))}
@@ -124,12 +126,12 @@ export const TemplateSwitchModal: React.FC<TemplateSwitchModalProps> = ({
             </div>
 
             {migrationPreview.untransferredItems.length > 0 && (
-              <div className="rounded-xl bg-warning/10 border border-warning/30 p-3 space-y-1.5">
-                <p className="text-xs font-semibold text-ink flex items-center gap-1.5">
-                  <AlertTriangle className="w-3.5 h-3.5 text-warning shrink-0" />
+              <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 p-3 space-y-1.5">
+                <p className="text-xs font-semibold text-[#300715] flex items-center gap-1.5">
+                  <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                   Penyesuaian &amp; Pengaturan yang Tidak Terbawa:
                 </p>
-                <ul className="text-xs text-ink-muted space-y-1 pl-5 list-disc">
+                <ul className="text-xs text-[#784453] space-y-1 pl-5 list-disc">
                   {migrationPreview.untransferredItems.map((warn, i) => (
                     <li key={i}>{warn}</li>
                   ))}
@@ -139,7 +141,7 @@ export const TemplateSwitchModal: React.FC<TemplateSwitchModalProps> = ({
           </div>
         )}
 
-        <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-border-warm">
+        <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#F5D9E5]">
           <Button type="button" variant="ghost" onClick={onClose}>
             Batal
           </Button>

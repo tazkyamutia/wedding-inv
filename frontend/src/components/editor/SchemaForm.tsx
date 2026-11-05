@@ -5,6 +5,7 @@ import {
   Box,
   Check,
   ChevronDown,
+  Clock,
   GripVertical,
   ImagePlus,
   Lock,
@@ -12,9 +13,16 @@ import {
   Pause,
   Play,
   Plus,
+  Repeat,
+  RotateCcw,
+  Scissors,
+  ShieldCheck,
+  Sliders,
   Sparkles,
   Trash2,
   Upload,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import {
   GaleriItem,
@@ -133,6 +141,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
 }) => {
   const { showToast } = useToast();
   const [playingTrackId, setPlayingTrackId] = useState<string | null>(null);
+  const [selectedMusicCategory, setSelectedMusicCategory] = useState<string>('Semua');
   const [compressingKey, setCompressingKey] = useState<string | null>(null);
   const [compressionInfo, setCompressionInfo] = useState<Record<string, string>>({});
   const [draggedGalleryIndex, setDraggedGalleryIndex] = useState<number | null>(null);
@@ -999,6 +1008,24 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
 
       case 'music': {
         const musicVal = value.musik;
+        const currentVolume = musicVal.volume ?? 70;
+        const currentLoop = musicVal.loop ?? true;
+        const currentStartOffset = musicVal.mulaiDariDetik ?? 0;
+        const currentPosition = musicVal.posisiTombol || 'top-right';
+
+        const MUSIC_CATEGORIES = [
+          'Semua',
+          'Klasik & Piano',
+          'Adat Nusantara',
+          'Minimalis & Folk',
+          'Luxury & Ballroom',
+          'Islami & Khidmat',
+        ];
+
+        const filteredTracks =
+          selectedMusicCategory === 'Semua'
+            ? MOCK_MUSIC_TRACKS
+            : MOCK_MUSIC_TRACKS.filter((t) => t.kategori === selectedMusicCategory);
 
         const handleTogglePreview = (track: MockMusicTrack) => {
           if (playingTrackId === track.id) {
@@ -1010,23 +1037,74 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
           }
         };
 
+        const handleSelectTrack = (track: MockMusicTrack) => {
+          updateField('musik', {
+            ...musicVal,
+            judul: track.judul,
+            penyanyi: track.penyanyi || 'Undangin Orchestra',
+            url: track.url,
+          });
+          showToast({
+            judul: 'Lagu dipilih',
+            deskripsi: `"${track.judul}" telah diatur sebagai lagu latar undangan.`,
+            tipe: 'success',
+          });
+        };
+
         return (
-          <div key={field.key} data-field-key={field.key} className="space-y-4">
+          <div key={field.key} data-field-key={field.key} className="space-y-5">
             <div>
               <label className="block text-xs sm:text-sm font-medium text-ink">{field.label}</label>
               {field.bantuan && <p className="text-xs text-ink-muted mt-0.5">{field.bantuan}</p>}
             </div>
 
+            {/* Copyright & License Notice */}
+            <div className="rounded-2xl bg-sage/8 border border-sage/20 p-3.5 flex items-start gap-3 text-xs">
+              <ShieldCheck className="w-4 h-4 text-sage shrink-0 mt-0.5" />
+              <div className="space-y-0.5 text-ink-muted">
+                <p className="font-semibold text-ink">Bebas Royalti & Aman Hak Cipta</p>
+                <p className="text-[11px] leading-relaxed">
+                  Semua lagu dalam katalog resmi di bawah 100% <strong>Royalty-Free</strong> dan bebas klaim hak cipta. Anda juga bebas mengunggah lagu pilihan sendiri untuk keperluan perayaan pribadi non-komersial.
+                </p>
+              </div>
+            </div>
+
+            {/* Kategori Filter Tabs */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-ink">Koleksi Musik Pilihan</span>
+                <span className="text-[11px] text-ink-muted">
+                  {filteredTracks.length} lagu tersedia
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none [scrollbar-width:none]">
+                {MUSIC_CATEGORIES.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setSelectedMusicCategory(cat)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                      selectedMusicCategory === cat
+                        ? 'bg-rose-clay text-white shadow-xs'
+                        : 'bg-surface border border-border-warm text-ink-muted hover:text-ink hover:border-rose-clay/40'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             {/* Track Catalog */}
             <div className="space-y-2">
-              {MOCK_MUSIC_TRACKS.map((track) => {
+              {filteredTracks.map((track) => {
                 const isSelected = musicVal.judul === track.judul;
                 const isPlaying = playingTrackId === track.id;
 
                 return (
                   <div
                     key={track.id}
-                    className={`rounded-2xl border p-3.5 flex items-center justify-between gap-3 transition-colors ${
+                    className={`rounded-2xl border p-3 sm:p-3.5 flex items-center justify-between gap-3 transition-colors ${
                       isSelected
                         ? 'bg-rose-clay/8 border-rose-clay'
                         : 'bg-surface border-border-warm hover:border-rose-clay/40'
@@ -1054,8 +1132,8 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                         <p className="text-xs sm:text-sm font-semibold text-ink truncate">
                           {track.judul}
                         </p>
-                        <p className="text-[11px] text-ink-muted">
-                          {track.kategori} • {track.durasi}{' '}
+                        <p className="text-[11px] text-ink-muted truncate">
+                          {track.penyanyi || track.kategori} • {track.durasi}{' '}
                           {isPlaying && (
                             <span className="text-rose-clay font-semibold ml-1">
                               • Memutar melodi...
@@ -1067,13 +1145,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
 
                     <button
                       type="button"
-                      onClick={() =>
-                        updateField('musik', {
-                          ...musicVal,
-                          judul: track.judul,
-                          url: track.url,
-                        })
-                      }
+                      onClick={() => handleSelectTrack(track)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 cursor-pointer ${
                         isSelected
                           ? 'bg-rose-clay text-white'
@@ -1087,48 +1159,46 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
               })}
             </div>
 
-            {/* Custom Song: Upload File or Paste Audio URL + Active Song Player */}
-            <div className="rounded-2xl bg-surface border border-border-warm p-4 space-y-3.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+            {/* Editor Detail Pengaturan Lagu Aktif */}
+            <div className="rounded-2xl bg-surface border border-border-warm p-4 space-y-4">
+              <div className="flex items-center justify-between border-b border-border-warm/70 pb-3">
                 <div className="flex items-center gap-2">
-                  <Music className="w-4 h-4 text-rose-clay" />
+                  <Sliders className="w-4 h-4 text-rose-clay" />
                   <span className="text-xs sm:text-sm font-semibold text-ink">
-                    Pakai Lagu Kustom Sendiri (Unggah MP3 / Link Audio)
+                    Pengaturan & Kustomisasi Musik Latar
                   </span>
                 </div>
-                <div className="flex items-center gap-2">
-                  {(musicVal.url || musicVal.judul) && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        stopMusicPreview();
-                        setPlayingTrackId(null);
-                        updateField('musik', {
-                          ...musicVal,
-                          judul: '',
-                          url: '',
-                          mulaiOtomatis: false,
-                        });
-                        showToast({
-                          judul: 'Musik latar dinonaktifkan',
-                          deskripsi: 'Undangan diatur tanpa musik latar.',
-                          tipe: 'info',
-                        });
-                      }}
-                      className="px-2.5 py-1 rounded-lg text-[11px] font-medium text-danger hover:bg-danger/10 cursor-pointer"
-                    >
-                      Tanpa Musik / Hapus
-                    </button>
-                  )}
-                  <Badge variant="sage">Bebas Kustom</Badge>
-                </div>
+                {(musicVal.url || musicVal.judul) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      stopMusicPreview();
+                      setPlayingTrackId(null);
+                      updateField('musik', {
+                        ...musicVal,
+                        judul: '',
+                        penyanyi: '',
+                        url: '',
+                        mulaiOtomatis: false,
+                      });
+                      showToast({
+                        judul: 'Musik dinonaktifkan',
+                        deskripsi: 'Undangan diatur tanpa musik latar.',
+                        tipe: 'info',
+                      });
+                    }}
+                    className="px-2.5 py-1 rounded-lg text-[11px] font-medium text-danger hover:bg-danger/10 cursor-pointer"
+                  >
+                    Tanpa Musik / Matikan
+                  </button>
+                )}
               </div>
 
-              <div className="space-y-3">
-                {/* Judul Lagu */}
+              {/* Input Judul & Penyanyi */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="block text-[11px] font-medium text-ink-muted">
-                    Judul Lagu yang Ditampilkan di Undangan
+                    Judul Lagu di Undangan
                   </label>
                   <input
                     type="text"
@@ -1137,12 +1207,265 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                     onChange={(e) =>
                       updateField('musik', { ...musicVal, judul: e.target.value })
                     }
-                    placeholder="Contoh: Beautiful in White - Instrumental..."
+                    placeholder="Contoh: Janji Suci (Instrumental)..."
                     className="w-full min-h-[40px] rounded-xl bg-ivory px-3 py-2 text-xs sm:text-sm text-ink border border-border-warm focus:outline-none focus:border-rose-clay"
                   />
                 </div>
+                <div className="space-y-1">
+                  <label className="block text-[11px] font-medium text-ink-muted">
+                    Penyanyi / Pengaransemen (Opsional)
+                  </label>
+                  <input
+                    type="text"
+                    value={musicVal.penyanyi || ''}
+                    onFocus={handleMobileKeyboardVisibility}
+                    onChange={(e) =>
+                      updateField('musik', { ...musicVal, penyanyi: e.target.value })
+                    }
+                    placeholder="Contoh: Yovie & Nuno / Piano Cover..."
+                    className="w-full min-h-[40px] rounded-xl bg-ivory px-3 py-2 text-xs sm:text-sm text-ink border border-border-warm focus:outline-none focus:border-rose-clay"
+                  />
+                </div>
+              </div>
 
-                {/* Unggah File Audio atau Tempel URL Audio */}
+              {/* Pemotong Audio / Waktu Mulai (Trim Start Offset) */}
+              <div className="rounded-xl bg-ivory border border-border-warm p-3.5 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+                    <Scissors className="w-3.5 h-3.5 text-rose-clay" />
+                    <span>Mulai Putar dari Detik ke-</span>
+                  </div>
+                  <span className="text-xs font-semibold tabular-nums text-rose-clay">
+                    {currentStartOffset} Detik
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <input
+                    type="range"
+                    min={0}
+                    max={120}
+                    step={1}
+                    value={currentStartOffset}
+                    onChange={(e) =>
+                      updateField('musik', {
+                        ...musicVal,
+                        mulaiDariDetik: Number(e.target.value),
+                      })
+                    }
+                    aria-label="Atur detik mulai putar musik"
+                    className="flex-1 h-1.5 accent-rose-clay cursor-pointer"
+                  />
+                  <input
+                    type="number"
+                    min={0}
+                    max={300}
+                    value={currentStartOffset}
+                    onChange={(e) =>
+                      updateField('musik', {
+                        ...musicVal,
+                        mulaiDariDetik: Math.max(0, Number(e.target.value)),
+                      })
+                    }
+                    className="w-16 min-h-[34px] rounded-lg bg-surface border border-border-warm px-2 py-1 text-xs text-center font-semibold text-ink focus:outline-none focus:border-rose-clay"
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                  <span className="text-[11px] text-ink-muted mr-1">Pintasan Cepat:</span>
+                  {[
+                    { label: '0s (Awal)', val: 0 },
+                    { label: '10s', val: 10 },
+                    { label: '15s (Reff)', val: 15 },
+                    { label: '30s', val: 30 },
+                    { label: '45s', val: 45 },
+                  ].map((chip) => (
+                    <button
+                      key={chip.val}
+                      type="button"
+                      onClick={() =>
+                        updateField('musik', { ...musicVal, mulaiDariDetik: chip.val })
+                      }
+                      className={`px-2 py-0.5 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
+                        currentStartOffset === chip.val
+                          ? 'bg-rose-clay text-white'
+                          : 'bg-surface border border-border-warm text-ink-muted hover:text-ink'
+                      }`}
+                    >
+                      {chip.label}
+                    </button>
+                  ))}
+                </div>
+
+                <p className="text-[11px] text-ink-muted leading-relaxed">
+                  Gunakan fitur ini untuk melewati intro musik yang hening dan langsung mengalun ke bagian melodi utama saat tamu membuka undangan.
+                </p>
+              </div>
+
+              {/* Tingkat Volume Suara Awal */}
+              <div className="rounded-xl bg-ivory border border-border-warm p-3.5 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+                    <Volume2 className="w-3.5 h-3.5 text-rose-clay" />
+                    <span>Volume Suara Awal</span>
+                  </div>
+                  <span className="text-xs font-semibold tabular-nums text-rose-clay">
+                    {currentVolume}%
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <VolumeX className="w-3.5 h-3.5 text-ink-muted shrink-0" />
+                  <input
+                    type="range"
+                    min={10}
+                    max={100}
+                    step={5}
+                    value={currentVolume}
+                    onChange={(e) =>
+                      updateField('musik', {
+                        ...musicVal,
+                        volume: Number(e.target.value),
+                      })
+                    }
+                    aria-label="Atur volume awal musik"
+                    className="flex-1 h-1.5 accent-rose-clay cursor-pointer"
+                  />
+                  <Volume2 className="w-3.5 h-3.5 text-ink-muted shrink-0" />
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                  <span className="text-[11px] text-ink-muted mr-1">Preset Volume:</span>
+                  {[
+                    { label: 'Lembut (40%)', val: 40 },
+                    { label: 'Sedang (70% Rekomendasi)', val: 70 },
+                    { label: 'Kuat (90%)', val: 90 },
+                  ].map((preset) => (
+                    <button
+                      key={preset.val}
+                      type="button"
+                      onClick={() =>
+                        updateField('musik', { ...musicVal, volume: preset.val })
+                      }
+                      className={`px-2 py-0.5 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
+                        currentVolume === preset.val
+                          ? 'bg-rose-clay text-white'
+                          : 'bg-surface border border-border-warm text-ink-muted hover:text-ink'
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Pengulangan Musik (Looping) & Autoplay */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {/* Loop Switch */}
+                <div className="rounded-xl bg-ivory border border-border-warm p-3 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-ink flex items-center gap-1.5">
+                      <Repeat className="w-3.5 h-3.5 text-rose-clay" />
+                      <span>Ulangi Lagu (Loop)</span>
+                    </p>
+                    <p className="text-[11px] text-ink-muted">
+                      Mengulang kembali dari awal saat lagu habis.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={currentLoop}
+                    onClick={() =>
+                      updateField('musik', { ...musicVal, loop: !currentLoop })
+                    }
+                    className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+                      currentLoop ? 'bg-rose-clay' : 'bg-border-warm'
+                    }`}
+                  >
+                    <span
+                      className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition ${
+                        currentLoop ? 'translate-x-4' : 'translate-x-0'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* Autoplay Switch */}
+                <div className="rounded-xl bg-ivory border border-border-warm p-3 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-ink flex items-center gap-1.5">
+                      <Play className="w-3.5 h-3.5 text-rose-clay" />
+                      <span>Putar Otomatis</span>
+                    </p>
+                    <p className="text-[11px] text-ink-muted">
+                      Mengalun saat tombol Buka Undangan ditekan.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={musicVal.mulaiOtomatis}
+                    onClick={() =>
+                      updateField('musik', {
+                        ...musicVal,
+                        mulaiOtomatis: !musicVal.mulaiOtomatis,
+                      })
+                    }
+                    className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+                      musicVal.mulaiOtomatis ? 'bg-rose-clay' : 'bg-border-warm'
+                    }`}
+                  >
+                    <span
+                      className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition ${
+                        musicVal.mulaiOtomatis ? 'translate-x-4' : 'translate-x-0'
+                      }`}
+                    />
+                  </button>
+                </div>
+              </div>
+
+              {/* Posisi Tombol Musik di Layar Undangan */}
+              <div className="space-y-2">
+                <label className="block text-xs font-semibold text-ink">
+                  Posisi Tombol Pemutar di Layar
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { id: 'top-right', label: 'Pojok Kanan Atas (Rekomendasi)' },
+                    { id: 'top-left', label: 'Pojok Kiri Atas' },
+                    { id: 'bottom-right', label: 'Pojok Kanan Bawah' },
+                  ].map((pos) => (
+                    <button
+                      key={pos.id}
+                      type="button"
+                      onClick={() =>
+                        updateField('musik', {
+                          ...musicVal,
+                          posisiTombol: pos.id as 'top-right' | 'top-left' | 'bottom-right',
+                        })
+                      }
+                      className={`p-2.5 rounded-xl text-xs font-medium border text-center transition-all cursor-pointer ${
+                        currentPosition === pos.id
+                          ? 'bg-rose-clay text-white border-rose-clay shadow-xs font-semibold'
+                          : 'bg-ivory border-border-warm text-ink-muted hover:border-rose-clay/40'
+                      }`}
+                    >
+                      {pos.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Unggah Berkas Kustom MP3 / Tempel URL Link */}
+              <div className="border-t border-border-warm/70 pt-3 space-y-2.5">
+                <div className="flex items-center gap-2">
+                  <Music className="w-4 h-4 text-rose-clay" />
+                  <span className="text-xs font-semibold text-ink">
+                    Unggah Lagu Kustom Sendiri (.mp3 / .wav / .m4a)
+                  </span>
+                </div>
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <label
                     onDragOver={(e) => e.preventDefault()}
@@ -1158,11 +1481,12 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                             updateField('musik', {
                               ...musicVal,
                               judul: cleanTitle,
+                              penyanyi: 'Lagu Pilihan Pribadi',
                               url: reader.result,
                             });
                             showToast({
                               judul: 'Lagu kustom tersimpan',
-                              deskripsi: `"${cleanTitle}" berhasil diunggah dan disimpan ke undangan.`,
+                              deskripsi: `"${cleanTitle}" berhasil disimpan ke undangan.`,
                               tipe: 'success',
                             });
                           }
@@ -1173,6 +1497,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                         updateField('musik', {
                           ...musicVal,
                           judul: cleanTitle,
+                          penyanyi: 'Lagu Pilihan Pribadi',
                           url: objUrl,
                         });
                         showToast({
@@ -1185,7 +1510,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                     className="min-h-[42px] inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-rose-clay text-white text-xs font-medium hover:bg-rose-clay-dark transition-colors cursor-pointer"
                   >
                     <Upload className="w-3.5 h-3.5" />
-                    <span>Unggah File Lagu (.mp3 / .wav / .m4a)</span>
+                    <span>Pilih Berkas Lagu dari HP/Laptop</span>
                     <input
                       type="file"
                       accept="audio/*,.mp3,.wav,.ogg,.m4a"
@@ -1201,11 +1526,12 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                               updateField('musik', {
                                 ...musicVal,
                                 judul: cleanTitle,
+                                penyanyi: 'Lagu Pilihan Pribadi',
                                 url: reader.result,
                               });
                               showToast({
                                 judul: 'Lagu kustom tersimpan',
-                                deskripsi: `"${cleanTitle}" berhasil diunggah dan disimpan ke undangan.`,
+                                deskripsi: `"${cleanTitle}" berhasil disimpan ke undangan.`,
                                 tipe: 'success',
                               });
                             }
@@ -1216,6 +1542,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                           updateField('musik', {
                             ...musicVal,
                             judul: cleanTitle,
+                            penyanyi: 'Lagu Pilihan Pribadi',
                             url: objUrl,
                           });
                           showToast({
@@ -1232,7 +1559,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                     type="text"
                     value={
                       musicVal.url.startsWith('data:audio')
-                        ? 'Berkas audio kustom tersimpan di perangkat'
+                        ? 'Berkas audio tersimpan di perangkat'
                         : musicVal.url
                     }
                     readOnly={musicVal.url.startsWith('data:audio')}
@@ -1244,65 +1571,70 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                         judul: musicVal.judul || 'Lagu Kustom Pilihan',
                       })
                     }
-                    placeholder="Atau tempel link URL audio (.mp3)..."
+                    placeholder="Atau tempel link URL file .mp3 langsung..."
                     className="w-full min-h-[42px] rounded-xl bg-ivory px-3 py-2 text-xs text-ink border border-border-warm focus:outline-none focus:border-rose-clay"
                   />
                 </div>
+              </div>
 
-                <p className="text-[11px] text-ink-muted">
-                  Tips: Anda bebas mengunggah file lagu dari HP/laptop (MP3, WAV, M4A) atau menempel
-                  URL berkas `.mp3` langsung.
-                </p>
-
-                {/* Pemutar Pratinjau Lagu Aktif */}
-                {musicVal.url && (
-                  <div className="rounded-xl bg-ivory border border-border-warm p-3 space-y-2">
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-semibold text-ink truncate">
-                        Lagu Aktif: {musicVal.judul || 'Lagu Tanpa Judul'}
-                      </span>
-                      <span className="text-[11px] text-sage font-medium shrink-0">
-                        Siap Diputar
-                      </span>
+              {/* Pemutar Pratinjau Lagu Aktif dengan Uji Coba Detik Mulai */}
+              {musicVal.url && (
+                <div className="rounded-xl bg-ivory border border-border-warm p-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-ink truncate">
+                        {musicVal.judul || 'Lagu Tanpa Judul'}
+                      </p>
+                      {musicVal.penyanyi && (
+                        <p className="text-[11px] text-ink-muted truncate">
+                          Oleh: {musicVal.penyanyi}
+                        </p>
+                      )}
                     </div>
-                    <audio
-                      controls
-                      preload="none"
-                      src={musicVal.url}
-                      className="w-full h-9"
-                    />
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-sage/15 text-sage font-semibold shrink-0">
+                      Aktif ({currentVolume}% Volume)
+                    </span>
                   </div>
-                )}
-              </div>
-            </div>
 
-            {/* Autoplay toggle */}
-            <div className="rounded-2xl bg-surface border border-border-warm p-3.5 flex items-center justify-between gap-4">
-              <div>
-                <p className="text-xs sm:text-sm font-medium text-ink">
-                  Putar Otomatis Saat Undangan Dibuka
-                </p>
-                <p className="text-[11px] text-ink-muted">
-                  Musik langsung mengalun begitu tamu menekan tombol "Buka Undangan".
-                </p>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={musicVal.mulaiOtomatis}
-                onClick={() =>
-                  updateField('musik', { ...musicVal, mulaiOtomatis: !musicVal.mulaiOtomatis })
-                }
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
-                  musicVal.mulaiOtomatis ? 'bg-rose-clay' : 'bg-border-warm'
-                }`}
-              >
-                <span
-                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition ${
-                    musicVal.mulaiOtomatis ? 'translate-x-5' : 'translate-x-0'
-                  }`}
-                />
-              </button>
+                  <audio
+                    id="audio-editor-preview"
+                    controls
+                    preload="none"
+                    src={musicVal.url}
+                    className="w-full h-9"
+                    onPlay={(e) => {
+                      const audio = e.currentTarget;
+                      audio.volume = Math.max(0, Math.min(1, currentVolume / 100));
+                      audio.loop = currentLoop;
+                    }}
+                  />
+
+                  {currentStartOffset > 0 && (
+                    <div className="pt-1 flex items-center justify-between text-[11px]">
+                      <span className="text-ink-muted">
+                        Mulai dari detik ke-<strong>{currentStartOffset}s</strong>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const el = document.getElementById(
+                            'audio-editor-preview'
+                          ) as HTMLAudioElement | null;
+                          if (el) {
+                            el.currentTime = currentStartOffset;
+                            el.volume = Math.max(0, Math.min(1, currentVolume / 100));
+                            el.play().catch(() => {});
+                          }
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-surface border border-border-warm font-medium text-rose-clay hover:border-rose-clay cursor-pointer inline-flex items-center gap-1"
+                      >
+                        <Play className="w-3 h-3" />
+                        <span>Coba Putar dari Detik ke-{currentStartOffset}s</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         );

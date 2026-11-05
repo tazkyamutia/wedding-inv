@@ -32,6 +32,7 @@ export const PRICING_PACKAGES: PricingPackage[] = [
       { text: 'Formulir RSVP & ucapan doa', included: true },
       { text: 'Amplop digital (1 rekening bank)', included: true },
       { text: 'Galeri foto & peta Google Maps', included: true },
+      { text: 'Panduan kilat & CS WhatsApp', included: true },
     ],
     ctaText: 'Pilih Basic',
   },

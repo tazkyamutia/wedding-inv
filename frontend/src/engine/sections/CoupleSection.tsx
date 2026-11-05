@@ -27,7 +27,7 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
         backgroundColor: theme.colors.background,
         color: theme.colors.text,
       }}
-      className="py-14 sm:py-20 px-4 sm:px-8 text-center"
+      className="py-12 sm:py-16 px-4 sm:px-6 text-center"
     >
       <motion.div {...motionProps} className="max-w-xl mx-auto space-y-8">
         {/* Quote / Ayat if provided */}
@@ -39,7 +39,7 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
               borderRadius: theme.radius.card,
               boxShadow: theme.shadow.card,
             }}
-            className="p-5 sm:p-6 border space-y-2"
+            className="p-4 sm:p-5 border space-y-2"
           >
             <p
               style={{ color: theme.colors.textMuted }}

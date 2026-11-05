@@ -23,7 +23,7 @@ export const LoveStorySection: React.FC<SectionCommonProps> = ({
         backgroundColor: theme.colors.backgroundAlt,
         color: theme.colors.text,
       }}
-      className="py-14 sm:py-20 px-4 sm:px-8"
+      className="py-12 sm:py-16 px-4 sm:px-6"
     >
       <motion.div {...motionProps} className="max-w-xl mx-auto space-y-8">
         <div className="text-center space-y-2">
@@ -34,7 +34,7 @@ export const LoveStorySection: React.FC<SectionCommonProps> = ({
           />
           <h2
             style={{ fontFamily: headingFont }}
-            className="text-2xl sm:text-3xl font-semibold"
+            className="text-2xl sm:text-3xl font-semibold tracking-tight text-balance"
           >
             {dict.kisahCintaJudul}
           </h2>
@@ -50,36 +50,44 @@ export const LoveStorySection: React.FC<SectionCommonProps> = ({
                 borderRadius: theme.radius.card,
                 boxShadow: theme.shadow.card,
               }}
-              className="p-4 sm:p-5 border flex flex-col sm:flex-row gap-4 items-start"
+              className="p-4 sm:p-5 border space-y-3.5 overflow-hidden"
             >
               {item.foto && (
-                <div className="w-full sm:w-28 h-40 sm:h-28 rounded-xl overflow-hidden shrink-0">
+                <div className="w-full aspect-[16/10] sm:aspect-[16/9] rounded-xl overflow-hidden bg-black/5">
                   <SafeImage
                     src={item.foto}
                     alt={item.judul}
                     loading="lazy"
                     fallbackColors={[theme.colors.background, accentColor, theme.colors.text]}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover transition-transform duration-500 hover:scale-102"
                   />
                 </div>
               )}
 
               <div className="space-y-1.5 min-w-0">
-                <span
-                  style={{ color: accentColor }}
-                  className="text-xs font-semibold tracking-wider uppercase tabular-nums"
-                >
-                  {item.tahun}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span
+                    style={{
+                      backgroundColor: `${accentColor}18`,
+                      color: accentColor,
+                      borderColor: `${accentColor}40`,
+                    }}
+                    className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wider uppercase tabular-nums border"
+                  >
+                    {item.tahun}
+                  </span>
+                </div>
+
                 <h3
                   style={{ fontFamily: headingFont }}
-                  className="text-lg font-semibold break-words"
+                  className="text-lg sm:text-xl font-semibold leading-snug tracking-tight text-balance"
                 >
                   {item.judul}
                 </h3>
+
                 <p
                   style={{ color: theme.colors.textMuted }}
-                  className="text-xs sm:text-sm leading-relaxed break-words"
+                  className="text-xs sm:text-sm leading-relaxed text-pretty pt-0.5"
                 >
                   {item.cerita}
                 </p>

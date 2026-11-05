@@ -14,12 +14,12 @@ import { PhoneMockup } from '../components/PhoneMockup';
 import { PricingCard } from '../components/PricingCard';
 import { Accordion, AccordionItem } from '../components/Accordion';
 import { InvitationLiveRenderer } from '../components/InvitationLiveRenderer';
-import { TEMPLATES } from '../data/templates';
 import { PRICING_PACKAGES } from '../data/packages';
 import { APP_CONFIG } from '../data/constants';
 import { useToast } from '../components/Toast';
 import { AmoresaLockup } from '../components/AmoresaLockup';
-import { legacyTemplateLink } from '../links';
+import { mockTemplates } from '../../data/templates';
+import { TemplateCard } from '../../components/marketing/TemplateCard';
 import { TiltCard3D } from '../../components/three-d';
 
 type PreviewTab = 'sampul' | 'mempelai' | 'acara' | 'amplop';
@@ -468,83 +468,30 @@ export const LandingPage: React.FC = () => {
       {/* ========================================================
           CURATED DESIGNER TEMPLATES CATALOG
          ======================================================== */}
-      <section className="py-10 lg:py-14 bg-[#FFFFFF] border-b border-[#F5D9E5]/60">
+      <section className="py-12 lg:py-16 bg-[#FFFFFF] border-b border-[#F5D9E5]/60">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-8">
-            <div className="space-y-1">
-              <h2 className="font-['Cormorant_Garamond'] text-xl sm:text-2xl font-semibold text-[#300715] tracking-tight">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div className="space-y-1.5 max-w-xl">
+              <h2 className="font-['Cormorant_Garamond'] text-2xl sm:text-3xl font-semibold text-[#300715] tracking-tight">
                 Katalog Desain Pilihan
               </h2>
-              <p className="text-xs text-[#784453]">
-                Pilihan tema berestetika editorial dari adat nusantara hingga modern klasik.
+              <p className="text-xs sm:text-[13px] text-[#784453] leading-relaxed">
+                Pilihan tema berestetika editorial dari adat nusantara hingga modern klasik. Uji langsung sebelum memilih.
               </p>
             </div>
 
             <Link
               to="/template"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#850F37] hover:text-[#700C2E] group"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#850F37] hover:text-[#700C2E] group shrink-0"
             >
-              <span>Lihat Semua Tema (12+)</span>
+              <span>Lihat Semua Tema ({mockTemplates.length}+)</span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-5xl mx-auto">
-            {TEMPLATES.slice(0, 3).map(template => (
-              <TiltCard3D key={template.id} maxTiltDeg={1.5} className="h-full">
-                <div 
-                  className="bg-[#FFFDF9] rounded-xl border border-[#F5D9E5]/80 overflow-hidden group shadow-2xs hover:shadow-xs transition-all duration-300 flex flex-col h-full"
-                >
-                  <div className="relative aspect-[16/11] overflow-hidden bg-stone-100">
-                    <img
-                      src={template.thumbnail}
-                      alt={template.name}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-102"
-                    />
-                    <div className="absolute top-2.5 left-2.5 flex gap-1">
-                      <span className="px-2 py-0.5 rounded-full bg-[#850F37]/90 text-[#FFF9E8] text-[9px] font-medium uppercase tracking-wider">
-                        {template.category}
-                      </span>
-                      <span className="px-2 py-0.5 rounded-full bg-white/95 text-[#300715] text-[9px] font-medium uppercase tracking-wider">
-                        {template.tier}
-                      </span>
-                    </div>
-                    <div className="absolute inset-0 bg-[#300715]/35 transition-opacity flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100">
-                      <Link
-                        to={legacyTemplateLink(template.id)}
-                        className="px-2.5 py-1 rounded-md bg-white text-[#850F37] text-xs font-medium shadow-xs hover:bg-[#FFF9E8] transition-colors"
-                      >
-                        Pratinjau
-                      </Link>
-                      <Link
-                        to="/app"
-                        className="px-2.5 py-1 rounded-md bg-[#850F37] text-[#FFF9E8] text-xs font-medium shadow-xs hover:bg-[#700C2E] transition-colors"
-                      >
-                        Pilih
-                      </Link>
-                    </div>
-                  </div>
-
-                  <div className="p-3.5 space-y-1.5 flex-1 flex flex-col justify-between">
-                    <div>
-                      <h3 className="font-['Cormorant_Garamond'] text-sm sm:text-base font-semibold text-[#300715] tracking-tight">
-                        {template.name}
-                      </h3>
-                      <p className="text-[11px] text-[#784453] line-clamp-1 mt-0.5">
-                        {template.description}
-                      </p>
-                    </div>
-
-                    <div className="pt-2 border-t border-[#F5D9E5]/70 flex items-center justify-between text-[11px]">
-                      <span className="text-[#784453]">{template.usedCount.toLocaleString('id-ID')} pasangan</span>
-                      <span className="font-medium text-[#850F37] flex items-center gap-1">
-                        <Star className="w-3 h-3 fill-[#850F37] text-[#850F37]" />
-                        <span>{template.rating}</span>
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </TiltCard3D>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 max-w-5xl mx-auto">
+            {mockTemplates.slice(0, 3).map((template) => (
+              <TemplateCard key={template.id} template={template} mode="landing" />
             ))}
           </div>
         </div>

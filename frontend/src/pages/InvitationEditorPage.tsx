@@ -7,14 +7,15 @@ import {
   CheckCircle2,
   ChevronDown,
   Clock,
+  ExternalLink,
   Eye,
   FileEdit,
   History,
   Layers,
   Loader2,
   Maximize2,
-  Monitor,
   Redo2,
+  RotateCw,
   Smartphone,
   Sparkles,
   Undo2,
@@ -84,7 +85,8 @@ export const InvitationEditorPage: React.FC = () => {
   // Accordion & Mobile Tab states
   const [openGroups, setOpenGroups] = useState<SchemaGroupId[]>(['mempelai', 'tampilan']);
   const [mobileTab, setMobileTab] = useState<'form' | 'preview'>('form');
-  const [previewViewport, setPreviewViewport] = useState<'mobile' | 'desktop'>('mobile');
+  const [phoneSize, setPhoneSize] = useState<'standard' | 'wide'>('standard');
+  const [previewRefreshKey, setPreviewRefreshKey] = useState<number>(0);
   const [tasksExpanded, setTasksExpanded] = useState<boolean>(false);
 
   // Save state
@@ -811,95 +813,139 @@ export const InvitationEditorPage: React.FC = () => {
         <div
           className={`${
             mobileTab === 'preview' ? 'flex' : 'hidden lg:flex'
-          } lg:col-span-6 xl:col-span-6 lg:sticky lg:top-16 lg:h-[calc(100dvh-64px)] bg-ivory-dark/60 flex-col items-center justify-between p-4 sm:p-6 overflow-hidden`}
+          } lg:col-span-6 xl:col-span-6 lg:sticky lg:top-16 lg:h-[calc(100dvh-64px)] bg-ivory-dark/60 flex-col items-center justify-between p-2.5 sm:p-3 overflow-hidden`}
         >
-          {/* Top Preview Toolbar */}
-          <div className="w-full flex flex-wrap items-center justify-between gap-2 bg-surface border border-border-warm rounded-2xl px-3.5 py-2 shadow-2xs">
+          {/* Top Preview Toolbar: Focused 100% on Smartphone Display */}
+          <div className="w-full flex flex-wrap items-center justify-between gap-2 bg-surface border border-border-warm rounded-2xl px-3.5 py-2 shadow-2xs shrink-0">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-sage" />
+              <span className="w-2 h-2 rounded-full bg-sage animate-pulse" />
               <span className="text-xs font-semibold text-ink">
-                Live Preview • {activeTheme.nama}
+                Pratinjau Layar HP • {activeTheme.nama}
               </span>
               <span className="hidden sm:inline text-[11px] text-ink-muted">
-                (Hemat daya: Tanpa WebGL)
+                (Responsif & Hemat Daya)
               </span>
             </div>
 
-            {/* Viewport Toggle: HP vs Desktop */}
-            <div className="inline-flex items-center rounded-xl bg-ivory p-0.5 border border-border-warm">
+            {/* Smartphone Size Selectors & Quick Actions */}
+            <div className="flex items-center gap-2">
+              <div className="inline-flex items-center rounded-xl bg-ivory p-0.5 border border-border-warm">
+                <button
+                  type="button"
+                  onClick={() => setPhoneSize('standard')}
+                  title="Ukuran layar standar smartphone (360px)"
+                  className={`px-2.5 py-1 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                    phoneSize === 'standard'
+                      ? 'bg-ink text-ivory shadow-xs font-semibold'
+                      : 'text-ink-muted hover:text-ink'
+                  }`}
+                >
+                  <Smartphone className="w-3.5 h-3.5" />
+                  <span>Standar (360px)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPhoneSize('wide')}
+                  title="Ukuran layar lebar Plus / Max (390px)"
+                  className={`px-2.5 py-1 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                    phoneSize === 'wide'
+                      ? 'bg-ink text-ivory shadow-xs font-semibold'
+                      : 'text-ink-muted hover:text-ink'
+                  }`}
+                >
+                  <Smartphone className="w-3.5 h-3.5" />
+                  <span>Lebar (390px)</span>
+                </button>
+              </div>
+
+              {/* Refresh Preview */}
               <button
                 type="button"
-                onClick={() => setPreviewViewport('mobile')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
-                  previewViewport === 'mobile'
-                    ? 'bg-ink text-ivory'
-                    : 'text-ink-muted hover:text-ink'
-                }`}
+                onClick={() => setPreviewRefreshKey((k) => k + 1)}
+                title="Muat ulang pratinjau animasi & musik"
+                className="p-1.5 rounded-xl bg-surface border border-border-warm text-ink-muted hover:text-ink hover:border-rose-clay/50 transition-colors cursor-pointer"
               >
-                <Smartphone className="w-3.5 h-3.5" />
-                <span>HP</span>
+                <RotateCw className="w-3.5 h-3.5" />
               </button>
-              <button
-                type="button"
-                onClick={() => setPreviewViewport('desktop')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
-                  previewViewport === 'desktop'
-                    ? 'bg-ink text-ivory'
-                    : 'text-ink-muted hover:text-ink'
-                }`}
+
+              {/* Open in New Window/Tab */}
+              <a
+                href={`/#/u/${formValue.undanganMeta.slug}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Buka undangan di tab browser baru"
+                className="p-1.5 rounded-xl bg-surface border border-border-warm text-ink-muted hover:text-ink hover:border-rose-clay/50 transition-colors inline-flex items-center gap-1 text-xs"
               >
-                <Monitor className="w-3.5 h-3.5" />
-                <span>Desktop</span>
-              </button>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
             </div>
           </div>
 
           {/* Live Preview Frame Container */}
-          <div className="flex-1 w-full flex items-center justify-center overflow-hidden my-3">
-            {previewViewport === 'mobile' ? (
-              <div className="w-full max-w-[380px] h-[660px] max-h-full rounded-[42px] bg-ink p-3 shadow-[var(--shadow-float)] border-4 border-ink/90 relative flex flex-col">
-                <div
-                  className="w-24 h-4 bg-ink rounded-b-xl mx-auto absolute top-3 left-1/2 -translate-x-1/2 z-20"
-                  aria-hidden="true"
+          <div className="flex-1 w-full flex items-center justify-center overflow-hidden my-auto py-2">
+            {/* Native Mobile Screen (when editor is opened on an actual mobile device) */}
+            <div className="lg:hidden w-full h-[calc(100dvh-175px)] rounded-2xl overflow-hidden bg-ivory border border-border-warm shadow-md relative">
+              <InvitationRenderer
+                key={previewRefreshKey}
+                config={formValue}
+                theme={activeTheme}
+                mode="preview"
+                embedded={true}
+                disableWebGL={true}
+                invitationId={invitation.id}
+                guestName="Bapak/Ibu Tamu Kehormatan"
+              />
+            </div>
+
+            {/* Desktop Screen: Slender Smartphone Chassis that fits completely in the viewport */}
+            <div
+              style={{
+                width: phoneSize === 'wide' ? '390px' : '360px',
+                maxWidth: '100%',
+                height: '100%',
+                maxHeight: 'min(calc(100dvh - 150px), 720px)',
+                minHeight: '480px',
+              }}
+              className="hidden lg:flex flex-col relative mx-auto rounded-[46px] bg-[#1A1614] p-2.5 border-[3.5px] border-[#382E2A] shadow-[0_20px_50px_-14px_rgba(26,22,20,0.5),0_0_0_1px_rgba(255,255,255,0.08)] shrink-0 transition-all duration-300"
+            >
+              {/* Physical Left Volume Buttons */}
+              <div
+                aria-hidden="true"
+                className="absolute -left-1 top-20 w-0.5 h-7 rounded-l-md bg-[#382E2A]"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute -left-1 top-30 w-0.5 h-7 rounded-l-md bg-[#382E2A]"
+              />
+              {/* Physical Right Power Button */}
+              <div
+                aria-hidden="true"
+                className="absolute -right-1 top-24 w-0.5 h-10 rounded-r-md bg-[#382E2A]"
+              />
+
+              {/* Dynamic Island Pill (Super Slim 12px) */}
+              <div
+                aria-hidden="true"
+                className="absolute top-3 left-1/2 -translate-x-1/2 w-16 h-3 rounded-full bg-black/95 z-20 flex items-center justify-center gap-1.5 pointer-events-none shadow-xs border border-white/5"
+              >
+                <span className="w-1 h-1 rounded-full bg-[#182030]" />
+                <span className="w-1 h-1 rounded-full bg-[#111116]" />
+              </div>
+
+              {/* Inner Screen */}
+              <div className="w-full h-full rounded-[38px] overflow-hidden bg-ivory relative select-auto shadow-inner no-scrollbar scrollbar-none">
+                <InvitationRenderer
+                  key={previewRefreshKey}
+                  config={formValue}
+                  theme={activeTheme}
+                  mode="preview"
+                  embedded={true}
+                  disableWebGL={true}
+                  invitationId={invitation.id}
+                  guestName="Bapak/Ibu Tamu Kehormatan"
                 />
-                <div className="w-full h-full rounded-[30px] overflow-hidden bg-ivory relative">
-                  <InvitationRenderer
-                    config={formValue}
-                    theme={activeTheme}
-                    mode="preview"
-                    embedded={true}
-                    disableWebGL={true}
-                    invitationId={invitation.id}
-                    guestName="Bapak/Ibu Tamu Kehormatan"
-                  />
-                </div>
               </div>
-            ) : (
-              <div className="w-full h-full rounded-2xl bg-ink p-2 shadow-[var(--shadow-float)] border border-border-warm flex flex-col overflow-hidden">
-                <div className="h-7 px-3 bg-ink text-ivory/70 text-[11px] flex items-center justify-between">
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-danger/80" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-warning/80" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-sage/80" />
-                  </div>
-                  <span className="font-mono">
-                    undangin.id/#/u/{formValue.undanganMeta.slug}
-                  </span>
-                  <span />
-                </div>
-                <div className="flex-1 rounded-b-xl overflow-y-auto bg-ivory relative">
-                  <InvitationRenderer
-                    config={formValue}
-                    theme={activeTheme}
-                    mode="preview"
-                    embedded={true}
-                    disableWebGL={true}
-                    invitationId={invitation.id}
-                    guestName="Bapak/Ibu Tamu Kehormatan"
-                  />
-                </div>
-              </div>
-            )}
+            </div>
           </div>
         </div>
       </div>

@@ -47,6 +47,7 @@ import {
   Wish,
 } from '../types';
 import { formatRupiah, formatTanggalSingkat } from '../lib/date';
+import { BrandLogo } from '../legacy/components/BrandLogo';
 
 type AdminTab = 'statistik' | 'template' | 'paket' | 'direktori' | 'moderasi';
 type DirectorySubTab = 'pengguna' | 'undangan' | 'transaksi';
@@ -447,14 +448,12 @@ export const AdminPage: React.FC = () => {
       <div className="space-y-6">
         <div className="flex items-center justify-between px-3">
           <Link to="/" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-amber-800 text-amber-50 flex items-center justify-center font-serif font-bold text-lg">
-              U
-            </div>
+            <BrandLogo size="sm" variant="light" withTagline={false} />
             <div>
-              <span className="font-serif font-bold text-lg text-stone-900 block leading-none">
+              <span className="font-['Cormorant_Garamond'] font-bold text-lg text-[#300715] block leading-none">
                 Undangin
               </span>
-              <span className="text-[11px] font-medium text-amber-800">Panel Admin</span>
+              <span className="text-[11px] font-medium text-[#850F37]">Panel Admin</span>
             </div>
           </Link>
         </div>
@@ -472,8 +471,8 @@ export const AdminPage: React.FC = () => {
                 }}
                 className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center justify-between transition-colors cursor-pointer ${
                   isActive
-                    ? 'bg-amber-800 text-white shadow-xs'
-                    : 'text-stone-700 hover:bg-stone-100'
+                    ? 'bg-[#850F37] text-[#FFF9E8] shadow-xs'
+                    : 'text-[#784453] hover:bg-[#FFF9E8]'
                 }`}
               >
                 <span className="flex items-center gap-2.5">
@@ -483,7 +482,7 @@ export const AdminPage: React.FC = () => {
                 {item.badge !== undefined && item.badge > 0 && (
                   <span
                     className={`px-2 py-0.5 text-xs rounded-full font-semibold ${
-                      isActive ? 'bg-white text-amber-900' : 'bg-rose-100 text-rose-800'
+                      isActive ? 'bg-white text-[#850F37]' : 'bg-[#F5D9E5] text-[#850F37]'
                     }`}
                   >
                     {item.badge}
@@ -495,18 +494,18 @@ export const AdminPage: React.FC = () => {
         </nav>
       </div>
 
-      <div className="pt-6 border-t border-stone-200/80 space-y-2">
+      <div className="pt-6 border-t border-[#F5D9E5] space-y-2">
         <Link
           to="/app"
-          className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-xs font-medium text-stone-700 hover:bg-stone-100 flex items-center justify-between"
+          className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-xs font-medium text-[#784453] hover:bg-[#FFF9E8] flex items-center justify-between"
         >
           <span>Lihat Dasbor Pasangan</span>
-          <ArrowUpRight className="w-4 h-4 text-stone-500" />
+          <ArrowUpRight className="w-4 h-4 text-[#850F37]" />
         </Link>
         <button
           type="button"
           onClick={handleLogout}
-          className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-xs font-medium text-rose-700 hover:bg-rose-50 flex items-center gap-2 cursor-pointer"
+          className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-xs font-medium text-[#850F37] hover:bg-[#FFF5F0] flex items-center gap-2 cursor-pointer"
         >
           <LogOut className="w-4 h-4" />
           <span>Keluar Sesi Admin</span>
@@ -516,9 +515,9 @@ export const AdminPage: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-stone-900 flex">
+    <div className="min-h-screen bg-[#FFFDF9] text-[#300715] flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col border-r border-stone-200/80 bg-white p-5 sticky top-0 h-screen">
+      <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col border-r border-[#F5D9E5] bg-white p-5 sticky top-0 h-screen">
         {renderSidebarContent()}
       </aside>
 
@@ -534,18 +533,18 @@ export const AdminPage: React.FC = () => {
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Header */}
-        <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-stone-200/80 px-4 sm:px-8 h-16 flex items-center justify-between">
+        <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-[#F5D9E5] px-4 sm:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileDrawerOpen(true)}
               aria-label="Buka menu navigasi admin"
-              className="lg:hidden min-h-[44px] min-w-[44px] rounded-xl border border-stone-200 flex items-center justify-center text-stone-700 hover:bg-stone-100 cursor-pointer"
+              className="lg:hidden min-h-[44px] min-w-[44px] rounded-xl border border-[#F5D9E5] flex items-center justify-center text-[#784453] hover:bg-[#FFF9E8] cursor-pointer"
             >
-              <Menu className="w-5 h-5" />
+              <Menu className="w-5 h-5 text-[#850F37]" />
             </button>
             <div>
-              <h1 className="font-serif text-lg sm:text-xl font-bold text-stone-900">
+              <h1 className="font-['Cormorant_Garamond'] text-xl sm:text-2xl font-bold text-[#300715] tracking-tight">
                 {navItems.find((n) => n.id === activeTab)?.label}
               </h1>
             </div>
@@ -561,9 +560,9 @@ export const AdminPage: React.FC = () => {
           {activeTab === 'statistik' && (
             <div className="space-y-8">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-white rounded-2xl border border-stone-200/80 p-5 space-y-1">
-                  <p className="text-xs font-medium text-stone-600">Total Pendaftar</p>
-                  <p className="font-serif text-3xl font-bold text-stone-900 tabular-nums">
+                <div className="bg-white rounded-2xl border border-[#F5D9E5] p-5 space-y-1 shadow-2xs">
+                  <p className="text-xs font-medium text-[#784453]">Total Pendaftar</p>
+                  <p className="font-['Cormorant_Garamond'] text-3xl font-bold text-[#300715] tabular-nums">
                     {stats.totalUsers}
                   </p>
                   <p className="text-xs text-emerald-700 font-medium">
@@ -571,43 +570,43 @@ export const AdminPage: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="bg-white rounded-2xl border border-stone-200/80 p-5 space-y-1">
-                  <p className="text-xs font-medium text-stone-600">Undangan Terbit</p>
-                  <p className="font-serif text-3xl font-bold text-stone-900 tabular-nums">
+                <div className="bg-white rounded-2xl border border-[#F5D9E5] p-5 space-y-1 shadow-2xs">
+                  <p className="text-xs font-medium text-[#784453]">Undangan Terbit</p>
+                  <p className="font-['Cormorant_Garamond'] text-3xl font-bold text-[#300715] tabular-nums">
                     {stats.publishedInvitations}
                   </p>
-                  <p className="text-xs text-stone-600">
+                  <p className="text-xs text-[#784453]">
                     Dari total {invitations.length} undangan dibuat
                   </p>
                 </div>
 
-                <div className="bg-white rounded-2xl border border-stone-200/80 p-5 space-y-1">
-                  <p className="text-xs font-medium text-stone-600">Total Pendapatan (Lunas)</p>
-                  <p className="font-serif text-2xl sm:text-3xl font-bold text-amber-800 tabular-nums">
+                <div className="bg-white rounded-2xl border border-[#F5D9E5] p-5 space-y-1 shadow-2xs">
+                  <p className="text-xs font-medium text-[#784453]">Total Pendapatan (Lunas)</p>
+                  <p className="font-['Cormorant_Garamond'] text-2xl sm:text-3xl font-bold text-[#850F37] tabular-nums">
                     {formatRupiah(stats.totalRevenue)}
                   </p>
-                  <p className="text-xs text-stone-600">
+                  <p className="text-xs text-[#784453]">
                     {stats.paidOrdersCount} transaksi selesai
                   </p>
                 </div>
 
-                <div className="bg-white rounded-2xl border border-stone-200/80 p-5 space-y-1">
-                  <p className="text-xs font-medium text-stone-600">Template Terpopuler</p>
-                  <p className="font-serif text-xl font-bold text-stone-900 truncate">
+                <div className="bg-white rounded-2xl border border-[#F5D9E5] p-5 space-y-1 shadow-2xs">
+                  <p className="text-xs font-medium text-[#784453]">Template Terpopuler</p>
+                  <p className="font-['Cormorant_Garamond'] text-xl font-bold text-[#300715] truncate">
                     {stats.topTemplate?.nama || '-'}
                   </p>
-                  <p className="text-xs text-amber-800 font-medium">
+                  <p className="text-xs text-[#850F37] font-medium">
                     Kategori {stats.topTemplate?.kategori} • Skor {stats.topTemplate?.populer}
                   </p>
                 </div>
               </div>
 
               {/* Grafik Performa Template */}
-              <div className="bg-white rounded-2xl border border-stone-200/80 p-6 space-y-5">
+              <div className="bg-white rounded-2xl border border-[#F5D9E5] p-6 space-y-5 shadow-2xs">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <h2 className="font-serif text-lg font-bold text-stone-900">
-                      Tingkat Popularitas & Penggunaan Template
+                    <h2 className="font-['Cormorant_Garamond'] text-lg font-bold text-[#300715] tracking-tight">
+                      Tingkat Popularitas &amp; Penggunaan Template
                     </h2>
                     <p className="text-xs text-stone-600">
                       Perbandingan skor popularitas dan jumlah undangan aktif per tema
@@ -658,7 +657,7 @@ export const AdminPage: React.FC = () => {
               <div className="bg-white rounded-2xl border border-stone-200/80 p-6 space-y-5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <h2 className="font-serif text-lg font-bold text-stone-900">
+                    <h2 className="font-['Cormorant_Garamond'] text-lg sm:text-xl font-bold text-[#300715] tracking-tight">
                       Daftar Template Undangan ({templates.length})
                     </h2>
                     <p className="text-xs text-stone-600">
@@ -759,9 +758,9 @@ export const AdminPage: React.FC = () => {
               <div className="bg-white rounded-2xl border border-stone-200/80 p-6 space-y-5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <h2 className="font-serif text-lg font-bold text-stone-900 flex items-center gap-2">
-                      <FileCode className="w-5 h-5 text-amber-800" />
-                      Validator & Simulasi Unggah Paket Tema
+                    <h2 className="font-['Cormorant_Garamond'] text-lg sm:text-xl font-bold text-[#300715] tracking-tight flex items-center gap-2">
+                      <FileCode className="w-5 h-5 text-[#850F37]" />
+                      Validator &amp; Simulasi Unggah Paket Tema
                     </h2>
                     <p className="text-xs text-stone-600">
                       Tarik dan lepas berkas folder tema ke zona di bawah untuk memvalidasi
@@ -903,7 +902,7 @@ export const AdminPage: React.FC = () => {
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <h3 className="font-serif text-xl font-bold text-stone-900">{plan.nama}</h3>
+                        <h3 className="font-['Cormorant_Garamond'] text-xl font-bold text-[#300715] tracking-tight">{plan.nama}</h3>
                         {plan.populer && <Badge tone="gold">Rekomendasi</Badge>}
                       </div>
                       <div>
@@ -912,7 +911,7 @@ export const AdminPage: React.FC = () => {
                             {formatRupiah(plan.hargaCoret)}
                           </p>
                         )}
-                        <p className="font-serif text-2xl font-bold text-amber-800 tabular-nums">
+                        <p className="font-['Cormorant_Garamond'] text-2xl font-bold text-[#850F37] tabular-nums tracking-tight">
                           {formatRupiah(plan.harga)}
                         </p>
                       </div>
@@ -939,8 +938,8 @@ export const AdminPage: React.FC = () => {
               {/* Kelola Kode Promo */}
               <div className="bg-white rounded-2xl border border-stone-200/80 p-6 space-y-6">
                 <div>
-                  <h2 className="font-serif text-lg font-bold text-stone-900 flex items-center gap-2">
-                    <Tag className="w-5 h-5 text-amber-800" />
+                  <h2 className="font-['Cormorant_Garamond'] text-lg sm:text-xl font-bold text-[#300715] tracking-tight flex items-center gap-2">
+                    <Tag className="w-5 h-5 text-[#850F37]" />
                     Manajemen Kode Promo Checkout
                   </h2>
                   <p className="text-xs text-stone-600">
@@ -1283,7 +1282,7 @@ export const AdminPage: React.FC = () => {
               <div className="bg-white rounded-2xl border border-stone-200/80 p-6 space-y-5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <h2 className="font-serif text-lg font-bold text-stone-900">
+                    <h2 className="font-['Cormorant_Garamond'] text-lg sm:text-xl font-bold text-[#300715] tracking-tight">
                       Antrean Laporan Moderasi ({reports.length})
                     </h2>
                     <p className="text-xs text-stone-600">
@@ -1392,7 +1391,7 @@ export const AdminPage: React.FC = () => {
 
               {/* Daftar Cepat Moderasi Semua Ucapan */}
               <div className="bg-white rounded-2xl border border-stone-200/80 p-6 space-y-4">
-                <h3 className="font-serif text-base font-bold text-stone-900">
+                <h3 className="font-['Cormorant_Garamond'] text-base sm:text-lg font-bold text-[#300715] tracking-tight">
                   Moderasi Cepat Ucapan Tamu ({allWishes.length})
                 </h3>
                 <div className="divide-y divide-stone-200/70">

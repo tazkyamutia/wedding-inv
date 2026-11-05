@@ -29,43 +29,43 @@ export const ThemeMiniRender: React.FC<ThemeMiniRenderProps> = ({
         fontFamily: theme.fonts.body,
         backgroundImage: theme.assets.backgroundPatternCss,
       }}
-      className={`relative aspect-[9/16] w-full overflow-hidden select-none flex flex-col justify-between p-4 text-center ${className}`}
+      className={`relative h-full w-full overflow-hidden select-none flex flex-col justify-between p-3 sm:p-4 text-center ${className}`}
     >
       {/* Ornamen Sudut Atas Tema */}
       <div
         style={{ color: accent }}
-        className="pointer-events-none absolute top-2 left-2 w-12 h-12 opacity-55"
+        className="pointer-events-none absolute top-1.5 left-1.5 sm:top-2 sm:left-2 w-8 h-8 sm:w-12 sm:h-12 opacity-50"
         dangerouslySetInnerHTML={{ __html: theme.assets.cornerSvg }}
       />
       <div
         style={{ color: accent, transform: 'scaleX(-1)' }}
-        className="pointer-events-none absolute top-2 right-2 w-12 h-12 opacity-55"
+        className="pointer-events-none absolute top-1.5 right-1.5 sm:top-2 sm:right-2 w-8 h-8 sm:w-12 sm:h-12 opacity-50"
         dangerouslySetInnerHTML={{ __html: theme.assets.cornerSvg }}
       />
 
       {/* Header Mini-Render */}
-      <div className="relative z-10 pt-2 space-y-1">
+      <div className="relative z-10 pt-0.5 sm:pt-1 space-y-0.5">
         <span
           style={{ color: theme.colors.textMuted }}
-          className="block text-[9px] uppercase tracking-[0.22em] font-semibold"
+          className="block text-[8px] sm:text-[9px] uppercase tracking-[0.2em] font-semibold"
         >
           The Wedding Of
         </span>
         <div
           style={{ color: accent }}
-          className="w-20 h-3 mx-auto opacity-85"
+          className="w-14 sm:w-20 h-2.5 sm:h-3 mx-auto opacity-80"
           dangerouslySetInnerHTML={{ __html: theme.assets.dividerSvg }}
         />
       </div>
 
       {/* Bingkai Foto & Tipografi Mempelai */}
-      <div className="relative z-10 my-auto space-y-2.5">
+      <div className="relative z-10 my-auto py-1 space-y-1.5 sm:space-y-2">
         <div
           style={{
             borderColor: accent,
             backgroundColor: theme.colors.surface,
           }}
-          className="w-24 h-30 sm:w-26 sm:h-32 mx-auto rounded-t-full rounded-b-2xl border-2 p-1 shadow-md overflow-hidden"
+          className="w-20 h-26 sm:w-24 sm:h-30 mx-auto rounded-t-full rounded-b-2xl border-2 p-1 shadow-sm overflow-hidden"
         >
           <SafeImage
             src={template.thumbnail}
@@ -78,7 +78,7 @@ export const ThemeMiniRender: React.FC<ThemeMiniRenderProps> = ({
         <div className="space-y-0.5 px-1">
           <p
             style={{ fontFamily: theme.fonts.heading, color: theme.colors.text }}
-            className="text-lg sm:text-xl font-semibold leading-tight tracking-tight"
+            className="text-base sm:text-lg font-semibold leading-tight tracking-tight"
           >
             Laras{' '}
             <span style={{ fontFamily: theme.fonts.script, color: accent }}>&amp;</span>{' '}
@@ -86,7 +86,7 @@ export const ThemeMiniRender: React.FC<ThemeMiniRenderProps> = ({
           </p>
           <p
             style={{ color: theme.colors.textMuted }}
-            className="text-[10px] tracking-wide"
+            className="text-[9px] sm:text-[10px] tracking-wide"
           >
             Sabtu, 12 Desember 2026
           </p>
@@ -99,14 +99,14 @@ export const ThemeMiniRender: React.FC<ThemeMiniRenderProps> = ({
           backgroundColor: theme.colors.surfaceElevated,
           borderColor: theme.colors.border,
         }}
-        className="relative z-10 rounded-xl border px-2.5 py-2 space-y-1 backdrop-blur-xs"
+        className="relative z-10 rounded-lg sm:rounded-xl border px-2 py-1.5 space-y-0.5 backdrop-blur-xs"
       >
-        <p style={{ color: theme.colors.textMuted }} className="text-[8px] uppercase tracking-wider">
+        <p style={{ color: theme.colors.textMuted }} className="text-[7.5px] sm:text-[8px] uppercase tracking-wider">
           Kepada Yth. Tamu Undangan
         </p>
         <div
           style={{ backgroundColor: accent, color: '#FFFFFF' }}
-          className="mx-auto inline-flex items-center justify-center px-3 py-1 rounded-full text-[9px] font-semibold tracking-wide"
+          className="mx-auto inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-[8.5px] sm:text-[9px] font-semibold tracking-wide"
         >
           Buka Undangan
         </div>

@@ -118,13 +118,13 @@ export const PublicInvitationPage: React.FC = () => {
 
   if (!invitation || !effectiveConfig) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-ivory p-6 text-center space-y-4">
-        <h1 className="font-display text-3xl text-ink">Undangan Tidak Ditemukan</h1>
-        <p className="text-sm text-ink-muted max-w-sm">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FFFDF9] p-6 text-center space-y-3">
+        <h1 className="font-['Cormorant_Garamond'] text-2xl sm:text-3xl font-semibold text-[#300715] tracking-tight leading-snug">Undangan Tidak Ditemukan</h1>
+        <p className="text-xs sm:text-[13px] text-[#784453] max-w-sm leading-relaxed">
           Tautan undangan yang Anda tuju tidak ditemukan atau belum dipublikasikan.
         </p>
-        <Link to="/" className="text-sm font-medium text-rose-clay hover:underline">
-          Kembali ke Beranda Undangin
+        <Link to="/" className="text-xs font-semibold text-[#850F37] hover:underline pt-1">
+          Kembali ke Beranda Undangin →
         </Link>
       </div>
     );

@@ -97,7 +97,7 @@ export const RsvpSection: React.FC<SectionCommonProps> = ({
         backgroundColor: theme.colors.backgroundAlt,
         color: theme.colors.text,
       }}
-      className="py-14 sm:py-20 px-4 sm:px-8"
+      className="py-12 sm:py-16 px-4 sm:px-6"
     >
       <motion.div {...motionProps} className="max-w-lg mx-auto space-y-6">
         <div className="text-center space-y-2">
@@ -108,13 +108,13 @@ export const RsvpSection: React.FC<SectionCommonProps> = ({
           />
           <h2
             style={{ fontFamily: headingFont }}
-            className="text-2xl sm:text-3xl font-semibold"
+            className="text-2xl sm:text-3xl font-semibold tracking-tight text-balance"
           >
             {dict.rsvpJudul}
           </h2>
           <p
             style={{ color: theme.colors.textMuted }}
-            className="text-xs sm:text-sm leading-relaxed"
+            className="text-xs sm:text-sm leading-relaxed max-w-sm mx-auto text-balance"
           >
             {dict.rsvpSubjudul}
           </p>
@@ -127,7 +127,7 @@ export const RsvpSection: React.FC<SectionCommonProps> = ({
             borderRadius: theme.radius.card,
             boxShadow: theme.shadow.card,
           }}
-          className="p-5 sm:p-7 border"
+          className="p-4 sm:p-6 border"
         >
           {submittedRecord ? (
             <div className="text-center py-6 space-y-4">
@@ -208,7 +208,7 @@ export const RsvpSection: React.FC<SectionCommonProps> = ({
                     borderColor: theme.colors.border,
                     color: theme.colors.text,
                   }}
-                  className="w-full min-h-[44px] px-4 py-2.5 rounded-xl border text-sm transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-current"
+                  className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border text-xs sm:text-sm transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-current"
                 />
               </div>
 
@@ -225,7 +225,7 @@ export const RsvpSection: React.FC<SectionCommonProps> = ({
                     borderColor: theme.colors.border,
                     color: theme.colors.text,
                   }}
-                  className="w-full min-h-[44px] px-4 py-2.5 rounded-xl border text-sm transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-current cursor-pointer"
+                  className="w-full min-h-[44px] px-3.5 pr-8 py-2 rounded-xl border text-xs sm:text-sm transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-current cursor-pointer truncate"
                 >
                   <option value="hadir">{dict.hadir}</option>
                   <option value="ragu">{dict.ragu}</option>
@@ -247,7 +247,7 @@ export const RsvpSection: React.FC<SectionCommonProps> = ({
                       borderColor: theme.colors.border,
                       color: theme.colors.text,
                     }}
-                    className="w-full min-h-[44px] px-4 py-2.5 rounded-xl border text-sm transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-current cursor-pointer"
+                    className="w-full min-h-[44px] px-3.5 pr-8 py-2 rounded-xl border text-xs sm:text-sm transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-current cursor-pointer"
                   >
                     {[1, 2, 3, 4, 5].map((n) => (
                       <option key={n} value={n}>
