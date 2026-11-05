@@ -49,7 +49,7 @@ export const Gate3DCover: React.FC<CoverProps> = ({
         color: theme.colors.text,
         perspective: '1200px',
       }}
-      className="relative min-h-[100dvh] w-full flex flex-col items-center justify-between px-4 sm:px-8 py-8 sm:py-12 text-center overflow-hidden"
+      className="relative min-h-[100dvh] w-full flex flex-col items-center justify-between px-4 sm:px-6 py-5 sm:py-8 md:py-10 text-center overflow-y-auto no-scrollbar scrollbar-none"
     >
       {/* Inner Sanctuary (Camera advances slightly when gate swings open) */}
       <div
@@ -79,13 +79,13 @@ export const Gate3DCover: React.FC<CoverProps> = ({
         </div>
 
         {/* Couple Portrait & Names Revealed Behind Gate */}
-        <div className="my-4 space-y-4 max-w-full">
+        <div className="my-3 sm:my-4 space-y-3 sm:space-y-4 max-w-full">
           <div
             style={{
               borderColor: accentColor,
               boxShadow: theme.shadow.card,
             }}
-            className="w-40 h-52 sm:w-48 sm:h-60 mx-auto rounded-t-full rounded-b-2xl border-2 p-1.5 overflow-hidden"
+            className="w-36 h-48 sm:w-48 sm:h-60 mx-auto rounded-t-full rounded-b-2xl border-2 p-1.5 overflow-hidden"
           >
             <SafeImage
               src={coverPhoto}

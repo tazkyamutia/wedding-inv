@@ -135,7 +135,7 @@ export const Parallax3DCover: React.FC<CoverProps> = ({
         color: theme.colors.text,
         perspective: '1000px',
       }}
-      className="relative min-h-[100dvh] w-full flex flex-col items-center justify-between px-4 sm:px-8 py-8 sm:py-12 text-center overflow-hidden select-none"
+      className="relative min-h-[100dvh] w-full flex flex-col items-center justify-between px-4 sm:px-6 py-5 sm:py-8 md:py-10 text-center overflow-y-auto no-scrollbar scrollbar-none select-none"
     >
       {/* 3D Stage Container */}
       <div
@@ -277,7 +277,7 @@ export const Parallax3DCover: React.FC<CoverProps> = ({
             borderColor: accentColor,
             boxShadow: theme.shadow.floating,
           }}
-          className="w-40 h-52 sm:w-48 sm:h-60 mx-auto rounded-t-full rounded-b-3xl border-2 p-1.5 overflow-hidden bg-black/10"
+          className="w-36 h-48 sm:w-48 sm:h-60 mx-auto rounded-t-full rounded-b-3xl border-2 p-1.5 overflow-hidden bg-black/10"
         >
           <SafeImage
             src={coverPhoto}

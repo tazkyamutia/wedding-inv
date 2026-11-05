@@ -278,7 +278,7 @@ export const InvitationRenderer: React.FC<InvitationRendererProps> = ({
         embedded
           ? 'h-full overflow-y-auto overflow-x-hidden no-scrollbar scrollbar-none'
           : !opened && coverEnabled
-          ? 'h-[100dvh] overflow-hidden'
+          ? 'min-h-[100dvh] overflow-y-auto overflow-x-hidden no-scrollbar scrollbar-none'
           : 'min-h-screen overflow-x-hidden'
       } w-full relative`}
     >

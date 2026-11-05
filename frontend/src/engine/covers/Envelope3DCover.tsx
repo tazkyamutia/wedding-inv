@@ -20,11 +20,11 @@ const StaticEnvelopePoster: React.FC<{
 }> = ({ envelopeColor, accentColor, onClick }) => (
   <div
     onClick={onClick}
-    className="w-full h-64 sm:h-72 flex items-center justify-center cursor-pointer"
+    className="w-full h-48 sm:h-64 flex items-center justify-center cursor-pointer"
     role="img"
     aria-label="Ilustrasi amplop undangan"
   >
-    <svg viewBox="0 0 320 220" fill="none" className="w-64 sm:w-72 h-auto drop-shadow-md">
+    <svg viewBox="0 0 320 220" fill="none" className="w-56 sm:w-72 h-auto drop-shadow-md">
       <rect
         x="20"
         y="30"
@@ -130,7 +130,7 @@ export const Envelope3DCover: React.FC<CoverProps> = ({
         backgroundImage: theme.assets.backgroundPatternCss,
         color: theme.colors.text,
       }}
-      className="relative min-h-[100dvh] w-full flex flex-col items-center justify-between px-4 sm:px-8 py-8 sm:py-12 text-center overflow-hidden"
+      className="relative min-h-[100dvh] w-full flex flex-col items-center justify-between px-4 sm:px-6 py-5 sm:py-8 md:py-10 text-center overflow-y-auto no-scrollbar scrollbar-none"
     >
       {/* Top Header & Couple Names */}
       <div className="z-10 space-y-2 pt-2 max-w-full">

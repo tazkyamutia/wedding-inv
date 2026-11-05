@@ -1,6 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { CalendarX2, Eye, Globe, Lock, Palette, Sparkles } from 'lucide-react';
+import {
+  CalendarX2,
+  Eye,
+  Globe,
+  Lock,
+  Monitor,
+  Palette,
+  Smartphone,
+  Sparkles,
+} from 'lucide-react';
 import { Invitation, Template } from '../types';
 import { dataLayer } from '../lib/dataLayer';
 import { sanitizeGuestName } from '../lib/date';
@@ -27,6 +36,7 @@ export const PublicInvitationPage: React.FC = () => {
   const [passwordUnlocked, setPasswordUnlocked] = useState<boolean>(false);
   const [passwordError, setPasswordError] = useState<string | undefined>(undefined);
   const [switcherOpen, setSwitcherOpen] = useState<boolean>(false);
+  const [desktopDeviceView, setDesktopDeviceView] = useState<'phone' | 'desktop'>('phone');
 
   useEffect(() => {
     let mounted = true;
@@ -270,8 +280,36 @@ export const PublicInvitationPage: React.FC = () => {
         </div>
       )}
 
-      {/* Quick Theme, 3D Cover & Language Test Switcher (Top-Right Floating Trigger) */}
-      <div className="fixed top-3 right-3 z-40">
+      {/* Desktop Device View Mode Switcher (HP vs Layar Lebar) */}
+      <div className="hidden lg:flex fixed top-3 left-1/2 -translate-x-1/2 z-50 items-center gap-1 bg-[#1A1A1E]/85 backdrop-blur-md border border-white/10 rounded-full p-1 shadow-lg text-xs select-none">
+        <button
+          type="button"
+          onClick={() => setDesktopDeviceView('phone')}
+          className={`px-3 py-1 rounded-full font-medium transition-colors flex items-center gap-1.5 cursor-pointer ${
+            desktopDeviceView === 'phone'
+              ? 'bg-[#850F37] text-white shadow-xs font-semibold'
+              : 'text-white/60 hover:text-white'
+          }`}
+        >
+          <Smartphone className="w-3.5 h-3.5" />
+          <span>Mode HP (412px)</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setDesktopDeviceView('desktop')}
+          className={`px-3 py-1 rounded-full font-medium transition-colors flex items-center gap-1.5 cursor-pointer ${
+            desktopDeviceView === 'desktop'
+              ? 'bg-[#850F37] text-white shadow-xs font-semibold'
+              : 'text-white/60 hover:text-white'
+          }`}
+        >
+          <Monitor className="w-3.5 h-3.5" />
+          <span>Mode Layar Lebar</span>
+        </button>
+      </div>
+
+      {/* Quick Theme, 3D Cover & Language Switcher (Fixed Bottom-Left to avoid Music Button conflict) */}
+      <div className="fixed bottom-4 left-4 z-40">
         {!switcherOpen ? (
           <button
             type="button"
@@ -283,10 +321,10 @@ export const PublicInvitationPage: React.FC = () => {
               color: activeTheme.colors.text,
               boxShadow: activeTheme.shadow.floating,
             }}
-            className="min-h-[38px] px-3 py-1.5 rounded-full border text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[36px] px-3 py-1.5 rounded-full border text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer opacity-90 hover:opacity-100 transition-opacity"
           >
             <Palette className="w-3.5 h-3.5" style={{ color: activeTheme.colors.accent }} />
-            <span className="truncate max-w-[130px]">{activeTheme.nama}</span>
+            <span className="truncate max-w-[120px]">{activeTheme.nama}</span>
           </button>
         ) : (
           <div
@@ -296,7 +334,7 @@ export const PublicInvitationPage: React.FC = () => {
               color: activeTheme.colors.text,
               boxShadow: activeTheme.shadow.floating,
             }}
-            className="rounded-2xl border p-3.5 w-72 space-y-3 text-xs max-h-[85vh] overflow-y-auto"
+            className="rounded-2xl border p-3.5 w-72 space-y-3 text-xs max-h-[80vh] overflow-y-auto"
           >
             <div className="flex items-center justify-between">
               <span className="font-semibold">Uji Cepat Tema &amp; Sampul 3D</span>
@@ -405,14 +443,99 @@ export const PublicInvitationPage: React.FC = () => {
         )}
       </div>
 
-      {/* Main Invitation Engine Renderer in Live Mode */}
-      <InvitationRenderer
-        config={effectiveConfig}
-        theme={activeTheme}
-        mode="live"
-        guestName={sanitizedGuest}
-        invitationId={invitation.id}
-      />
+      {/* Main Invitation Viewport: Responsive Phone on Mobile, with Phone/Desktop Mode on Desktop */}
+      {/* 1. NATIVE MOBILE SCREEN (< 1024px) */}
+      <div className="lg:hidden w-full min-h-screen">
+        <InvitationRenderer
+          config={effectiveConfig}
+          theme={activeTheme}
+          mode="live"
+          guestName={sanitizedGuest}
+          invitationId={invitation.id}
+          embedded={false}
+        />
+      </div>
+
+      {/* 2. DESKTOP SCREEN (>= 1024px): Choice between Phone Frame and Full Width */}
+      {desktopDeviceView === 'phone' ? (
+        <div className="hidden lg:flex min-h-screen w-full flex-col items-center justify-center p-6 bg-[#141518] relative overflow-hidden select-auto">
+          {/* Ambient Blurred Backdrop */}
+          <div
+            aria-hidden="true"
+            style={{
+              backgroundImage: `radial-gradient(circle at 50% 20%, ${activeTheme.colors.accent}20, transparent 65%), radial-gradient(circle at 80% 80%, ${activeTheme.colors.background}25, transparent 55%)`,
+            }}
+            className="absolute inset-0 pointer-events-none"
+          />
+
+          {/* Centered Realistic Smartphone Frame */}
+          <div
+            style={{
+              width: '414px',
+              maxWidth: '100%',
+              height: 'calc(100dvh - 56px)',
+              maxHeight: '860px',
+            }}
+            className="relative rounded-[48px] bg-[#18181B] p-2.5 border-[3px] border-[#3F3F46] shadow-[0_30px_90px_-20px_rgba(0,0,0,0.7),0_0_0_1px_rgba(255,255,255,0.08)] shrink-0 flex flex-col overflow-hidden my-auto z-10"
+          >
+            {/* iOS Status Bar with Dynamic Island */}
+            <div
+              style={{
+                backgroundColor: activeTheme.colors.background,
+                color: activeTheme.colors.text,
+              }}
+              className="shrink-0 h-7 w-full flex items-center justify-between px-5 select-none z-20 opacity-80"
+            >
+              <span className="text-[11px] font-semibold tracking-tight w-12">9:41</span>
+              <div
+                aria-hidden="true"
+                className="w-20 h-4 rounded-full bg-black shadow-xs flex items-center justify-between px-2 text-white/40 border border-white/5"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-[#111622]" />
+                <span className="w-1 h-1 rounded-full bg-[#0E0F14]" />
+              </div>
+              <div className="flex items-center gap-1.5 w-12 justify-end">
+                <span className="text-[9px] font-bold">5G</span>
+              </div>
+            </div>
+
+            {/* Screen Content */}
+            <div className="flex-1 min-h-0 w-full relative overflow-hidden rounded-b-[36px]">
+              <InvitationRenderer
+                key={activeTheme.slug}
+                config={effectiveConfig}
+                theme={activeTheme}
+                mode="live"
+                guestName={sanitizedGuest}
+                invitationId={invitation.id}
+                embedded={true}
+              />
+            </div>
+
+            {/* Home Indicator */}
+            <div
+              style={{ backgroundColor: activeTheme.colors.background }}
+              className="shrink-0 h-3.5 w-full flex items-center justify-center select-none"
+            >
+              <div
+                style={{ backgroundColor: activeTheme.colors.text }}
+                className="w-28 h-1 rounded-full opacity-20"
+              />
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="hidden lg:block w-full min-h-screen">
+          <InvitationRenderer
+            config={effectiveConfig}
+            theme={activeTheme}
+            mode="live"
+            guestName={sanitizedGuest}
+            invitationId={invitation.id}
+            embedded={false}
+          />
+        </div>
+      )}
     </div>
   );
 };

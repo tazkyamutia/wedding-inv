@@ -22,14 +22,14 @@ function getPortraitFrameClasses(style: string, embedded: boolean = false): stri
   }
   switch (style) {
     case 'oval':
-      return 'rounded-full w-40 h-52 sm:w-48 sm:h-60';
+      return 'rounded-full w-36 h-48 sm:w-48 sm:h-60';
     case 'octagon':
-      return 'rounded-[28px] w-44 h-56 sm:w-48 sm:h-60';
+      return 'rounded-[24px] w-36 h-48 sm:w-48 sm:h-60';
     case 'rectangle':
-      return 'rounded-2xl w-44 h-56 sm:w-48 sm:h-60';
+      return 'rounded-2xl w-36 h-48 sm:w-48 sm:h-60';
     case 'arch':
     default:
-      return 'rounded-t-full rounded-b-2xl w-44 h-56 sm:w-48 sm:h-60';
+      return 'rounded-t-full rounded-b-2xl w-36 h-48 sm:w-48 sm:h-60';
   }
 }
 
@@ -65,8 +65,8 @@ export const ClassicCover: React.FC<CoverProps> = ({
         color: theme.colors.text,
       }}
       className={`relative ${
-        embedded ? 'min-h-full py-4 px-3' : 'min-h-[100dvh] py-8 sm:py-12 px-4 sm:px-8'
-      } w-full flex flex-col items-center justify-between text-center overflow-hidden`}
+        embedded ? 'min-h-full py-3 px-3' : 'min-h-[100dvh] py-5 sm:py-8 md:py-10 px-4 sm:px-6'
+      } w-full flex flex-col items-center justify-between text-center overflow-y-auto no-scrollbar scrollbar-none`}
     >
       {/* Decorative Theme SVG Corners */}
       <div
