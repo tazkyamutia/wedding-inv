@@ -18,6 +18,7 @@ import {
   RotateCw,
   Smartphone,
   Sparkles,
+  Tablet,
   Undo2,
   X,
 } from 'lucide-react';
@@ -85,6 +86,7 @@ export const InvitationEditorPage: React.FC = () => {
   // Accordion & Mobile Tab states
   const [openGroups, setOpenGroups] = useState<SchemaGroupId[]>(['mempelai', 'tampilan']);
   const [mobileTab, setMobileTab] = useState<'form' | 'preview'>('form');
+  const [previewDevice, setPreviewDevice] = useState<'phone' | 'tablet'>('phone');
   const [phoneSize, setPhoneSize] = useState<'standard' | 'wide'>('standard');
   const [previewRefreshKey, setPreviewRefreshKey] = useState<number>(0);
   const [tasksExpanded, setTasksExpanded] = useState<boolean>(false);
@@ -815,48 +817,83 @@ export const InvitationEditorPage: React.FC = () => {
             mobileTab === 'preview' ? 'flex' : 'hidden lg:flex'
           } lg:col-span-6 xl:col-span-6 lg:sticky lg:top-16 lg:h-[calc(100dvh-64px)] bg-ivory-dark/60 flex-col items-center justify-between p-2.5 sm:p-3 overflow-hidden`}
         >
-          {/* Top Preview Toolbar: Focused 100% on Smartphone Display */}
+          {/* Top Preview Toolbar: Focused on Smartphone & Tablet Display */}
           <div className="w-full flex flex-wrap items-center justify-between gap-2 bg-surface border border-border-warm rounded-2xl px-3.5 py-2 shadow-2xs shrink-0">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-sage animate-pulse" />
               <span className="text-xs font-semibold text-ink">
-                Pratinjau Layar HP • {activeTheme.nama}
+                Pratinjau Layar {previewDevice === 'tablet' ? 'Tab' : 'HP'} • {activeTheme.nama}
               </span>
               <span className="hidden sm:inline text-[11px] text-ink-muted">
-                (Responsif & Hemat Daya)
+                (Responsif &amp; Hemat Daya)
               </span>
             </div>
 
-            {/* Smartphone Size Selectors & Quick Actions */}
+            {/* Device Switcher (HP vs Tab) + Sub-sizes + Quick Actions */}
             <div className="flex items-center gap-2">
-              <div className="inline-flex items-center rounded-xl bg-ivory p-0.5 border border-border-warm">
+              {/* Primary Device Toggle: HP vs Tab */}
+              <div className="inline-flex items-center rounded-xl bg-ivory p-0.5 border border-border-warm shadow-2xs">
                 <button
                   type="button"
-                  onClick={() => setPhoneSize('standard')}
-                  title="Ukuran layar standar smartphone (360px)"
+                  onClick={() => setPreviewDevice('phone')}
+                  title="Tampilan layar smartphone (HP)"
                   className={`px-2.5 py-1 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
-                    phoneSize === 'standard'
+                    previewDevice === 'phone'
                       ? 'bg-ink text-ivory shadow-xs font-semibold'
                       : 'text-ink-muted hover:text-ink'
                   }`}
                 >
                   <Smartphone className="w-3.5 h-3.5" />
-                  <span>Standar (360px)</span>
+                  <span>HP</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => setPhoneSize('wide')}
-                  title="Ukuran layar lebar Plus / Max (390px)"
+                  onClick={() => setPreviewDevice('tablet')}
+                  title="Tampilan layar tablet / iPad (Tab)"
                   className={`px-2.5 py-1 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
-                    phoneSize === 'wide'
+                    previewDevice === 'tablet'
                       ? 'bg-ink text-ivory shadow-xs font-semibold'
                       : 'text-ink-muted hover:text-ink'
                   }`}
                 >
-                  <Smartphone className="w-3.5 h-3.5" />
-                  <span>Lebar (390px)</span>
+                  <Tablet className="w-3.5 h-3.5" />
+                  <span>Tab</span>
                 </button>
               </div>
+
+              {/* Sub-selector for HP (360px vs 390px) or Tablet Badge */}
+              {previewDevice === 'phone' ? (
+                <div className="inline-flex items-center rounded-xl bg-ivory p-0.5 border border-border-warm shadow-2xs">
+                  <button
+                    type="button"
+                    onClick={() => setPhoneSize('standard')}
+                    title="Ukuran layar standar smartphone (360px)"
+                    className={`px-2 py-0.5 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
+                      phoneSize === 'standard'
+                        ? 'bg-rose-clay text-ivory font-semibold'
+                        : 'text-ink-muted hover:text-ink'
+                    }`}
+                  >
+                    360px
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPhoneSize('wide')}
+                    title="Ukuran layar lebar Plus / Max (390px)"
+                    className={`px-2 py-0.5 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
+                      phoneSize === 'wide'
+                        ? 'bg-rose-clay text-ivory font-semibold'
+                        : 'text-ink-muted hover:text-ink'
+                    }`}
+                  >
+                    390px
+                  </button>
+                </div>
+              ) : (
+                <span className="text-[11px] font-medium text-ink-muted px-2 py-1 rounded-xl bg-ivory border border-border-warm tabular-nums hidden sm:inline">
+                  560px
+                </span>
+              )}
 
               {/* Refresh Preview */}
               <button
@@ -897,55 +934,107 @@ export const InvitationEditorPage: React.FC = () => {
               />
             </div>
 
-            {/* Desktop Screen: Slender Smartphone Chassis that fits completely in the viewport */}
-            <div
-              style={{
-                width: phoneSize === 'wide' ? '390px' : '360px',
-                maxWidth: '100%',
-                height: '100%',
-                maxHeight: 'min(calc(100dvh - 150px), 720px)',
-                minHeight: '480px',
-              }}
-              className="hidden lg:flex flex-col relative mx-auto rounded-[46px] bg-[#1A1614] p-2.5 border-[3.5px] border-[#382E2A] shadow-[0_20px_50px_-14px_rgba(26,22,20,0.5),0_0_0_1px_rgba(255,255,255,0.08)] shrink-0 transition-all duration-300"
-            >
-              {/* Physical Left Volume Buttons */}
+            {/* Desktop Screen: Dynamic Chassis (Smartphone HP vs Tablet Tab) */}
+            {previewDevice === 'phone' ? (
+              /* ========================================================== */
+              /* SMARTPHONE CHASSIS (HP: iPhone / Android 360px - 390px)     */
+              /* ========================================================== */
               <div
-                aria-hidden="true"
-                className="absolute -left-1 top-20 w-0.5 h-7 rounded-l-md bg-[#382E2A]"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute -left-1 top-30 w-0.5 h-7 rounded-l-md bg-[#382E2A]"
-              />
-              {/* Physical Right Power Button */}
-              <div
-                aria-hidden="true"
-                className="absolute -right-1 top-24 w-0.5 h-10 rounded-r-md bg-[#382E2A]"
-              />
-
-              {/* Dynamic Island Pill (Super Slim 12px) */}
-              <div
-                aria-hidden="true"
-                className="absolute top-3 left-1/2 -translate-x-1/2 w-16 h-3 rounded-full bg-black/95 z-20 flex items-center justify-center gap-1.5 pointer-events-none shadow-xs border border-white/5"
+                style={{
+                  width: phoneSize === 'wide' ? '390px' : '360px',
+                  maxWidth: '100%',
+                  height: '100%',
+                  maxHeight: 'min(calc(100dvh - 150px), 720px)',
+                  minHeight: '480px',
+                }}
+                className="hidden lg:flex flex-col relative mx-auto rounded-[46px] bg-[#1A1614] p-2.5 border-[3.5px] border-[#382E2A] shadow-[0_20px_50px_-14px_rgba(26,22,20,0.5),0_0_0_1px_rgba(255,255,255,0.08)] shrink-0 transition-all duration-300"
               >
-                <span className="w-1 h-1 rounded-full bg-[#182030]" />
-                <span className="w-1 h-1 rounded-full bg-[#111116]" />
-              </div>
-
-              {/* Inner Screen */}
-              <div className="w-full h-full rounded-[38px] overflow-hidden bg-ivory relative select-auto shadow-inner no-scrollbar scrollbar-none">
-                <InvitationRenderer
-                  key={previewRefreshKey}
-                  config={formValue}
-                  theme={activeTheme}
-                  mode="preview"
-                  embedded={true}
-                  disableWebGL={true}
-                  invitationId={invitation.id}
-                  guestName="Bapak/Ibu Tamu Kehormatan"
+                {/* Physical Left Volume Buttons */}
+                <div
+                  aria-hidden="true"
+                  className="absolute -left-1 top-20 w-0.5 h-7 rounded-l-md bg-[#382E2A]"
                 />
+                <div
+                  aria-hidden="true"
+                  className="absolute -left-1 top-30 w-0.5 h-7 rounded-l-md bg-[#382E2A]"
+                />
+                {/* Physical Right Power Button */}
+                <div
+                  aria-hidden="true"
+                  className="absolute -right-1 top-24 w-0.5 h-10 rounded-r-md bg-[#382E2A]"
+                />
+
+                {/* Dynamic Island Pill (Super Slim 12px) */}
+                <div
+                  aria-hidden="true"
+                  className="absolute top-3 left-1/2 -translate-x-1/2 w-16 h-3 rounded-full bg-black/95 z-20 flex items-center justify-center gap-1.5 pointer-events-none shadow-xs border border-white/5"
+                >
+                  <span className="w-1 h-1 rounded-full bg-[#182030]" />
+                  <span className="w-1 h-1 rounded-full bg-[#111116]" />
+                </div>
+
+                {/* Inner Screen */}
+                <div className="w-full h-full rounded-[38px] overflow-hidden bg-ivory relative select-auto shadow-inner no-scrollbar scrollbar-none">
+                  <InvitationRenderer
+                    key={previewRefreshKey}
+                    config={formValue}
+                    theme={activeTheme}
+                    mode="preview"
+                    embedded={true}
+                    disableWebGL={true}
+                    invitationId={invitation.id}
+                    guestName="Bapak/Ibu Tamu Kehormatan"
+                  />
+                </div>
               </div>
-            </div>
+            ) : (
+              /* ========================================================== */
+              /* TABLET CHASSIS (Tab: iPad / Galaxy Tab 560px)              */
+              /* ========================================================== */
+              <div
+                style={{
+                  width: '560px',
+                  maxWidth: '100%',
+                  height: '100%',
+                  maxHeight: 'min(calc(100dvh - 150px), 720px)',
+                  minHeight: '480px',
+                }}
+                className="hidden lg:flex flex-col relative mx-auto rounded-[34px] bg-[#1A1614] p-3 border-[4.5px] border-[#342D29] shadow-[0_24px_55px_-16px_rgba(26,22,20,0.55),0_0_0_1px_rgba(255,255,255,0.08)] shrink-0 transition-all duration-300"
+              >
+                {/* Front-Facing Tablet Camera Pinhole */}
+                <div
+                  aria-hidden="true"
+                  className="absolute top-1.5 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-[#241E1B] border border-white/10 flex items-center justify-center pointer-events-none"
+                >
+                  <span className="w-1 h-1 rounded-full bg-[#111116]" />
+                </div>
+
+                {/* Tablet Top Volume Rocker */}
+                <div
+                  aria-hidden="true"
+                  className="absolute -top-1 right-16 w-10 h-0.5 rounded-t-sm bg-[#342D29]"
+                />
+                {/* Tablet Power Button on Right Edge */}
+                <div
+                  aria-hidden="true"
+                  className="absolute -right-1 top-12 w-0.5 h-7 rounded-r-sm bg-[#342D29]"
+                />
+
+                {/* Inner Tablet Screen */}
+                <div className="w-full h-full rounded-[22px] overflow-hidden bg-ivory relative select-auto shadow-inner no-scrollbar scrollbar-none">
+                  <InvitationRenderer
+                    key={previewRefreshKey}
+                    config={formValue}
+                    theme={activeTheme}
+                    mode="preview"
+                    embedded={true}
+                    disableWebGL={true}
+                    invitationId={invitation.id}
+                    guestName="Bapak/Ibu Tamu Kehormatan"
+                  />
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
