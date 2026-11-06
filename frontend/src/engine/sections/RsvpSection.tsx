@@ -97,18 +97,18 @@ export const RsvpSection: React.FC<SectionCommonProps> = ({
         backgroundColor: theme.colors.backgroundAlt,
         color: theme.colors.text,
       }}
-      className="py-14 sm:py-20 px-4 sm:px-8"
+      className="py-16 sm:py-24 px-4 sm:px-8"
     >
-      <motion.div {...motionProps} className="max-w-lg mx-auto space-y-6">
-        <div className="text-center space-y-2">
+      <motion.div {...motionProps} className="w-full max-w-3xl lg:max-w-4xl mx-auto space-y-8 sm:space-y-10">
+        <div className="text-center space-y-3">
           <div
             style={{ color: accentColor }}
-            className="w-36 sm:w-44 h-6 mx-auto"
+            className="w-40 sm:w-52 h-6 mx-auto"
             dangerouslySetInnerHTML={{ __html: theme.assets.dividerSvg }}
           />
           <h2
             style={{ fontFamily: headingFont }}
-            className="text-2xl sm:text-3xl font-semibold"
+            className="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight"
           >
             {dict.rsvpJudul}
           </h2>

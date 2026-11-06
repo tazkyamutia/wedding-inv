@@ -1,0 +1,7 @@
+Untuk memutar lagu Nadin Amizah - Di Akhir Perang secara offline/lokal tanpa CORS:
+1. Simpan file MP3 lagu di folder ini dengan nama:
+   di-akhir-perang.mp3
+   (Path lengkap: frontend/public/assets/audio/di-akhir-perang.mp3)
+
+2. Atau gunakan tombol "Unggah Berkas Audio (MP3)" langsung di panel Editor pada browser.
+

@@ -42,6 +42,12 @@ export const GallerySection: React.FC<SectionCommonProps> = ({
   const headingFont = config.tampilan.fontJudul || theme.fonts.heading;
   const motionProps = getSectionMotionProps(theme.animationPreset, reducedMotion);
 
+  const kat = theme.kategori;
+  const isMinimal = kat === 'Minimalis';
+  const isVintage = kat === 'Vintage';
+  const isLuxury = kat === 'Luxury';
+  const isAdat = kat === 'Adat Nusantara';
+
   const handleTouchStart = (e: React.TouchEvent) => {
     setTouchStartX(e.touches[0]?.clientX ?? null);
   };
@@ -64,50 +70,141 @@ export const GallerySection: React.FC<SectionCommonProps> = ({
         backgroundColor: theme.colors.background,
         color: theme.colors.text,
       }}
-      className="py-14 sm:py-20 px-4 sm:px-8"
+      className="py-16 sm:py-24 px-4 sm:px-8"
     >
-      <motion.div {...motionProps} className="max-w-xl mx-auto space-y-6">
-        <div className="text-center space-y-2">
+      <motion.div {...motionProps} className="w-full max-w-5xl lg:max-w-6xl mx-auto space-y-8 sm:space-y-12">
+        <div className="text-center space-y-3">
           <div
             style={{ color: accentColor }}
-            className="w-36 sm:w-44 h-6 mx-auto"
+            className="w-40 sm:w-52 h-6 mx-auto"
             dangerouslySetInnerHTML={{ __html: theme.assets.dividerSvg }}
           />
           <h2
             style={{ fontFamily: headingFont }}
-            className="text-2xl sm:text-3xl font-semibold"
+            className="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight"
           >
             {dict.galeriJudul}
           </h2>
-          <p style={{ color: theme.colors.textMuted }} className="text-xs">
+          <p style={{ color: theme.colors.textMuted }} className="text-sm sm:text-base max-w-xl mx-auto">
             {dict.galeriSubjudul}
           </p>
         </div>
 
-        {/* 2-3 Column Responsive Photo Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
-          {photos.map((photo, index) => (
+        {/* ============================================================== */}
+        {/* ARSITEKTUR LAYOUT GALERI SESUAI KATEGORI & ADAT                */}
+        {/* ============================================================== */}
+
+        {isMinimal && photos.length >= 3 ? (
+          /* 1. MINIMALIS: Asymmetrical Editorial Gallery */
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
             <button
-              key={`${photo.url}-${index}`}
               type="button"
-              onClick={() => setActiveIndex(index)}
-              aria-label={photo.caption || `Foto galeri ${index + 1}`}
-              style={{
-                borderRadius: theme.radius.badge === '9999px' ? '16px' : theme.radius.card,
-                borderColor: theme.colors.border,
-              }}
-              className="group relative aspect-[4/5] w-full overflow-hidden border cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-current"
+              onClick={() => setActiveIndex(0)}
+              className="sm:col-span-7 aspect-[4/5] sm:aspect-auto sm:h-full min-h-[300px] w-full rounded-lg overflow-hidden border cursor-pointer group"
+              style={{ borderColor: theme.colors.border }}
             >
               <SafeImage
-                src={photo.url}
-                alt={photo.caption || `Momen ${index + 1}`}
-                loading="lazy"
-                fallbackColors={[theme.colors.background, accentColor, theme.colors.text]}
-                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                src={photos[0].url}
+                alt={photos[0].caption || 'Momen 1'}
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
             </button>
-          ))}
-        </div>
+            <div className="sm:col-span-5 grid grid-cols-2 sm:grid-cols-1 gap-3">
+              {photos.slice(1, 3).map((photo, i) => (
+                <button
+                  key={`${photo.url}-${i + 1}`}
+                  type="button"
+                  onClick={() => setActiveIndex(i + 1)}
+                  className="aspect-[4/3] sm:aspect-auto sm:h-44 w-full rounded-lg overflow-hidden border cursor-pointer group"
+                  style={{ borderColor: theme.colors.border }}
+                >
+                  <SafeImage
+                    src={photo.url}
+                    alt={photo.caption || `Momen ${i + 2}`}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : isVintage ? (
+          /* 2. VINTAGE: Scrapbook Polaroid Style */
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6 pt-2">
+            {photos.map((photo, index) => (
+              <button
+                key={`${photo.url}-${index}`}
+                type="button"
+                onClick={() => setActiveIndex(index)}
+                className={`bg-white p-2.5 pb-5 rounded shadow-sm border border-stone-200 cursor-pointer group transition-transform duration-200 hover:rotate-0 hover:scale-105 ${
+                  index % 2 === 0 ? 'rotate-[-1.5deg]' : 'rotate-[1.5deg]'
+                }`}
+              >
+                <div className="aspect-square w-full overflow-hidden bg-stone-100 mb-2">
+                  <SafeImage
+                    src={photo.url}
+                    alt={photo.caption || `Foto ${index + 1}`}
+                    className="w-full h-full object-cover sepia-[0.15]"
+                  />
+                </div>
+                {photo.caption && (
+                  <p className="text-[10px] text-stone-500 font-mono truncate text-center">
+                    {photo.caption}
+                  </p>
+                )}
+              </button>
+            ))}
+          </div>
+        ) : isAdat ? (
+          /* 3. ADAT NUSANTARA: Cultural Art Matting Frames */
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+            {photos.map((photo, index) => (
+              <button
+                key={`${photo.url}-${index}`}
+                type="button"
+                onClick={() => setActiveIndex(index)}
+                style={{
+                  backgroundColor: theme.colors.surface,
+                  borderColor: accentColor,
+                  borderRadius: theme.radius.card,
+                }}
+                className="p-1.5 border-2 shadow-sm group cursor-pointer overflow-hidden"
+              >
+                <div className="aspect-[4/5] w-full overflow-hidden rounded-[inherit]">
+                  <SafeImage
+                    src={photo.url}
+                    alt={photo.caption || `Momen ${index + 1}`}
+                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                </div>
+              </button>
+            ))}
+          </div>
+        ) : (
+          /* 4. DEFAULT & FLORAL: Responsive Rounded Grid */
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+            {photos.map((photo, index) => (
+              <button
+                key={`${photo.url}-${index}`}
+                type="button"
+                onClick={() => setActiveIndex(index)}
+                aria-label={photo.caption || `Foto galeri ${index + 1}`}
+                style={{
+                  borderRadius: theme.radius.badge === '9999px' ? '16px' : theme.radius.card,
+                  borderColor: theme.colors.border,
+                }}
+                className="group relative aspect-[4/5] w-full overflow-hidden border cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-current"
+              >
+                <SafeImage
+                  src={photo.url}
+                  alt={photo.caption || `Momen ${index + 1}`}
+                  loading="lazy"
+                  fallbackColors={[theme.colors.background, accentColor, theme.colors.text]}
+                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+              </button>
+            ))}
+          </div>
+        )}
       </motion.div>
 
       {/* Lightbox Modal with Keyboard & Touch Swipe */}

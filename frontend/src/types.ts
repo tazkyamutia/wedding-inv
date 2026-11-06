@@ -108,6 +108,7 @@ export interface InvitationConfig {
     judul: string;
     url: string;
     mulaiOtomatis: boolean;
+    mulaiDetik?: number;
   };
   amplopDigital: {
     rekening: RekeningItem[];

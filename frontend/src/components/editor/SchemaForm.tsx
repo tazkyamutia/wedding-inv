@@ -1072,6 +1072,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                           ...musicVal,
                           judul: track.judul,
                           url: track.url,
+                          mulaiDetik: track.mulaiDetik || 0,
                         })
                       }
                       className={`px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 cursor-pointer ${
@@ -1262,7 +1263,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                         Lagu Aktif: {musicVal.judul || 'Lagu Tanpa Judul'}
                       </span>
                       <span className="text-[11px] text-sage font-medium shrink-0">
-                        Siap Diputar
+                        {musicVal.mulaiDetik ? `Mulai di Reff (${musicVal.mulaiDetik}s)` : 'Siap Diputar'}
                       </span>
                     </div>
                     <audio
@@ -1270,6 +1271,12 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                       preload="none"
                       src={musicVal.url}
                       className="w-full h-9"
+                      onLoadedMetadata={(e) => {
+                        const target = e.currentTarget;
+                        if (musicVal.mulaiDetik && target.currentTime < 1) {
+                          target.currentTime = musicVal.mulaiDetik;
+                        }
+                      }}
                     />
                   </div>
                 )}

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { 
   ArrowRight, Sparkles, CheckCircle2, Heart, Smartphone, Gift, 
   Music2, CalendarCheck, Share2, ShieldCheck, Star, Users, MessageSquareHeart,
@@ -19,6 +19,7 @@ import { useToast } from '../components/Toast';
 import { AmoresaLockup } from '../components/AmoresaLockup';
 import { legacyTemplateLink } from '../links';
 import { TiltCard3D } from '../../components/three-d';
+import { dataLayer } from '../../lib/dataLayer';
 
 type PreviewTab = 'sampul' | 'mempelai' | 'acara' | 'amplop';
 
@@ -29,6 +30,15 @@ export const LandingPage: React.FC = () => {
   const [copiedWaMessage, setCopiedWaMessage] = useState(false);
   const [deviceMode, setDeviceMode] = useState<'mobile' | 'desktop'>('mobile');
   const { showToast } = useToast();
+  const navigate = useNavigate();
+
+  const handleUseTheme = async (templateId: string) => {
+    const session = dataLayer.getSessionSync();
+    if (!session) {
+      await dataLayer.loginDemoAccount('pasangan');
+    }
+    navigate(`/app/undangan/inv-laras-bima/editor?template=${encodeURIComponent(templateId)}`);
+  };
 
   const handleCopyWaText = () => {
     const message = `Kepada Yth. ${demoGuestName},\n\nTanpa mengurangi rasa hormat, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk menghadiri perayaan pernikahan kami:\n\nLaras & Bima\nSabtu, 20 Desember 2026\nBandung, Jawa Barat\n\nUntuk info lengkap agenda acara & konfirmasi kehadiran, silakan buka tautan undangan resmi berikut:\nhttps://undangin.id/laras-bima?to=${encodeURIComponent(demoGuestName)}\n\nMerupakan suatu kehormatan dan kebahagiaan bagi kami atas kehadiran dan doa restu Anda.\n\nSalam hangat,\nLaras & Bima`;
@@ -416,12 +426,13 @@ export const LandingPage: React.FC = () => {
                       >
                         Pratinjau
                       </Link>
-                      <Link
-                        to="/app"
-                        className="px-3.5 py-2 rounded-lg bg-[#850F37] text-[#FFF9E8] text-xs font-medium shadow-md hover:scale-105 transition-transform"
+                      <button
+                        type="button"
+                        onClick={() => handleUseTheme(template.id)}
+                        className="px-3.5 py-2 rounded-lg bg-[#850F37] text-[#FFF9E8] text-xs font-medium shadow-md hover:scale-105 transition-transform cursor-pointer"
                       >
                         Gunakan Tema
-                      </Link>
+                      </button>
                     </div>
                   </div>
 

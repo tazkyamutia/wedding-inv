@@ -19,6 +19,7 @@ export interface FloatingNavProps {
   activeSection: SectionId;
   onSelectSection: (id: SectionId) => void;
   embedded?: boolean;
+  className?: string;
 }
 
 export const FloatingNav: React.FC<FloatingNavProps> = ({
@@ -27,6 +28,7 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
   activeSection,
   onSelectSection,
   embedded = false,
+  className = '',
 }) => {
   const dict = engineDictionaries[config.bahasa || 'id'];
   const accentColor = config.tampilan.warnaAksen || theme.colors.accent;
@@ -53,13 +55,14 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
 
   if (activeItems.length === 0) return null;
 
+  const navPositionClass =
+    className ||
+    (embedded
+      ? 'relative z-30 mx-auto w-fit max-w-[94vw] px-2'
+      : 'fixed bottom-4 left-1/2 -translate-x-1/2 z-30 mx-auto w-fit max-w-[94vw] px-2');
+
   return (
-    <nav
-      aria-label="Navigasi Seksi Undangan"
-      className={`${
-        embedded ? 'sticky bottom-3' : 'fixed bottom-4 left-1/2 -translate-x-1/2'
-      } z-30 mx-auto w-fit max-w-[94vw] px-2`}
-    >
+    <nav aria-label="Navigasi Seksi Undangan" className={navPositionClass}>
       <div
         style={{
           backgroundColor: theme.colors.surfaceElevated,
