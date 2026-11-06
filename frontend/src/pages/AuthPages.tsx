@@ -225,7 +225,7 @@ export const LoginPage: React.FC = () => {
 
                 {/* Concise Heading */}
                 <div className="space-y-0.5">
-                  <h1 className="font-['Cormorant_Garamond'] text-xl sm:text-2xl font-semibold text-[#300715] tracking-tight leading-tight">
+                  <h1 className="font-display text-xl sm:text-2xl font-semibold text-[#300715] tracking-tight leading-tight">
                     Selamat Datang Kembali
                   </h1>
                   <p className="text-[11.5px] sm:text-xs text-[#784453] leading-relaxed">
@@ -486,7 +486,7 @@ export const LoginPage: React.FC = () => {
                   <CheckCircle2 className="w-6 h-6" />
                 </div>
                 <div className="space-y-1">
-                  <h2 className="font-['Cormorant_Garamond'] text-xl font-semibold text-[#300715] tracking-tight">
+                  <h2 className="font-display text-xl font-semibold text-[#300715] tracking-tight">
                     Tautan Pemulihan Terkirim
                   </h2>
                   <p className="text-[11.5px] text-[#784453] leading-relaxed max-w-sm mx-auto">
@@ -534,7 +534,7 @@ export const LoginPage: React.FC = () => {
                     <MailCheck className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="font-['Cormorant_Garamond'] text-xl font-semibold text-[#300715] tracking-tight">
+                    <h2 className="font-display text-xl font-semibold text-[#300715] tracking-tight">
                       Verifikasi OTP Email
                     </h2>
                     <p className="text-[11px] text-[#784453]">
@@ -573,6 +573,9 @@ export const LoginPage: React.FC = () => {
             )}
           </div>
         </div>
+
+
+
       </div>
 
       {/* Simulated Google OAuth Account Chooser Modal */}
@@ -731,7 +734,7 @@ export const RegisterPage: React.FC = () => {
                 </div>
 
                 <div className="space-y-0.5">
-                  <h1 className="font-['Cormorant_Garamond'] text-xl sm:text-2xl font-semibold text-[#300715] tracking-tight leading-tight">
+                  <h1 className="font-display text-xl sm:text-2xl font-semibold text-[#300715] tracking-tight leading-tight">
                     Daftar &amp; Wujudkan Undangan Impian
                   </h1>
                   <p className="text-[11.5px] sm:text-xs text-[#784453] leading-relaxed">
@@ -874,7 +877,7 @@ export const RegisterPage: React.FC = () => {
                     <MailCheck className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="font-['Cormorant_Garamond'] text-xl font-semibold text-[#300715] tracking-tight">
+                    <h2 className="font-display text-xl font-semibold text-[#300715] tracking-tight">
                       Verifikasi Email Anda
                     </h2>
                     <p className="text-[11px] text-[#784453]">

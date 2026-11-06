@@ -86,8 +86,8 @@ export const LandingPage: React.FC = () => {
             
             {/* Left Column: Headline & Value Proposition */}
             <div className="lg:col-span-7 space-y-4 text-center lg:text-left">
-              {/* Headline: Compact, Neat, Haute-Couture Serif */}
-              <h1 className="font-['Cormorant_Garamond'] text-2xl sm:text-3xl lg:text-[2.2rem] font-semibold tracking-[-0.015em] text-[#300715] leading-[1.2] text-balance">
+              {/* Headline: Compact, Neat */}
+              <h1 className="font-display text-2xl sm:text-3xl lg:text-[2.2rem] font-semibold tracking-[-0.015em] text-[#300715] leading-[1.2] text-balance">
                 Undangan pernikahan digital berestetika editorial yang{' '}
                 <span className="italic font-normal text-[#850F37]">anggun</span> dan personal.
               </h1>
@@ -214,16 +214,13 @@ export const LandingPage: React.FC = () => {
       {/* ========================================================
           STANDAR KENYAMANAN & KUALITAS ATELIER
          ======================================================== */}
-      {/* ========================================================
-          STANDAR KENYAMANAN & KUALITAS ATELIER
-         ======================================================== */}
       <section className="relative py-12 lg:py-16 bg-gradient-to-b from-[#FFFFFF] via-[#FFFDF9] to-[#FFFFFF] border-b border-[#F5D9E5]/60 overflow-hidden">
         {/* Soft centered ambient luxury glow */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-48 bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,#F5D9E5_0%,transparent_75%)] opacity-40 pointer-events-none" />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto space-y-2 mb-10">
-            <h2 className="font-['Cormorant_Garamond'] text-2xl sm:text-3xl lg:text-[2.1rem] font-semibold text-[#300715] tracking-tight leading-snug">
+            <h2 className="font-display text-2xl sm:text-3xl lg:text-[2.1rem] font-semibold text-[#300715] tracking-tight leading-snug">
               Kenyamanan Tamu &amp; Kualitas Atelier
             </h2>
             <p className="text-xs sm:text-[13px] text-[#784453] max-w-lg mx-auto leading-relaxed">
@@ -246,7 +243,7 @@ export const LandingPage: React.FC = () => {
                   </div>
 
                   <div>
-                    <h3 className="font-['Cormorant_Garamond'] text-lg sm:text-xl font-bold text-[#300715] tracking-tight group-hover:text-[#850F37] transition-colors">
+                    <h3 className="font-display text-lg sm:text-xl font-bold text-[#300715] tracking-tight group-hover:text-[#850F37] transition-colors">
                       Bebas Iklan Komersial
                     </h3>
                     <p className="text-xs text-[#784453] leading-relaxed mt-1">
@@ -293,7 +290,7 @@ export const LandingPage: React.FC = () => {
                   </div>
 
                   <div>
-                    <h3 className="font-['Cormorant_Garamond'] text-lg sm:text-xl font-bold text-[#300715] tracking-tight group-hover:text-[#850F37] transition-colors">
+                    <h3 className="font-display text-lg sm:text-xl font-bold text-[#300715] tracking-tight group-hover:text-[#850F37] transition-colors">
                       0% Potongan Hadiah
                     </h3>
                     <p className="text-xs text-[#784453] leading-relaxed mt-1">
@@ -338,7 +335,7 @@ export const LandingPage: React.FC = () => {
                   </div>
 
                   <div>
-                    <h3 className="font-['Cormorant_Garamond'] text-lg sm:text-xl font-bold text-[#300715] tracking-tight group-hover:text-[#850F37] transition-colors">
+                    <h3 className="font-display text-lg sm:text-xl font-bold text-[#300715] tracking-tight group-hover:text-[#850F37] transition-colors">
                       Tautan WhatsApp Personal
                     </h3>
                     <p className="text-xs text-[#784453] leading-relaxed mt-1">
@@ -378,7 +375,7 @@ export const LandingPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl mx-auto bg-[#FFFFFF] rounded-2xl border border-[#F5D9E5]/80 shadow-2xs p-5 sm:p-6 space-y-4">
             <div className="text-center space-y-1">
-              <h2 className="font-['Cormorant_Garamond'] text-xl sm:text-2xl font-semibold text-[#300715] tracking-tight">
+              <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#300715] tracking-tight">
                 Pratinjau Pesan WhatsApp Personal
               </h2>
               <p className="text-xs text-[#784453] max-w-md mx-auto">
@@ -450,7 +447,7 @@ export const LandingPage: React.FC = () => {
                   <div className="bg-[#FFFFFF] p-2.5 rounded-lg rounded-tl-none shadow-2xs text-[11px] text-stone-800 space-y-1.5 leading-relaxed">
                     <p>Kepada Yth. <strong>{demoGuestName}</strong>,</p>
                     <p>Tanpa mengurangi rasa hormat, kami mengundang Anda ke perayaan pernikahan kami:</p>
-                    <p className="font-['Cormorant_Garamond'] text-sm font-semibold text-[#850F37]">Laras &amp; Bima</p>
+                    <p className="font-display text-sm font-semibold text-[#850F37]">Laras &amp; Bima</p>
                     <p className="text-[10px] text-[#784453]">Sabtu, 20 Desember 2026 • Bandung</p>
                     <div className="p-1.5 rounded-md bg-[#FFF9E8] border border-[#F5D9E5]/80 text-[10px] text-[#850F37] font-mono break-all flex items-center gap-1">
                       <ExternalLink className="w-3 h-3 shrink-0 text-[#850F37]" />
@@ -468,11 +465,14 @@ export const LandingPage: React.FC = () => {
       {/* ========================================================
           CURATED DESIGNER TEMPLATES CATALOG
          ======================================================== */}
+      {/* ========================================================
+          CURATED DESIGNER TEMPLATES CATALOG
+         ======================================================== */}
       <section className="py-12 lg:py-16 bg-[#FFFFFF] border-b border-[#F5D9E5]/60">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <div className="space-y-1.5 max-w-xl">
-              <h2 className="font-['Cormorant_Garamond'] text-2xl sm:text-3xl font-semibold text-[#300715] tracking-tight">
+              <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#300715] tracking-tight">
                 Katalog Desain Pilihan
               </h2>
               <p className="text-xs sm:text-[13px] text-[#784453] leading-relaxed">
@@ -506,7 +506,7 @@ export const LandingPage: React.FC = () => {
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center max-w-xl mx-auto space-y-1.5 mb-10">
-            <h2 className="font-['Cormorant_Garamond'] text-2xl sm:text-3xl font-semibold text-[#300715] tracking-tight">
+            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#300715] tracking-tight">
               Pilihan Paket yang Jelas &amp; Transparan
             </h2>
             <p className="text-xs sm:text-[13px] text-[#784453]">
@@ -552,7 +552,7 @@ export const LandingPage: React.FC = () => {
       <section className="py-14 lg:py-20 bg-[#FFFFFF]">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <div className="text-center space-y-1.5">
-            <h2 className="font-['Cormorant_Garamond'] text-xl sm:text-2xl lg:text-[1.75rem] font-semibold text-[#300715] tracking-tight">
+            <h2 className="font-display text-xl sm:text-2xl lg:text-[1.75rem] font-semibold text-[#300715] tracking-tight">
               Hal yang Sering Ditanyakan
             </h2>
           </div>

@@ -43,7 +43,7 @@ export class AppErrorBoundary extends React.Component<
               <AlertTriangle className="w-7 h-7" aria-hidden="true" />
             </div>
             <div className="space-y-2">
-              <h1 className="font-serif text-2xl font-bold text-stone-900">
+              <h1 className="font-display text-2xl font-bold text-stone-900">
                 Maaf, terjadi kendala tampilan
               </h1>
               <p className="text-sm text-stone-600 leading-relaxed">

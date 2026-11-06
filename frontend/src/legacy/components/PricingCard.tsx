@@ -120,7 +120,7 @@ export const PricingCard: React.FC<PricingCardProps> = ({
           )}
 
           {/* ========================================================
-              CARD BODY: BORDER, BACKGROUND & CONTENT
+              CARD CONTENT SHELL (Interactive States & Luxury Tints)
              ======================================================== */}
           <div
             className={`relative rounded-2xl p-5 sm:p-5.5 flex flex-col justify-between transition-all duration-300 h-full flex-1 cursor-pointer ${
@@ -153,21 +153,21 @@ export const PricingCard: React.FC<PricingCardProps> = ({
               {/* Header: Package Name with Optional Heart Icon for Basic */}
               <div className="flex items-center justify-between mb-1">
                 <div className="flex items-center gap-1.5">
-                  <h3 className="font-['Cormorant_Garamond'] text-xl sm:text-[1.35rem] font-bold text-[#300715] tracking-tight">
-                    {pkg.name}
-                  </h3>
-                  {!isPremium && !isEksklusif && (
-                    <motion.span
-                      animate={reducedMotion ? {} : { scale: [1, 1.15, 1] }}
-                      transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
-                      className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-[#FFF9E8] border border-[#F5D9E5] text-[#850F37]"
-                      title="Momen Intim"
-                    >
-                      <Heart className="w-2.5 h-2.5 fill-[#FDBEC0] text-[#850F37]" />
-                    </motion.span>
-                  )}
+                  <h3 className="font-display text-xl sm:text-[1.35rem] font-bold text-[#300715] tracking-tight">
+                      {pkg.name}
+                    </h3>
+                    {!isPremium && !isEksklusif && (
+                      <motion.span
+                        animate={reducedMotion ? {} : { scale: [1, 1.15, 1] }}
+                        transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
+                        className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-[#FFF9E8] border border-[#F5D9E5] text-[#850F37]"
+                        title="Momen Intim"
+                      >
+                        <Heart className="w-2.5 h-2.5 fill-[#FDBEC0] text-[#850F37]" />
+                      </motion.span>
+                    )}
+                  </div>
                 </div>
-              </div>
 
               {/* Tagline */}
               <p className="text-[11.5px] text-[#784453] mb-3 leading-relaxed">
@@ -177,7 +177,7 @@ export const PricingCard: React.FC<PricingCardProps> = ({
               {/* Pricing Display */}
               <div className="pb-3 mb-3.5 border-b border-[#F5D9E5]/70">
                 <div className="flex items-baseline gap-1.5">
-                  <span className={`font-['Cormorant_Garamond'] text-2xl sm:text-[1.85rem] font-bold text-[#850F37] tracking-tight tabular-nums transition-transform duration-300 origin-left inline-block ${isPremium ? 'group-hover:scale-103' : ''}`}>
+                  <span className={`font-display text-2xl sm:text-[1.85rem] font-bold text-[#850F37] tracking-tight tabular-nums transition-transform duration-300 origin-left inline-block ${isPremium ? 'group-hover:scale-103' : ''}`}>
                     Rp {pkg.price.toLocaleString('id-ID')}
                   </span>
                   <span className="text-[11px] text-[#784453] font-normal">/ {pkg.period}</span>

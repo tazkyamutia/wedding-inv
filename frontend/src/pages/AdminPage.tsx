@@ -450,7 +450,7 @@ export const AdminPage: React.FC = () => {
           <Link to="/" className="flex items-center gap-2.5">
             <BrandLogo size="sm" variant="light" withTagline={false} />
             <div>
-              <span className="font-['Cormorant_Garamond'] font-bold text-lg text-[#300715] block leading-none">
+              <span className="font-display font-bold text-lg text-[#300715] block leading-none">
                 Undangin
               </span>
               <span className="text-[11px] font-medium text-[#850F37]">Panel Admin</span>
@@ -544,7 +544,7 @@ export const AdminPage: React.FC = () => {
               <Menu className="w-5 h-5 text-[#850F37]" />
             </button>
             <div>
-              <h1 className="font-['Cormorant_Garamond'] text-xl sm:text-2xl font-bold text-[#300715] tracking-tight">
+              <h1 className="font-display text-xl sm:text-2xl font-bold text-[#300715] tracking-tight">
                 {navItems.find((n) => n.id === activeTab)?.label}
               </h1>
             </div>
@@ -562,7 +562,7 @@ export const AdminPage: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="bg-white rounded-2xl border border-[#F5D9E5] p-5 space-y-1 shadow-2xs">
                   <p className="text-xs font-medium text-[#784453]">Total Pendaftar</p>
-                  <p className="font-['Cormorant_Garamond'] text-3xl font-bold text-[#300715] tabular-nums">
+                  <p className="font-display text-3xl font-bold text-[#300715] tabular-nums">
                     {stats.totalUsers}
                   </p>
                   <p className="text-xs text-emerald-700 font-medium">
@@ -572,7 +572,7 @@ export const AdminPage: React.FC = () => {
 
                 <div className="bg-white rounded-2xl border border-[#F5D9E5] p-5 space-y-1 shadow-2xs">
                   <p className="text-xs font-medium text-[#784453]">Undangan Terbit</p>
-                  <p className="font-['Cormorant_Garamond'] text-3xl font-bold text-[#300715] tabular-nums">
+                  <p className="font-display text-3xl font-bold text-[#300715] tabular-nums">
                     {stats.publishedInvitations}
                   </p>
                   <p className="text-xs text-[#784453]">
@@ -582,7 +582,7 @@ export const AdminPage: React.FC = () => {
 
                 <div className="bg-white rounded-2xl border border-[#F5D9E5] p-5 space-y-1 shadow-2xs">
                   <p className="text-xs font-medium text-[#784453]">Total Pendapatan (Lunas)</p>
-                  <p className="font-['Cormorant_Garamond'] text-2xl sm:text-3xl font-bold text-[#850F37] tabular-nums">
+                  <p className="font-display text-2xl sm:text-3xl font-bold text-[#850F37] tabular-nums">
                     {formatRupiah(stats.totalRevenue)}
                   </p>
                   <p className="text-xs text-[#784453]">
@@ -592,7 +592,7 @@ export const AdminPage: React.FC = () => {
 
                 <div className="bg-white rounded-2xl border border-[#F5D9E5] p-5 space-y-1 shadow-2xs">
                   <p className="text-xs font-medium text-[#784453]">Template Terpopuler</p>
-                  <p className="font-['Cormorant_Garamond'] text-xl font-bold text-[#300715] truncate">
+                  <p className="font-display text-xl font-bold text-[#300715] truncate">
                     {stats.topTemplate?.nama || '-'}
                   </p>
                   <p className="text-xs text-[#850F37] font-medium">
@@ -605,7 +605,7 @@ export const AdminPage: React.FC = () => {
               <div className="bg-white rounded-2xl border border-[#F5D9E5] p-6 space-y-5 shadow-2xs">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <h2 className="font-['Cormorant_Garamond'] text-lg font-bold text-[#300715] tracking-tight">
+                    <h2 className="font-display text-lg font-bold text-[#300715] tracking-tight">
                       Tingkat Popularitas &amp; Penggunaan Template
                     </h2>
                     <p className="text-xs text-stone-600">
@@ -657,7 +657,7 @@ export const AdminPage: React.FC = () => {
               <div className="bg-white rounded-2xl border border-stone-200/80 p-6 space-y-5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <h2 className="font-['Cormorant_Garamond'] text-lg sm:text-xl font-bold text-[#300715] tracking-tight">
+                    <h2 className="font-display text-lg sm:text-xl font-bold text-[#300715] tracking-tight">
                       Daftar Template Undangan ({templates.length})
                     </h2>
                     <p className="text-xs text-stone-600">
@@ -758,7 +758,7 @@ export const AdminPage: React.FC = () => {
               <div className="bg-white rounded-2xl border border-stone-200/80 p-6 space-y-5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <h2 className="font-['Cormorant_Garamond'] text-lg sm:text-xl font-bold text-[#300715] tracking-tight flex items-center gap-2">
+                    <h2 className="font-display text-lg sm:text-xl font-bold text-[#300715] tracking-tight flex items-center gap-2">
                       <FileCode className="w-5 h-5 text-[#850F37]" />
                       Validator &amp; Simulasi Unggah Paket Tema
                     </h2>
@@ -902,7 +902,7 @@ export const AdminPage: React.FC = () => {
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <h3 className="font-['Cormorant_Garamond'] text-xl font-bold text-[#300715] tracking-tight">{plan.nama}</h3>
+                        <h3 className="font-display text-xl font-bold text-[#300715] tracking-tight">{plan.nama}</h3>
                         {plan.populer && <Badge tone="gold">Rekomendasi</Badge>}
                       </div>
                       <div>
@@ -911,7 +911,7 @@ export const AdminPage: React.FC = () => {
                             {formatRupiah(plan.hargaCoret)}
                           </p>
                         )}
-                        <p className="font-['Cormorant_Garamond'] text-2xl font-bold text-[#850F37] tabular-nums tracking-tight">
+                        <p className="font-display text-2xl font-bold text-[#850F37] tabular-nums tracking-tight">
                           {formatRupiah(plan.harga)}
                         </p>
                       </div>
@@ -938,7 +938,7 @@ export const AdminPage: React.FC = () => {
               {/* Kelola Kode Promo */}
               <div className="bg-white rounded-2xl border border-stone-200/80 p-6 space-y-6">
                 <div>
-                  <h2 className="font-['Cormorant_Garamond'] text-lg sm:text-xl font-bold text-[#300715] tracking-tight flex items-center gap-2">
+                  <h2 className="font-display text-lg sm:text-xl font-bold text-[#300715] tracking-tight flex items-center gap-2">
                     <Tag className="w-5 h-5 text-[#850F37]" />
                     Manajemen Kode Promo Checkout
                   </h2>
@@ -1282,7 +1282,7 @@ export const AdminPage: React.FC = () => {
               <div className="bg-white rounded-2xl border border-stone-200/80 p-6 space-y-5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <h2 className="font-['Cormorant_Garamond'] text-lg sm:text-xl font-bold text-[#300715] tracking-tight">
+                    <h2 className="font-display text-lg sm:text-xl font-bold text-[#300715] tracking-tight">
                       Antrean Laporan Moderasi ({reports.length})
                     </h2>
                     <p className="text-xs text-stone-600">
@@ -1391,7 +1391,7 @@ export const AdminPage: React.FC = () => {
 
               {/* Daftar Cepat Moderasi Semua Ucapan */}
               <div className="bg-white rounded-2xl border border-stone-200/80 p-6 space-y-4">
-                <h3 className="font-['Cormorant_Garamond'] text-base sm:text-lg font-bold text-[#300715] tracking-tight">
+                <h3 className="font-display text-base sm:text-lg font-bold text-[#300715] tracking-tight">
                   Moderasi Cepat Ucapan Tamu ({allWishes.length})
                 </h3>
                 <div className="divide-y divide-stone-200/70">

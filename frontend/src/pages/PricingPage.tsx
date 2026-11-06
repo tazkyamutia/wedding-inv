@@ -202,7 +202,7 @@ export const PricingPage: React.FC = () => {
           HERO HEADER & SLEEK PROMO CODE STRIP
          ======================================================== */}
       <div className="text-center max-w-2xl mx-auto space-y-3.5">
-        <h1 className="font-['Cormorant_Garamond'] text-2xl sm:text-3xl lg:text-[2.25rem] font-semibold text-[#300715] tracking-tight leading-snug text-balance">
+        <h1 className="font-display text-2xl sm:text-3xl lg:text-[2.25rem] font-semibold text-[#300715] tracking-tight leading-snug text-balance">
           Pilihan Paket yang Jelas &amp; Transparan
         </h1>
         <p className="text-xs sm:text-[13px] text-[#784453] leading-relaxed max-w-lg mx-auto font-normal">
@@ -434,7 +434,7 @@ export const PricingPage: React.FC = () => {
                           {/* Plan Title & Optional Icon */}
                           <div className="flex items-center justify-between mb-1">
                             <div className="flex items-center gap-1.5">
-                              <h3 className="font-['Cormorant_Garamond'] text-xl sm:text-[1.35rem] font-bold text-[#300715] tracking-tight">
+                              <h3 className="font-display text-xl sm:text-[1.35rem] font-bold text-[#300715] tracking-tight">
                                 {plan.nama}
                               </h3>
                               {!isPremium && !isEksklusif && (
@@ -598,7 +598,7 @@ export const PricingPage: React.FC = () => {
       <section className="space-y-6 pt-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="font-['Cormorant_Garamond'] text-xl sm:text-2xl font-semibold text-[#300715] tracking-tight">
+            <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#300715] tracking-tight">
               Perbandingan Detail Antar Paket
             </h2>
             <p className="text-xs sm:text-[13px] text-[#784453] mt-0.5 leading-relaxed">
@@ -700,7 +700,7 @@ export const PricingPage: React.FC = () => {
          ======================================================== */}
       <section className="max-w-3xl mx-auto space-y-6 pt-4">
         <div className="text-center space-y-1">
-          <h2 className="font-['Cormorant_Garamond'] text-xl sm:text-2xl font-semibold text-[#300715] tracking-tight">
+          <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#300715] tracking-tight">
             Pertanyaan Seputar Harga &amp; Pembayaran
           </h2>
           <p className="text-xs sm:text-[13px] text-[#784453] leading-relaxed">
