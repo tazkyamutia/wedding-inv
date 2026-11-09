@@ -45,8 +45,6 @@ const panelItem = {
   show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: PANEL_EASE } },
 };
 
-const PANEL_FEATURES = ['Bebas iklan', '0% potongan hadiah', 'RSVP aman'];
-
 /** Panel foto di sisi kiri (desktop saja) dengan animasi halus. */
 const AuthShowcasePanel: React.FC<{ mode: 'login' | 'register' }> = ({ mode }) => (
   <MotionConfig reducedMotion="user">
@@ -98,29 +96,11 @@ const AuthShowcasePanel: React.FC<{ mode: 'login' | 'register' }> = ({ mode }) =
             <Star className="w-3.5 h-3.5 fill-[#FDBEC0] text-[#FDBEC0]" />
           </motion.span>
           <span className="font-semibold">4.9</span>
-          <span className="opacity-80">· dipercaya 3.400+ pasangan</span>
+          <span className="opacity-80">· 3.400+ pasangan</span>
         </motion.div>
         <motion.h2 variants={panelItem} className="type-section text-[#FFF9E8]">
           {mode === 'login' ? 'Menyulam Kisah Cinta Abadi' : 'Wujudkan Undangan Impian Anda'}
         </motion.h2>
-        <motion.p variants={panelItem} className="text-[13px] leading-relaxed text-[#FFF9E8]/80 max-w-sm">
-          {mode === 'login'
-            ? 'Kelola buku tamu, RSVP real-time, dan amplop digital dalam satu dasbor eksklusif bebas iklan.'
-            : 'Nikmati editor interaktif dengan sampul 3D dan kemudahan sebar undangan personal.'}
-        </motion.p>
-        <motion.p variants={panelItem} className="pt-1 text-xs text-[#FFF9E8]/70">
-          {PANEL_FEATURES.map((f, i) => (
-            <motion.span
-              key={f}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5, delay: 1 + i * 0.18 }}
-            >
-              {i > 0 && ' · '}
-              {f}
-            </motion.span>
-          ))}
-        </motion.p>
       </motion.div>
     </div>
   </MotionConfig>
@@ -345,9 +325,7 @@ export const LoginPage: React.FC = () => {
 
           <div className="space-y-1">
             <h1 className="type-title text-[#300715]">Selamat Datang Kembali</h1>
-            <p className="type-lead text-[#784453]">
-              Masuk untuk mengelola undangan dan memantau konfirmasi kehadiran tamu.
-            </p>
+            <p className="type-lead text-[#784453]">Masuk untuk mengelola undangan Anda.</p>
           </div>
 
           <form onSubmit={handleEmailLogin} className="space-y-4" noValidate>
@@ -401,7 +379,7 @@ export const LoginPage: React.FC = () => {
                 onChange={(e) => setRemember(e.target.checked)}
                 className="w-4 h-4 rounded border-[#F5D9E5] accent-[#850F37] cursor-pointer"
               />
-              Ingat saya di perangkat ini
+              Ingat saya
             </label>
 
             <Button
@@ -428,7 +406,7 @@ export const LoginPage: React.FC = () => {
 
           {/* Akun demo: cukup satu baris tautan, tanpa kotak tambahan */}
           <div className="pt-4 border-t border-[#F5D9E5] flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-xs text-[#A87B8A]">
-            <span>Coba demo:</span>
+            <span>Demo:</span>
             {[
               { label: 'Pasangan', onClick: () => handleDemoOneClick('pasangan') },
               { label: 'Admin WO', onClick: () => handleDemoOneClick('admin') },
@@ -452,9 +430,9 @@ export const LoginPage: React.FC = () => {
 
       {screen === 'forgot-password' && (
         <div className="space-y-5">
-          <BackLink onClick={() => setScreen('login')}>Kembali ke halaman masuk</BackLink>
-          <StepHeader icon={KeyRound} title="Atur Ulang Kata Sandi">
-            Masukkan email terdaftar, kami kirimkan tautan (simulasi) untuk membuat kata sandi baru.
+          <BackLink onClick={() => setScreen('login')}>Kembali</BackLink>
+          <StepHeader icon={KeyRound} title="Lupa Kata Sandi">
+            Kami kirim tautan untuk membuat kata sandi baru.
           </StepHeader>
           <form
             onSubmit={(e) => {
@@ -490,7 +468,7 @@ export const LoginPage: React.FC = () => {
           <div className="space-y-1">
             <h1 className="type-title text-[#300715]">Cek Email Anda</h1>
             <p className="type-lead text-[#784453] max-w-sm mx-auto">
-              Tautan pemulihan telah dikirim (simulasi) ke <strong className="text-[#300715]">{email || 'email Anda'}</strong>.
+              Tautan dikirim ke <strong className="text-[#300715]">{email || 'email Anda'}</strong>.
             </p>
           </div>
           <Button
@@ -508,17 +486,17 @@ export const LoginPage: React.FC = () => {
               });
             }}
           >
-            Simulasikan Klik Tautan &amp; Masuk
+            Lanjut Masuk
           </Button>
-          <BackLink onClick={() => setScreen('login')}>Kembali ke halaman masuk</BackLink>
+          <BackLink onClick={() => setScreen('login')}>Kembali</BackLink>
         </div>
       )}
 
       {screen === 'verify-email' && (
         <div className="space-y-5">
-          <BackLink onClick={() => setScreen('login')}>Kembali ke halaman masuk</BackLink>
+          <BackLink onClick={() => setScreen('login')}>Kembali</BackLink>
           <StepHeader icon={MailCheck} title="Verifikasi Email">
-            Masukkan kode 6 digit (simulasi){email ? <> untuk <strong className="text-[#300715]">{email}</strong></> : null}.
+            Masukkan kode 6 digit dari email Anda.
           </StepHeader>
           <AuthField
             id="verify-otp"
@@ -539,7 +517,7 @@ export const LoginPage: React.FC = () => {
             className={PRIMARY_BTN}
             onClick={() => handleDemoOneClick('pasangan')}
           >
-            Verifikasi &amp; Buka Dasbor
+            Verifikasi
           </Button>
         </div>
       )}
@@ -651,20 +629,20 @@ export const RegisterPage: React.FC = () => {
           <AuthModeSwitch active="register" redirect={redirect} />
 
           <div className="space-y-1">
-            <h1 className="type-title text-[#300715]">Daftar &amp; Wujudkan Undangan Impian</h1>
+            <h1 className="type-title text-[#300715]">Buat Akun</h1>
             <p className="type-lead text-[#784453]">
               {templateSlug
-                ? `Melanjutkan perancangan dengan tema "${templateSlug}".`
+                ? `Tema: ${templateSlug}`
                 : planId
-                ? `Melanjutkan registrasi untuk Paket ${planId.toUpperCase()}.`
-                : 'Coba gratis editor undangan digital berestetika haute couture.'}
+                ? `Paket ${planId.toUpperCase()}`
+                : 'Mulai rancang undangan digital Anda.'}
             </p>
           </div>
 
           <form onSubmit={handleRegisterSubmit} className="space-y-4">
             <AuthField
               id="reg-nama"
-              label="Nama Panggilan Pasangan"
+              label="Nama Pasangan"
               icon={UserCheck}
               type="text"
               required
@@ -728,7 +706,7 @@ export const RegisterPage: React.FC = () => {
               navigate(redirect || '/app');
             }}
           >
-            Lewati &amp; Pakai Akun Demo
+            Pakai Akun Demo
           </Button>
 
           <p className="text-[13px] text-center text-[#784453]">
@@ -740,9 +718,9 @@ export const RegisterPage: React.FC = () => {
         </div>
       ) : (
         <div className="space-y-5">
-          <BackLink onClick={() => setStep('form')}>Kembali &amp; ubah data</BackLink>
-          <StepHeader icon={MailCheck} title="Verifikasi Email Anda">
-            Masukkan kode 6 digit (simulasi) untuk <strong className="text-[#300715]">{email}</strong>.
+          <BackLink onClick={() => setStep('form')}>Kembali</BackLink>
+          <StepHeader icon={MailCheck} title="Verifikasi Email">
+            Kode dikirim ke <strong className="text-[#300715]">{email}</strong>.
           </StepHeader>
           <AuthField
             id="reg-otp"
@@ -765,7 +743,7 @@ export const RegisterPage: React.FC = () => {
               className={PRIMARY_BTN}
               onClick={handleCompleteVerification}
             >
-              Verifikasi &amp; Lanjutkan
+              Verifikasi
             </Button>
             <Button
               type="button"
