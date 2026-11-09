@@ -41,39 +41,46 @@ export const PhoneMockup: React.FC<PhoneMockupProps> = ({
     );
   }
 
+  // Bentuk mengikuti iPhone X: rasio ±1:2,03, rangka logam tipis, bezel hitam, dan notch.
+  const metal = 'bg-[linear-gradient(90deg,#71717a,#e4e4e7_45%,#a1a1aa_70%,#52525b)]';
+
   return (
-    <div className={`relative mx-auto w-[270px] sm:w-[295px] lg:w-[305px] h-[490px] sm:h-[520px] lg:h-[540px] max-h-[calc(100vh-210px)] bg-[#1C1917] rounded-[40px] p-2 sm:p-2.5 shadow-xl border border-stone-800 flex flex-col ${className}`}>
-      {/* Side Hardware Buttons */}
-      <div className="absolute -left-1 top-16 w-0.5 h-5 bg-stone-700 rounded-l-xs" />
-      <div className="absolute -left-1 top-24 w-0.5 h-8 bg-stone-700 rounded-l-xs" />
-      <div className="absolute -left-1 top-35 w-0.5 h-8 bg-stone-700 rounded-l-xs" />
-      <div className="absolute -right-1 top-22 w-0.5 h-10 bg-stone-700 rounded-r-xs" />
+    <div className={`relative mx-auto w-[266px] sm:w-[284px] lg:w-[300px] aspect-[1/2.03] ${className}`}>
+      {/* Tombol samping: senyap + volume (kiri), daya (kanan) */}
+      <span aria-hidden className={`absolute -left-[3px] top-[15%] w-[3px] h-[4%] rounded-l-sm ${metal}`} />
+      <span aria-hidden className={`absolute -left-[3px] top-[22%] w-[3px] h-[8%] rounded-l-sm ${metal}`} />
+      <span aria-hidden className={`absolute -left-[3px] top-[32%] w-[3px] h-[8%] rounded-l-sm ${metal}`} />
+      <span aria-hidden className={`absolute -right-[3px] top-[25%] w-[3px] h-[12%] rounded-r-sm ${metal}`} />
 
-      {/* Screen Container */}
-      <div className="relative w-full h-full bg-[#FFFDF9] rounded-[32px] overflow-hidden flex flex-col shadow-inner">
-        {/* iOS / Mobile Status Bar with Dynamic Island */}
-        <div className="shrink-0 bg-[#FFFDF9]/95 backdrop-blur-md px-4 pt-2 pb-1 flex items-center justify-between text-[10px] font-semibold text-[#300715] select-none border-b border-stone-100/60 z-30">
-          <span>09:41</span>
-          
-          {/* Dynamic Island pill */}
-          <div className="w-16 h-3 bg-[#1C1917] rounded-full flex items-center justify-end px-1.5 border border-stone-700/40">
-            <div className="w-1 h-1 rounded-full bg-[#E7627D]" />
+      {/* Rangka logam */}
+      <div className={`absolute inset-0 rounded-[44px] p-[3px] shadow-[0_30px_60px_-20px_rgba(48,7,21,0.35)] ${metal}`}>
+        {/* Bezel hitam */}
+        <div className="w-full h-full rounded-[41px] bg-[#0b0b0c] p-[7px]">
+          {/* Layar */}
+          <div className="relative w-full h-full rounded-[35px] overflow-hidden bg-[#FFFDF9] flex flex-col">
+            {/* Status bar di kiri-kanan notch */}
+            <div className="shrink-0 h-[26px] px-5 flex items-center justify-between text-[10px] font-semibold text-[#300715] select-none">
+              <span>9:41</span>
+              <span className="flex items-center gap-1">
+                <Wifi className="w-3 h-3" />
+                <Battery className="w-3.5 h-3.5" />
+              </span>
+            </div>
+
+            {/* Notch dengan speaker & kamera */}
+            <div aria-hidden className="absolute top-0 left-1/2 -translate-x-1/2 w-[48%] h-[24px] bg-[#0b0b0c] rounded-b-[14px] z-30 flex items-center justify-center gap-2">
+              <span className="w-9 h-[4px] rounded-full bg-[#27272a]" />
+              <span className="w-[7px] h-[7px] rounded-full bg-[#1e293b] ring-1 ring-[#334155]" />
+            </div>
+
+            {/* Konten web */}
+            <div className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-none relative flex flex-col min-h-0">
+              {children}
+            </div>
+
+            {/* Home indicator melayang di atas konten */}
+            <div aria-hidden className="absolute bottom-1.5 left-1/2 -translate-x-1/2 w-[38%] h-[4px] rounded-full bg-white mix-blend-difference z-30 pointer-events-none" />
           </div>
-
-          <div className="flex items-center gap-1 text-[#784453]">
-            <Wifi className="w-2.5 h-2.5 text-[#850F37]" />
-            <Battery className="w-3 h-3 text-[#850F37]" />
-          </div>
-        </div>
-
-        {/* Scrollable Mobile Web Content */}
-        <div className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-none relative flex flex-col min-h-0">
-          {children}
-        </div>
-
-        {/* Bottom Home Indicator Bar */}
-        <div className="shrink-0 h-3 bg-[#FFFDF9] flex items-center justify-center relative pointer-events-none z-30">
-          <div className="w-24 h-1 bg-[#300715]/25 rounded-full" />
         </div>
       </div>
     </div>
