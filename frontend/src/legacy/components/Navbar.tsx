@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, Menu, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { BrandLogo } from './BrandLogo';
 
 export const Navbar: React.FC = () => {
@@ -8,6 +9,15 @@ export const Navbar: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [activeSection, setActiveSection] = useState<'beranda' | 'harga' | null>(null);
+  const [scrolled, setScrolled] = useState(false);
+
+  // Navbar menjadi solid & sedikit mengecil setelah halaman digulir
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   // Monitor scroll on homepage to smoothly highlight Beranda vs Paket & Biaya
   useEffect(() => {
@@ -83,15 +93,21 @@ export const Navbar: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#FFFDF9]/95 backdrop-blur-md border-b border-[#F5D9E5]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
+    <header
+      className={`sticky top-0 z-40 transition-all duration-500 ${
+        scrolled || isMobileMenuOpen
+          ? 'bg-[#FFFDF9]/90 backdrop-blur-xl border-b border-[#F5D9E5] shadow-[0_8px_24px_-18px_rgba(48,7,21,0.25)]'
+          : 'bg-[#FFFDF9]/0 border-b border-transparent'
+      }`}
+    >
+      <div className={`max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between transition-all duration-500 ${scrolled ? 'h-16' : 'h-18'}`}>
         {/* Brand Logo */}
-        <Link to="/" onClick={(e) => handleNavClick('/', e)} className="group">
+        <Link to="/" onClick={(e) => handleNavClick('/', e)} className="group shrink-0">
           <BrandLogo size="md" variant="light" />
         </Link>
 
-        {/* Desktop Navigation Links */}
-        <nav className="hidden md:flex items-center gap-7 text-xs sm:text-[13px] font-medium">
+        {/* Desktop Navigation: pill terpusat dengan indikator yang bergeser */}
+        <nav className="hidden md:flex items-center gap-1 p-1 rounded-full bg-white/80 border border-[#F5D9E5] text-[13px] font-medium">
           {navLinks.map((link) => {
             const active = isLinkActive(link.path);
             return (
@@ -99,29 +115,31 @@ export const Navbar: React.FC = () => {
                 key={link.path}
                 to={link.path}
                 onClick={(e) => handleNavClick(link.path, e)}
-                className={`transition-colors relative py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#850F37] rounded-sm ${
-                  active
-                    ? 'text-[#850F37] font-semibold'
-                    : 'text-[#784453] hover:text-[#850F37]'
+                className={`relative px-4 py-2 rounded-full transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#850F37] ${
+                  active ? 'text-[#850F37]' : 'text-[#784453] hover:text-[#850F37]'
                 }`}
               >
-                {link.label}
                 {active && (
-                  <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#850F37] rounded-full" />
+                  <motion.span
+                    layoutId="navActivePill"
+                    className="absolute inset-0 rounded-full bg-[#FFF5F0] border border-[#F5D9E5]"
+                    transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                  />
                 )}
+                <span className="relative z-10">{link.label}</span>
               </Link>
             );
           })}
         </nav>
 
-        {/* Desktop Action Buttons */}
+        {/* Desktop Action Button */}
         <div className="hidden md:flex items-center">
           <Link
             to="/masuk"
-            className="inline-flex items-center gap-1.5 px-4.5 py-2 rounded-full bg-[#850F37] hover:bg-[#700C2E] text-[#FFF9E8] text-xs sm:text-[13px] font-medium shadow-xs transition-colors min-h-[40px]"
+            className="group inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#850F37] hover:bg-[#700C2E] text-[#FFF9E8] text-[13px] font-medium transition-all duration-300 hover:-translate-y-0.5 min-h-[40px]"
           >
             <span>Masuk</span>
-            <ArrowRight className="w-3.5 h-3.5 text-[#FDBEC0]" />
+            <ArrowRight className="w-3.5 h-3.5 text-[#FDBEC0] transition-transform duration-300 group-hover:translate-x-0.5" />
           </Link>
         </div>
 
@@ -129,52 +147,81 @@ export const Navbar: React.FC = () => {
         <button
           type="button"
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          className="md:hidden min-w-[44px] min-h-[44px] p-2.5 rounded-xl text-[#850F37] hover:bg-[#FFF5F0] transition-colors cursor-pointer flex items-center justify-center"
+          className="md:hidden min-w-[44px] min-h-[44px] p-2.5 rounded-full text-[#850F37] hover:bg-[#FFF5F0] transition-colors cursor-pointer flex items-center justify-center"
           aria-label={isMobileMenuOpen ? 'Tutup navigasi' : 'Buka navigasi'}
           aria-expanded={isMobileMenuOpen}
         >
-          {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span
+              key={isMobileMenuOpen ? 'close' : 'open'}
+              initial={{ rotate: -90, opacity: 0 }}
+              animate={{ rotate: 0, opacity: 1 }}
+              exit={{ rotate: 90, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+            >
+              {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </motion.span>
+          </AnimatePresence>
         </button>
       </div>
 
       {/* Mobile Drawer Menu */}
-      {isMobileMenuOpen && (
-        <div className="md:hidden bg-[#FFFDF9] border-b border-[#F5D9E5] px-4 pt-3 pb-6 space-y-3 animate-in fade-in slide-in-from-top-3">
-          <div className="space-y-1">
-            {navLinks.map((link) => {
-              const active = isLinkActive(link.path);
-              return (
-                <Link
-                  key={link.path}
-                  to={link.path}
-                  onClick={(e) => {
-                    handleNavClick(link.path, e);
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className={`block px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors min-h-[44px] flex items-center ${
-                    active
-                      ? 'bg-[#FFF5F0] text-[#850F37] font-bold'
-                      : 'text-[#784453] hover:bg-[#FFF9E8]'
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              );
-            })}
-          </div>
-
-          <div className="pt-3 border-t border-[#F5D9E5]">
-            <Link
-              to="/masuk"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="w-full py-2.5 px-4 text-center rounded-xl text-sm font-semibold text-[#FFF9E8] bg-[#850F37] hover:bg-[#700C2E] shadow-md shadow-[#850F37]/20 transition-all min-h-[44px] flex items-center justify-center gap-2"
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <motion.div
+            key="mobile-menu"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            className="md:hidden overflow-hidden"
+          >
+            <motion.div
+              className="px-4 pt-2 pb-6 space-y-1"
+              initial="hidden"
+              animate="show"
+              variants={{ hidden: {}, show: { transition: { staggerChildren: 0.05, delayChildren: 0.05 } } }}
             >
-              <span>Masuk</span>
-              <ArrowRight className="w-4 h-4 text-[#FDBEC0]" />
-            </Link>
-          </div>
-        </div>
-      )}
+              {navLinks.map((link) => {
+                const active = isLinkActive(link.path);
+                return (
+                  <motion.div
+                    key={link.path}
+                    variants={{ hidden: { opacity: 0, x: -12 }, show: { opacity: 1, x: 0 } }}
+                  >
+                    <Link
+                      to={link.path}
+                      onClick={(e) => {
+                        handleNavClick(link.path, e);
+                        setIsMobileMenuOpen(false);
+                      }}
+                      className={`px-4 py-3 rounded-2xl text-sm font-medium transition-colors min-h-[48px] flex items-center ${
+                        active ? 'bg-[#FFF5F0] text-[#850F37] font-semibold' : 'text-[#784453] hover:bg-[#FFF9E8]'
+                      }`}
+                    >
+                      {link.label}
+                    </Link>
+                  </motion.div>
+                );
+              })}
+
+              <motion.div
+                variants={{ hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0 } }}
+                className="pt-3 mt-2 border-t border-[#F5D9E5]"
+              >
+                <Link
+                  to="/masuk"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="w-full py-3 px-4 rounded-full text-sm font-semibold text-[#FFF9E8] bg-[#850F37] hover:bg-[#700C2E] transition-all min-h-[48px] flex items-center justify-center gap-2"
+                >
+                  <span>Masuk</span>
+                  <ArrowRight className="w-4 h-4 text-[#FDBEC0]" />
+                </Link>
+              </motion.div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 };

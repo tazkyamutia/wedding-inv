@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 
 export interface AccordionItem {
   id: string;
@@ -42,7 +43,7 @@ export const Accordion: React.FC<AccordionProps> = ({
         return (
           <div
             key={item.id}
-            className={`rounded-2xl transition-all duration-200 overflow-hidden ${
+            className={`rounded-3xl transition-all duration-300 overflow-hidden ${
               isOpen
                 ? 'bg-[#FFFFFF] border border-[#850F37]/60 shadow-xs ring-1 ring-[#850F37]/10'
                 : 'bg-[#FFFFFF] border border-[#F5D9E5]/80 hover:border-[#850F37]/30 shadow-2xs'
@@ -51,7 +52,7 @@ export const Accordion: React.FC<AccordionProps> = ({
             <button
               type="button"
               onClick={() => toggleItem(item.id)}
-              className="w-full px-5 py-3.5 flex items-center justify-between text-left cursor-pointer min-h-[48px]"
+              className="w-full px-5 py-4 flex items-center justify-between text-left cursor-pointer min-h-[48px]"
               aria-expanded={isOpen}
             >
               <div className="flex items-center gap-3">
@@ -63,7 +64,7 @@ export const Accordion: React.FC<AccordionProps> = ({
                   </div>
                 )}
                 <div>
-                  <h4 className="text-xs sm:text-[13.5px] font-medium text-[#300715]">
+                  <h4 className="text-sm sm:text-[15px] font-medium text-[#300715]">
                     {item.title}
                   </h4>
                   {item.badge && (
@@ -74,18 +75,29 @@ export const Accordion: React.FC<AccordionProps> = ({
                 </div>
               </div>
 
-              <div className={`p-1.5 rounded-full transition-transform duration-200 ${
+              <div className={`p-1.5 rounded-full transition-transform duration-300 ${
                 isOpen ? 'rotate-180 text-[#850F37]' : 'text-[#784453]'
               }`}>
                 <ChevronDown className="w-5 h-5" />
               </div>
             </button>
 
-            {isOpen && (
-              <div className="px-5 pb-5 pt-2 text-xs sm:text-sm text-[#784453] border-t border-[#F5D9E5] leading-relaxed animate-in fade-in duration-200">
-                {item.content}
-              </div>
-            )}
+            <AnimatePresence initial={false}>
+              {isOpen && (
+                <motion.div
+                  key="content"
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                  className="overflow-hidden"
+                >
+                  <div className="px-5 pb-5 pt-3 text-sm text-[#784453] border-t border-[#F5D9E5] leading-relaxed">
+                    {item.content}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         );
       })}
