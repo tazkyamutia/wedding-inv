@@ -173,10 +173,10 @@ export const DashboardPage: React.FC = () => {
               </span>
             )}
           </div>
-          <h1 className="font-['Cormorant_Garamond'] text-2xl sm:text-3xl font-semibold text-[#300715] tracking-tight leading-snug">
+          <h1 className="type-title text-[#300715]">
             Halo, {user?.nama || 'Laras & Bima'}
           </h1>
-          <p className="text-xs sm:text-[13px] text-[#784453] leading-relaxed font-normal">
+          <p className="type-lead text-[#784453]">
             Kelola desain undangan, kirim tautan personal ke tamu via WhatsApp, serta pantau RSVP &amp; ucapan secara langsung.
           </p>
         </div>
@@ -264,7 +264,7 @@ export const DashboardPage: React.FC = () => {
                 <Sparkles className="w-6 h-6" />
               </div>
               <div className="space-y-1 max-w-md mx-auto">
-                <h2 className="font-['Cormorant_Garamond'] text-xl sm:text-2xl font-semibold text-[#300715] tracking-tight">
+                <h2 className="type-section text-[#300715]">
                   Belum Ada Undangan
                 </h2>
                 <p className="text-xs sm:text-[13px] text-[#784453] leading-relaxed">
@@ -386,7 +386,7 @@ export const DashboardPage: React.FC = () => {
                       <div className="p-5 space-y-4">
                         <div className="flex items-center justify-between gap-2">
                           <div>
-                            <h2 className="font-['Cormorant_Garamond'] text-lg sm:text-xl font-semibold text-[#300715] tracking-tight">
+                            <h2 className="type-section text-[#300715]">
                               Undangan {coupleNames}
                             </h2>
                             <p className="text-xs text-ink-muted flex items-center gap-1.5 mt-0.5">
@@ -507,7 +507,7 @@ export const DashboardPage: React.FC = () => {
         <section className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="font-['Cormorant_Garamond'] text-xl sm:text-2xl font-semibold text-[#300715] tracking-tight">
+              <h2 className="type-section text-[#300715]">
                 Riwayat Transaksi &amp; Pembayaran
               </h2>
               <p className="text-xs sm:text-[13px] text-[#784453] leading-relaxed">

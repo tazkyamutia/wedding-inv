@@ -76,7 +76,7 @@ const AuthShowcasePanel: React.FC<{
 
         {/* Poetic Headline */}
         <div className="text-center space-y-1 pt-5 max-w-xs">
-          <h2 className="font-['Cormorant_Garamond'] text-lg xl:text-xl font-semibold text-[#300715] tracking-tight leading-snug">
+          <h2 className="type-section text-[#300715]">
             {mode === 'login'
               ? 'Menyulam Kisah Cinta Abadi'
               : 'Wujudkan Undangan Impian Anda'}
@@ -225,10 +225,10 @@ export const LoginPage: React.FC = () => {
 
                 {/* Concise Heading */}
                 <div className="space-y-0.5">
-                  <h1 className="font-display text-xl sm:text-2xl font-semibold text-[#300715] tracking-tight leading-tight">
+                  <h1 className="type-title text-[#300715]">
                     Selamat Datang Kembali
                   </h1>
-                  <p className="text-[11.5px] sm:text-xs text-[#784453] leading-relaxed">
+                  <p className="type-lead text-[#784453]">
                     Masuk untuk mengelola undangan dan memantau konfirmasi kehadiran tamu.
                   </p>
                 </div>
@@ -433,7 +433,7 @@ export const LoginPage: React.FC = () => {
                     <KeyRound className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="font-['Cormorant_Garamond'] text-xl font-semibold text-[#300715] tracking-tight">
+                    <h2 className="type-section text-[#300715]">
                       Atur Ulang Kata Sandi
                     </h2>
                     <p className="text-[11px] text-[#784453]">
@@ -486,7 +486,7 @@ export const LoginPage: React.FC = () => {
                   <CheckCircle2 className="w-6 h-6" />
                 </div>
                 <div className="space-y-1">
-                  <h2 className="font-display text-xl font-semibold text-[#300715] tracking-tight">
+                  <h2 className="type-section text-[#300715]">
                     Tautan Pemulihan Terkirim
                   </h2>
                   <p className="text-[11.5px] text-[#784453] leading-relaxed max-w-sm mx-auto">
@@ -534,7 +534,7 @@ export const LoginPage: React.FC = () => {
                     <MailCheck className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="font-display text-xl font-semibold text-[#300715] tracking-tight">
+                    <h2 className="type-section text-[#300715]">
                       Verifikasi OTP Email
                     </h2>
                     <p className="text-[11px] text-[#784453]">
@@ -734,10 +734,10 @@ export const RegisterPage: React.FC = () => {
                 </div>
 
                 <div className="space-y-0.5">
-                  <h1 className="font-display text-xl sm:text-2xl font-semibold text-[#300715] tracking-tight leading-tight">
+                  <h1 className="type-title text-[#300715]">
                     Daftar &amp; Wujudkan Undangan Impian
                   </h1>
-                  <p className="text-[11.5px] sm:text-xs text-[#784453] leading-relaxed">
+                  <p className="type-lead text-[#784453]">
                     {templateSlug
                       ? `Melanjutkan perancangan dengan tema "${templateSlug}".`
                       : planId
@@ -877,7 +877,7 @@ export const RegisterPage: React.FC = () => {
                     <MailCheck className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="font-display text-xl font-semibold text-[#300715] tracking-tight">
+                    <h2 className="type-section text-[#300715]">
                       Verifikasi Email Anda
                     </h2>
                     <p className="text-[11px] text-[#784453]">

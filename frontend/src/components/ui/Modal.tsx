@@ -86,7 +86,7 @@ export const Modal: React.FC<ModalProps> = ({
       >
         <div className="flex items-start justify-between gap-4 px-6 pt-6 pb-4 border-b border-border-warm">
           <div>
-            <h2 id="modal-title" className="font-display text-xl font-semibold text-ink">
+            <h2 id="modal-title" className="type-section text-ink">
               {effectiveTitle}
             </h2>
             {effectiveDescription && (

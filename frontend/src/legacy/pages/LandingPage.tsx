@@ -275,7 +275,7 @@ export const LandingPage: React.FC = () => {
                         {badge}
                       </span>
                     </div>
-                    <h3 className="mt-5 font-display text-base sm:text-[17px] font-semibold text-[#300715]">{title}</h3>
+                    <h3 className="type-card mt-5 text-[#300715]">{title}</h3>
                     <p className="mt-1.5 text-[13px] text-[#784453] leading-relaxed">{desc}</p>
                     <div className="mt-auto pt-5">
                       <div className="pt-4 border-t border-[#F5D9E5] space-y-2">{proof}</div>
@@ -465,7 +465,7 @@ export const LandingPage: React.FC = () => {
         <section className="relative px-4 sm:px-6 lg:px-8 py-14 sm:py-16 bg-[#FFFDF9]">
           <Reveal className="relative max-w-6xl mx-auto overflow-hidden rounded-2xl bg-[#850F37] px-6 py-10 sm:px-12 sm:py-12 text-center">
             <div className="relative space-y-4 max-w-xl mx-auto">
-              <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#FFF9E8] leading-snug">
+              <h2 className="type-title text-[#FFF9E8]">
                 Siap membagikan kabar bahagia Anda?
               </h2>
               <p className="text-[13px] sm:text-sm text-[#FDBEC0]">

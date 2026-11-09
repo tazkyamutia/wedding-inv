@@ -96,6 +96,59 @@
   }
 }
 
+/* ==========================================================================
+   SKALA TIPOGRAFI BERSAMA
+   Dipakai di semua halaman aplikasi (bukan tema undangan) agar ukuran,
+   ketebalan, dan jarak baris judul seragam.
+   ========================================================================== */
+@utility type-title {
+  /* Judul halaman (h1) & judul section landing */
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.25rem;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  @media (width >= 40rem) { font-size: 1.5rem; }
+  @media (width >= 64rem) { font-size: 1.75rem; }
+}
+
+@utility type-section {
+  /* Judul bagian di dalam halaman (h2) */
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  @media (width >= 40rem) { font-size: 1.25rem; }
+}
+
+@utility type-card {
+  /* Judul kartu / panel (h3) */
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  @media (width >= 40rem) { font-size: 1.0625rem; }
+}
+
+@utility type-stat {
+  /* Angka statistik di dasbor & admin */
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.375rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  @media (width >= 40rem) { font-size: 1.625rem; }
+}
+
+@utility type-lead {
+  /* Paragraf pengantar di bawah judul */
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  @media (width >= 40rem) { font-size: 0.875rem; }
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }

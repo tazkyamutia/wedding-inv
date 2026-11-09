@@ -141,8 +141,8 @@ export const TemplateDetailPage: React.FC = () => {
   if (!template || !previewConfig) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-20 text-center space-y-3">
-        <h1 className="font-['Cormorant_Garamond'] text-2xl sm:text-3xl font-semibold text-[#300715] tracking-tight">Template Tidak Ditemukan</h1>
-        <p className="text-xs sm:text-[13px] text-[#784453] leading-relaxed">
+        <h1 className="type-title text-[#300715]">Template Tidak Ditemukan</h1>
+        <p className="type-lead text-[#784453]">
           Maaf, tema yang Anda cari tidak tersedia di katalog kami.
         </p>
         <Button variant="outline" onClick={() => navigate('/template')}>
@@ -225,7 +225,7 @@ export const TemplateDetailPage: React.FC = () => {
         {/* Left Column: Template Information & Cover Selector */}
         <div className="lg:col-span-7 rounded-3xl bg-surface border border-[#F5D9E5] p-6 sm:p-8 space-y-6 shadow-[var(--shadow-soft)]">
           <div className="space-y-2">
-            <h2 className="font-display text-2xl font-semibold text-[#300715]">
+            <h2 className="type-section text-[#300715]">
               Tentang Desain {template.nama}
             </h2>
             <p className="text-sm text-[#784453] leading-relaxed">{template.deskripsi}</p>
@@ -370,7 +370,7 @@ export const TemplateDetailPage: React.FC = () => {
       <section className="pt-10 border-t border-[#F5D9E5] space-y-6">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h2 className="font-['Cormorant_Garamond'] text-xl sm:text-2xl font-semibold text-[#300715] tracking-tight">
+            <h2 className="type-section text-[#300715]">
               Template Serupa
             </h2>
             <p className="text-xs sm:text-[13px] text-[#784453] mt-0.5 leading-relaxed">
@@ -399,7 +399,7 @@ export const TemplateDetailPage: React.FC = () => {
         >
           <div className="flex items-center justify-between px-4 sm:px-6 py-3 bg-[#FFFFFF] border-b border-[#F5D9E5]">
             <div className="flex items-center gap-3">
-              <span className="font-['Cormorant_Garamond'] text-base sm:text-lg font-semibold text-[#300715] tracking-tight">{template.nama}</span>
+              <span className="font-display text-base sm:text-lg font-semibold text-[#300715] tracking-tight">{template.nama}</span>
               <Badge tone="rose">{paketLabelMap[template.paketMinimal]}</Badge>
             </div>
             <div className="flex items-center gap-2">

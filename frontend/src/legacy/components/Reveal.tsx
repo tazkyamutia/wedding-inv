@@ -68,11 +68,11 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, description
   const centered = align === 'center';
   return (
     <Reveal className={`space-y-2 ${centered ? 'text-center max-w-xl mx-auto' : 'max-w-xl'} ${className}`}>
-      <h2 className="font-display text-xl sm:text-2xl lg:text-[1.75rem] font-semibold text-[#300715] tracking-tight leading-snug">
+      <h2 className="type-title text-[#300715]">
         {title}
       </h2>
       {description && (
-        <p className={`text-[13px] sm:text-sm text-[#784453] leading-relaxed ${centered ? 'max-w-md mx-auto' : ''}`}>
+        <p className={`type-lead text-[#784453] ${centered ? 'max-w-md mx-auto' : ''}`}>
           {description}
         </p>
       )}

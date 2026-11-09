@@ -86,7 +86,7 @@ export const TemplateSwitchModal: React.FC<TemplateSwitchModalProps> = ({
 
                 <div>
                   <div className="flex items-center justify-between gap-1">
-                    <p className="font-['Cormorant_Garamond'] text-sm sm:text-base font-semibold text-[#300715] tracking-tight truncate">
+                    <p className="font-display text-sm sm:text-base font-semibold text-[#300715] tracking-tight truncate">
                       {tpl.nama}
                     </p>
                     {isSelected && <Check className="w-3.5 h-3.5 text-[#850F37] shrink-0" />}

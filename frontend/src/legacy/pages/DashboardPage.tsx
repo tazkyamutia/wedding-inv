@@ -101,7 +101,7 @@ export const DashboardPage: React.FC = () => {
               L&amp;B
             </div>
             <div>
-              <h4 className="font-display text-base font-bold text-[#300715] tracking-tight">
+              <h4 className="type-card text-[#300715]">
                 Laras &amp; Bima
               </h4>
               <span className="text-[11px] font-semibold text-[#850F37] bg-[#FFF9E8] px-2 py-0.5 rounded-full inline-block mt-0.5 border border-[#F5D9E5]">
@@ -219,10 +219,10 @@ export const DashboardPage: React.FC = () => {
             <div className="space-y-6 animate-in fade-in duration-300">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#300715] tracking-tight leading-snug">
+                  <h1 className="type-title text-[#300715]">
                     Ringkasan Acara &amp; Kehadiran
                   </h1>
-                  <p className="text-xs sm:text-[13px] text-[#784453] mt-0.5 leading-relaxed">
+                  <p className="type-lead text-[#784453] mt-0.5">
                     Sabtu, 20 Desember 2026 • Sabuga &amp; Masjid Agung Bandung
                   </p>
                 </div>
@@ -276,7 +276,7 @@ export const DashboardPage: React.FC = () => {
               {/* Visual Breakdown Bar */}
               <div className="bg-[#FFFFFF] p-6 rounded-3xl border border-[#F5D9E5] shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-display font-bold text-base sm:text-lg text-[#300715] tracking-tight">
+                  <h3 className="type-card text-[#300715]">
                     Distribusi Respon Undangan
                   </h3>
                   <span className="text-xs text-[#784453]">
@@ -326,7 +326,7 @@ export const DashboardPage: React.FC = () => {
             <div className="space-y-6 animate-in fade-in duration-300">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#300715] tracking-tight">
+                  <h2 className="type-section text-[#300715]">
                     Manajemen Tamu Undangan
                   </h2>
                   <p className="text-xs sm:text-[13px] text-[#784453] leading-relaxed">
@@ -454,7 +454,7 @@ export const DashboardPage: React.FC = () => {
           {activeTab === 'rsvp' && (
             <div className="space-y-6 animate-in fade-in duration-300">
               <div>
-                <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#300715] tracking-tight">
+                <h2 className="type-section text-[#300715]">
                   Daftar RSVP &amp; Doa Restu
                 </h2>
                 <p className="text-xs sm:text-[13px] text-[#784453] leading-relaxed">
@@ -494,7 +494,7 @@ export const DashboardPage: React.FC = () => {
                 <Settings className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="font-display text-lg sm:text-xl font-semibold text-[#300715] tracking-tight">
+                <h3 className="type-card text-[#300715]">
                   Pengaturan Undangan Aktif
                 </h3>
                 <p className="text-xs text-[#784453] mt-1 max-w-sm mx-auto">

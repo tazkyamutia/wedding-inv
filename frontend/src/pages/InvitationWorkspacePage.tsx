@@ -541,7 +541,7 @@ export const InvitationWorkspacePage: React.FC = () => {
           </Link>
           <div className="space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="font-['Cormorant_Garamond'] text-2xl sm:text-3xl font-semibold text-[#300715] tracking-tight leading-snug">
+              <h1 className="type-title text-[#300715]">
                 Pernikahan {coupleNames}
               </h1>
               <Badge tone={invitation.status === 'terbit' ? 'sage' : 'gold'}>
@@ -616,7 +616,7 @@ export const InvitationWorkspacePage: React.FC = () => {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
             <div className="rounded-2xl bg-surface border border-border-warm p-4 space-y-1">
               <span className="text-xs text-ink-muted">Total Tamu</span>
-              <p className="font-display text-2xl sm:text-3xl font-bold text-ink tabular-nums">
+              <p className="type-stat text-ink ">
                 {stats.totalTamu}
               </p>
               <span className="text-[11px] text-ink-muted">Undangan terdaftar</span>
@@ -624,7 +624,7 @@ export const InvitationWorkspacePage: React.FC = () => {
 
             <div className="rounded-2xl bg-surface border border-border-warm p-4 space-y-1">
               <span className="text-xs text-ink-muted">Konfirmasi Hadir</span>
-              <p className="font-display text-2xl sm:text-3xl font-bold text-sage tabular-nums">
+              <p className="type-stat text-sage ">
                 {stats.totalKursiHadir}
               </p>
               <span className="text-[11px] text-sage font-medium">
@@ -634,7 +634,7 @@ export const InvitationWorkspacePage: React.FC = () => {
 
             <div className="rounded-2xl bg-surface border border-border-warm p-4 space-y-1">
               <span className="text-xs text-ink-muted">Tidak Hadir</span>
-              <p className="font-display text-2xl sm:text-3xl font-bold text-danger tabular-nums">
+              <p className="type-stat text-danger ">
                 {stats.totalTidakHadir}
               </p>
               <span className="text-[11px] text-ink-muted">Berhalangan hadir</span>
@@ -642,7 +642,7 @@ export const InvitationWorkspacePage: React.FC = () => {
 
             <div className="rounded-2xl bg-surface border border-border-warm p-4 space-y-1">
               <span className="text-xs text-ink-muted">Belum Menjawab</span>
-              <p className="font-display text-2xl sm:text-3xl font-bold text-ink tabular-nums">
+              <p className="type-stat text-ink ">
                 {stats.belumMenjawab}
               </p>
               <span className="text-[11px] text-ink-muted">
@@ -652,7 +652,7 @@ export const InvitationWorkspacePage: React.FC = () => {
 
             <div className="rounded-2xl bg-surface border border-border-warm p-4 space-y-1">
               <span className="text-xs text-ink-muted">Ucapan &amp; Doa</span>
-              <p className="font-display text-2xl sm:text-3xl font-bold text-rose-clay tabular-nums">
+              <p className="type-stat text-rose-clay ">
                 {stats.totalUcapan}
               </p>
               <span className="text-[11px] text-ink-muted">Pesan masuk</span>
@@ -660,7 +660,7 @@ export const InvitationWorkspacePage: React.FC = () => {
 
             <div className="rounded-2xl bg-surface border border-border-warm p-4 space-y-1">
               <span className="text-xs text-ink-muted">Pembukaan Link</span>
-              <p className="font-display text-2xl sm:text-3xl font-bold text-ink tabular-nums">
+              <p className="type-stat text-ink ">
                 {stats.jumlahPembukaan}
               </p>
               <span className="text-[11px] text-ink-muted">Total kunjungan tamu</span>
@@ -674,7 +674,7 @@ export const InvitationWorkspacePage: React.FC = () => {
               <div className="rounded-3xl bg-surface border border-border-warm p-6 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h2 className="font-display text-xl font-semibold text-ink">
+                    <h2 className="type-section text-ink">
                       Tren Konfirmasi Kehadiran (RSVP per Hari)
                     </h2>
                     <p className="text-xs text-ink-muted">
@@ -797,7 +797,7 @@ export const InvitationWorkspacePage: React.FC = () => {
               {/* Kabar Terbaru dari Tamu */}
               <div className="rounded-3xl bg-surface border border-border-warm p-6 space-y-4">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="font-display text-xl font-semibold text-ink">
+                  <h2 className="type-section text-ink">
                     Kabar Terbaru dari Tamu
                   </h2>
                   <button
@@ -839,7 +839,7 @@ export const InvitationWorkspacePage: React.FC = () => {
             <div className="lg:col-span-5 rounded-3xl bg-surface border border-border-warm p-5 space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <h2 className="font-display text-lg font-semibold text-ink">
+                  <h2 className="type-section text-ink">
                     Pratinjau Undangan
                   </h2>
                   <p className="text-xs text-ink-muted">
@@ -1300,7 +1300,7 @@ export const InvitationWorkspacePage: React.FC = () => {
         <div className="space-y-6">
           <div className="rounded-3xl bg-surface border border-border-warm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="font-display text-xl font-semibold text-ink">
+              <h2 className="type-section text-ink">
                 Moderasi Ucapan &amp; Doa Restu ({wishes.length})
               </h2>
               <p className="text-xs text-ink-muted">
@@ -1401,7 +1401,7 @@ export const InvitationWorkspacePage: React.FC = () => {
             className="lg:col-span-7 rounded-3xl bg-surface border border-border-warm p-6 space-y-5 shadow-[var(--shadow-soft)]"
           >
             <div>
-              <h2 className="font-display text-xl font-semibold text-ink">
+              <h2 className="type-section text-ink">
                 Pengaturan Tautan &amp; Privasi Undangan
               </h2>
               <p className="text-xs text-ink-muted mt-0.5">
@@ -1450,7 +1450,7 @@ export const InvitationWorkspacePage: React.FC = () => {
           <div className="lg:col-span-5 rounded-3xl bg-surface border border-danger/30 p-6 space-y-5">
             <div className="flex items-center gap-2 text-danger">
               <AlertTriangle className="w-5 h-5" />
-              <h2 className="font-display text-xl font-semibold">Zona Bahaya &amp; Privasi</h2>
+              <h2 className="type-section">Zona Bahaya &amp; Privasi</h2>
             </div>
 
             <div className="p-4 rounded-2xl bg-ivory border border-border-warm space-y-2.5">

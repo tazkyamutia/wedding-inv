@@ -25,7 +25,7 @@ export const Accordion: React.FC<AccordionProps> = ({ items, defaultOpenId }) =>
               type="button"
               aria-expanded={isOpen}
               onClick={() => setOpenId(isOpen ? null : item.id)}
-              className="w-full min-h-[48px] py-3 flex items-center justify-between gap-4 text-left text-base font-medium text-ink hover:text-rose-clay transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-clay rounded-xl"
+              className="w-full min-h-[48px] py-3 flex items-center justify-between gap-4 text-left text-[13px] sm:text-sm font-medium text-ink hover:text-rose-clay transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-clay rounded-xl"
             >
               <span>{item.pertanyaan}</span>
               <ChevronDown

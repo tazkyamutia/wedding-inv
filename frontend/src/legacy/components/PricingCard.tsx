@@ -153,7 +153,7 @@ export const PricingCard: React.FC<PricingCardProps> = ({
               {/* Header: Package Name with Optional Heart Icon for Basic */}
               <div className="flex items-center justify-between mb-1">
                 <div className="flex items-center gap-1.5">
-                  <h3 className="font-display text-xl sm:text-[1.35rem] font-bold text-[#300715] tracking-tight">
+                  <h3 className="type-card text-[#300715]">
                       {pkg.name}
                     </h3>
                     {!isPremium && !isEksklusif && (

@@ -41,7 +41,7 @@ export const Drawer: React.FC<DrawerProps> = ({
         ].join(' ')}
       >
         <div className="flex items-center justify-between px-6 py-4 border-b border-border-warm">
-          <h2 className="font-display text-lg font-semibold text-ink">{title}</h2>
+          <h2 className="type-section text-ink">{title}</h2>
           <button
             type="button"
             onClick={onClose}

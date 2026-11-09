@@ -137,10 +137,10 @@ export const CatalogPage: React.FC = () => {
       <div className="relative rounded-3xl bg-[#FFFFFF] border border-[#F5D9E5] p-6 sm:p-8 overflow-hidden shadow-xs">
         <FloatingOrnaments3D variant="header" className="absolute inset-0" />
         <div className="relative z-10 max-w-2xl space-y-1.5">
-          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#300715] tracking-tight leading-snug">
+          <h1 className="type-title text-[#300715]">
             Katalog Template Undangan
           </h1>
-          <p className="text-xs sm:text-[13px] text-[#784453] leading-relaxed font-normal">
+          <p className="type-lead text-[#784453]">
             Temukan desain undangan digital yang paling serasi dengan konsep pernikahan Anda. Bebas
             uji pratinjau langsung sebelum memilih.
           </p>
@@ -291,7 +291,7 @@ export const CatalogPage: React.FC = () => {
         </div>
       ) : filteredTemplates.length === 0 ? (
         <div className="rounded-3xl bg-[#FFFFFF] border border-[#F5D9E5] p-12 text-center space-y-3 shadow-xs">
-          <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#300715] tracking-tight">
+          <h2 className="type-section text-[#300715]">
             Tidak Ada Template yang Cocok
           </h2>
           <p className="text-xs sm:text-[13px] text-[#784453] max-w-md mx-auto leading-relaxed">

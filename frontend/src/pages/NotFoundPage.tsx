@@ -15,10 +15,10 @@ export const NotFoundPage: React.FC = () => {
           <span className="inline-block text-[11px] font-semibold uppercase tracking-wider text-[#850F37] bg-[#FFF9E8] px-2.5 py-0.5 rounded-full border border-[#F5D9E5]">
             Kesalahan 404
           </span>
-          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#300715] tracking-tight leading-snug">
+          <h1 className="type-title text-[#300715]">
             Halaman Tidak Ditemukan
           </h1>
-          <p className="text-xs sm:text-[13px] text-[#784453] leading-relaxed max-w-sm mx-auto font-normal">
+          <p className="type-lead text-[#784453] max-w-sm mx-auto">
             Maaf, tautan yang Anda tuju sudah berpindah, salah ketik, atau tidak lagi tersedia.
           </p>
         </div>

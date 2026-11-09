@@ -202,10 +202,10 @@ export const PricingPage: React.FC = () => {
           HERO HEADER & SLEEK PROMO CODE STRIP
          ======================================================== */}
       <div className="text-center max-w-2xl mx-auto space-y-3.5">
-        <h1 className="font-display text-2xl sm:text-3xl lg:text-[2.25rem] font-semibold text-[#300715] tracking-tight leading-snug text-balance">
+        <h1 className="type-title text-[#300715] text-balance">
           Pilihan Paket yang Jelas &amp; Transparan
         </h1>
-        <p className="text-xs sm:text-[13px] text-[#784453] leading-relaxed max-w-lg mx-auto font-normal">
+        <p className="type-lead text-[#784453] max-w-lg mx-auto">
           Sekali bayar tanpa langganan. 100% amplop digital langsung ke rekening pribadi tanpa potongan biaya perantara.
         </p>
 
@@ -434,7 +434,7 @@ export const PricingPage: React.FC = () => {
                           {/* Plan Title & Optional Icon */}
                           <div className="flex items-center justify-between mb-1">
                             <div className="flex items-center gap-1.5">
-                              <h3 className="font-display text-xl sm:text-[1.35rem] font-bold text-[#300715] tracking-tight">
+                              <h3 className="type-card text-[#300715]">
                                 {plan.nama}
                               </h3>
                               {!isPremium && !isEksklusif && (
@@ -463,7 +463,7 @@ export const PricingPage: React.FC = () => {
                           <div className="pb-3 mb-3.5 border-b border-[#F5D9E5]/70">
                             <div className="flex items-baseline gap-1.5">
                               <span
-                                className={`font-['Cormorant_Garamond'] text-2xl sm:text-[1.85rem] font-bold text-[#850F37] tracking-tight tabular-nums transition-transform duration-300 origin-left inline-block ${
+                                className={`font-display text-2xl sm:text-[1.85rem] font-bold text-[#850F37] tracking-tight tabular-nums transition-transform duration-300 origin-left inline-block ${
                                   isPremium ? 'group-hover:scale-103' : ''
                                 }`}
                               >
@@ -598,7 +598,7 @@ export const PricingPage: React.FC = () => {
       <section className="space-y-6 pt-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#300715] tracking-tight">
+            <h2 className="type-section text-[#300715]">
               Perbandingan Detail Antar Paket
             </h2>
             <p className="text-xs sm:text-[13px] text-[#784453] mt-0.5 leading-relaxed">
@@ -700,7 +700,7 @@ export const PricingPage: React.FC = () => {
          ======================================================== */}
       <section className="max-w-3xl mx-auto space-y-6 pt-4">
         <div className="text-center space-y-1">
-          <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#300715] tracking-tight">
+          <h2 className="type-section text-[#300715]">
             Pertanyaan Seputar Harga &amp; Pembayaran
           </h2>
           <p className="text-xs sm:text-[13px] text-[#784453] leading-relaxed">
