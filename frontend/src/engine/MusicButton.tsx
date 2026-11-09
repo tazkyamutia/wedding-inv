@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Disc3, Volume2, VolumeX } from 'lucide-react';
+import { Disc3, Music2, Volume2, VolumeX } from 'lucide-react';
 import { InvitationConfig } from '../types';
 import { ThemeDefinition } from '../themes/types';
 import { engineDictionaries } from './i18n';
@@ -11,7 +11,12 @@ export interface MusicButtonProps {
   reducedMotion: boolean;
   embedded?: boolean;
   mode?: 'live' | 'preview';
+  className?: string;
 }
+
+const DEFAULT_AUDIO_URL = '/assets/audio/di-akhir-perang.mp3';
+const DEFAULT_AUDIO_TITLE = 'Nadin Amizah - Di Akhir Perang (Reff: Kan Kubisikkan)';
+const DEFAULT_START_TIME = 54;
 
 export const MusicButton: React.FC<MusicButtonProps> = ({
   config,
@@ -20,17 +25,30 @@ export const MusicButton: React.FC<MusicButtonProps> = ({
   reducedMotion,
   embedded = false,
   mode = 'preview',
+  className = '',
 }) => {
   const {
-    url,
-    judul,
+    url: rawUrl,
+    judul: rawJudul,
     penyanyi,
-    mulaiOtomatis,
+    mulaiOtomatis = true,
     volume = 70,
     loop = true,
-    mulaiDariDetik = 0,
+    mulaiDariDetik,
+    mulaiDetik,
     posisiTombol = 'top-right',
   } = config.musik || {};
+
+  // Fallback ke audio lokal Nadin Amizah jika URL kosong atau menggunakan CDN eksternal yang diblokir
+  const url = !rawUrl || rawUrl.includes('pixabay') ? DEFAULT_AUDIO_URL : rawUrl;
+  const judul = rawJudul || (url === DEFAULT_AUDIO_URL ? DEFAULT_AUDIO_TITLE : 'Lagu Latar Undangan');
+  const customStart = mulaiDetik ?? mulaiDariDetik;
+  const startTime =
+    customStart !== undefined
+      ? customStart
+      : judul.toLowerCase().includes('nadin') || url.includes('nadin')
+      ? DEFAULT_START_TIME
+      : 0;
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const hasAutoPlayedRef = useRef(false);
@@ -49,33 +67,80 @@ export const MusicButton: React.FC<MusicButtonProps> = ({
     }
   }, [localVolume, loop]);
 
-  // Hanya putar otomatis di halaman undangan publik ('live' & bukan embedded)
-  // saat tamu menekan "Buka Undangan" dan opsi mulaiOtomatis aktif.
+  // Set waktu mulai (timestamp reff) saat metadata audio siap
   useEffect(() => {
-    if (embedded || mode === 'preview') return;
-    if (!opened || !mulaiOtomatis || !url) return;
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    const applyStartTime = () => {
+      if (startTime > 0 && audio.currentTime < 1) {
+        audio.currentTime = startTime;
+      }
+    };
+
+    audio.addEventListener('loadedmetadata', applyStartTime);
+    audio.addEventListener('canplay', applyStartTime);
+
+    if (audio.readyState >= 1 && startTime > 0 && audio.currentTime < 1) {
+      audio.currentTime = startTime;
+    }
+
+    return () => {
+      audio.removeEventListener('loadedmetadata', applyStartTime);
+      audio.removeEventListener('canplay', applyStartTime);
+    };
+  }, [startTime, url]);
+
+  // Putar otomatis musik saat undangan dibuka: coba putar langsung,
+  // jika diblokir oleh browser autoplay policy, pasang listener gestur pertama user.
+  useEffect(() => {
+    if (!url || !opened || !mulaiOtomatis) return;
     if (hasAutoPlayedRef.current) return;
 
     const audio = audioRef.current;
     if (!audio) return;
 
-    hasAutoPlayedRef.current = true;
-    audio.volume = Math.max(0, Math.min(1, localVolume / 100));
-    audio.loop = loop ?? true;
+    const attemptPlay = () => {
+      if (hasAutoPlayedRef.current) return;
+      if (startTime > 0 && audio.currentTime < 1) {
+        audio.currentTime = startTime;
+      }
+      audio.volume = Math.max(0, Math.min(1, localVolume / 100));
+      audio.loop = loop ?? true;
 
-    if (mulaiDariDetik && mulaiDariDetik > 0 && audio.currentTime < mulaiDariDetik) {
-      audio.currentTime = mulaiDariDetik;
-    }
+      audio
+        .play()
+        .then(() => {
+          hasAutoPlayedRef.current = true;
+          setPlaying(true);
+        })
+        .catch(() => {
+          setPlaying(false);
+        });
+    };
 
-    audio
-      .play()
-      .then(() => setPlaying(true))
-      .catch(() => {
-        setPlaying(false);
-      });
-  }, [opened, mulaiOtomatis, url, embedded, mode, localVolume, loop, mulaiDariDetik]);
+    attemptPlay();
 
-  // Hentikan musik otomatis saat pengguna berpindah tab/aplikasi atau keluar dari halaman
+    const handleFirstInteraction = () => {
+      if (hasAutoPlayedRef.current) return;
+      attemptPlay();
+      window.removeEventListener('pointerdown', handleFirstInteraction);
+      window.removeEventListener('keydown', handleFirstInteraction);
+      window.removeEventListener('scroll', handleFirstInteraction, true);
+    };
+
+    window.addEventListener('pointerdown', handleFirstInteraction, { once: true });
+    window.addEventListener('keydown', handleFirstInteraction, { once: true });
+    window.addEventListener('scroll', handleFirstInteraction, { capture: true, once: true });
+
+    return () => {
+      window.removeEventListener('pointerdown', handleFirstInteraction);
+      window.removeEventListener('keydown', handleFirstInteraction);
+      window.removeEventListener('scroll', handleFirstInteraction, true);
+    };
+  }, [opened, mulaiOtomatis, url, startTime, localVolume, loop]);
+
+  // Hentikan musik otomatis saat berpindah tab/aplikasi
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.hidden && audioRef.current) {
@@ -93,8 +158,6 @@ export const MusicButton: React.FC<MusicButtonProps> = ({
     };
   }, []);
 
-  if (!url && !judul) return null;
-
   const togglePlay = () => {
     const audio = audioRef.current;
     if (!audio) {
@@ -105,10 +168,11 @@ export const MusicButton: React.FC<MusicButtonProps> = ({
       audio.pause();
       setPlaying(false);
     } else {
+      hasAutoPlayedRef.current = true;
       audio.volume = Math.max(0, Math.min(1, localVolume / 100));
       audio.loop = loop ?? true;
-      if (mulaiDariDetik && mulaiDariDetik > 0 && audio.currentTime < mulaiDariDetik) {
-        audio.currentTime = mulaiDariDetik;
+      if (startTime > 0 && audio.currentTime < 1) {
+        audio.currentTime = startTime;
       }
       audio
         .play()
@@ -138,19 +202,22 @@ export const MusicButton: React.FC<MusicButtonProps> = ({
     }
   }
 
+  const containerPositionClass = className || positionClasses;
+
   return (
-    <div className={`${positionClasses} z-30 flex items-center gap-2 group`}>
+    <div className={`${containerPositionClass} z-30 flex items-center gap-2 group`}>
       {url && (
         <audio
           ref={audioRef}
           src={url}
-          preload="none"
+          preload="auto"
           loop={loop ?? true}
           onEnded={() => {
             if (!loop) setPlaying(false);
           }}
           onPause={() => setPlaying(false)}
           onPlay={() => setPlaying(true)}
+          onError={() => setPlaying(false)}
         />
       )}
 
@@ -218,23 +285,31 @@ export const MusicButton: React.FC<MusicButtonProps> = ({
             : `Putar musik: ${judul || dict.musikPutar}`
         }
         style={{
-          backgroundColor: theme.colors.surfaceElevated,
-          borderColor: theme.colors.border,
-          color: playing ? accentColor : theme.colors.textMuted,
+          backgroundColor: playing ? accentColor : theme.colors.surfaceElevated,
+          borderColor: playing ? accentColor : theme.colors.border,
+          color: playing ? theme.colors.accentContrast : theme.colors.text,
           boxShadow: theme.shadow.floating,
         }}
         className={`${
-          embedded ? 'w-8 h-8' : 'w-9 h-9 sm:w-10 sm:h-10'
-        } rounded-full border backdrop-blur-md flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-current shadow-md shrink-0`}
+          embedded ? 'w-8 h-8' : 'w-10 h-10 sm:w-11 sm:h-11'
+        } relative rounded-full border backdrop-blur-md flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-current shadow-md shrink-0`}
       >
+        {/* Soft pulsing ring when paused to invite the user to play */}
+        {!playing && (
+          <span
+            className="absolute inset-0 rounded-full animate-ping opacity-25 pointer-events-none"
+            style={{ backgroundColor: accentColor }}
+          />
+        )}
+
         {playing ? (
           <Disc3
-            className={`${embedded ? 'w-3.5 h-3.5' : 'w-4 h-4 sm:w-4.5 sm:h-4.5'} ${reducedMotion ? '' : 'animate-spin'}`}
-            style={{ animationDuration: '5s' }}
+            className={`${embedded ? 'w-4 h-4' : 'w-5 h-5'} ${reducedMotion ? '' : 'animate-spin'}`}
+            style={{ animationDuration: '4s' }}
             aria-hidden="true"
           />
         ) : (
-          <VolumeX className={`${embedded ? 'w-3.5 h-3.5' : 'w-4 h-4 sm:w-4.5 sm:h-4.5'}`} aria-hidden="true" />
+          <Music2 className={`${embedded ? 'w-4 h-4' : 'w-5 h-5'}`} aria-hidden="true" />
         )}
       </button>
     </div>

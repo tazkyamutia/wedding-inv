@@ -4,6 +4,7 @@ import { ArrowLeft, Check, Lock, Maximize2, Sparkles, X } from 'lucide-react';
 import { Invitation, PlanTier, Template } from '../types';
 import { COVER_VARIANT_MIN_PLAN, canAccessCoverVariant } from '../data/plans';
 import { dataLayer } from '../lib/dataLayer';
+import { getSampleCouple } from '../data/sampleCouples';
 import { storage } from '../lib/storage';
 import { getCoverVariant } from '../engine/covers/registry';
 import { Badge, Button, Skeleton } from '../components/ui';
@@ -54,11 +55,39 @@ export const TemplateDetailPage: React.FC = () => {
     };
   }, [slug]);
 
+  const previewCouple = useMemo(
+    () => getSampleCouple(template?.themeSlug),
+    [template]
+  );
+
   const previewConfig = useMemo(() => {
     if (!sampleInv || !template) return null;
     const activeCover = efek3DAktif ? selectedCoverId : 'classic';
+    const couple = getSampleCouple(template.themeSlug);
+    const amplop = sampleInv.config.amplopDigital;
     return {
       ...sampleInv.config,
+      mempelai: {
+        wanita: {
+          ...sampleInv.config.mempelai.wanita,
+          namaLengkap: couple.wanita,
+          namaPanggilan: couple.wanita.split(' ').slice(-1)[0],
+        },
+        pria: {
+          ...sampleInv.config.mempelai.pria,
+          namaLengkap: couple.pria,
+          namaPanggilan: couple.pria.split(' ').slice(-1)[0],
+        },
+      },
+      amplopDigital: amplop
+        ? {
+            ...amplop,
+            rekening: (amplop.rekening || []).map((r, i) => ({
+              ...r,
+              atasNama: i === 0 ? couple.wanita : couple.pria,
+            })),
+          }
+        : amplop,
       tampilan: {
         ...sampleInv.config.tampilan,
         warnaAksen: template.warnaDominan[1] || sampleInv.config.tampilan.warnaAksen,
@@ -79,21 +108,16 @@ export const TemplateDetailPage: React.FC = () => {
     return [...sameCategory, ...others].slice(0, 4);
   }, [template, allTemplates]);
 
-  const handleUseTemplate = () => {
+  const handleUseTemplate = async () => {
     if (!template) return;
-    const isLoggedIn = storage.get<boolean>('loggedIn', false);
-    const targetAfterAuth = `/app/undangan/inv-laras-bima/editor?template=${encodeURIComponent(
+    const session = dataLayer.getSessionSync();
+    if (!session) {
+      await dataLayer.loginDemoAccount('pasangan');
+    }
+    const target = `/app/undangan/inv-laras-bima/editor?template=${encodeURIComponent(
       template.slug
     )}&sampul=${encodeURIComponent(selectedCoverId)}`;
-    if (!isLoggedIn) {
-      navigate(
-        `/daftar?template=${encodeURIComponent(template.slug)}&redirect=${encodeURIComponent(
-          targetAfterAuth
-        )}`
-      );
-    } else {
-      navigate(targetAfterAuth);
-    }
+    navigate(target);
   };
 
   if (loading) {
@@ -129,95 +153,82 @@ export const TemplateDetailPage: React.FC = () => {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-12 space-y-12 sm:space-y-16">
-      {/* Breadcrumb Back Link */}
-      <div>
-        <Link
-          to="/template"
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[#784453] hover:text-[#850F37] transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Kembali ke Katalog Template</span>
-        </Link>
-      </div>
-
-      {/* Main Split: Interactive 3D Preview Left + Info Right */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-        {/* Left Column: Pratinjau Undangan Tanpa Bingkai Perangkat */}
-        <div className="lg:col-span-7 space-y-4">
-          {/* Preview Controls Bar */}
-          <div className="rounded-2xl bg-[#FFFFFF] border border-[#F5D9E5] p-2.5 sm:p-3 flex flex-wrap items-center justify-end gap-2 shadow-2xs">
-            {template.punya3D && (
-              <button
-                type="button"
-                role="switch"
-                aria-checked={efek3DAktif}
-                onClick={() => setEfek3DAktif((prev) => !prev)}
-                className={[
-                  'min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-medium border inline-flex items-center gap-1.5 transition-colors cursor-pointer',
-                  efek3DAktif
-                    ? 'bg-[#FFF5F0] border-2 border-[#850F37] text-[#850F37] font-semibold shadow-2xs'
-                    : 'bg-white border-[#F5D9E5] text-[#784453] hover:text-[#850F37]',
-                ].join(' ')}
-              >
-                <Sparkles className="w-3.5 h-3.5 text-[#850F37]" />
-                <span>Sampul 3D: {efek3DAktif ? 'Aktif' : 'Mati'}</span>
-              </button>
-            )}
-
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => setFullScreenOpen(true)}
-              leftIcon={<Maximize2 className="w-3.5 h-3.5" />}
-              className="text-xs py-1"
-            >
-              Layar Penuh
-            </Button>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-10">
+      {/* Top Controls Bar with Breadcrumbs & Action Button */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface p-4 rounded-2xl border border-[#F5D9E5] shadow-xs">
+        <div className="flex items-center gap-3">
+          <Link
+            to="/template"
+            className="inline-flex items-center gap-2 text-sm font-medium text-[#784453] hover:text-[#850F37] transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Katalog</span>
+          </Link>
+          <span className="text-[#F5D9E5]">|</span>
+          <div className="flex items-center gap-2">
+            <span className="font-semibold text-sm text-[#300715]">{template.nama}</span>
+            <Badge tone="neutral">{template.kategori}</Badge>
+            <Badge tone="rose">{paketLabelMap[template.paketMinimal]}</Badge>
           </div>
-
-          {/* Panggung Pratinjau Polos (tanpa bingkai HP/laptop) */}
-          <div className="rounded-3xl bg-[#FFFDF9] border border-[#F5D9E5] p-4 sm:p-6 flex justify-center shadow-xs">
-            <div className="w-full max-w-md h-[700px] overflow-y-auto rounded-2xl bg-white border border-[#F5D9E5] shadow-[0_12px_32px_-4px_rgba(48,7,21,0.08)] no-scrollbar scrollbar-none">
-              <InvitationRenderer
-                key={`${template.slug}-${selectedCoverId}-${efek3DAktif}`}
-                config={previewConfig}
-                themeSlug={template.themeSlug || 'minimal-ivory'}
-                mode="preview"
-                guestName="Bapak Ir. Budi Santoso & Ibu"
-                embedded={true}
-                disableWebGL={true}
-              />
-            </div>
-          </div>
-          <p className="text-xs text-center text-[#784453]">
-            Pratinjau ini menggunakan data pasangan contoh (Laras &amp; Bima) sehingga Anda dapat menguji seluruh bagian tanpa perlu mendaftar terlebih dahulu.
-          </p>
         </div>
 
-        {/* Right Column: Template Information, Cover Variant Selector & CTA */}
-        <div className="lg:col-span-5 rounded-3xl bg-[#FFFFFF] border border-[#F5D9E5] p-5 sm:p-8 space-y-6 shadow-xs lg:sticky lg:top-24">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 flex-wrap">
-              <Badge tone="neutral">{template.kategori}</Badge>
-              <span className="text-xs text-[#A87B8A]" aria-hidden="true">
-                ·
-              </span>
-              <Badge tone="rose">{paketLabelMap[template.paketMinimal]}</Badge>
-              {template.punya3D && (
-                <>
-                  <span className="text-xs text-[#A87B8A]" aria-hidden="true">
-                    ·
-                  </span>
-                  <Badge tone="gold">Mendukung Sampul 3D</Badge>
-                </>
-              )}
-            </div>
+        <div className="flex items-center gap-2.5">
+          {template.punya3D && (
+            <button
+              type="button"
+              role="switch"
+              aria-checked={efek3DAktif}
+              onClick={() => setEfek3DAktif((prev) => !prev)}
+              className={[
+                'min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-medium border inline-flex items-center gap-1.5 transition-colors cursor-pointer',
+                efek3DAktif
+                  ? 'bg-[#FFF5F0] border-2 border-[#850F37] text-[#850F37] font-semibold shadow-2xs'
+                  : 'bg-white border-[#F5D9E5] text-[#784453] hover:text-[#850F37]',
+              ].join(' ')}
+            >
+              <Sparkles className="w-3.5 h-3.5 text-[#850F37]" />
+              <span>Sampul 3D: {efek3DAktif ? 'Aktif' : 'Mati'}</span>
+            </button>
+          )}
 
-            <h1 className="font-['Cormorant_Garamond'] text-2xl sm:text-3xl font-semibold text-[#300715] tracking-tight leading-snug">
-              {template.nama}
-            </h1>
-            <p className="text-xs sm:text-[13px] text-[#784453] leading-relaxed font-normal">{template.deskripsi}</p>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setFullScreenOpen(true)}
+            leftIcon={<Maximize2 className="w-3.5 h-3.5" />}
+          >
+            Layar Penuh
+          </Button>
+
+          <Button size="md" onClick={handleUseTemplate} className="shadow-xs">
+            Pakai Template Ini
+          </Button>
+        </div>
+      </div>
+
+      {/* Main Full-Fidelity Dual-Column Preview Stage */}
+      <div className="w-full min-h-[85vh] lg:h-[90vh] rounded-3xl overflow-hidden border border-[#F5D9E5] shadow-2xl bg-[#FFFDF9] relative flex flex-col">
+        <InvitationRenderer
+          key={`${template.slug}-${selectedCoverId}-${efek3DAktif}`}
+          config={previewConfig}
+          themeSlug={template.themeSlug || 'minimal-ivory'}
+          mode="preview"
+          guestName="Bapak Ir. Budi Santoso & Ibu"
+          embedded={false}
+          disableWebGL={!efek3DAktif}
+          onEdit={handleUseTemplate}
+        />
+      </div>
+
+      {/* Bottom Template Specs: Cover Variants, Color Palette, and Features */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Left Column: Template Information & Cover Selector */}
+        <div className="lg:col-span-7 rounded-3xl bg-surface border border-[#F5D9E5] p-6 sm:p-8 space-y-6 shadow-[var(--shadow-soft)]">
+          <div className="space-y-2">
+            <h2 className="font-display text-2xl font-semibold text-[#300715]">
+              Tentang Desain {template.nama}
+            </h2>
+            <p className="text-sm text-[#784453] leading-relaxed">{template.deskripsi}</p>
           </div>
 
           {/* Interactive Cover Variants & Plan Tier Gate */}
@@ -297,9 +308,12 @@ export const TemplateDetailPage: React.FC = () => {
               })}
             </div>
           </div>
+        </div>
 
+        {/* Right Column: Dominant Colors, Features & Primary Actions */}
+        <div className="lg:col-span-5 rounded-3xl bg-surface border border-border-warm p-6 sm:p-8 space-y-6 shadow-[var(--shadow-soft)]">
           {/* Dominant Colors */}
-          <div className="pt-4 border-t border-[#F5D9E5] space-y-2.5">
+          <div className="space-y-2.5">
             <h2 className="font-sans text-xs font-semibold uppercase tracking-wider text-[#784453]">
               Palet Warna Dominan
             </h2>

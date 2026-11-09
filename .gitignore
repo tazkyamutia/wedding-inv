@@ -23,6 +23,9 @@ npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
 
+# Root media files
+/*.mp3
+
 # OS Files
 .DS_Store
 Thumbs.db

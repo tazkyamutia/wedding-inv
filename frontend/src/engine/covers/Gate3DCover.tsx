@@ -4,6 +4,8 @@ import { CoverProps } from './registry';
 import { engineDictionaries } from '../i18n';
 import { formatTanggalLengkap } from '../../lib/date';
 import { SafeImage } from '../../components/ui';
+import { ThemeBorder, ThemeLandmark } from '../ThemeOrnaments';
+import { useInkAccent } from '../contrastInk';
 
 /**
  * Varian Sampul 2: "gate3d" (CSS 3D tanpa library 3D eksternal)
@@ -22,6 +24,8 @@ export const Gate3DCover: React.FC<CoverProps> = ({
 
   const dict = engineDictionaries[config.bahasa || 'id'];
   const accentColor = config.tampilan.warnaAksen || theme.colors.accent;
+  // Aksen tema dipilih demi karakter budaya, bukan keterbacaan; varian ini untuk TEKS.
+  const inkAccent = useInkAccent(accentColor, theme.colors.background);
   const headingFont = config.tampilan.fontJudul || theme.fonts.heading;
   const coverPhoto =
     config.galeri[0]?.url || config.mempelai.wanita.foto || config.mempelai.pria.foto;
@@ -51,6 +55,8 @@ export const Gate3DCover: React.FC<CoverProps> = ({
       }}
       className="relative min-h-[100dvh] w-full flex flex-col items-center justify-between px-4 sm:px-6 py-5 sm:py-8 md:py-10 text-center overflow-y-auto no-scrollbar scrollbar-none"
     >
+      <ThemeBorder theme={theme} color={accentColor} className="opacity-70" />
+
       {/* Inner Sanctuary (Camera advances slightly when gate swings open) */}
       <div
         style={{
@@ -71,6 +77,12 @@ export const Gate3DCover: React.FC<CoverProps> = ({
           >
             {dict.theWeddingOf}
           </p>
+          {/* Siluet rumah adat sebagai mahkota di atas ornamen pemisah */}
+          <ThemeLandmark
+            theme={theme}
+            color={accentColor}
+            className="mx-auto w-40 sm:w-52 h-20 sm:h-24 opacity-70"
+          />
           <div
             style={{ color: accentColor }}
             className="w-40 sm:w-52 h-6 mx-auto"
@@ -102,7 +114,7 @@ export const Gate3DCover: React.FC<CoverProps> = ({
             >
               {config.mempelai.wanita.namaPanggilan}{' '}
               <span
-                style={{ fontFamily: theme.fonts.script, color: accentColor }}
+                style={{ fontFamily: theme.fonts.script, color: inkAccent }}
                 className="font-normal px-1"
               >
                 {dict.dan}
@@ -153,7 +165,7 @@ export const Gate3DCover: React.FC<CoverProps> = ({
               <span>{dict.bukaUndangan}</span>
             </button>
           ) : (
-            <p style={{ color: accentColor }} className="text-xs font-medium pt-1">
+            <p style={{ color: inkAccent }} className="text-xs font-medium pt-1">
               {dict.sudahDibuka} ↓
             </p>
           )}
@@ -183,7 +195,7 @@ export const Gate3DCover: React.FC<CoverProps> = ({
           <svg
             viewBox="0 0 140 360"
             fill="none"
-            style={{ color: accentColor }}
+            style={{ color: inkAccent }}
             className="w-24 sm:w-32 h-72 opacity-80"
           >
             <path
@@ -218,7 +230,7 @@ export const Gate3DCover: React.FC<CoverProps> = ({
           <svg
             viewBox="0 0 140 360"
             fill="none"
-            style={{ color: accentColor }}
+            style={{ color: inkAccent }}
             className="w-24 sm:w-32 h-72 opacity-80 scale-x-[-1]"
           >
             <path

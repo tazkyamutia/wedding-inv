@@ -1,5 +1,5 @@
 import React, { Suspense, useEffect, useRef, useState } from 'react';
-import { Box } from 'lucide-react';
+import { Box, Music2 } from 'lucide-react';
 import { InvitationConfig, SectionId } from '../types';
 import { getThemeBySlug, ThemeDefinition } from '../themes';
 import { getCoverVariant } from './covers/registry';
@@ -12,6 +12,7 @@ import { MusicButton } from './MusicButton';
 import { Particles } from './Particles';
 import { SafeImage, Skeleton } from '../components/ui';
 import { Cover3DErrorBoundary } from '../components/system/ErrorBoundary';
+import { useInkAccent } from './contrastInk';
 
 // Code-split sections for fast initial render
 const CoupleSection = React.lazy(() => import('./sections/CoupleSection'));
@@ -37,6 +38,7 @@ export interface InvitationRendererProps {
   autoScroll?: boolean;
   /** Bagian awal yang ditampilkan saat pratinjau dimuat atau tab berganti */
   initialSection?: SectionId;
+  onEdit?: () => void;
 }
 
 export const InvitationRenderer: React.FC<InvitationRendererProps> = ({
@@ -50,6 +52,7 @@ export const InvitationRenderer: React.FC<InvitationRendererProps> = ({
   disableWebGL = false,
   autoScroll = false,
   initialSection,
+  onEdit,
 }) => {
   const reducedMotion = useReducedMotion();
   const theme = propTheme || getThemeBySlug(themeSlug);
@@ -72,6 +75,8 @@ export const InvitationRenderer: React.FC<InvitationRendererProps> = ({
   const CoverComponent = effectiveCoverVariant.Component;
 
   const accentColor = config.tampilan.warnaAksen || theme.colors.accent;
+  // Aksen tema dipilih demi karakter budaya, bukan keterbacaan; varian ini untuk TEKS.
+  const inkAccent = useInkAccent(accentColor, theme.colors.background);
   const headingFont = config.tampilan.fontJudul || theme.fonts.heading;
   const bodyFont = config.tampilan.fontIsi || theme.fonts.body;
   const particleType =
@@ -266,6 +271,101 @@ export const InvitationRenderer: React.FC<InvitationRendererProps> = ({
   // Inside embedded phone preview or after opening, the parent toolbar controls 3D to avoid overlapping section headers
   const show3DToggleControl = !embedded && !opened && requestedVariant.is3D && config.tampilan.efek3D;
 
+  // Tampilan Embedded (Pratinjau Editor / Kartu Workspace)
+  if (embedded) {
+    return (
+      <div
+        style={{
+          backgroundColor: theme.colors.background,
+          color: theme.colors.text,
+          fontFamily: bodyFont,
+        }}
+        className="h-full w-full relative overflow-hidden select-none"
+      >
+        {/* Scrollable Container */}
+        <div
+          ref={scrollContainerRef}
+          className="h-full w-full overflow-y-auto overflow-x-hidden scroll-smooth relative"
+        >
+          {/* Small Floating Button: 3D toggle if applicable */}
+          {show3DToggleControl && (
+            <div className="sticky top-2 ml-2 z-40 w-fit">
+              <button
+                type="button"
+                onClick={() => toggleUser3D(report.userDisabled3D)}
+                style={{
+                  backgroundColor: theme.colors.surfaceElevated,
+                  borderColor: theme.colors.border,
+                  color: theme.colors.text,
+                  boxShadow: theme.shadow.card,
+                }}
+                className="min-h-[36px] px-3 py-1.5 rounded-full border text-[11px] font-medium inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity cursor-pointer"
+              >
+                <Box className="w-3.5 h-3.5" style={{ color: inkAccent }} aria-hidden="true" />
+                <span>
+                  {canUse3D
+                    ? 'Matikan efek 3D'
+                    : report.userDisabled3D
+                    ? 'Aktifkan efek 3D'
+                    : 'Mode 2D (Otomatis)'}
+                </span>
+              </button>
+            </div>
+          )}
+
+          {/* Full-width Single-column Invitation Content */}
+          <div className="w-full min-w-0">
+            {coverEnabled && renderSectionById('cover')}
+
+            {(opened || !coverEnabled) && (
+              <Suspense
+                fallback={
+                  <div className="p-8 space-y-4">
+                    <Skeleton className="h-40 w-full" />
+                    <Skeleton className="h-40 w-full" />
+                  </div>
+                }
+              >
+                <div className="divide-y divide-black/5">
+                  {bodySections.map((sec) => renderSectionById(sec.id))}
+                </div>
+              </Suspense>
+            )}
+          </div>
+        </div>
+
+        {/* Pinned Floating Controls Overlay (Strictly contained inside the preview container) */}
+        {opened && (
+          <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden flex flex-col justify-end p-4 sm:p-6 pb-4 sm:pb-6">
+            {/* Floating Music Button (Bottom Right, spaced inward nicely from border) */}
+            <div className="pointer-events-auto ml-auto mr-3 sm:mr-6 mb-3 sm:mb-4">
+              <MusicButton
+                config={config}
+                theme={theme}
+                opened={opened}
+                reducedMotion={reducedMotion}
+                embedded={true}
+                mode={mode}
+              />
+            </div>
+
+            {/* Floating Bottom Nav (Bottom Center) */}
+            <div className="pointer-events-auto mx-auto max-w-full">
+              <FloatingNav
+                config={config}
+                theme={theme}
+                activeSection={activeSection}
+                onSelectSection={scrollToSection}
+                embedded={true}
+              />
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // Tampilan Standalone (Halaman Publik Undangan & Layar Penuh)
   return (
     <div
       ref={scrollContainerRef}
@@ -278,17 +378,13 @@ export const InvitationRenderer: React.FC<InvitationRendererProps> = ({
         embedded
           ? 'h-full overflow-y-auto overflow-x-hidden no-scrollbar scrollbar-none'
           : !opened && coverEnabled
-          ? 'min-h-[100dvh] overflow-y-auto overflow-x-hidden no-scrollbar scrollbar-none'
+          ? 'h-[100dvh] overflow-y-auto overflow-x-hidden no-scrollbar scrollbar-none'
           : 'min-h-screen overflow-x-hidden'
       } w-full relative`}
     >
       {/* Small Floating Button: "Matikan efek 3D" / "Aktifkan efek 3D" (saved in localStorage) */}
       {show3DToggleControl && (
-        <div
-          className={`${
-            embedded ? 'sticky top-2 ml-2' : 'fixed top-3 left-3'
-          } z-40 w-fit`}
-        >
+        <div className="fixed top-3 left-3 z-40 w-fit">
           <button
             type="button"
             onClick={() => toggleUser3D(report.userDisabled3D)}
@@ -300,7 +396,7 @@ export const InvitationRenderer: React.FC<InvitationRendererProps> = ({
             }}
             className="min-h-[36px] px-3 py-1.5 rounded-full border text-[11px] font-medium inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity cursor-pointer"
           >
-            <Box className="w-3.5 h-3.5" style={{ color: accentColor }} aria-hidden="true" />
+            <Box className="w-3.5 h-3.5" style={{ color: inkAccent }} aria-hidden="true" />
             <span>
               {canUse3D
                 ? 'Matikan efek 3D'
@@ -313,102 +409,50 @@ export const InvitationRenderer: React.FC<InvitationRendererProps> = ({
       )}
 
       {/* Decorative Particles (auto-disabled on reducedMotion) */}
-      {!embedded && (
-        <Particles
-          tipe={particleType}
-          theme={theme}
-          accentColor={accentColor}
-          reducedMotion={reducedMotion}
-        />
-      )}
+      <Particles
+        tipe={particleType}
+        theme={theme}
+        accentColor={accentColor}
+        reducedMotion={reducedMotion}
+      />
 
-      {/* Two-Column Layout on Large Screens when in standalone (!embedded) view */}
-      <div className={embedded ? 'w-full' : 'lg:grid lg:grid-cols-12 min-h-screen w-full'}>
-        {/* Left Sticky Visual Pane on Desktop (lg:col-span-5) */}
-        {!embedded && (
-          <aside
-            style={{
-              backgroundColor: theme.colors.backgroundAlt,
-              backgroundImage: theme.assets.backgroundPatternCss,
-              borderColor: theme.colors.border,
-            }}
-            className="hidden lg:flex lg:col-span-5 lg:sticky lg:top-0 lg:h-screen border-r flex-col items-center justify-between p-10 text-center relative overflow-hidden"
-          >
-            <div className="space-y-2 z-10">
-              <p
-                style={{ color: theme.colors.textMuted }}
-                className="text-xs uppercase tracking-[0.25em]"
-              >
-                {dict.theWeddingOf}
-              </p>
-              <div
-                style={{ color: accentColor }}
-                className="w-40 h-6 mx-auto"
-                dangerouslySetInnerHTML={{ __html: theme.assets.dividerSvg }}
-              />
-            </div>
+      {/* Two-Column Layout on Large Screens (50% / 50% split like reference) */}
+      <div className="lg:grid lg:grid-cols-12 min-h-screen w-full items-start">
+        {/* Left Sticky Visual Pane on Desktop (lg:col-span-6) */}
+        <aside
+          className="hidden lg:flex lg:col-span-6 lg:sticky lg:top-0 lg:self-start h-screen max-h-screen border-r border-black/10 flex-col justify-end relative overflow-hidden bg-stone-900 select-none shrink-0"
+        >
+          {/* Full-Bleed Photograph of Couple */}
+          <div className="absolute inset-0 w-full h-full">
+            <SafeImage
+              src={coverPhoto}
+              alt={`${config.mempelai.wanita.namaPanggilan} & ${config.mempelai.pria.namaPanggilan}`}
+              fallbackColors={[theme.colors.background, accentColor, theme.colors.text]}
+              className="w-full h-full object-cover"
+            />
+            {/* Vignette / Bottom Gradient Overlay */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
+            <div className="absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-black/25 to-transparent pointer-events-none" />
+          </div>
 
-            <div className="space-y-5 z-10 max-w-sm">
-              <div
-                style={{ borderColor: accentColor, boxShadow: theme.shadow.card }}
-                className="w-56 h-72 mx-auto rounded-t-full rounded-b-3xl overflow-hidden border-2 p-1.5"
-              >
-                <SafeImage
-                  src={coverPhoto}
-                  alt={`${config.mempelai.wanita.namaPanggilan} & ${config.mempelai.pria.namaPanggilan}`}
-                  fallbackColors={[theme.colors.background, accentColor, theme.colors.text]}
-                  className="w-full h-full object-cover rounded-t-full rounded-b-2xl"
-                />
-              </div>
-
-              <h2
-                style={{ fontFamily: headingFont }}
-                className="text-4xl font-semibold tracking-tight"
-              >
-                {config.mempelai.wanita.namaPanggilan}{' '}
-                <span style={{ fontFamily: theme.fonts.script, color: accentColor }}>
-                  {dict.dan}
-                </span>{' '}
-                {config.mempelai.pria.namaPanggilan}
-              </h2>
-
-              {config.acara[0] && (
-                <p style={{ color: theme.colors.textMuted }} className="text-sm">
-                  {formatTanggalLengkap(config.acara[0].tanggal, config.bahasa)}
-                </p>
-              )}
-            </div>
-
-            <div
-              style={{
-                backgroundColor: theme.colors.surface,
-                borderColor: theme.colors.border,
-                borderRadius: theme.radius.card,
-              }}
-              className="w-full max-w-xs border p-4 z-10 space-y-1"
+          {/* Bottom Left Script Names Overlay */}
+          <div className="relative z-10 p-8 sm:p-10 text-left">
+            <p
+              style={{ fontFamily: theme.fonts.script }}
+              className="text-4xl sm:text-5xl lg:text-6xl font-normal tracking-wide text-white drop-shadow-[0_4px_16px_rgba(0,0,0,0.85)] leading-tight"
             >
-              <p style={{ color: theme.colors.textMuted }} className="text-xs">
-                {dict.kepadaYth}
+              {config.mempelai.wanita.namaPanggilan} &amp; {config.mempelai.pria.namaPanggilan}
+            </p>
+            {config.acara[0] && (
+              <p className="text-white/80 text-xs sm:text-sm tracking-[0.25em] font-medium pt-1 drop-shadow-md">
+                {config.acara[0].tanggal.split('-').reverse().join(' . ')}
               </p>
-              <p className="text-sm font-semibold truncate">{sanitizedGuest}</p>
-            </div>
-          </aside>
-        )}
+            )}
+          </div>
+        </aside>
 
         {/* Right Scrollable Content Column */}
-        <div className={`${embedded ? 'w-full' : 'lg:col-span-7 w-full min-w-0'} pb-24 sm:pb-28 relative`}>
-          {/* Floating Music Control at Top-Right when Opened */}
-          {opened && (
-            <MusicButton
-              config={config}
-              theme={theme}
-              opened={opened}
-              reducedMotion={reducedMotion}
-              embedded={embedded}
-              mode={mode}
-            />
-          )}
-
+        <div className={`${embedded ? 'w-full' : 'lg:col-span-6 xl:col-span-7 w-full min-w-0'} pb-24 sm:pb-28 relative`}>
           {/* Cover Section */}
           {coverEnabled && renderSectionById('cover')}
 
@@ -430,15 +474,25 @@ export const InvitationRenderer: React.FC<InvitationRendererProps> = ({
         </div>
       </div>
 
-      {/* Bottom Section Navigation */}
+      {/* Bottom Section Navigation & Music */}
       {opened && (
-        <FloatingNav
-          config={config}
-          theme={theme}
-          activeSection={activeSection}
-          onSelectSection={scrollToSection}
-          embedded={embedded}
-        />
+        <>
+          <MusicButton
+            config={config}
+            theme={theme}
+            opened={opened}
+            reducedMotion={reducedMotion}
+            embedded={embedded}
+            mode={mode}
+          />
+          <FloatingNav
+            config={config}
+            theme={theme}
+            activeSection={activeSection}
+            onSelectSection={scrollToSection}
+            embedded={embedded}
+          />
+        </>
       )}
     </div>
   );

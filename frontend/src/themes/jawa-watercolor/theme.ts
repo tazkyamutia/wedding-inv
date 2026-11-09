@@ -38,6 +38,7 @@ export const jawaWatercolorTheme: ThemeDefinition = {
     floating: '0 16px 36px -6px rgba(38, 48, 39, 0.18)',
   },
   animationPreset: 'gentle-fade',
+  coverLayout: 'medallion',
   defaultCover: 'classic',
   supportedCovers: ['classic', 'parallax3d'],
   defaultParticles: 'leaves',

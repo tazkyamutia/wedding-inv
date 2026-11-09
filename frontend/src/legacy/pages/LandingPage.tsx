@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { 
   ArrowRight, Sparkles, CheckCircle2, Heart, Smartphone, Gift, 
   Music2, CalendarCheck, Share2, ShieldCheck, Star, Users, MessageSquareHeart,
@@ -32,6 +32,7 @@ export const LandingPage: React.FC = () => {
   const [deviceMode, setDeviceMode] = useState<'mobile' | 'desktop'>('mobile');
   const [selectedPackageId, setSelectedPackageId] = useState<string | null>(null);
   const { showToast } = useToast();
+  const navigate = useNavigate();
 
   const handleCopyWaText = () => {
     const message = `Kepada Yth. ${demoGuestName},\n\nTanpa mengurangi rasa hormat, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk menghadiri perayaan pernikahan kami:\n\nLaras & Bima\nSabtu, 20 Desember 2026\nBandung, Jawa Barat\n\nUntuk info lengkap agenda acara & konfirmasi kehadiran, silakan buka tautan undangan resmi berikut:\nhttps://undangin.id/laras-bima?to=${encodeURIComponent(demoGuestName)}\n\nMerupakan suatu kehormatan dan kebahagiaan bagi kami atas kehadiran dan doa restu Anda.\n\nSalam hangat,\nLaras & Bima`;

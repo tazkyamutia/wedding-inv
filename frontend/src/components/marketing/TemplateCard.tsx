@@ -5,6 +5,7 @@ import { Template } from '../../types';
 import { Badge, Button } from '../ui';
 import { DepthLayer3D, TiltCard } from '../three-d';
 import { ThemeMiniRender } from './ThemeMiniRender';
+import { dataLayer } from '../../lib/dataLayer';
 
 export interface TemplateCardProps {
   template: Template;
@@ -23,10 +24,14 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
 }) => {
   const navigate = useNavigate();
 
-  const handleUseTemplate = (e: React.MouseEvent) => {
+  const handleUseTemplate = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    navigate(`/daftar?template=${encodeURIComponent(template.slug)}`);
+    const session = dataLayer.getSessionSync();
+    if (!session) {
+      await dataLayer.loginDemoAccount('pasangan');
+    }
+    navigate(`/app/undangan/inv-laras-bima/editor?template=${encodeURIComponent(template.slug)}`);
   };
 
   return (

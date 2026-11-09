@@ -5,6 +5,8 @@ import { engineDictionaries } from '../i18n';
 import { formatTanggalLengkap } from '../../lib/date';
 import { claimWebGLCanvasSlot, releaseWebGLCanvasSlot } from '../../lib/capability';
 import { useAnimationPause } from '../../hooks/useAnimationPause';
+import { ThemeBorder, ThemeLandmark } from '../ThemeOrnaments';
+import { useInkAccent } from '../contrastInk';
 
 // Lazy-load the Three.js / R3F bundle in a separate chunk
 const LazyEnvelope3DCanvas = React.lazy(() => import('./Envelope3DCanvas'));
@@ -84,6 +86,8 @@ export const Envelope3DCover: React.FC<CoverProps> = ({
 
   const dict = engineDictionaries[config.bahasa || 'id'];
   const accentColor = config.tampilan.warnaAksen || theme.colors.accent;
+  // Aksen tema dipilih demi karakter budaya, bukan keterbacaan; varian ini untuk TEKS.
+  const inkAccent = useInkAccent(accentColor, theme.colors.background);
   const headingFont = config.tampilan.fontJudul || theme.fonts.heading;
 
   // Defer loading 3D canvas until after initial paint / idle so LCP is immediate.
@@ -132,6 +136,8 @@ export const Envelope3DCover: React.FC<CoverProps> = ({
       }}
       className="relative min-h-[100dvh] w-full flex flex-col items-center justify-between px-4 sm:px-6 py-5 sm:py-8 md:py-10 text-center overflow-y-auto no-scrollbar scrollbar-none"
     >
+      <ThemeBorder theme={theme} color={accentColor} className="opacity-70" />
+
       {/* Top Header & Couple Names */}
       <div className="z-10 space-y-2 pt-2 max-w-full">
         <p
@@ -140,6 +146,12 @@ export const Envelope3DCover: React.FC<CoverProps> = ({
         >
           {dict.theWeddingOf}
         </p>
+        {/* Siluet rumah adat sebagai mahkota di atas ornamen pemisah */}
+        <ThemeLandmark
+          theme={theme}
+          color={accentColor}
+          className="mx-auto w-40 sm:w-52 h-20 sm:h-24 opacity-70"
+        />
         <div
           style={{ color: accentColor }}
           className="w-40 sm:w-52 h-6 mx-auto"
@@ -151,7 +163,7 @@ export const Envelope3DCover: React.FC<CoverProps> = ({
         >
           {config.mempelai.wanita.namaPanggilan}{' '}
           <span
-            style={{ fontFamily: theme.fonts.script, color: accentColor }}
+            style={{ fontFamily: theme.fonts.script, color: inkAccent }}
             className="font-normal px-1"
           >
             {dict.dan}
@@ -230,7 +242,7 @@ export const Envelope3DCover: React.FC<CoverProps> = ({
             <span>{dict.bukaUndangan}</span>
           </button>
         ) : (
-          <p style={{ color: accentColor }} className="text-xs font-medium pt-1">
+          <p style={{ color: inkAccent }} className="text-xs font-medium pt-1">
             {dict.sudahDibuka} ↓
           </p>
         )}

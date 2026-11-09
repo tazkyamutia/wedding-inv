@@ -172,6 +172,30 @@ function ensureSeeded(): void {
     }
     storage.set('music_autoplay_off_v1', true);
   }
+
+  // Perbarui lagu bawaan menjadi Nadin Amizah - Di Akhir Perang (Reff: Kan Kubisikkan) bila masih menggunakan judul lama
+  if (!storage.get<boolean>('song_nadin_reff_v3', false)) {
+    const existingInvs = storage.get<Invitation[]>('invitations', []);
+    if (existingInvs.length > 0) {
+      const updatedInvs = existingInvs.map((inv) => {
+        return {
+          ...inv,
+          config: {
+            ...inv.config,
+            musik: {
+              ...inv.config.musik,
+              judul: 'Nadin Amizah - Di Akhir Perang (Reff: Kan Kubisikkan)',
+              url: '/assets/audio/di-akhir-perang.mp3',
+              mulaiOtomatis: true,
+              mulaiDetik: 54,
+            },
+          },
+        };
+      });
+      storage.set('invitations', updatedInvs);
+    }
+    storage.set('song_nadin_reff_v3', true);
+  }
 }
 
 export const dataLayer = {

@@ -17,7 +17,7 @@ export const sampleInvitation: Invitation = {
         namaLengkap: 'Larasati Ayuningtyas, S.Ars.',
         namaPanggilan: 'Laras',
         orangTua: 'Putri pertama dari Bapak Hendra Wijaya & Ibu Ratna Sari',
-        foto: 'https://picsum.photos/seed/floral-bouquet-bride/800/1000',
+        foto: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1200&h=1800&q=85',
         instagram: '@larasati.ayu',
       },
       pria: {
@@ -105,9 +105,10 @@ export const sampleInvitation: Invitation = {
       { url: 'https://picsum.photos/seed/larasbima-12/800/1000', caption: 'Janji Suci Selamanya' },
     ],
     musik: {
-      judul: 'Alunan Harpa & Piano Senja (Instrumental)',
-      url: 'https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3',
-      mulaiOtomatis: false,
+      judul: 'Nadin Amizah - Di Akhir Perang (Reff: Kan Kubisikkan)',
+      url: '/assets/audio/di-akhir-perang.mp3',
+      mulaiOtomatis: true,
+      mulaiDetik: 54,
     },
     amplopDigital: {
       rekening: [
@@ -123,7 +124,7 @@ export const sampleInvitation: Invitation = {
         },
       ],
       qris: 'https://picsum.photos/seed/qris-sample-code/600/600',
-      alamatKado: 'Jl. Cempaka Putih Tengah No. 42, Jakarta Pusat 10510 (Penerima: Laras / Bima)',
+      alamatKado: 'Jl. Cempaka Putih Tengah No. 42, Jakarta Pusat 10510 (Penerima: kedua mempelai)',
     },
     sections: [
       { id: 'cover', aktif: true },
@@ -168,7 +169,7 @@ export const sampleInvitation: Invitation = {
             namaLengkap: 'Larasati Ayuningtyas, S.Ars.',
             namaPanggilan: 'Laras',
             orangTua: 'Putri pertama dari Bapak Hendra Wijaya & Ibu Ratna Sari',
-            foto: 'https://picsum.photos/seed/floral-bouquet-bride/800/1000',
+            foto: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1200&h=1800&q=85',
           },
           pria: {
             namaLengkap: 'Bima Sakti Pratama, M.T.',

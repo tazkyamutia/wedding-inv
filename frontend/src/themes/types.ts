@@ -25,7 +25,30 @@ export interface ThemeAssets {
   cornerSvg: string;
   backgroundPatternCss: string;
   portraitFrameStyle: 'arch' | 'oval' | 'rectangle' | 'octagon';
+  /**
+   * Bingkai ornamen penuh (viewBox 0 0 300 520, rasio 9:16) yang melingkupi
+   * seluruh sampul. Tanpa ini sampul hanya punya ornamen sudut, sehingga tema
+   * adat kehilangan ciri "undangan berukir" yang jadi daya jualnya.
+   */
+  borderSvg?: string;
+  /**
+   * Siluet ikonik daerah (viewBox 0 0 200 120) — rumah adat, gerbang, atau
+   * lanskapnya. Ini yang membuat satu adat langsung dikenali, bukan paletnya.
+   */
+  landmarkSvg?: string;
 }
+
+/**
+ * Arketipe komposisi sampul. Menentukan SUSUNAN elemen (bukan warna), supaya dua
+ * tema berpalet beda tidak terlihat seperti template yang sama diberi filter warna.
+ *
+ * - `medallion`: salam di atas, medalion monogram tengah, kartu tamu di bawah (klasik).
+ * - `banner`: nama mempelai besar di atas, pita ornamen melintang, tanggal di kaki.
+ * - `pillar`: komposisi rata kiri dengan garis vertikal aksen, nama bertumpuk.
+ * - `frame`: bingkai ornamen penuh mengelilingi blok nama di tengah.
+ * - `horizon`: bidang warna aksen di separuh bawah, nama duduk di garis horizon.
+ */
+export type CoverLayout = 'medallion' | 'banner' | 'pillar' | 'frame' | 'horizon';
 
 export interface ThemeDefinition {
   slug: string;
@@ -43,6 +66,8 @@ export interface ThemeDefinition {
     floating: string;
   };
   animationPreset: AnimationPreset;
+  /** Arketipe komposisi sampul; default 'medallion' bila tema belum menentukan. */
+  coverLayout?: CoverLayout;
   defaultCover: string;
   supportedCovers: string[];
   defaultParticles: 'none' | 'petals' | 'sparkles' | 'leaves';

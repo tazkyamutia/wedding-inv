@@ -9,9 +9,20 @@ export interface MockMusicTrack {
   paketMinimal: PlanTier;
   penyanyi?: string;
   notes: number[]; // Frekuensi nada (Hz) untuk pratinjau instan Web Audio API
+  mulaiDetik?: number;
 }
 
 export const MOCK_MUSIC_TRACKS: MockMusicTrack[] = [
+  {
+    id: 'trk-nadin',
+    judul: 'Nadin Amizah - Di Akhir Perang (Reff: Kan Kubisikkan)',
+    kategori: 'Pop Romantis & Akustik',
+    durasi: '04:12',
+    url: '/assets/audio/di-akhir-perang.mp3',
+    paketMinimal: 'basic',
+    mulaiDetik: 54,
+    notes: [392.0, 493.88, 523.25, 587.33, 659.25, 587.33, 523.25, 493.88],
+  },
   {
     id: 'trk-01',
     judul: 'Alunan Harpa & Piano Senja (Instrumental)',

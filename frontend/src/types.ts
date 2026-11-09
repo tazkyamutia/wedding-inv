@@ -97,10 +97,11 @@ export interface MusikConfig {
   judul: string;
   url: string;
   mulaiOtomatis: boolean;
+  mulaiDetik?: number; // offset detik awal pemutaran musik (reff)
+  mulaiDariDetik?: number; // alias offset detik awal putar
   penyanyi?: string;
   volume?: number; // 0 - 100, default 70
   loop?: boolean; // default true
-  mulaiDariDetik?: number; // offset detik awal putar, default 0
   posisiTombol?: 'top-right' | 'top-left' | 'bottom-right';
 }
 
@@ -206,7 +207,7 @@ export interface Plan {
   hargaCoret: number; // contoh
   populer?: boolean;
   batas: {
-    tamu: number | 'Tak Terbatas';
+    tamu: number | 'Tak Terbatas' | 'Tanpa Batas';
     foto: number;
     masaAktif: string;
   };

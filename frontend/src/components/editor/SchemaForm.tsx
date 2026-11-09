@@ -1010,7 +1010,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
         const musicVal = value.musik;
         const currentVolume = musicVal.volume ?? 70;
         const currentLoop = musicVal.loop ?? true;
-        const currentStartOffset = musicVal.mulaiDariDetik ?? 0;
+        const currentStartOffset = musicVal.mulaiDetik ?? musicVal.mulaiDariDetik ?? 0;
         const currentPosition = musicVal.posisiTombol || 'top-right';
 
         const MUSIC_CATEGORIES = [
@@ -1038,11 +1038,14 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
         };
 
         const handleSelectTrack = (track: MockMusicTrack) => {
+          const trackMulai = (track as any).mulaiDetik || 0;
           updateField('musik', {
             ...musicVal,
             judul: track.judul,
             penyanyi: track.penyanyi || 'Undangin Orchestra',
             url: track.url,
+            mulaiDetik: trackMulai,
+            mulaiDariDetik: trackMulai,
           });
           showToast({
             judul: 'Lagu dipilih',
@@ -1247,12 +1250,14 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                     max={120}
                     step={1}
                     value={currentStartOffset}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
                       updateField('musik', {
                         ...musicVal,
-                        mulaiDariDetik: Number(e.target.value),
-                      })
-                    }
+                        mulaiDariDetik: val,
+                        mulaiDetik: val,
+                      });
+                    }}
                     aria-label="Atur detik mulai putar musik"
                     className="flex-1 h-1.5 accent-rose-clay cursor-pointer"
                   />
@@ -1261,12 +1266,14 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                     min={0}
                     max={300}
                     value={currentStartOffset}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      const val = Math.max(0, Number(e.target.value));
                       updateField('musik', {
                         ...musicVal,
-                        mulaiDariDetik: Math.max(0, Number(e.target.value)),
-                      })
-                    }
+                        mulaiDariDetik: val,
+                        mulaiDetik: val,
+                      });
+                    }}
                     className="w-16 min-h-[34px] rounded-lg bg-surface border border-border-warm px-2 py-1 text-xs text-center font-semibold text-ink focus:outline-none focus:border-rose-clay"
                   />
                 </div>
@@ -1284,7 +1291,11 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                       key={chip.val}
                       type="button"
                       onClick={() =>
-                        updateField('musik', { ...musicVal, mulaiDariDetik: chip.val })
+                        updateField('musik', {
+                          ...musicVal,
+                          mulaiDariDetik: chip.val,
+                          mulaiDetik: chip.val,
+                        })
                       }
                       className={`px-2 py-0.5 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
                         currentStartOffset === chip.val
@@ -1577,6 +1588,11 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                 </div>
               </div>
 
+                <p className="text-[11px] text-ink-muted">
+                  Tips: Anda bebas mengunggah file lagu dari HP/laptop (MP3, WAV, M4A) atau menempel
+                  URL berkas `.mp3` langsung.
+                </p>
+
               {/* Pemutar Pratinjau Lagu Aktif dengan Uji Coba Detik Mulai */}
               {musicVal.url && (
                 <div className="rounded-xl bg-ivory border border-border-warm p-3.5 space-y-2.5">
@@ -1592,7 +1608,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                       )}
                     </div>
                     <span className="text-[11px] px-2 py-0.5 rounded-full bg-sage/15 text-sage font-semibold shrink-0">
-                      Aktif ({currentVolume}% Volume)
+                      {currentStartOffset > 0 ? `Mulai ${currentStartOffset}s • ` : ''}Aktif ({currentVolume}% Volume)
                     </span>
                   </div>
 
@@ -1602,6 +1618,12 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                     preload="none"
                     src={musicVal.url}
                     className="w-full h-9"
+                    onLoadedMetadata={(e) => {
+                      const target = e.currentTarget;
+                      if (currentStartOffset > 0 && target.currentTime < 1) {
+                        target.currentTime = currentStartOffset;
+                      }
+                    }}
                     onPlay={(e) => {
                       const audio = e.currentTarget;
                       audio.volume = Math.max(0, Math.min(1, currentVolume / 100));

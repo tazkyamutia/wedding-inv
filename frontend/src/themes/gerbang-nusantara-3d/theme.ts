@@ -38,6 +38,7 @@ export const gerbangNusantara3DTheme: ThemeDefinition = {
     floating: '0 20px 44px -8px rgba(0, 0, 0, 0.6)',
   },
   animationPreset: 'cinematic-scale',
+  coverLayout: 'banner',
   defaultCover: 'gate3d',
   supportedCovers: ['gate3d', 'parallax3d', 'classic'],
   defaultParticles: 'sparkles',
