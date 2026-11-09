@@ -136,7 +136,7 @@ export const Navbar: React.FC = () => {
         <div className="hidden md:flex items-center">
           <Link
             to="/masuk"
-            className="group inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#850F37] hover:bg-[#700C2E] text-[#FFF9E8] text-[13px] font-medium transition-all duration-300 hover:-translate-y-0.5 min-h-[40px]"
+            className="group inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#850F37] hover:bg-[#700C2E] text-[#FFF9E8] text-[13px] font-medium transition-all duration-300 min-h-[38px]"
           >
             <span>Masuk</span>
             <ArrowRight className="w-3.5 h-3.5 text-[#FDBEC0] transition-transform duration-300 group-hover:translate-x-0.5" />

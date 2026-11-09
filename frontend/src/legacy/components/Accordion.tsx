@@ -43,7 +43,7 @@ export const Accordion: React.FC<AccordionProps> = ({
         return (
           <div
             key={item.id}
-            className={`rounded-3xl transition-all duration-300 overflow-hidden ${
+            className={`rounded-2xl transition-all duration-300 overflow-hidden ${
               isOpen
                 ? 'bg-[#FFFFFF] border border-[#850F37]/60 shadow-xs ring-1 ring-[#850F37]/10'
                 : 'bg-[#FFFFFF] border border-[#F5D9E5]/80 hover:border-[#850F37]/30 shadow-2xs'
@@ -52,7 +52,7 @@ export const Accordion: React.FC<AccordionProps> = ({
             <button
               type="button"
               onClick={() => toggleItem(item.id)}
-              className="w-full px-5 py-4 flex items-center justify-between text-left cursor-pointer min-h-[48px]"
+              className="w-full px-5 py-3.5 flex items-center justify-between text-left cursor-pointer min-h-[48px]"
               aria-expanded={isOpen}
             >
               <div className="flex items-center gap-3">
@@ -64,7 +64,7 @@ export const Accordion: React.FC<AccordionProps> = ({
                   </div>
                 )}
                 <div>
-                  <h4 className="text-sm sm:text-[15px] font-medium text-[#300715]">
+                  <h4 className="text-[13px] sm:text-sm font-medium text-[#300715]">
                     {item.title}
                   </h4>
                   {item.badge && (
@@ -78,7 +78,7 @@ export const Accordion: React.FC<AccordionProps> = ({
               <div className={`p-1.5 rounded-full transition-transform duration-300 ${
                 isOpen ? 'rotate-180 text-[#850F37]' : 'text-[#784453]'
               }`}>
-                <ChevronDown className="w-5 h-5" />
+                <ChevronDown className="w-4 h-4" />
               </div>
             </button>
 
@@ -92,7 +92,7 @@ export const Accordion: React.FC<AccordionProps> = ({
                   transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                   className="overflow-hidden"
                 >
-                  <div className="px-5 pb-5 pt-3 text-sm text-[#784453] border-t border-[#F5D9E5] leading-relaxed">
+                  <div className="px-5 pb-4 pt-3 text-[13px] text-[#784453] border-t border-[#F5D9E5] leading-relaxed">
                     {item.content}
                   </div>
                 </motion.div>
