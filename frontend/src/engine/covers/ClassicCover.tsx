@@ -89,7 +89,7 @@ export const ClassicCover: React.FC<CoverProps> = ({
           <div className="border-l-4 pl-6 space-y-3" style={{ borderColor: accentColor }}>
             <span
               style={{ color: accentColor }}
-              className="text-xs sm:text-sm tracking-[0.28em] uppercase font-mono font-semibold"
+              className="text-xs sm:text-sm tracking-[0.28em] uppercase font-mono font-medium"
             >
               {theme.kategori} • {labels.sectionTitle || dict.theWeddingOf}
             </span>
@@ -128,7 +128,7 @@ export const ClassicCover: React.FC<CoverProps> = ({
           <div className="space-y-3">
             <span
               style={{ backgroundColor: theme.colors.accentSoft, color: accentColor }}
-              className="inline-block px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold tracking-[0.2em] uppercase border"
+              className="inline-block px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium tracking-[0.2em] uppercase border"
             >
               {labels.sectionTitle || dict.theWeddingOf}
             </span>
@@ -160,7 +160,7 @@ export const ClassicCover: React.FC<CoverProps> = ({
             {formattedDate && (
               <p
                 style={{ color: theme.colors.textMuted }}
-                className="text-sm sm:text-base font-semibold tracking-[0.25em] pt-2"
+                className="text-sm sm:text-base font-medium tracking-[0.25em] pt-2"
               >
                 {formattedDate}
               </p>
@@ -370,7 +370,7 @@ export const ClassicCover: React.FC<CoverProps> = ({
         <p style={{ color: theme.colors.textMuted }} className="text-xs">
           {dict.kepadaYth}
         </p>
-        <p className="text-base sm:text-lg font-semibold break-words leading-snug">
+        <p className="text-base sm:text-lg font-medium break-words leading-snug">
           {guestName}
         </p>
 
@@ -383,7 +383,7 @@ export const ClassicCover: React.FC<CoverProps> = ({
               color: theme.colors.accentContrast,
               borderRadius: theme.radius.button,
             }}
-            className="w-full min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-opacity hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-current"
+            className="w-full min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-2 transition-opacity hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-current"
           >
             <MailOpen className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{dict.bukaUndangan}</span>

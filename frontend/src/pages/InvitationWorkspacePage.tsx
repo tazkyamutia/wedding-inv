@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { PhoneMockup } from '../legacy/components/PhoneMockup';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -558,7 +559,7 @@ export const InvitationWorkspacePage: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <Link
             to={`/u/${invitation.slug}?to=Tamu+Kehormatan`}
-            className="min-h-[40px] px-4 py-2 rounded-full bg-ivory border border-border-warm text-xs sm:text-sm font-semibold text-ink hover:border-rose-clay inline-flex items-center gap-1.5"
+            className="min-h-[40px] px-4 py-2 rounded-full bg-ivory border border-border-warm text-xs sm:text-sm font-medium text-ink hover:border-rose-clay inline-flex items-center gap-1.5"
           >
             <ExternalLink className="w-4 h-4 text-rose-clay" />
             <span>Lihat Undangan</span>
@@ -594,7 +595,7 @@ export const InvitationWorkspacePage: React.FC = () => {
               key={tab.id}
               type="button"
               onClick={() => handleSelectTab(tab.id)}
-              className={`min-h-[42px] px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap transition-colors cursor-pointer ${
+              className={`min-h-[42px] px-4 py-2 rounded-2xl text-xs sm:text-sm font-medium inline-flex items-center gap-2 whitespace-nowrap transition-colors cursor-pointer ${
                 isActive
                   ? 'bg-ink text-ivory'
                   : 'bg-surface border border-border-warm text-ink-muted hover:text-ink'
@@ -751,7 +752,7 @@ export const InvitationWorkspacePage: React.FC = () => {
                             x={centerX - 9}
                             y={160 - hadirHeight}
                             textAnchor="middle"
-                            className="text-[10px] fill-[#2B2320] font-mono font-semibold"
+                            className="text-[10px] fill-[#2B2320] font-mono font-medium"
                           >
                             {day.hadir}
                           </text>
@@ -771,7 +772,7 @@ export const InvitationWorkspacePage: React.FC = () => {
                                 x={centerX + 9}
                                 y={160 - tidakHeight}
                                 textAnchor="middle"
-                                className="text-[10px] fill-[#B8665A] font-mono font-semibold"
+                                className="text-[10px] fill-[#B8665A] font-mono font-medium"
                               >
                                 {day.tidak}
                               </text>
@@ -803,7 +804,7 @@ export const InvitationWorkspacePage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleSelectTab('rsvp')}
-                    className="text-xs font-semibold text-rose-clay hover:underline cursor-pointer"
+                    className="text-xs font-medium text-rose-clay hover:underline cursor-pointer"
                   >
                     Lihat Semua RSVP &rarr;
                   </button>
@@ -817,7 +818,7 @@ export const InvitationWorkspacePage: React.FC = () => {
                     >
                       <div className="space-y-0.5 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-xs sm:text-sm font-semibold text-ink">
+                          <span className="text-xs sm:text-sm font-medium text-ink">
                             {item.nama}
                           </span>
                           <Badge tone={item.tipe === 'rsvp' ? 'sage' : 'rose'}>
@@ -856,8 +857,10 @@ export const InvitationWorkspacePage: React.FC = () => {
                 </Button>
               </div>
 
-              <div className="w-full max-w-[340px] h-[540px] mx-auto rounded-[36px] bg-ink p-2.5 shadow-[var(--shadow-soft)] overflow-hidden">
-                <div className="w-full h-full rounded-[28px] overflow-hidden bg-ivory">
+              <PhoneMockup
+                screenStyle={{ backgroundColor: activeTheme.colors.background, color: activeTheme.colors.text }}
+              >
+                <div className="flex-1 min-h-0 w-full relative">
                   <InvitationRenderer
                     config={invitation.config}
                     theme={activeTheme}
@@ -868,7 +871,7 @@ export const InvitationWorkspacePage: React.FC = () => {
                     guestName="Bapak Budi Santoso"
                   />
                 </div>
-              </div>
+              </PhoneMockup>
             </div>
           </div>
         </div>
@@ -950,7 +953,7 @@ export const InvitationWorkspacePage: React.FC = () => {
             {editingWaTemplate && (
               <div className="rounded-2xl bg-ivory border border-border-warm p-4 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <label className="text-xs font-semibold text-ink">
+                  <label className="text-xs font-medium text-ink">
                     Template Pesan Pengiriman WhatsApp
                   </label>
                   <button
@@ -1006,7 +1009,7 @@ export const InvitationWorkspacePage: React.FC = () => {
                     key={st.id}
                     type="button"
                     onClick={() => setGuestStatusFilter(st.id)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer ${
                       guestStatusFilter === st.id
                         ? 'bg-rose-clay text-white'
                         : 'bg-ivory text-ink-muted hover:text-ink'
@@ -1023,7 +1026,7 @@ export const InvitationWorkspacePage: React.FC = () => {
           {filteredGuests.length === 0 ? (
             <div className="rounded-3xl bg-surface border border-border-warm p-10 text-center space-y-3">
               <Users className="w-8 h-8 text-ink-muted mx-auto" />
-              <p className="text-sm font-semibold text-ink">Tidak ada tamu yang cocok</p>
+              <p className="text-sm font-medium text-ink">Tidak ada tamu yang cocok</p>
               <p className="text-xs text-ink-muted">
                 Tambahkan tamu baru secara manual atau impor daftar tamu dari Excel/CSV.
               </p>
@@ -1035,11 +1038,11 @@ export const InvitationWorkspacePage: React.FC = () => {
                 <table className="w-full text-left border-collapse text-xs sm:text-sm">
                   <thead className="bg-ivory border-b border-border-warm text-ink-muted">
                     <tr>
-                      <th className="py-3.5 px-4 font-semibold">Nama Tamu</th>
-                      <th className="py-3.5 px-4 font-semibold">Kelompok</th>
-                      <th className="py-3.5 px-4 font-semibold">WhatsApp</th>
-                      <th className="py-3.5 px-4 font-semibold">Status Kirim</th>
-                      <th className="py-3.5 px-4 font-semibold text-right">Tautan &amp; Kirim WA</th>
+                      <th className="py-3.5 px-4 font-medium">Nama Tamu</th>
+                      <th className="py-3.5 px-4 font-medium">Kelompok</th>
+                      <th className="py-3.5 px-4 font-medium">WhatsApp</th>
+                      <th className="py-3.5 px-4 font-medium">Status Kirim</th>
+                      <th className="py-3.5 px-4 font-medium text-right">Tautan &amp; Kirim WA</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border-warm">
@@ -1048,7 +1051,7 @@ export const InvitationWorkspacePage: React.FC = () => {
                       return (
                         <tr key={guest.id} className="hover:bg-ivory/60 transition-colors">
                           <td className="py-3 px-4">
-                            <p className="font-semibold text-ink">{guest.nama}</p>
+                            <p className="font-medium text-ink">{guest.nama}</p>
                             <p className="text-[11px] text-ink-muted font-mono truncate max-w-xs">
                               ?to={guest.kodeLink}
                             </p>
@@ -1068,7 +1071,7 @@ export const InvitationWorkspacePage: React.FC = () => {
                                   e.target.value as GuestStatusKirim
                                 )
                               }
-                              className={`rounded-lg px-2.5 py-1 text-xs font-semibold border cursor-pointer ${
+                              className={`rounded-lg px-2.5 py-1 text-xs font-medium border cursor-pointer ${
                                 guest.statusKirim === 'dibuka'
                                   ? 'bg-sage/15 text-sage border-sage/30'
                                   : guest.statusKirim === 'terkirim'
@@ -1103,7 +1106,7 @@ export const InvitationWorkspacePage: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => handleSendWhatsAppGuest(guest)}
-                                className="px-3 py-1.5 rounded-xl bg-[#25D366] text-white text-xs font-semibold hover:opacity-95 inline-flex items-center gap-1.5 cursor-pointer"
+                                className="px-3 py-1.5 rounded-xl bg-[#25D366] text-white text-xs font-medium hover:opacity-95 inline-flex items-center gap-1.5 cursor-pointer"
                               >
                                 <MessageCircle className="w-3.5 h-3.5" />
                                 <span>Kirim WA</span>
@@ -1137,7 +1140,7 @@ export const InvitationWorkspacePage: React.FC = () => {
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <p className="text-sm font-semibold text-ink">{guest.nama}</p>
+                          <p className="text-sm font-medium text-ink">{guest.nama}</p>
                           <p className="text-xs text-ink-muted">
                             {guest.kelompok} {guest.kontak ? `• ${guest.kontak}` : ''}
                           </p>
@@ -1150,7 +1153,7 @@ export const InvitationWorkspacePage: React.FC = () => {
                               e.target.value as GuestStatusKirim
                             )
                           }
-                          className="rounded-lg bg-ivory border border-border-warm px-2 py-1 text-[11px] font-semibold text-ink"
+                          className="rounded-lg bg-ivory border border-border-warm px-2 py-1 text-[11px] font-medium text-ink"
                         >
                           <option value="belum_dikirim">Belum Dikirim</option>
                           <option value="terkirim">Terkirim</option>
@@ -1169,7 +1172,7 @@ export const InvitationWorkspacePage: React.FC = () => {
                               tipe: 'success',
                             });
                           }}
-                          className="flex-1 py-2 rounded-xl bg-ivory border border-border-warm text-xs font-semibold text-ink inline-flex items-center justify-center gap-1.5"
+                          className="flex-1 py-2 rounded-xl bg-ivory border border-border-warm text-xs font-medium text-ink inline-flex items-center justify-center gap-1.5"
                         >
                           <Copy className="w-3.5 h-3.5" />
                           <span>Salin Link</span>
@@ -1178,7 +1181,7 @@ export const InvitationWorkspacePage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleSendWhatsAppGuest(guest)}
-                          className="flex-1 py-2 rounded-xl bg-[#25D366] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                          className="flex-1 py-2 rounded-xl bg-[#25D366] text-white text-xs font-medium inline-flex items-center justify-center gap-1.5"
                         >
                           <MessageCircle className="w-3.5 h-3.5" />
                           <span>Kirim WA</span>
@@ -1212,7 +1215,7 @@ export const InvitationWorkspacePage: React.FC = () => {
                   key={item.id}
                   type="button"
                   onClick={() => setRsvpFilter(item.id)}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-medium cursor-pointer ${
                     rsvpFilter === item.id
                       ? 'bg-ink text-ivory'
                       : 'bg-ivory border border-border-warm text-ink-muted hover:text-ink'
@@ -1257,17 +1260,17 @@ export const InvitationWorkspacePage: React.FC = () => {
               <table className="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead className="bg-ivory border-b border-border-warm text-ink-muted">
                   <tr>
-                    <th className="py-3.5 px-4 font-semibold">Nama Tamu</th>
-                    <th className="py-3.5 px-4 font-semibold">Status Kehadiran</th>
-                    <th className="py-3.5 px-4 font-semibold text-right">Jumlah (Pax)</th>
-                    <th className="py-3.5 px-4 font-semibold">Catatan</th>
-                    <th className="py-3.5 px-4 font-semibold text-right">Waktu</th>
+                    <th className="py-3.5 px-4 font-medium">Nama Tamu</th>
+                    <th className="py-3.5 px-4 font-medium">Status Kehadiran</th>
+                    <th className="py-3.5 px-4 font-medium text-right">Jumlah (Pax)</th>
+                    <th className="py-3.5 px-4 font-medium">Catatan</th>
+                    <th className="py-3.5 px-4 font-medium text-right">Waktu</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border-warm">
                   {filteredRsvps.map((r) => (
                     <tr key={r.id} className="hover:bg-ivory/60 transition-colors">
-                      <td className="py-3 px-4 font-semibold text-ink">{r.nama}</td>
+                      <td className="py-3 px-4 font-medium text-ink">{r.nama}</td>
                       <td className="py-3 px-4">
                         {r.hadir === 'hadir' ? (
                           <Badge tone="sage">Hadir ✓</Badge>
@@ -1277,7 +1280,7 @@ export const InvitationWorkspacePage: React.FC = () => {
                           <Badge tone="gold">Masih Ragu</Badge>
                         )}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono tabular-nums font-semibold text-ink">
+                      <td className="py-3 px-4 text-right font-mono tabular-nums font-medium text-ink">
                         {r.hadir === 'hadir' ? `${r.jumlah} orang` : '-'}
                       </td>
                       <td className="py-3 px-4 text-ink-muted max-w-md">{r.catatan || '-'}</td>
@@ -1341,7 +1344,7 @@ export const InvitationWorkspacePage: React.FC = () => {
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-ink">{w.nama}</span>
+                    <span className="text-sm font-medium text-ink">{w.nama}</span>
                     <div className="flex items-center gap-2">
                       <Badge tone={w.tampil ? 'sage' : 'gold'}>
                         {w.tampil ? 'Ditampilkan' : 'Disembunyikan'}
@@ -1454,7 +1457,7 @@ export const InvitationWorkspacePage: React.FC = () => {
             </div>
 
             <div className="p-4 rounded-2xl bg-ivory border border-border-warm space-y-2.5">
-              <p className="text-xs sm:text-sm font-semibold text-ink">Hapus Undangan Ini</p>
+              <p className="text-xs sm:text-sm font-medium text-ink">Hapus Undangan Ini</p>
               <p className="text-xs text-ink-muted">
                 Menghapus undangan <strong>{coupleNames}</strong> secara permanen dari akun Anda.
               </p>
@@ -1469,7 +1472,7 @@ export const InvitationWorkspacePage: React.FC = () => {
             </div>
 
             <div className="p-4 rounded-2xl bg-danger/5 border border-danger/25 space-y-2.5">
-              <p className="text-xs sm:text-sm font-semibold text-danger">
+              <p className="text-xs sm:text-sm font-medium text-danger">
                 Hapus Akun Beserta Seluruh Data
               </p>
               <p className="text-xs text-ink-muted">
@@ -1511,7 +1514,7 @@ export const InvitationWorkspacePage: React.FC = () => {
               key={tab.id}
               type="button"
               onClick={() => handleSelectTab(tab.id)}
-              className={`flex flex-col items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-semibold cursor-pointer ${
+              className={`flex flex-col items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-medium cursor-pointer ${
                 active ? 'text-rose-clay' : 'text-ink-muted'
               }`}
             >

@@ -6,13 +6,26 @@ interface PhoneMockupProps {
   deviceMode?: 'mobile' | 'desktop';
   className?: string;
   urlBarText?: string;
+  /** Ukuran bebas: lebar/tinggi diatur pemanggil lewat `className`/`style`. */
+  fluid?: boolean;
+  style?: React.CSSProperties;
+  /** Warna latar & teks layar (status bar ikut warna tema undangan). */
+  screenStyle?: React.CSSProperties;
 }
 
+/**
+ * Bingkai HP standar untuk seluruh aplikasi (bentuk iPhone X: rangka logam tipis,
+ * bezel hitam, notch, tombol samping). Dipakai di landing, editor, workspace,
+ * dan halaman undangan publik agar tampilannya seragam.
+ */
 export const PhoneMockup: React.FC<PhoneMockupProps> = ({
   children,
   deviceMode = 'mobile',
   className = '',
   urlBarText = 'undangin.id/laras-bima',
+  fluid = false,
+  style,
+  screenStyle,
 }) => {
   if (deviceMode === 'desktop') {
     return (
@@ -45,7 +58,10 @@ export const PhoneMockup: React.FC<PhoneMockupProps> = ({
   const metal = 'bg-[linear-gradient(90deg,#71717a,#e4e4e7_45%,#a1a1aa_70%,#52525b)]';
 
   return (
-    <div className={`relative mx-auto w-[266px] sm:w-[284px] lg:w-[300px] aspect-[1/2.03] ${className}`}>
+    <div
+      style={style}
+      className={`relative mx-auto shrink-0 ${fluid ? '' : 'w-[266px] sm:w-[284px] lg:w-[300px] aspect-[1/2.03]'} ${className}`}
+    >
       {/* Tombol samping: senyap + volume (kiri), daya (kanan) */}
       <span aria-hidden className={`absolute -left-[3px] top-[15%] w-[3px] h-[4%] rounded-l-sm ${metal}`} />
       <span aria-hidden className={`absolute -left-[3px] top-[22%] w-[3px] h-[8%] rounded-l-sm ${metal}`} />
@@ -57,9 +73,12 @@ export const PhoneMockup: React.FC<PhoneMockupProps> = ({
         {/* Bezel hitam */}
         <div className="w-full h-full rounded-[41px] bg-[#0b0b0c] p-[7px]">
           {/* Layar */}
-          <div className="relative w-full h-full rounded-[35px] overflow-hidden bg-[#FFFDF9] flex flex-col">
+          <div
+            style={screenStyle}
+            className="relative w-full h-full rounded-[35px] overflow-hidden bg-[#FFFDF9] text-[#300715] flex flex-col"
+          >
             {/* Status bar di kiri-kanan notch */}
-            <div className="shrink-0 h-[26px] px-5 flex items-center justify-between text-[10px] font-semibold text-[#300715] select-none">
+            <div className="shrink-0 h-[26px] px-5 flex items-center justify-between text-[10px] font-medium select-none">
               <span>9:41</span>
               <span className="flex items-center gap-1">
                 <Wifi className="w-3 h-3" />

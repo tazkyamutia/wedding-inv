@@ -264,7 +264,7 @@ export const MusicButton: React.FC<MusicButtonProps> = ({
             className="w-16 h-1 accent-current cursor-pointer"
             style={{ accentColor }}
           />
-          <span className="text-[10px] tabular-nums font-semibold shrink-0 w-6 text-right">
+          <span className="text-[10px] tabular-nums font-medium shrink-0 w-6 text-right">
             {localVolume}%
           </span>
         </div>

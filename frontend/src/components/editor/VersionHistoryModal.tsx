@@ -68,7 +68,7 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2 bg-ivory p-3 rounded-xl border border-border-warm">
               <div>
-                <p className="text-xs font-semibold text-ink">
+                <p className="text-xs font-medium text-ink">
                   Pratinjau Versi: {formatVersionTime(previewingVersion.waktu)}
                 </p>
                 <p className="text-[11px] text-ink-muted">
@@ -127,7 +127,7 @@ export const VersionHistoryModal: React.FC<VersionHistoryModalProps> = ({
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs sm:text-sm font-semibold text-ink">
+                    <span className="text-xs sm:text-sm font-medium text-ink">
                       {formatVersionTime(ver.waktu)}
                     </span>
                     {idx === 0 && <Badge variant="sage">Terbaru</Badge>}

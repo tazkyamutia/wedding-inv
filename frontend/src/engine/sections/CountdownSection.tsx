@@ -57,7 +57,7 @@ export const CountdownSection: React.FC<SectionCommonProps> = ({
         <div className="space-y-3">
           <h2
             style={{ fontFamily: headingFont }}
-            className="text-3xl sm:text-4xl lg:text-5xl font-semibold"
+            className="text-3xl sm:text-4xl lg:text-5xl font-medium"
           >
             {dict.hitungMundurJudul}
           </h2>
@@ -124,13 +124,13 @@ export const CountdownSection: React.FC<SectionCommonProps> = ({
               >
                 <span
                   style={{ fontFamily: headingFont, color: accentColor }}
-                  className="text-2xl sm:text-4xl lg:text-5xl font-bold tabular-nums leading-none"
+                  className="text-2xl sm:text-4xl lg:text-5xl font-medium tabular-nums leading-none"
                 >
                   {String(b.val).padStart(2, '0')}
                 </span>
                 <span
                   style={{ color: theme.colors.textMuted }}
-                  className="text-[10px] sm:text-xs uppercase tracking-widest mt-2 font-semibold"
+                  className="text-[10px] sm:text-xs uppercase tracking-widest mt-2 font-medium"
                 >
                   {b.label}
                 </span>
@@ -148,7 +148,7 @@ export const CountdownSection: React.FC<SectionCommonProps> = ({
                 <div className="absolute top-1/2 left-0 right-0 h-px bg-stone-300 pointer-events-none" />
                 <span
                   style={{ fontFamily: headingFont }}
-                  className="text-xl sm:text-3xl font-bold tabular-nums leading-none text-stone-800"
+                  className="text-xl sm:text-3xl font-medium tabular-nums leading-none text-stone-800"
                 >
                   {String(b.val).padStart(2, '0')}
                 </span>
@@ -173,13 +173,13 @@ export const CountdownSection: React.FC<SectionCommonProps> = ({
               >
                 <span
                   style={{ fontFamily: headingFont, color: accentColor }}
-                  className="text-xl sm:text-3xl font-bold tabular-nums leading-none"
+                  className="text-xl sm:text-3xl font-medium tabular-nums leading-none"
                 >
                   {String(b.val).padStart(2, '0')}
                 </span>
                 <span
                   style={{ color: theme.colors.textMuted }}
-                  className="text-[10px] sm:text-xs mt-1.5 font-semibold tracking-wider uppercase"
+                  className="text-[10px] sm:text-xs mt-1.5 font-medium tracking-wider uppercase"
                 >
                   {b.label}
                 </span>
@@ -202,7 +202,7 @@ export const CountdownSection: React.FC<SectionCommonProps> = ({
               >
                 <span
                   style={{ fontFamily: headingFont, color: accentColor }}
-                  className="text-xl sm:text-3xl font-bold tabular-nums leading-none"
+                  className="text-xl sm:text-3xl font-medium tabular-nums leading-none"
                 >
                   {String(b.val).padStart(2, '0')}
                 </span>

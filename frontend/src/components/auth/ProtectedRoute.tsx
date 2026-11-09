@@ -42,12 +42,12 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
             <ShieldAlert className="w-6 h-6" />
           </div>
           <div className="space-y-1.5">
-            <h1 className="font-display text-2xl font-semibold text-ink">
+            <h1 className="font-display text-2xl font-medium text-ink">
               Halaman Khusus {requiredRole === 'admin' ? 'Administrator' : 'Pasangan'}
             </h1>
             <p className="text-xs sm:text-sm text-ink-muted leading-relaxed">
               Saat ini Anda masuk sebagai <strong>{sessionUser.nama}</strong> (peran:{' '}
-              <span className="uppercase font-semibold">{sessionUser.peran}</span>). Untuk membuka
+              <span className="uppercase font-medium">{sessionUser.peran}</span>). Untuk membuka
               halaman ini, silakan beralih ke akun {requiredRole}.
             </p>
           </div>

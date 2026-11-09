@@ -86,7 +86,7 @@ export const PricingCard: React.FC<PricingCardProps> = ({
           {pkg.badge && (
             <div className="absolute top-0 left-1/2 -translate-x-1/2 whitespace-nowrap z-30 pointer-events-none">
               {isPremium ? (
-                <span className={`relative inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[10.5px] font-bold tracking-wider uppercase transition-all duration-300 ${
+                <span className={`relative inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[10.5px] font-medium tracking-wider uppercase transition-all duration-300 ${
                   isSelected
                     ? 'bg-[#850F37] text-[#FFF9E8] shadow-lg shadow-[#850F37]/50 ring-2 ring-[#850F37]'
                     : 'bg-[#850F37] text-[#FFF9E8] shadow-md shadow-[#850F37]/40 ring-2 ring-white group-hover:ring-[#850F37]/30'
@@ -101,7 +101,7 @@ export const PricingCard: React.FC<PricingCardProps> = ({
                   <span>{pkg.badge}</span>
                 </span>
               ) : (
-                <span className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[10.5px] font-bold tracking-wider uppercase transition-all duration-300 ${
+                <span className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[10.5px] font-medium tracking-wider uppercase transition-all duration-300 ${
                   isSelected
                     ? 'bg-gradient-to-r from-[#FFF9E8] via-[#FFF3D6] to-[#FFF9E8] text-[#8C6D23] border border-[#C9A66B] shadow-md ring-2 ring-[#C9A66B]/50'
                     : 'bg-gradient-to-r from-[#FFF9E8] via-[#FFF3D6] to-[#FFF9E8] text-[#8C6D23] border border-[#E8D5A3] shadow-sm ring-2 ring-white group-hover:ring-[#C9A66B]/30'
@@ -177,7 +177,7 @@ export const PricingCard: React.FC<PricingCardProps> = ({
               {/* Pricing Display */}
               <div className="pb-3 mb-3.5 border-b border-[#F5D9E5]/70">
                 <div className="flex items-baseline gap-1.5">
-                  <span className={`font-display text-2xl sm:text-[1.85rem] font-bold text-[#850F37] tracking-tight tabular-nums transition-transform duration-300 origin-left inline-block ${isPremium ? 'group-hover:scale-103' : ''}`}>
+                  <span className={`font-display text-2xl sm:text-[1.85rem] font-medium text-[#850F37] tracking-tight tabular-nums transition-transform duration-300 origin-left inline-block ${isPremium ? 'group-hover:scale-103' : ''}`}>
                     Rp {pkg.price.toLocaleString('id-ID')}
                   </span>
                   <span className="text-[11px] text-[#784453] font-normal">/ {pkg.period}</span>
@@ -188,7 +188,7 @@ export const PricingCard: React.FC<PricingCardProps> = ({
                     Rp {pkg.originalPrice.toLocaleString('id-ID')}
                   </span>
                   <span
-                    className={`text-[9.5px] font-semibold px-1.5 py-0.5 rounded transition-transform group-hover:scale-105 duration-200 ${
+                    className={`text-[9.5px] font-medium px-1.5 py-0.5 rounded transition-transform group-hover:scale-105 duration-200 ${
                       isPremium
                         ? 'bg-[#F5D9E5] text-[#850F37]'
                         : isEksklusif
@@ -221,13 +221,13 @@ export const PricingCard: React.FC<PricingCardProps> = ({
                     <div className="flex-1 flex items-center justify-between gap-1 leading-snug">
                       <span className={`text-[11.5px] transition-colors ${
                         feature.highlight
-                          ? 'font-semibold text-[#300715]'
+                          ? 'font-medium text-[#300715]'
                           : 'text-[#4A1525] group-hover/item:text-[#850F37]'
                       }`}>
                         {feature.text}
                       </span>
                       {feature.tag && (
-                        <span className={`text-[8.5px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0 ${
+                        <span className={`text-[8.5px] font-medium px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0 ${
                           isPremium
                             ? 'bg-[#F5D9E5] text-[#850F37]'
                             : 'bg-[#FFF3D6] text-[#8C6D23] border border-[#E8D5A3]'
@@ -245,7 +245,7 @@ export const PricingCard: React.FC<PricingCardProps> = ({
             <Link
               to={`/template?paket=${pkg.id}`}
               onClick={(e) => e.stopPropagation()}
-              className={`relative overflow-hidden group/btn w-full py-2.5 px-3.5 rounded-xl text-center text-xs font-semibold transition-all duration-300 flex items-center justify-center gap-1.5 min-h-[40px] cursor-pointer hover:scale-[1.02] active:scale-[0.98] ${
+              className={`relative overflow-hidden group/btn w-full py-2.5 px-3.5 rounded-xl text-center text-xs font-medium transition-all duration-300 flex items-center justify-center gap-1.5 min-h-[40px] cursor-pointer hover:scale-[1.02] active:scale-[0.98] ${
                 isPremium
                   ? 'bg-[#850F37] hover:bg-[#700C2E] text-[#FFF9E8] shadow-sm shadow-[#850F37]/35 hover:shadow-lg hover:shadow-[#850F37]/40 ring-1 ring-[#850F37]/20'
                   : isEksklusif

@@ -72,13 +72,13 @@ export const TemplateSwitchModal: React.FC<TemplateSwitchModalProps> = ({
                     className="w-full h-full object-cover"
                   />
                   {tpl.punya3D && (
-                    <span className="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-[#300715]/85 text-[#FFF9E8] text-[9.5px] font-semibold inline-flex items-center gap-1 shadow-xs">
+                    <span className="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-[#300715]/85 text-[#FFF9E8] text-[9.5px] font-medium inline-flex items-center gap-1 shadow-xs">
                       <Box className="w-2.5 h-2.5 text-[#C9A66B]" />
                       3D
                     </span>
                   )}
                   {isCurrent && (
-                    <span className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-full bg-[#5F7A61] text-white text-[9.5px] font-semibold shadow-xs">
+                    <span className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-full bg-[#5F7A61] text-white text-[9.5px] font-medium shadow-xs">
                       Aktif Saat Ini
                     </span>
                   )}
@@ -86,13 +86,13 @@ export const TemplateSwitchModal: React.FC<TemplateSwitchModalProps> = ({
 
                 <div>
                   <div className="flex items-center justify-between gap-1">
-                    <p className="font-display text-sm sm:text-base font-semibold text-[#300715] tracking-tight truncate">
+                    <p className="font-display text-sm sm:text-base font-medium text-[#300715] tracking-tight truncate">
                       {tpl.nama}
                     </p>
                     {isSelected && <Check className="w-3.5 h-3.5 text-[#850F37] shrink-0" />}
                   </div>
                   <p className="text-[11px] text-[#784453]">
-                    {tpl.kategori} • <span className="font-semibold text-[#850F37]">{tpl.paketMinimal.toUpperCase()}</span>
+                    {tpl.kategori} • <span className="font-medium text-[#850F37]">{tpl.paketMinimal.toUpperCase()}</span>
                   </p>
                 </div>
               </button>
@@ -106,7 +106,7 @@ export const TemplateSwitchModal: React.FC<TemplateSwitchModalProps> = ({
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-[#850F37]" />
-                <span className="text-xs sm:text-sm font-semibold text-[#300715]">
+                <span className="text-xs sm:text-sm font-medium text-[#300715]">
                   Ringkasan Pemetaan ke &ldquo;{selectedTemplate.nama}&rdquo;
                 </span>
               </div>
@@ -114,7 +114,7 @@ export const TemplateSwitchModal: React.FC<TemplateSwitchModalProps> = ({
             </div>
 
             <div className="space-y-1.5">
-              <p className="text-xs font-semibold text-[#5F7A61] flex items-center gap-1.5">
+              <p className="text-xs font-medium text-[#5F7A61] flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                 Data yang Terbawa Utuh:
               </p>
@@ -127,7 +127,7 @@ export const TemplateSwitchModal: React.FC<TemplateSwitchModalProps> = ({
 
             {migrationPreview.untransferredItems.length > 0 && (
               <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 p-3 space-y-1.5">
-                <p className="text-xs font-semibold text-[#300715] flex items-center gap-1.5">
+                <p className="text-xs font-medium text-[#300715] flex items-center gap-1.5">
                   <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                   Penyesuaian &amp; Pengaturan yang Tidak Terbawa:
                 </p>

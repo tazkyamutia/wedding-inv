@@ -62,7 +62,7 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
             {config.teksKustom.sumberKutipan && (
               <footer
                 style={{ color: accentColor }}
-                className="text-xs sm:text-sm font-semibold tracking-wide pt-1"
+                className="text-xs sm:text-sm font-medium tracking-wide pt-1"
               >
                 {config.teksKustom.sumberKutipan}
               </footer>
@@ -82,14 +82,14 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
             {labels.sectionTitle && (
               <span
                 style={{ color: accentColor }}
-                className="text-xs sm:text-sm font-semibold tracking-[0.25em] uppercase"
+                className="text-xs sm:text-sm font-medium tracking-[0.25em] uppercase"
               >
                 {labels.sectionTitle}
               </span>
             )}
             <h2
               style={{ fontFamily: headingFont }}
-              className="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight"
+              className="text-3xl sm:text-5xl lg:text-6xl font-medium tracking-tight"
             >
               {dict.mempelaiJudul}
             </h2>
@@ -126,7 +126,7 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
                 />
               </div>
               <div className="space-y-1">
-                <h3 style={{ fontFamily: headingFont }} className="text-xl font-semibold text-ink">
+                <h3 style={{ fontFamily: headingFont }} className="text-xl font-medium text-ink">
                   {wanita.namaLengkap}
                 </h3>
                 <p style={{ color: accentColor }} className="text-sm font-serif italic">
@@ -155,7 +155,7 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
                 />
               </div>
               <div className="space-y-1">
-                <h3 style={{ fontFamily: headingFont }} className="text-xl font-semibold text-ink">
+                <h3 style={{ fontFamily: headingFont }} className="text-xl font-medium text-ink">
                   {pria.namaLengkap}
                 </h3>
                 <p style={{ color: accentColor }} className="text-sm font-serif italic">
@@ -191,7 +191,7 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
                 <p style={{ fontFamily: theme.fonts.script, color: accentColor }} className="text-2xl">
                   {wanita.namaPanggilan}
                 </p>
-                <h3 style={{ fontFamily: headingFont }} className="text-base font-semibold text-stone-800">
+                <h3 style={{ fontFamily: headingFont }} className="text-base font-medium text-stone-800">
                   {wanita.namaLengkap}
                 </h3>
                 <p className="text-xs text-stone-500">{wanita.orangTua}</p>
@@ -217,7 +217,7 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
                 <p style={{ fontFamily: theme.fonts.script, color: accentColor }} className="text-2xl">
                   {pria.namaPanggilan}
                 </p>
-                <h3 style={{ fontFamily: headingFont }} className="text-base font-semibold text-stone-800">
+                <h3 style={{ fontFamily: headingFont }} className="text-base font-medium text-stone-800">
                   {pria.namaLengkap}
                 </h3>
                 <p className="text-xs text-stone-500">{pria.orangTua}</p>
@@ -238,7 +238,7 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
               }}
               className="p-6 border-2 relative overflow-hidden space-y-4"
             >
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500 text-white text-[11px] font-bold tracking-wider">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500 text-white text-[11px] font-medium tracking-wider">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{labels.badgeWanita || 'PLAYER 1 • BRIDE'}</span>
               </div>
@@ -254,7 +254,7 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
                 <p style={{ fontFamily: theme.fonts.script, color: accentColor }} className="text-3xl">
                   {wanita.namaPanggilan}
                 </p>
-                <h3 style={{ fontFamily: headingFont }} className="text-lg font-bold">
+                <h3 style={{ fontFamily: headingFont }} className="text-lg font-medium">
                   {wanita.namaLengkap}
                 </h3>
                 <p style={{ color: theme.colors.textMuted }} className="text-xs">
@@ -278,7 +278,7 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
               }}
               className="p-6 border-2 relative overflow-hidden space-y-4"
             >
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500 text-white text-[11px] font-bold tracking-wider">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500 text-white text-[11px] font-medium tracking-wider">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>{labels.badgePria || 'PLAYER 2 • GROOM'}</span>
               </div>
@@ -294,7 +294,7 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
                 <p style={{ fontFamily: theme.fonts.script, color: accentColor }} className="text-3xl">
                   {pria.namaPanggilan}
                 </p>
-                <h3 style={{ fontFamily: headingFont }} className="text-lg font-bold">
+                <h3 style={{ fontFamily: headingFont }} className="text-lg font-medium">
                   {pria.namaLengkap}
                 </h3>
                 <p style={{ color: theme.colors.textMuted }} className="text-xs">
@@ -338,7 +338,7 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
                 <p style={{ fontFamily: theme.fonts.script, color: accentColor }} className="text-4xl sm:text-5xl">
                   {wanita.namaPanggilan}
                 </p>
-                <h3 style={{ fontFamily: headingFont }} className="text-xl sm:text-2xl font-bold tracking-wide">
+                <h3 style={{ fontFamily: headingFont }} className="text-xl sm:text-2xl font-medium tracking-wide">
                   {wanita.namaLengkap}
                 </h3>
                 <p style={{ color: theme.colors.textMuted }} className="text-sm sm:text-base leading-relaxed max-w-sm mx-auto">
@@ -379,7 +379,7 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
                 <p style={{ fontFamily: theme.fonts.script, color: accentColor }} className="text-4xl sm:text-5xl">
                   {pria.namaPanggilan}
                 </p>
-                <h3 style={{ fontFamily: headingFont }} className="text-xl sm:text-2xl font-bold tracking-wide">
+                <h3 style={{ fontFamily: headingFont }} className="text-xl sm:text-2xl font-medium tracking-wide">
                   {pria.namaLengkap}
                 </h3>
                 <p style={{ color: theme.colors.textMuted }} className="text-sm sm:text-base leading-relaxed max-w-sm mx-auto">
@@ -410,7 +410,7 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
                 <div className="flex justify-center">
                   <span
                     style={{ backgroundColor: theme.colors.accentSoft, color: accentColor }}
-                    className="px-4 py-1 rounded-full text-xs font-semibold tracking-wider uppercase border border-current/20"
+                    className="px-4 py-1 rounded-full text-xs font-medium tracking-wider uppercase border border-current/20"
                   >
                     {labels.wanita} • {labels.badgeWanita}
                   </span>
@@ -442,7 +442,7 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
                 <p style={{ fontFamily: theme.fonts.script, color: accentColor }} className="text-3xl sm:text-4xl">
                   {wanita.namaPanggilan}
                 </p>
-                <h3 style={{ fontFamily: headingFont }} className="text-xl sm:text-2xl font-bold break-words">
+                <h3 style={{ fontFamily: headingFont }} className="text-xl sm:text-2xl font-medium break-words">
                   {wanita.namaLengkap}
                 </h3>
                 <p style={{ color: theme.colors.textMuted }} className="text-sm sm:text-base leading-relaxed max-w-sm mx-auto">
@@ -470,7 +470,7 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
                 <div className="flex justify-center">
                   <span
                     style={{ backgroundColor: theme.colors.accentSoft, color: accentColor }}
-                    className="px-4 py-1 rounded-full text-xs font-semibold tracking-wider uppercase border border-current/20"
+                    className="px-4 py-1 rounded-full text-xs font-medium tracking-wider uppercase border border-current/20"
                   >
                     {labels.pria} • {labels.badgePria}
                   </span>
@@ -502,7 +502,7 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
                 <p style={{ fontFamily: theme.fonts.script, color: accentColor }} className="text-3xl sm:text-4xl">
                   {pria.namaPanggilan}
                 </p>
-                <h3 style={{ fontFamily: headingFont }} className="text-xl sm:text-2xl font-bold break-words">
+                <h3 style={{ fontFamily: headingFont }} className="text-xl sm:text-2xl font-medium break-words">
                   {pria.namaLengkap}
                 </h3>
                 <p style={{ color: theme.colors.textMuted }} className="text-sm sm:text-base leading-relaxed max-w-sm mx-auto">

@@ -450,7 +450,7 @@ export const AdminPage: React.FC = () => {
           <Link to="/" className="flex items-center gap-2.5">
             <BrandLogo size="sm" variant="light" withTagline={false} />
             <div>
-              <span className="font-display font-bold text-lg text-[#300715] block leading-none">
+              <span className="font-display font-medium text-lg text-[#300715] block leading-none">
                 Undangin
               </span>
               <span className="text-[11px] font-medium text-[#850F37]">Panel Admin</span>
@@ -481,7 +481,7 @@ export const AdminPage: React.FC = () => {
                 </span>
                 {item.badge !== undefined && item.badge > 0 && (
                   <span
-                    className={`px-2 py-0.5 text-xs rounded-full font-semibold ${
+                    className={`px-2 py-0.5 text-xs rounded-full font-medium ${
                       isActive ? 'bg-white text-[#850F37]' : 'bg-[#F5D9E5] text-[#850F37]'
                     }`}
                   >
@@ -592,7 +592,7 @@ export const AdminPage: React.FC = () => {
 
                 <div className="bg-white rounded-2xl border border-[#F5D9E5] p-5 space-y-1 shadow-2xs">
                   <p className="text-xs font-medium text-[#784453]">Template Terpopuler</p>
-                  <p className="font-display text-xl font-bold text-[#300715] truncate">
+                  <p className="font-display text-xl font-medium text-[#300715] truncate">
                     {stats.topTemplate?.nama || '-'}
                   </p>
                   <p className="text-xs text-[#850F37] font-medium">
@@ -628,7 +628,7 @@ export const AdminPage: React.FC = () => {
                     return (
                       <div key={tpl.id} className="space-y-1.5">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="font-semibold text-stone-800 flex items-center gap-2">
+                          <span className="font-medium text-stone-800 flex items-center gap-2">
                             {tpl.nama}
                             <Badge tone="neutral">{tpl.kategori}</Badge>
                             {tpl.punya3D && <Badge tone="gold">3D</Badge>}
@@ -696,7 +696,7 @@ export const AdminPage: React.FC = () => {
                                 className="w-10 h-12 rounded-lg object-cover border border-stone-200 shrink-0"
                               />
                               <div>
-                                <p className="font-semibold text-stone-900">{tpl.nama}</p>
+                                <p className="font-medium text-stone-900">{tpl.nama}</p>
                                 <p className="text-xs text-stone-500 font-mono">{tpl.slug}</p>
                               </div>
                             </div>
@@ -806,15 +806,15 @@ export const AdminPage: React.FC = () => {
                   }`}
                 >
                   <Upload className="w-8 h-8 text-amber-800 mx-auto mb-3" />
-                  <p className="text-sm font-semibold text-stone-900">
+                  <p className="text-sm font-medium text-stone-900">
                     Jatuhkan berkas paket tema di sini, atau pilih berkas dari komputer Anda
                   </p>
                   <p className="text-xs text-stone-600 mt-1 mb-4">
-                    Wajib menyertakan <code className="font-mono font-semibold">theme.ts</code>{' '}
-                    (token desain) dan <code className="font-mono font-semibold">assets.ts</code>{' '}
+                    Wajib menyertakan <code className="font-mono font-medium">theme.ts</code>{' '}
+                    (token desain) dan <code className="font-mono font-medium">assets.ts</code>{' '}
                     (ornamen SVG inline).
                   </p>
-                  <label className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-xl bg-white border border-stone-300 text-xs font-semibold text-stone-800 hover:bg-stone-100 cursor-pointer">
+                  <label className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-xl bg-white border border-stone-300 text-xs font-medium text-stone-800 hover:bg-stone-100 cursor-pointer">
                     <span>Pilih Berkas Paket Tema</span>
                     <input
                       type="file"
@@ -835,7 +835,7 @@ export const AdminPage: React.FC = () => {
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2 font-semibold text-sm">
+                      <div className="flex items-center gap-2 font-medium text-sm">
                         {packageValidation.valid ? (
                           <CheckCircle2 className="w-5 h-5 text-emerald-700" />
                         ) : (
@@ -864,7 +864,7 @@ export const AdminPage: React.FC = () => {
                           <XCircle className="w-4 h-4 text-rose-700 shrink-0" />
                         )}
                         <span>
-                          Berkas <code className="font-mono font-semibold">theme.ts</code>:{' '}
+                          Berkas <code className="font-mono font-medium">theme.ts</code>:{' '}
                           {packageValidation.hasThemeTs ? 'Ditemukan' : 'Tidak ditemukan'}
                         </span>
                       </div>
@@ -875,7 +875,7 @@ export const AdminPage: React.FC = () => {
                           <XCircle className="w-4 h-4 text-rose-700 shrink-0" />
                         )}
                         <span>
-                          Berkas <code className="font-mono font-semibold">assets.ts</code>:{' '}
+                          Berkas <code className="font-mono font-medium">assets.ts</code>:{' '}
                           {packageValidation.hasAssetsTs ? 'Ditemukan' : 'Tidak ditemukan'}
                         </span>
                       </div>
@@ -991,10 +991,10 @@ export const AdminPage: React.FC = () => {
                     <tbody className="divide-y divide-stone-200/70">
                       {promos.map((p) => (
                         <tr key={p.kode}>
-                          <td className="py-3 px-3 font-mono font-bold text-stone-900">
+                          <td className="py-3 px-3 font-mono font-medium text-stone-900">
                             {p.kode}
                           </td>
-                          <td className="py-3 px-3 font-semibold text-amber-800 tabular-nums">
+                          <td className="py-3 px-3 font-medium text-amber-800 tabular-nums">
                             {p.diskonPersen}%
                           </td>
                           <td className="py-3 px-3 text-stone-600 text-xs">{p.deskripsi}</td>
@@ -1040,7 +1040,7 @@ export const AdminPage: React.FC = () => {
                         setDirSubTab(t.id);
                         setDirFilterStatus('semua');
                       }}
-                      className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                      className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
                         dirSubTab === t.id
                           ? 'bg-stone-900 text-white'
                           : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
@@ -1111,7 +1111,7 @@ export const AdminPage: React.FC = () => {
                     <tbody className="divide-y divide-stone-200/70">
                       {filteredUsers.map((u) => (
                         <tr key={u.id}>
-                          <td className="py-3 px-3 font-semibold text-stone-900">{u.nama}</td>
+                          <td className="py-3 px-3 font-medium text-stone-900">{u.nama}</td>
                           <td className="py-3 px-3 text-stone-600 text-xs">{u.email}</td>
                           <td className="py-3 px-3">
                             <Badge tone={u.peran === 'admin' ? 'gold' : 'neutral'}>
@@ -1172,7 +1172,7 @@ export const AdminPage: React.FC = () => {
                         return (
                           <tr key={inv.id}>
                             <td className="py-3 px-3">
-                              <p className="font-semibold text-stone-900">{coupleTitle}</p>
+                              <p className="font-medium text-stone-900">{coupleTitle}</p>
                               <p className="text-xs font-mono text-stone-500">/u/{inv.slug}</p>
                             </td>
                             <td className="py-3 px-3 text-xs text-stone-700 font-mono">
@@ -1244,14 +1244,14 @@ export const AdminPage: React.FC = () => {
                     <tbody className="divide-y divide-stone-200/70">
                       {filteredOrders.map((ord) => (
                         <tr key={ord.id}>
-                          <td className="py-3 px-3 font-mono text-xs font-semibold text-stone-900">
+                          <td className="py-3 px-3 font-mono text-xs font-medium text-stone-900">
                             {ord.id}
                           </td>
                           <td className="py-3 px-3">
                             <Badge tone="gold">{ord.planId.toUpperCase()}</Badge>
                           </td>
                           <td className="py-3 px-3 text-xs text-stone-700">{ord.metode}</td>
-                          <td className="py-3 px-3 font-semibold text-stone-900 tabular-nums">
+                          <td className="py-3 px-3 font-medium text-stone-900 tabular-nums">
                             {formatRupiah(ord.jumlah)}
                           </td>
                           <td className="py-3 px-3">
@@ -1296,7 +1296,7 @@ export const AdminPage: React.FC = () => {
                         key={st}
                         type="button"
                         onClick={() => setModFilter(st)}
-                        className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold capitalize cursor-pointer ${
+                        className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-medium capitalize cursor-pointer ${
                           modFilter === st
                             ? 'bg-amber-800 text-white'
                             : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
@@ -1334,15 +1334,15 @@ export const AdminPage: React.FC = () => {
                             Pelapor: {rep.pelapor} • {formatTanggalSingkat(rep.waktu)}
                           </span>
                         </div>
-                        <p className="font-semibold text-sm text-stone-900">
+                        <p className="font-medium text-sm text-stone-900">
                           {rep.targetRingkasan}
                         </p>
                         <p className="text-xs text-stone-700">
-                          <span className="font-semibold">Alasan:</span> {rep.alasan}
+                          <span className="font-medium">Alasan:</span> {rep.alasan}
                         </p>
                         {rep.catatanTindakan && (
                           <p className="text-xs text-amber-900 bg-amber-50 border border-amber-200/70 rounded-xl px-3 py-1.5">
-                            <span className="font-semibold">Catatan Moderator:</span>{' '}
+                            <span className="font-medium">Catatan Moderator:</span>{' '}
                             {rep.catatanTindakan}
                           </p>
                         )}
@@ -1402,7 +1402,7 @@ export const AdminPage: React.FC = () => {
                     >
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-2">
-                          <span className="font-semibold text-sm text-stone-900">{w.nama}</span>
+                          <span className="font-medium text-sm text-stone-900">{w.nama}</span>
                           {!w.tampil && <Badge tone="danger">Disembunyikan</Badge>}
                         </div>
                         <p className="text-xs text-stone-600">{w.isi}</p>
@@ -1634,7 +1634,7 @@ export const AdminPage: React.FC = () => {
           <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 flex items-start gap-3 text-xs">
             <AlertTriangle className="w-5 h-5 text-rose-700 shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold">
+              <p className="font-medium">
                 Anda akan menurunkan undangan: {takedownTarget?.invitationTitle}
               </p>
               <p className="mt-0.5">

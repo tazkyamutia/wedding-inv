@@ -94,13 +94,13 @@ export const HeroStage3D: React.FC<HeroStage3DProps> = ({ sampleInvitation }) =>
           }
           className="hidden sm:block absolute -left-6 lg:-left-12 top-12 z-30 max-w-[225px] rounded-2xl bg-surface/98 backdrop-blur-md border border-border-warm p-3.5 shadow-[var(--shadow-lifted)]"
         >
-          <div className="flex items-center justify-between gap-2 text-[11px] text-[#3B5240] font-bold">
+          <div className="flex items-center justify-between gap-2 text-[11px] text-[#3B5240] font-medium">
             <span>{HERO_CONTENT.floatingCards.rsvp.label}</span>
             <span className="text-ink-muted font-medium">
               {HERO_CONTENT.floatingCards.rsvp.waktu}
             </span>
           </div>
-          <p className="text-xs font-semibold text-ink mt-1">
+          <p className="text-xs font-medium text-ink mt-1">
             {HERO_CONTENT.floatingCards.rsvp.isi}
           </p>
         </div>
@@ -117,7 +117,7 @@ export const HeroStage3D: React.FC<HeroStage3DProps> = ({ sampleInvitation }) =>
           }
           className="hidden sm:block absolute -right-5 lg:-right-10 bottom-14 z-30 max-w-[240px] rounded-2xl bg-surface/98 backdrop-blur-md border border-border-warm p-3.5 shadow-[var(--shadow-lifted)]"
         >
-          <div className="text-[11px] font-bold text-[#8A3E33]">
+          <div className="text-[11px] font-medium text-[#8A3E33]">
             {HERO_CONTENT.floatingCards.ucapan.label}
           </div>
           <p className="text-xs text-ink font-medium mt-1 italic line-clamp-2">
@@ -132,18 +132,18 @@ export const HeroStage3D: React.FC<HeroStage3DProps> = ({ sampleInvitation }) =>
       {/* Baris Kartu Notifikasi untuk Layar HP (< 640px) agar Konten Tetap Utuh di Semua Resolusi */}
       <div className="sm:hidden relative z-10 w-full max-w-[340px] grid grid-cols-1 gap-2.5 mt-3">
         <div className="rounded-2xl bg-surface/98 border border-border-warm p-3 shadow-xs">
-          <div className="flex items-center justify-between gap-2 text-[11px] text-[#3B5240] font-bold">
+          <div className="flex items-center justify-between gap-2 text-[11px] text-[#3B5240] font-medium">
             <span>{HERO_CONTENT.floatingCards.rsvp.label}</span>
             <span className="text-ink-muted font-medium">
               {HERO_CONTENT.floatingCards.rsvp.waktu}
             </span>
           </div>
-          <p className="text-xs font-semibold text-ink mt-0.5">
+          <p className="text-xs font-medium text-ink mt-0.5">
             {HERO_CONTENT.floatingCards.rsvp.isi}
           </p>
         </div>
         <div className="rounded-2xl bg-surface/98 border border-border-warm p-3 shadow-xs">
-          <div className="text-[11px] font-bold text-[#8A3E33]">
+          <div className="text-[11px] font-medium text-[#8A3E33]">
             {HERO_CONTENT.floatingCards.ucapan.label}
           </div>
           <p className="text-xs text-ink font-medium mt-0.5 italic">

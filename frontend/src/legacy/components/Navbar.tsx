@@ -196,7 +196,7 @@ export const Navbar: React.FC = () => {
                         setIsMobileMenuOpen(false);
                       }}
                       className={`px-4 py-3 rounded-2xl text-sm font-medium transition-colors min-h-[48px] flex items-center ${
-                        active ? 'bg-[#FFF5F0] text-[#850F37] font-semibold' : 'text-[#784453] hover:bg-[#FFF9E8]'
+                        active ? 'bg-[#FFF5F0] text-[#850F37] font-medium' : 'text-[#784453] hover:bg-[#FFF9E8]'
                       }`}
                     >
                       {link.label}
@@ -212,7 +212,7 @@ export const Navbar: React.FC = () => {
                 <Link
                   to="/masuk"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="w-full py-3 px-4 rounded-full text-sm font-semibold text-[#FFF9E8] bg-[#850F37] hover:bg-[#700C2E] transition-all min-h-[48px] flex items-center justify-center gap-2"
+                  className="w-full py-3 px-4 rounded-full text-sm font-medium text-[#FFF9E8] bg-[#850F37] hover:bg-[#700C2E] transition-all min-h-[48px] flex items-center justify-center gap-2"
                 >
                   <span>Masuk</span>
                   <ArrowRight className="w-4 h-4 text-[#FDBEC0]" />

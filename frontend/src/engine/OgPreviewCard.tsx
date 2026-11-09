@@ -42,7 +42,7 @@ export const OgPreviewCard: React.FC<OgPreviewCardProps> = ({
           />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold text-neutral-900 truncate">
+          <p className="text-xs font-medium text-neutral-900 truncate">
             The Wedding of {coupleNames}
           </p>
           <p className="text-[11px] text-neutral-600 line-clamp-2 mt-0.5">

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { PhoneMockup } from '../legacy/components/PhoneMockup';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   CalendarX2,
@@ -133,7 +134,7 @@ export const PublicInvitationPage: React.FC = () => {
         <p className="type-lead text-[#784453] max-w-sm">
           Tautan undangan yang Anda tuju tidak ditemukan atau belum dipublikasikan.
         </p>
-        <Link to="/" className="text-xs font-semibold text-[#850F37] hover:underline pt-1">
+        <Link to="/" className="text-xs font-medium text-[#850F37] hover:underline pt-1">
           Kembali ke Beranda Undangin →
         </Link>
       </div>
@@ -169,7 +170,7 @@ export const PublicInvitationPage: React.FC = () => {
           />
           <h1
             style={{ fontFamily: activeTheme.fonts.heading }}
-            className="text-2xl sm:text-3xl font-semibold"
+            className="text-2xl sm:text-3xl font-medium"
           >
             Undangan Telah Berakhir
           </h1>
@@ -185,7 +186,7 @@ export const PublicInvitationPage: React.FC = () => {
             <Link
               to="/"
               style={{ color: activeTheme.colors.accent }}
-              className="text-xs font-semibold underline"
+              className="text-xs font-medium underline"
             >
               Kembali ke Beranda Undangin
             </Link>
@@ -237,7 +238,7 @@ export const PublicInvitationPage: React.FC = () => {
           <div className="space-y-1.5">
             <h1
               style={{ fontFamily: activeTheme.fonts.heading }}
-              className="text-2xl font-semibold"
+              className="text-2xl font-medium"
             >
               Undangan Terkunci
             </h1>
@@ -274,7 +275,7 @@ export const PublicInvitationPage: React.FC = () => {
     <div className="relative min-h-screen w-full overflow-x-hidden">
       {/* Draft Status Banner if status === 'draf' */}
       {effectiveStatus === 'draf' && (
-        <div className="sticky top-0 z-40 bg-[#C9A66B] text-[#2B2320] px-4 py-2 text-center text-xs font-semibold flex items-center justify-center gap-2">
+        <div className="sticky top-0 z-40 bg-[#C9A66B] text-[#2B2320] px-4 py-2 text-center text-xs font-medium flex items-center justify-center gap-2">
           <Eye className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>Mode Pratinjau Draf — Undangan ini belum diterbitkan untuk umum</span>
         </div>
@@ -287,7 +288,7 @@ export const PublicInvitationPage: React.FC = () => {
           onClick={() => setDesktopDeviceView('phone')}
           className={`px-3 py-1 rounded-full font-medium transition-colors flex items-center gap-1.5 cursor-pointer ${
             desktopDeviceView === 'phone'
-              ? 'bg-[#850F37] text-white shadow-xs font-semibold'
+              ? 'bg-[#850F37] text-white shadow-xs font-medium'
               : 'text-white/60 hover:text-white'
           }`}
         >
@@ -299,7 +300,7 @@ export const PublicInvitationPage: React.FC = () => {
           onClick={() => setDesktopDeviceView('desktop')}
           className={`px-3 py-1 rounded-full font-medium transition-colors flex items-center gap-1.5 cursor-pointer ${
             desktopDeviceView === 'desktop'
-              ? 'bg-[#850F37] text-white shadow-xs font-semibold'
+              ? 'bg-[#850F37] text-white shadow-xs font-medium'
               : 'text-white/60 hover:text-white'
           }`}
         >
@@ -337,7 +338,7 @@ export const PublicInvitationPage: React.FC = () => {
             className="rounded-2xl border p-3.5 w-72 space-y-3 text-xs max-h-[80vh] overflow-y-auto"
           >
             <div className="flex items-center justify-between">
-              <span className="font-semibold">Uji Cepat Tema &amp; Sampul 3D</span>
+              <span className="font-medium">Uji Cepat Tema &amp; Sampul 3D</span>
               <button
                 type="button"
                 onClick={() => setSwitcherOpen(false)}
@@ -432,7 +433,7 @@ export const PublicInvitationPage: React.FC = () => {
                           : activeTheme.colors.text,
                       borderColor: activeTheme.colors.border,
                     }}
-                    className="min-h-[36px] min-w-[36px] px-3 py-1.5 rounded-lg border uppercase font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-current"
+                    className="min-h-[36px] min-w-[36px] px-3 py-1.5 rounded-lg border uppercase font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-current"
                   >
                     {l}
                   </button>
@@ -468,39 +469,14 @@ export const PublicInvitationPage: React.FC = () => {
             className="absolute inset-0 pointer-events-none"
           />
 
-          {/* Centered Realistic Smartphone Frame */}
-          <div
-            style={{
-              width: '414px',
-              maxWidth: '100%',
-              height: 'calc(100dvh - 56px)',
-              maxHeight: '860px',
-            }}
-            className="relative rounded-[48px] bg-[#18181B] p-2.5 border-[3px] border-[#3F3F46] shadow-[0_30px_90px_-20px_rgba(0,0,0,0.7),0_0_0_1px_rgba(255,255,255,0.08)] shrink-0 flex flex-col overflow-hidden my-auto z-10"
+          {/* Bingkai HP standar */}
+          <PhoneMockup
+            fluid
+            style={{ width: '414px', maxWidth: '100%', height: 'calc(100dvh - 56px)', maxHeight: '860px' }}
+            screenStyle={{ backgroundColor: activeTheme.colors.background, color: activeTheme.colors.text }}
+            className="my-auto z-10"
           >
-            {/* iOS Status Bar with Dynamic Island */}
-            <div
-              style={{
-                backgroundColor: activeTheme.colors.background,
-                color: activeTheme.colors.text,
-              }}
-              className="shrink-0 h-7 w-full flex items-center justify-between px-5 select-none z-20 opacity-80"
-            >
-              <span className="text-[11px] font-semibold tracking-tight w-12">9:41</span>
-              <div
-                aria-hidden="true"
-                className="w-20 h-4 rounded-full bg-black shadow-xs flex items-center justify-between px-2 text-white/40 border border-white/5"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-[#111622]" />
-                <span className="w-1 h-1 rounded-full bg-[#0E0F14]" />
-              </div>
-              <div className="flex items-center gap-1.5 w-12 justify-end">
-                <span className="text-[9px] font-bold">5G</span>
-              </div>
-            </div>
-
-            {/* Screen Content */}
-            <div className="flex-1 min-h-0 w-full relative overflow-hidden rounded-b-[36px]">
+            <div className="flex-1 min-h-0 w-full relative">
               <InvitationRenderer
                 key={activeTheme.slug}
                 config={effectiveConfig}
@@ -511,18 +487,7 @@ export const PublicInvitationPage: React.FC = () => {
                 embedded={true}
               />
             </div>
-
-            {/* Home Indicator */}
-            <div
-              style={{ backgroundColor: activeTheme.colors.background }}
-              className="shrink-0 h-3.5 w-full flex items-center justify-center select-none"
-            >
-              <div
-                style={{ backgroundColor: activeTheme.colors.text }}
-                className="w-28 h-1 rounded-full opacity-20"
-              />
-            </div>
-          </div>
+          </PhoneMockup>
         </div>
       ) : (
         <div className="hidden lg:block w-full min-h-screen">

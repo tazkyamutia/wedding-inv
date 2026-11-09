@@ -12,7 +12,7 @@ export const NotFoundPage: React.FC = () => {
         </div>
 
         <div className="space-y-1.5">
-          <span className="inline-block text-[11px] font-semibold uppercase tracking-wider text-[#850F37] bg-[#FFF9E8] px-2.5 py-0.5 rounded-full border border-[#F5D9E5]">
+          <span className="inline-block text-[11px] font-medium uppercase tracking-wider text-[#850F37] bg-[#FFF9E8] px-2.5 py-0.5 rounded-full border border-[#F5D9E5]">
             Kesalahan 404
           </span>
           <h1 className="type-title text-[#300715]">

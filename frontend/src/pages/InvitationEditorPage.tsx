@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { PhoneMockup } from '../legacy/components/PhoneMockup';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
@@ -533,7 +534,7 @@ export const InvitationEditorPage: React.FC = () => {
 
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="font-display text-sm sm:text-base font-semibold text-ink truncate">
+              <h1 className="font-display text-sm sm:text-base font-medium text-ink truncate">
                 Undangan {coupleTitle}
               </h1>
               <Badge variant={invitation.status === 'terbit' ? 'sage' : 'gold'}>
@@ -653,7 +654,7 @@ export const InvitationEditorPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setMobileTab('form')}
-          className={`flex-1 py-2 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+          className={`flex-1 py-2 rounded-xl text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
             mobileTab === 'form'
               ? 'bg-ink text-ivory'
               : 'bg-ivory text-ink-muted hover:text-ink'
@@ -665,7 +666,7 @@ export const InvitationEditorPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setMobileTab('preview')}
-          className={`flex-1 py-2 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+          className={`flex-1 py-2 rounded-xl text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
             mobileTab === 'preview'
               ? 'bg-ink text-ivory'
               : 'bg-ivory text-ink-muted hover:text-ink'
@@ -709,7 +710,7 @@ export const InvitationEditorPage: React.FC = () => {
           <div className="rounded-2xl bg-surface border border-border-warm p-4 space-y-3 shadow-[var(--shadow-soft)]">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="text-xs sm:text-sm font-semibold text-ink">
+                <span className="text-xs sm:text-sm font-medium text-ink">
                   Undanganmu {completionReport.persentase}% siap
                 </span>
                 {completionReport.persentase === 100 && (
@@ -778,7 +779,7 @@ export const InvitationEditorPage: React.FC = () => {
                     key={tier}
                     type="button"
                     onClick={() => setActivePlanTier(tier)}
-                    className={`px-2 py-0.5 rounded-md font-semibold uppercase transition-colors cursor-pointer ${
+                    className={`px-2 py-0.5 rounded-md font-medium uppercase transition-colors cursor-pointer ${
                       activePlanTier === tier
                         ? 'bg-ink text-ivory'
                         : 'bg-ivory border border-border-warm text-ink-muted hover:text-ink'
@@ -792,7 +793,7 @@ export const InvitationEditorPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setHasActivePaidPlan((prev) => !prev)}
-                className={`px-2.5 py-0.5 rounded-md font-semibold cursor-pointer ${
+                className={`px-2.5 py-0.5 rounded-md font-medium cursor-pointer ${
                   hasActivePaidPlan
                     ? 'bg-sage/15 text-sage'
                     : 'bg-warning/15 text-warning'
@@ -818,7 +819,7 @@ export const InvitationEditorPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleJumpToValidationIssue(validationIssues[0])}
-                className="px-3 py-1.5 rounded-xl bg-danger text-white text-xs font-semibold shrink-0 cursor-pointer"
+                className="px-3 py-1.5 rounded-xl bg-danger text-white text-xs font-medium shrink-0 cursor-pointer"
               >
                 Perbaiki
               </button>
@@ -851,7 +852,7 @@ export const InvitationEditorPage: React.FC = () => {
           <div className="w-full flex flex-wrap items-center justify-between gap-2 bg-surface border border-border-warm rounded-2xl px-3.5 py-2 shadow-2xs shrink-0">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-sage animate-pulse" />
-              <span className="text-xs font-semibold text-ink">
+              <span className="text-xs font-medium text-ink">
                 Pratinjau Layar{' '}
                 {previewDevice === 'iphone'
                   ? 'iPhone'
@@ -875,7 +876,7 @@ export const InvitationEditorPage: React.FC = () => {
                   title="Tampilan layar Apple iPhone (iOS)"
                   className={`px-2.5 py-1 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                     previewDevice === 'iphone'
-                      ? 'bg-ink text-ivory shadow-xs font-semibold'
+                      ? 'bg-ink text-ivory shadow-xs font-medium'
                       : 'text-ink-muted hover:text-ink'
                   }`}
                 >
@@ -888,7 +889,7 @@ export const InvitationEditorPage: React.FC = () => {
                   title="Tampilan layar smartphone Android"
                   className={`px-2.5 py-1 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                     previewDevice === 'android'
-                      ? 'bg-ink text-ivory shadow-xs font-semibold'
+                      ? 'bg-ink text-ivory shadow-xs font-medium'
                       : 'text-ink-muted hover:text-ink'
                   }`}
                 >
@@ -901,7 +902,7 @@ export const InvitationEditorPage: React.FC = () => {
                   title="Tampilan layar tablet / iPad (Tab)"
                   className={`px-2.5 py-1 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                     previewDevice === 'tablet'
-                      ? 'bg-ink text-ivory shadow-xs font-semibold'
+                      ? 'bg-ink text-ivory shadow-xs font-medium'
                       : 'text-ink-muted hover:text-ink'
                   }`}
                 >
@@ -919,7 +920,7 @@ export const InvitationEditorPage: React.FC = () => {
                     title="iPhone standar (375px)"
                     className={`px-2 py-0.5 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
                       phoneSize === 'standard'
-                        ? 'bg-rose-clay text-ivory font-semibold'
+                        ? 'bg-rose-clay text-ivory font-medium'
                         : 'text-ink-muted hover:text-ink'
                     }`}
                   >
@@ -931,7 +932,7 @@ export const InvitationEditorPage: React.FC = () => {
                     title="iPhone Pro Max (402px)"
                     className={`px-2 py-0.5 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
                       phoneSize === 'wide'
-                        ? 'bg-rose-clay text-ivory font-semibold'
+                        ? 'bg-rose-clay text-ivory font-medium'
                         : 'text-ink-muted hover:text-ink'
                     }`}
                   >
@@ -946,7 +947,7 @@ export const InvitationEditorPage: React.FC = () => {
                     title="Android standar (360px)"
                     className={`px-2 py-0.5 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
                       phoneSize === 'standard'
-                        ? 'bg-rose-clay text-ivory font-semibold'
+                        ? 'bg-rose-clay text-ivory font-medium'
                         : 'text-ink-muted hover:text-ink'
                     }`}
                   >
@@ -958,7 +959,7 @@ export const InvitationEditorPage: React.FC = () => {
                     title="Android layar lebar (412px)"
                     className={`px-2 py-0.5 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
                       phoneSize === 'wide'
-                        ? 'bg-rose-clay text-ivory font-semibold'
+                        ? 'bg-rose-clay text-ivory font-medium'
                         : 'text-ink-muted hover:text-ink'
                     }`}
                   >
@@ -1015,99 +1016,31 @@ export const InvitationEditorPage: React.FC = () => {
               /* ========================================================== */
               /* APPLE IPHONE CHASSIS (iOS Titanium, Dynamic Island)        */
               /* ========================================================== */
-              <div
+              <PhoneMockup
+                fluid
                 style={{
                   width: phoneSize === 'wide' ? '402px' : '375px',
                   maxWidth: '100%',
                   height: '100%',
-                  maxHeight: 'min(calc(100dvh - 150px), 730px)',
+                  maxHeight: 'min(calc(100dvh - 150px), 816px)',
                   minHeight: '480px',
                 }}
-                className="hidden lg:flex flex-col relative mx-auto rounded-[50px] bg-[#18181B] p-2.5 border-[3px] border-[#3F3F46] shadow-[0_25px_60px_-15px_rgba(0,0,0,0.55),0_0_0_1px_rgba(255,255,255,0.08)] shrink-0 transition-all duration-300"
+                screenStyle={{ backgroundColor: activeTheme.colors.background, color: activeTheme.colors.text }}
+                className="hidden lg:block transition-all duration-300"
               >
-                {/* Physical Titanium Action & Volume Buttons */}
-                <div
-                  aria-hidden="true"
-                  className="absolute -left-1 top-20 w-0.5 h-4 rounded-l-sm bg-[#3F3F46]"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute -left-1 top-27 w-0.5 h-9 rounded-l-sm bg-[#3F3F46]"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute -left-1 top-39 w-0.5 h-9 rounded-l-sm bg-[#3F3F46]"
-                />
-                {/* Physical Titanium Power/Side Button */}
-                <div
-                  aria-hidden="true"
-                  className="absolute -right-1 top-28 w-0.5 h-14 rounded-r-sm bg-[#3F3F46]"
-                />
-                {/* Top Speaker Ear Micro-Slit */}
-                <div
-                  aria-hidden="true"
-                  className="absolute -top-0.5 left-1/2 -translate-x-1/2 w-12 h-0.5 rounded-full bg-[#101114]"
-                />
-
-                {/* iPhone Inner Screen Frame */}
-                <div
-                  style={{ backgroundColor: activeTheme.colors.background }}
-                  className="w-full h-full rounded-[40px] overflow-hidden flex flex-col relative select-auto shadow-inner"
-                >
-                  {/* iOS Native Status Bar with Dynamic Island */}
-                  <div
-                    style={{
-                      backgroundColor: activeTheme.colors.background,
-                      color: activeTheme.colors.text,
-                    }}
-                    className="shrink-0 h-7 w-full flex items-center justify-between px-5 select-none z-20 opacity-80"
-                  >
-                    {/* Time */}
-                    <span className="text-[11px] font-semibold tracking-tight w-12">9:41</span>
-
-                    {/* Dynamic Island Pill */}
-                    <div
-                      aria-hidden="true"
-                      className="w-22 h-4.5 rounded-full bg-black shadow-xs flex items-center justify-between px-2 text-white/40 border border-white/5"
-                    >
-                      <span className="w-2 h-2 rounded-full bg-[#111622] ring-1 ring-[#1E2538]" />
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#0E0F14]" />
-                    </div>
-
-                    {/* iOS Status Icons */}
-                    <div className="flex items-center gap-1.5 w-12 justify-end">
-                      <Signal className="w-3 h-3" />
-                      <span className="text-[9px] font-bold">5G</span>
-                      <Battery className="w-3.5 h-3.5" />
-                    </div>
-                  </div>
-
-                  {/* Invitation Scrollable Web Content */}
-                  <div className="flex-1 min-h-0 w-full relative">
-                    <InvitationRenderer
-                      key={previewRefreshKey}
-                      config={formValue}
-                      theme={activeTheme}
-                      mode="preview"
-                      embedded={true}
-                      disableWebGL={true}
-                      invitationId={invitation.id}
-                      guestName="Bapak/Ibu Tamu Kehormatan"
-                    />
-                  </div>
-
-                  {/* iOS Home Indicator Bar */}
-                  <div
-                    style={{ backgroundColor: activeTheme.colors.background }}
-                    className="shrink-0 h-4 w-full flex items-center justify-center select-none"
-                  >
-                    <div
-                      style={{ backgroundColor: activeTheme.colors.text }}
-                      className="w-28 h-1 rounded-full opacity-20"
-                    />
-                  </div>
+                <div className="flex-1 min-h-0 w-full relative">
+                  <InvitationRenderer
+                    key={previewRefreshKey}
+                    config={formValue}
+                    theme={activeTheme}
+                    mode="preview"
+                    embedded={true}
+                    disableWebGL={true}
+                    invitationId={invitation.id}
+                    guestName="Bapak/Ibu Tamu Kehormatan"
+                  />
                 </div>
-              </div>
+              </PhoneMockup>
             ) : previewDevice === 'android' ? (
               /* ========================================================== */
               /* ANDROID CHASSIS (Galaxy/Pixel, Punch-Hole Camera)          */
@@ -1286,7 +1219,7 @@ export const InvitationEditorPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setMobileTab((prev) => (prev === 'form' ? 'preview' : 'form'))}
-          className="min-h-[48px] px-5 py-3 rounded-full bg-ink text-ivory text-xs font-semibold shadow-[var(--shadow-float)] inline-flex items-center gap-2 cursor-pointer"
+          className="min-h-[48px] px-5 py-3 rounded-full bg-ink text-ivory text-xs font-medium shadow-[var(--shadow-float)] inline-flex items-center gap-2 cursor-pointer"
         >
           {mobileTab === 'form' ? (
             <>
@@ -1351,7 +1284,7 @@ export const InvitationEditorPage: React.FC = () => {
           {/* Top Bar Controls */}
           <div className="h-14 px-4 sm:px-6 bg-stone-900 text-ivory flex items-center justify-between border-b border-white/10 shrink-0 z-10 shadow-md">
             <div className="flex items-center gap-2.5">
-              <span className="font-display text-sm sm:text-base font-semibold truncate max-w-[220px] sm:max-w-md">
+              <span className="font-display text-sm sm:text-base font-medium truncate max-w-[220px] sm:max-w-md">
                 Pratinjau Layar Penuh — {coupleTitle}
               </span>
               <Badge variant="gold">{activeTheme.nama}</Badge>
@@ -1364,7 +1297,7 @@ export const InvitationEditorPage: React.FC = () => {
                 onClick={() => setFullscreenDevice('desktop')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                   fullscreenDevice === 'desktop'
-                    ? 'bg-champagne text-stone-950 font-semibold shadow-sm'
+                    ? 'bg-champagne text-stone-950 font-medium shadow-sm'
                     : 'text-stone-300 hover:text-white'
                 }`}
               >
@@ -1376,7 +1309,7 @@ export const InvitationEditorPage: React.FC = () => {
                 onClick={() => setFullscreenDevice('mobile')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                   fullscreenDevice === 'mobile'
-                    ? 'bg-champagne text-stone-950 font-semibold shadow-sm'
+                    ? 'bg-champagne text-stone-950 font-medium shadow-sm'
                     : 'text-stone-300 hover:text-white'
                 }`}
               >
@@ -1399,7 +1332,7 @@ export const InvitationEditorPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setFullScreenPreviewOpen(false)}
-                className="min-h-[38px] px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer text-white"
+                className="min-h-[38px] px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer text-white"
               >
                 <X className="w-4 h-4" />
                 <span>Tutup</span>
@@ -1422,17 +1355,24 @@ export const InvitationEditorPage: React.FC = () => {
                 />
               </div>
             ) : (
-              <div className="w-full max-w-[420px] h-[calc(100%-2rem)] max-h-[840px] rounded-[36px] overflow-hidden shadow-2xl border-4 border-stone-800 bg-surface relative flex flex-col my-4">
-                <InvitationRenderer
-                  config={formValue}
-                  theme={activeTheme}
-                  mode="preview"
-                  embedded={true}
-                  disableWebGL={true}
-                  invitationId={invitation.id}
-                  guestName="Bapak/Ibu Tamu Kehormatan"
-                />
-              </div>
+              <PhoneMockup
+                fluid
+                style={{ width: '400px', maxWidth: '100%', height: 'calc(100% - 2rem)', maxHeight: '812px' }}
+                screenStyle={{ backgroundColor: activeTheme.colors.background, color: activeTheme.colors.text }}
+                className="my-4"
+              >
+                <div className="flex-1 min-h-0 w-full relative">
+                  <InvitationRenderer
+                    config={formValue}
+                    theme={activeTheme}
+                    mode="preview"
+                    embedded={true}
+                    disableWebGL={true}
+                    invitationId={invitation.id}
+                    guestName="Bapak/Ibu Tamu Kehormatan"
+                  />
+                </div>
+              </PhoneMockup>
             )}
           </div>
         </div>

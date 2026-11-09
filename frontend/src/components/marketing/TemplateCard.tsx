@@ -96,7 +96,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
               <span className="text-[#A87B8A]" aria-hidden="true">
                 ·
               </span>
-              <span className="font-semibold text-[#850F37]">
+              <span className="font-medium text-[#850F37]">
                 {paketLabelMap[template.paketMinimal]}
               </span>
               {template.punya3D && (
@@ -104,7 +104,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
                   <span className="text-[#A87B8A]" aria-hidden="true">
                     ·
                   </span>
-                  <span className="inline-flex items-center gap-1 font-semibold text-[#850F37]">
+                  <span className="inline-flex items-center gap-1 font-medium text-[#850F37]">
                     <Sparkles className="w-3 h-3 text-[#850F37]" aria-hidden="true" />
                     3D
                   </span>
@@ -114,7 +114,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
 
             <Link
               to={`/template/${template.slug}`}
-              className="font-display text-base sm:text-lg font-semibold text-[#300715] tracking-tight group-hover:text-[#850F37] transition-colors block truncate"
+              className="font-display text-base sm:text-lg font-medium text-[#300715] tracking-tight group-hover:text-[#850F37] transition-colors block truncate"
             >
               {template.nama}
             </Link>
@@ -132,7 +132,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
             </span>
             <Link
               to={`/template/${template.slug}`}
-              className="font-semibold text-[#850F37] hover:underline whitespace-nowrap shrink-0 inline-flex items-center gap-0.5"
+              className="font-medium text-[#850F37] hover:underline whitespace-nowrap shrink-0 inline-flex items-center gap-0.5"
             >
               <span>{mode === 'landing' ? 'Coba' : 'Preview'}</span>
               <span aria-hidden="true">→</span>

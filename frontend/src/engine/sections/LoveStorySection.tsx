@@ -34,7 +34,7 @@ export const LoveStorySection: React.FC<SectionCommonProps> = ({
           />
           <h2
             style={{ fontFamily: headingFont }}
-            className="text-2xl sm:text-3xl font-semibold tracking-tight text-balance"
+            className="text-2xl sm:text-3xl font-medium tracking-tight text-balance"
           >
             {dict.kisahCintaJudul}
           </h2>
@@ -72,7 +72,7 @@ export const LoveStorySection: React.FC<SectionCommonProps> = ({
                       color: accentColor,
                       borderColor: `${accentColor}40`,
                     }}
-                    className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wider uppercase tabular-nums border"
+                    className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium tracking-wider uppercase tabular-nums border"
                   >
                     {item.tahun}
                   </span>
@@ -80,7 +80,7 @@ export const LoveStorySection: React.FC<SectionCommonProps> = ({
 
                 <h3
                   style={{ fontFamily: headingFont }}
-                  className="text-lg sm:text-xl font-semibold leading-snug tracking-tight text-balance"
+                  className="text-lg sm:text-xl font-medium leading-snug tracking-tight text-balance"
                 >
                   {item.judul}
                 </h3>

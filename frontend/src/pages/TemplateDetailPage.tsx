@@ -166,7 +166,7 @@ export const TemplateDetailPage: React.FC = () => {
           </Link>
           <span className="text-[#F5D9E5]">|</span>
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-sm text-[#300715]">{template.nama}</span>
+            <span className="font-medium text-sm text-[#300715]">{template.nama}</span>
             <Badge tone="neutral">{template.kategori}</Badge>
             <Badge tone="rose">{paketLabelMap[template.paketMinimal]}</Badge>
           </div>
@@ -182,7 +182,7 @@ export const TemplateDetailPage: React.FC = () => {
               className={[
                 'min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-medium border inline-flex items-center gap-1.5 transition-colors cursor-pointer',
                 efek3DAktif
-                  ? 'bg-[#FFF5F0] border-2 border-[#850F37] text-[#850F37] font-semibold shadow-2xs'
+                  ? 'bg-[#FFF5F0] border-2 border-[#850F37] text-[#850F37] font-medium shadow-2xs'
                   : 'bg-white border-[#F5D9E5] text-[#784453] hover:text-[#850F37]',
               ].join(' ')}
             >
@@ -234,7 +234,7 @@ export const TemplateDetailPage: React.FC = () => {
           {/* Interactive Cover Variants & Plan Tier Gate */}
           <div className="pt-4 border-t border-[#F5D9E5] space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="font-sans text-xs font-semibold uppercase tracking-wider text-[#784453]">
+              <h2 className="font-sans text-xs font-medium uppercase tracking-wider text-[#784453]">
                 Pilihan Varian Sampul ({template.varianSampul.length})
               </h2>
               <div className="flex items-center gap-1 text-[11px] text-[#784453]">
@@ -282,7 +282,7 @@ export const TemplateDetailPage: React.FC = () => {
                     ].join(' ')}
                   >
                     <div className="min-w-0">
-                      <p className="text-xs sm:text-sm font-semibold flex items-center gap-1.5 text-[#300715]">
+                      <p className="text-xs sm:text-sm font-medium flex items-center gap-1.5 text-[#300715]">
                         <span>{variantInfo.nama}</span>
                         {variantInfo.is3D && (
                           <Sparkles className="w-3.5 h-3.5 text-[#850F37] shrink-0" />
@@ -299,7 +299,7 @@ export const TemplateDetailPage: React.FC = () => {
                         <span>Perlu {minTier}</span>
                       </span>
                     ) : (
-                      <span className="text-xs font-semibold text-[#850F37] shrink-0">
+                      <span className="text-xs font-medium text-[#850F37] shrink-0">
                         {isSelected ? 'Aktif' : 'Pilih'}
                       </span>
                     )}
@@ -314,7 +314,7 @@ export const TemplateDetailPage: React.FC = () => {
         <div className="lg:col-span-5 rounded-3xl bg-surface border border-border-warm p-6 sm:p-8 space-y-6 shadow-[var(--shadow-soft)]">
           {/* Dominant Colors */}
           <div className="space-y-2.5">
-            <h2 className="font-sans text-xs font-semibold uppercase tracking-wider text-[#784453]">
+            <h2 className="font-sans text-xs font-medium uppercase tracking-wider text-[#784453]">
               Palet Warna Dominan
             </h2>
             <div className="flex items-center gap-2.5 flex-wrap">
@@ -335,7 +335,7 @@ export const TemplateDetailPage: React.FC = () => {
 
           {/* Included Features */}
           <div className="pt-4 border-t border-[#F5D9E5] space-y-3">
-            <h2 className="font-sans text-xs font-semibold uppercase tracking-wider text-[#784453]">
+            <h2 className="font-sans text-xs font-medium uppercase tracking-wider text-[#784453]">
               Fitur Unggulan Template Ini
             </h2>
             <ul className="space-y-2.5 text-xs sm:text-sm text-[#300715]">
@@ -377,7 +377,7 @@ export const TemplateDetailPage: React.FC = () => {
               Rekomendasi 4 tema lain dengan nuansa yang berdekatan.
             </p>
           </div>
-          <Link to="/template" className="text-xs font-semibold text-[#850F37] hover:underline">
+          <Link to="/template" className="text-xs font-medium text-[#850F37] hover:underline">
             Lihat Semua →
           </Link>
         </div>
@@ -399,7 +399,7 @@ export const TemplateDetailPage: React.FC = () => {
         >
           <div className="flex items-center justify-between px-4 sm:px-6 py-3 bg-[#FFFFFF] border-b border-[#F5D9E5]">
             <div className="flex items-center gap-3">
-              <span className="font-display text-base sm:text-lg font-semibold text-[#300715] tracking-tight">{template.nama}</span>
+              <span className="font-display text-base sm:text-lg font-medium text-[#300715] tracking-tight">{template.nama}</span>
               <Badge tone="rose">{paketLabelMap[template.paketMinimal]}</Badge>
             </div>
             <div className="flex items-center gap-2">

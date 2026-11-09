@@ -81,7 +81,7 @@ const LiveFpsCounter: React.FC = () => {
   return (
     <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-ivory border border-border-warm text-xs font-medium text-ink">
       <Activity className="w-3.5 h-3.5 text-sage" />
-      <span className="tabular-nums font-semibold">{fps} FPS</span>
+      <span className="tabular-nums font-medium">{fps} FPS</span>
       <span className="text-ink-subtle tabular-nums">({frameMs} ms)</span>
       <Badge tone={badgeTone}>{fps >= 50 ? 'Mulus' : fps >= 30 ? 'Stabil' : 'Berat'}</Badge>
     </div>
@@ -124,13 +124,13 @@ export const Dev3DPage: React.FC = () => {
             <LiveFpsCounter />
             <div className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-lg bg-ivory-dark border border-border-warm">
               <span className="text-ink-muted">CSS 3D:</span>
-              <span className={`font-semibold ${css3d ? 'text-[#3B5240]' : 'text-[#8A3E33]'}`}>
+              <span className={`font-medium ${css3d ? 'text-[#3B5240]' : 'text-[#8A3E33]'}`}>
                 {css3d ? 'Aktif' : 'Mati (2D)'}
               </span>
             </div>
             <div className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-lg bg-ivory-dark border border-border-warm">
               <span className="text-ink-muted">WebGL:</span>
-              <span className={`font-semibold ${webgl ? 'text-[#3B5240]' : 'text-[#7A591E]'}`}>
+              <span className={`font-medium ${webgl ? 'text-[#3B5240]' : 'text-[#7A591E]'}`}>
                 {webgl ? 'Aktif (1 Canvas)' : 'Fallback Poster/SVG'}
               </span>
             </div>
@@ -213,10 +213,10 @@ export const Dev3DPage: React.FC = () => {
         {/* Header & Ringkasan Diagnostik + Laporan Ukuran Bundle */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-7 space-y-3">
-            <p className="text-xs uppercase tracking-widest font-semibold text-rose-clay">
+            <p className="text-xs uppercase tracking-widest font-medium text-rose-clay">
               Design System 3D Romantis • Tanpa Aset Eksternal
             </p>
-            <h1 className="font-display text-3xl sm:text-5xl font-semibold text-ink leading-tight">
+            <h1 className="font-display text-3xl sm:text-5xl font-medium text-ink leading-tight">
               Laboratorium Komponen 3D &amp; Audit QA
             </h1>
             <p className="text-sm sm:text-base text-ink-muted leading-relaxed max-w-2xl">
@@ -227,25 +227,25 @@ export const Dev3DPage: React.FC = () => {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
               <div className="p-3 rounded-2xl bg-surface border border-border-warm">
                 <div className="text-[11px] text-ink-muted">Reduced Motion</div>
-                <div className="text-sm font-semibold text-ink mt-0.5">
+                <div className="text-sm font-medium text-ink mt-0.5">
                   {report.prefersReducedMotion ? 'Aktif (2D Statis)' : 'Tidak Aktif'}
                 </div>
               </div>
               <div className="p-3 rounded-2xl bg-surface border border-border-warm">
                 <div className="text-[11px] text-ink-muted">Memori &amp; CPU</div>
-                <div className="text-sm font-semibold text-ink mt-0.5">
+                <div className="text-sm font-medium text-ink mt-0.5">
                   {report.isLowMemoryOrCpu ? 'Rendah (Hemat)' : 'Memadai'}
                 </div>
               </div>
               <div className="p-3 rounded-2xl bg-surface border border-border-warm">
                 <div className="text-[11px] text-ink-muted">User-Agent / Save-Data</div>
-                <div className="text-sm font-semibold text-ink mt-0.5 truncate">
+                <div className="text-sm font-medium text-ink mt-0.5 truncate">
                   {report.detectedUserAgentLabel}
                 </div>
               </div>
               <div className="p-3 rounded-2xl bg-surface border border-border-warm">
                 <div className="text-[11px] text-ink-muted">Dukungan WebGL</div>
-                <div className="text-sm font-semibold text-ink mt-0.5">
+                <div className="text-sm font-medium text-ink mt-0.5">
                   {report.supportsWebGL ? 'Tersedia' : 'Tidak Tersedia'}
                 </div>
               </div>
@@ -257,7 +257,7 @@ export const Dev3DPage: React.FC = () => {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Cpu className="w-4 h-4 text-rose-clay" />
-                <h2 className="font-display text-lg font-semibold text-ink">
+                <h2 className="font-display text-lg font-medium text-ink">
                   Laporan Ukuran Bundle &amp; Pemisahan Chunk
                 </h2>
               </div>
@@ -269,24 +269,24 @@ export const Dev3DPage: React.FC = () => {
             <div className="space-y-2 text-xs">
               <div className="flex items-center justify-between p-2.5 rounded-xl bg-ivory border border-border-warm">
                 <div>
-                  <span className="font-semibold text-ink">Bundle Awal Aplikasi (Entry JS + CSS)</span>
+                  <span className="font-medium text-ink">Bundle Awal Aplikasi (Entry JS + CSS)</span>
                   <p className="text-[11px] text-ink-muted">459.24 KB min • Tanpa Three.js</p>
                 </div>
-                <span className="font-mono font-semibold text-[#3B5240]">145.02 KB gzip</span>
+                <span className="font-mono font-medium text-[#3B5240]">145.02 KB gzip</span>
               </div>
               <div className="flex items-center justify-between p-2.5 rounded-xl bg-ivory border border-border-warm">
                 <div>
-                  <span className="font-semibold text-ink">Chunk Sistem CSS 3D (three-d.js)</span>
+                  <span className="font-medium text-ink">Chunk Sistem CSS 3D (three-d.js)</span>
                   <p className="text-[11px] text-ink-muted">32.13 KB min • Phone3D, TiltCard, Coverflow3D, Parallax</p>
                 </div>
-                <span className="font-mono font-semibold text-ink">10.34 KB gzip</span>
+                <span className="font-mono font-medium text-ink">10.34 KB gzip</span>
               </div>
               <div className="flex items-center justify-between p-2.5 rounded-xl bg-ivory border border-border-warm">
                 <div>
-                  <span className="font-semibold text-ink">Chunk Lazy WebGL (HeroScene3D + R3F)</span>
+                  <span className="font-medium text-ink">Chunk Lazy WebGL (HeroScene3D + R3F)</span>
                   <p className="text-[11px] text-ink-muted">5.10 KB scene + 911.95 KB R3F/Three (Lazy-loaded)</p>
                 </div>
-                <span className="font-mono font-semibold text-[#8A3E33]">243.73 KB gzip</span>
+                <span className="font-mono font-medium text-[#8A3E33]">243.73 KB gzip</span>
               </div>
             </div>
           </div>
@@ -298,11 +298,11 @@ export const Dev3DPage: React.FC = () => {
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <Gauge className="w-4 h-4 text-rose-clay" />
-                <span className="text-xs uppercase tracking-wider font-semibold text-rose-clay">
+                <span className="text-xs uppercase tracking-wider font-medium text-rose-clay">
                   Audit Kinerja, Memori WebGL &amp; Aksesibilitas (WCAG AA)
                 </span>
               </div>
-              <h2 className="font-display text-2xl sm:text-3xl font-semibold text-ink">
+              <h2 className="font-display text-2xl sm:text-3xl font-medium text-ink">
                 Hasil Pengukuran Core Web Vitals &amp; Skenario Fallback
               </h2>
             </div>
@@ -313,10 +313,10 @@ export const Dev3DPage: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="p-4 rounded-2xl bg-ivory border border-border-warm space-y-1.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-ink-muted">LCP (Mobile / 4G)</span>
+                <span className="text-xs font-medium text-ink-muted">LCP (Mobile / 4G)</span>
                 <Badge tone="sage">&lt; 3,0 dtk</Badge>
               </div>
-              <p className="font-display text-2xl font-bold text-ink tabular-nums">
+              <p className="font-display text-2xl font-medium text-ink tabular-nums">
                 {(vitals.lcpMs / 1000).toFixed(2)} dtk{' '}
                 <span className="text-xs font-sans font-normal text-ink-muted">
                   (4G: ~{(vitals.estimated4GLcpMs / 1000).toFixed(2)} dtk)
@@ -329,10 +329,10 @@ export const Dev3DPage: React.FC = () => {
 
             <div className="p-4 rounded-2xl bg-ivory border border-border-warm space-y-1.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-ink-muted">CLS (Layout Shift)</span>
+                <span className="text-xs font-medium text-ink-muted">CLS (Layout Shift)</span>
                 <Badge tone="sage">Target &lt; 0,1</Badge>
               </div>
-              <p className="font-display text-2xl font-bold text-ink tabular-nums">
+              <p className="font-display text-2xl font-medium text-ink tabular-nums">
                 {vitals.cls.toFixed(3)}
               </p>
               <p className="text-[11px] text-ink-muted">
@@ -342,10 +342,10 @@ export const Dev3DPage: React.FC = () => {
 
             <div className="p-4 rounded-2xl bg-ivory border border-border-warm space-y-1.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-ink-muted">INP (Responsivitas)</span>
+                <span className="text-xs font-medium text-ink-muted">INP (Responsivitas)</span>
                 <Badge tone="sage">Target &lt; 200 ms</Badge>
               </div>
-              <p className="font-display text-2xl font-bold text-ink tabular-nums">
+              <p className="font-display text-2xl font-medium text-ink tabular-nums">
                 {vitals.inpMs} ms
               </p>
               <p className="text-[11px] text-ink-muted">
@@ -355,12 +355,12 @@ export const Dev3DPage: React.FC = () => {
 
             <div className="p-4 rounded-2xl bg-ivory border border-border-warm space-y-1.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-ink-muted">WebGL &amp; Memori</span>
+                <span className="text-xs font-medium text-ink-muted">WebGL &amp; Memori</span>
                 <Badge tone={vitals.domCanvasCount <= 1 ? 'sage' : 'rose'}>
                   {vitals.domCanvasCount} / 1 Canvas
                 </Badge>
               </div>
-              <p className="font-display text-2xl font-bold text-ink tabular-nums">
+              <p className="font-display text-2xl font-medium text-ink tabular-nums">
                 {vitals.heapUsedMb !== null ? `${vitals.heapUsedMb} MB` : 'Dispose Aktif'}
               </p>
               <p className="text-[11px] text-ink-muted">
@@ -375,7 +375,7 @@ export const Dev3DPage: React.FC = () => {
             <div className="p-4 rounded-2xl bg-ivory/70 border border-border-warm flex items-start gap-3">
               <CheckCircle2 className="w-5 h-5 text-[#3B5240] shrink-0 mt-0.5" />
               <div className="space-y-1 text-xs">
-                <p className="font-semibold text-ink">
+                <p className="font-medium text-ink">
                   1. Audit 3D Dimatikan &amp; Reduced Motion Aktif
                 </p>
                 <p className="text-ink-muted leading-relaxed">
@@ -387,7 +387,7 @@ export const Dev3DPage: React.FC = () => {
             <div className="p-4 rounded-2xl bg-ivory/70 border border-border-warm flex items-start gap-3">
               <CheckCircle2 className="w-5 h-5 text-[#3B5240] shrink-0 mt-0.5" />
               <div className="space-y-1 text-xs">
-                <p className="font-semibold text-ink">
+                <p className="font-medium text-ink">
                   2. Audit Simulasi In-App Browser (WhatsApp / Instagram / Line)
                 </p>
                 <p className="text-ink-muted leading-relaxed">
@@ -399,7 +399,7 @@ export const Dev3DPage: React.FC = () => {
             <div className="p-4 rounded-2xl bg-ivory/70 border border-border-warm flex items-start gap-3">
               <CheckCircle2 className="w-5 h-5 text-[#3B5240] shrink-0 mt-0.5" />
               <div className="space-y-1 text-xs">
-                <p className="font-semibold text-ink">
+                <p className="font-medium text-ink">
                   3. Maksimum 1 Canvas WebGL, Dispose Unmount &amp; Pause saat Tab Tidak Aktif
                 </p>
                 <p className="text-ink-muted leading-relaxed">
@@ -411,7 +411,7 @@ export const Dev3DPage: React.FC = () => {
             <div className="p-4 rounded-2xl bg-ivory/70 border border-border-warm flex items-start gap-3">
               <CheckCircle2 className="w-5 h-5 text-[#3B5240] shrink-0 mt-0.5" />
               <div className="space-y-1 text-xs">
-                <p className="font-semibold text-ink">
+                <p className="font-medium text-ink">
                   4. Kontras Teks di Atas Elemen 3D ≥ 4.5:1 (WCAG AA)
                 </p>
                 <p className="text-ink-muted leading-relaxed">
@@ -428,11 +428,11 @@ export const Dev3DPage: React.FC = () => {
             <div>
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-gold-500" />
-                <span className="text-xs uppercase tracking-wider font-semibold text-rose-clay">
+                <span className="text-xs uppercase tracking-wider font-medium text-rose-clay">
                   1. Komponen WebGL (React Three Fiber • Maks 1 Canvas)
                 </span>
               </div>
-              <h2 className="font-display text-2xl sm:text-3xl font-semibold text-ink mt-1">
+              <h2 className="font-display text-2xl sm:text-3xl font-medium text-ink mt-1">
                 &lt;HeroScene3D /&gt; — Cincin Nikah &amp; Kelopak Bunga Mengambang
               </h2>
               <p className="text-sm text-ink-muted mt-1 max-w-2xl">
@@ -506,11 +506,11 @@ export const Dev3DPage: React.FC = () => {
           <div className="border-b border-border-warm pb-4">
             <div className="flex items-center gap-2">
               <Smartphone className="w-4 h-4 text-rose-clay" />
-              <span className="text-xs uppercase tracking-wider font-semibold text-rose-clay">
+              <span className="text-xs uppercase tracking-wider font-medium text-rose-clay">
                 2. Komponen CSS 3D Bertebal
               </span>
             </div>
-            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-ink mt-1">
+            <h2 className="font-display text-2xl sm:text-3xl font-medium text-ink mt-1">
               &lt;Phone3D /&gt; — Bingkai HP 3D dengan Layar Interaktif
             </h2>
             <p className="text-sm text-ink-muted mt-1 max-w-2xl">
@@ -522,7 +522,7 @@ export const Dev3DPage: React.FC = () => {
             {/* Panel Kontrol Props Phone3D */}
             <div className="lg:col-span-5 p-6 rounded-3xl border border-border-warm shadow-[var(--shadow-soft)] space-y-5 bg-surface">
               <div className="flex items-center justify-between">
-                <h3 className="font-display text-xl font-semibold text-ink">
+                <h3 className="font-display text-xl font-medium text-ink">
                   Kontrol Props &lt;Phone3D&gt;
                 </h3>
                 <Button
@@ -653,11 +653,11 @@ export const Dev3DPage: React.FC = () => {
           <div className="border-b border-border-warm pb-4">
             <div className="flex items-center gap-2">
               <Box className="w-4 h-4 text-rose-clay" />
-              <span className="text-xs uppercase tracking-wider font-semibold text-rose-clay">
+              <span className="text-xs uppercase tracking-wider font-medium text-rose-clay">
                 3. Komponen Kartu Interaktif (Maksimum 10 Derajat)
               </span>
             </div>
-            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-ink mt-1">
+            <h2 className="font-display text-2xl sm:text-3xl font-medium text-ink mt-1">
               &lt;TiltCard /&gt; — Kemiringan Halus dengan Kilau (Glare)
             </h2>
             <p className="text-sm text-ink-muted mt-1 max-w-2xl">
@@ -672,7 +672,7 @@ export const Dev3DPage: React.FC = () => {
                   <Badge tone="sage">Adat Nusantara</Badge>
                 </DepthLayer3D>
                 <DepthLayer3D depthZ={26}>
-                  <h3 className="font-display text-2xl font-semibold text-ink">
+                  <h3 className="font-display text-2xl font-medium text-ink">
                     Jawa Watercolor
                   </h3>
                   <p className="text-xs text-ink-muted mt-1">
@@ -694,7 +694,7 @@ export const Dev3DPage: React.FC = () => {
                   <Badge tone="rose">Paket Terpopuler</Badge>
                 </DepthLayer3D>
                 <DepthLayer3D depthZ={28}>
-                  <h3 className="font-display text-2xl font-semibold text-ink">
+                  <h3 className="font-display text-2xl font-medium text-ink">
                     Premium • Rp 149.000
                   </h3>
                   <p className="text-xs text-ink-muted mt-1">
@@ -716,7 +716,7 @@ export const Dev3DPage: React.FC = () => {
                   <Badge tone="gold">Luxury Editorial</Badge>
                 </DepthLayer3D>
                 <DepthLayer3D depthZ={26}>
-                  <h3 className="font-display text-2xl font-semibold text-ink">
+                  <h3 className="font-display text-2xl font-medium text-ink">
                     Midnight Luxe
                   </h3>
                   <p className="text-xs text-ink-muted mt-1">
@@ -739,11 +739,11 @@ export const Dev3DPage: React.FC = () => {
           <div className="border-b border-border-warm pb-4">
             <div className="flex items-center gap-2">
               <Layers className="w-4 h-4 text-rose-clay" />
-              <span className="text-xs uppercase tracking-wider font-semibold text-rose-clay">
+              <span className="text-xs uppercase tracking-wider font-medium text-rose-clay">
                 4. Carousel Coverflow 3D Generik
               </span>
             </div>
-            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-ink mt-1">
+            <h2 className="font-display text-2xl sm:text-3xl font-medium text-ink mt-1">
               &lt;Coverflow3D /&gt; — Geser Sentuhan &amp; Panah Keyboard
             </h2>
             <p className="text-sm text-ink-muted mt-1 max-w-2xl">
@@ -786,13 +786,13 @@ export const Dev3DPage: React.FC = () => {
                 className={`h-[300px] rounded-3xl p-6 border border-border-warm shadow-[var(--shadow-lifted)] bg-gradient-to-br ${item.color} flex flex-col justify-between`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] uppercase tracking-wider font-semibold opacity-80">
+                  <span className="text-[11px] uppercase tracking-wider font-medium opacity-80">
                     {item.category}
                   </span>
                   <Sparkles className="w-4 h-4 opacity-75" />
                 </div>
                 <div className="space-y-2">
-                  <h3 className="font-display text-2xl font-semibold">{item.title}</h3>
+                  <h3 className="font-display text-2xl font-medium">{item.title}</h3>
                   <p className="text-xs opacity-90 leading-relaxed">{item.desc}</p>
                 </div>
                 <div className="text-[11px] font-medium opacity-80">
@@ -806,11 +806,11 @@ export const Dev3DPage: React.FC = () => {
         {/* 5 & 6. <Scene3DSection>, <ParallaxLayers>, dan <FloatingObject> */}
         <Scene3DSection className="rounded-3xl bg-gradient-to-br from-surface via-ivory to-ivory-dark border border-border-warm p-6 sm:p-10">
           <div className="max-w-3xl mx-auto text-center space-y-2 mb-8">
-            <div className="inline-flex items-center gap-2 text-xs uppercase tracking-wider font-semibold text-rose-clay">
+            <div className="inline-flex items-center gap-2 text-xs uppercase tracking-wider font-medium text-rose-clay">
               <Zap className="w-4 h-4" />
               <span>5 &amp; 6. &lt;Scene3DSection&gt;, &lt;ParallaxLayers&gt; &amp; &lt;FloatingObject&gt;</span>
             </div>
-            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-ink">
+            <h2 className="font-display text-2xl sm:text-3xl font-medium text-ink">
               Kedalaman Berlapis (translateZ) &amp; Ornamen SVG Mengambang
             </h2>
             <p className="text-sm text-ink-muted">
@@ -856,7 +856,7 @@ export const Dev3DPage: React.FC = () => {
             {/* Konten Utama di Tengah ParallaxLayers dengan Latar Kontras >= 4.5:1 */}
             <div className="relative z-10 max-w-lg mx-auto text-center bg-surface/98 backdrop-blur-md p-6 sm:p-8 rounded-2xl border border-border-warm shadow-[var(--shadow-lifted)] space-y-4">
               <Badge tone="sage">Lapisan Inti (translateZ +20px)</Badge>
-              <h3 className="font-display text-2xl font-semibold text-ink">
+              <h3 className="font-display text-2xl font-medium text-ink">
                 Empat Varian &lt;FloatingObject&gt; Buatan Sendiri
               </h3>
               <p className="text-xs sm:text-sm text-ink-muted leading-relaxed">
@@ -884,7 +884,7 @@ export const Dev3DPage: React.FC = () => {
           <div className="flex items-start gap-3">
             <ShieldCheck className="w-5 h-5 text-sage shrink-0 mt-0.5" />
             <div>
-              <h3 className="text-sm font-semibold text-ink">
+              <h3 className="text-sm font-medium text-ink">
                 Jaminan Fallback 2D Otomatis &amp; Aksesibilitas
               </h3>
               <p className="text-xs text-ink-muted mt-0.5">

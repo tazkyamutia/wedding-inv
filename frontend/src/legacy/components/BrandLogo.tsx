@@ -114,7 +114,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       <div className="flex flex-col justify-center">
         <div className="flex items-center gap-1.5 leading-none">
           <span
-            className={`font-display text-xl sm:text-[1.375rem] font-bold tracking-tight ${
+            className={`font-display text-xl sm:text-[1.375rem] font-medium tracking-tight ${
               isOnWine ? 'text-[#FFF9E8]' : isDark ? 'text-white' : 'text-[#850F37]'
             }`}
           >
@@ -125,7 +125,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
 
         {withTagline && (
           <span
-            className={`font-sans ${serifSizes} font-semibold uppercase mt-0.5 ${
+            className={`font-sans ${serifSizes} font-medium uppercase mt-0.5 ${
               isOnWine ? 'text-[#FDBEC0]' : isDark ? 'text-[#FDBEC0]' : 'text-[#850F37]/80'
             }`}
           >

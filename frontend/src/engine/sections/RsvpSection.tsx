@@ -108,7 +108,7 @@ export const RsvpSection: React.FC<SectionCommonProps> = ({
           />
           <h2
             style={{ fontFamily: headingFont }}
-            className="text-2xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-balance"
+            className="text-2xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-balance"
           >
             {dict.rsvpJudul}
           </h2>
@@ -142,7 +142,7 @@ export const RsvpSection: React.FC<SectionCommonProps> = ({
               </div>
               <h3
                 style={{ fontFamily: headingFont }}
-                className="text-xl font-semibold"
+                className="text-xl font-medium"
               >
                 {dict.rsvpTerkirimJudul}
               </h3>
@@ -291,7 +291,7 @@ export const RsvpSection: React.FC<SectionCommonProps> = ({
                   color: theme.colors.accentContrast,
                   borderRadius: theme.radius.button,
                 }}
-                className="w-full min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-opacity hover:opacity-90 disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-current"
+                className="w-full min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-2 transition-opacity hover:opacity-90 disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-current"
               >
                 <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{dict.kirimRsvp}</span>

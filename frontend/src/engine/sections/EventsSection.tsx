@@ -56,14 +56,14 @@ export const EventsSection: React.FC<SectionCommonProps> = ({
           {labels.badge && (
             <span
               style={{ color: accentColor }}
-              className="text-xs sm:text-sm font-semibold tracking-[0.25em] uppercase"
+              className="text-xs sm:text-sm font-medium tracking-[0.25em] uppercase"
             >
               {labels.badge}
             </span>
           )}
           <h2
             style={{ fontFamily: headingFont }}
-            className="text-2xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-balance"
+            className="text-2xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-balance"
           >
             {dict.rangkaianAcara}
           </h2>
@@ -92,7 +92,7 @@ export const EventsSection: React.FC<SectionCommonProps> = ({
                     <p className="text-xs font-mono uppercase tracking-widest text-ink-muted pt-1">
                       {formatTanggalLengkap(acara.tanggal, config.bahasa).split(' ').slice(1).join(' ')}
                     </p>
-                    <p style={{ color: accentColor }} className="text-xs font-semibold">
+                    <p style={{ color: accentColor }} className="text-xs font-medium">
                       {acara.jamMulai} - {acara.jamSelesai || 'Selesai'} {config.zonaWaktu}
                     </p>
                   </div>
@@ -102,7 +102,7 @@ export const EventsSection: React.FC<SectionCommonProps> = ({
                     <span className="text-[10px] font-mono tracking-widest text-ink-muted">
                       0{idx + 1} / EVENT
                     </span>
-                    <h3 style={{ fontFamily: headingFont }} className="text-xl font-semibold text-ink">
+                    <h3 style={{ fontFamily: headingFont }} className="text-xl font-medium text-ink">
                       {acara.nama}
                     </h3>
                     <p style={{ color: theme.colors.textMuted }} className="text-xs leading-relaxed">
@@ -115,7 +115,7 @@ export const EventsSection: React.FC<SectionCommonProps> = ({
                           target="_blank"
                           rel="noreferrer"
                           style={{ color: accentColor }}
-                          className="text-xs font-semibold inline-flex items-center gap-1 hover:underline"
+                          className="text-xs font-medium inline-flex items-center gap-1 hover:underline"
                         >
                           <MapPin className="w-3.5 h-3.5" />
                           <span>Google Maps</span>
@@ -159,13 +159,13 @@ export const EventsSection: React.FC<SectionCommonProps> = ({
                       OFFICIAL ADMISSION #{idx + 1}
                     </span>
                   </div>
-                  <span className="text-xs font-mono font-bold text-amber-800">
+                  <span className="text-xs font-mono font-medium text-amber-800">
                     {formatTanggalLengkap(acara.tanggal, config.bahasa)}
                   </span>
                 </div>
 
                 <div className="space-y-1">
-                  <h3 style={{ fontFamily: headingFont }} className="text-xl font-bold text-stone-800">
+                  <h3 style={{ fontFamily: headingFont }} className="text-xl font-medium text-stone-800">
                     {acara.nama}
                   </h3>
                   <p className="text-xs text-stone-600">
@@ -183,7 +183,7 @@ export const EventsSection: React.FC<SectionCommonProps> = ({
                       target="_blank"
                       rel="noreferrer"
                       style={{ backgroundColor: accentColor, color: theme.colors.accentContrast }}
-                      className="px-4 py-2 rounded text-xs font-semibold inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity"
+                      className="px-4 py-2 rounded text-xs font-medium inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity"
                     >
                       <MapPin className="w-3.5 h-3.5" />
                       <span>Petunjuk Arah</span>
@@ -215,15 +215,15 @@ export const EventsSection: React.FC<SectionCommonProps> = ({
                 }}
                 className="p-8 sm:p-12 border-2 outline outline-1 sm:outline-2 outline-offset-4 sm:outline-offset-6 outline-amber-500/30 text-center space-y-6 rounded-3xl"
               >
-                <div className="inline-block px-4 py-1.5 rounded-full border border-amber-500/40 text-xs tracking-[0.25em] uppercase text-amber-500 font-semibold">
+                <div className="inline-block px-4 py-1.5 rounded-full border border-amber-500/40 text-xs tracking-[0.25em] uppercase text-amber-500 font-medium">
                   CEREMONIAL PART 0{idx + 1}
                 </div>
-                <h3 style={{ fontFamily: headingFont }} className="text-2xl sm:text-4xl font-bold tracking-wide">
+                <h3 style={{ fontFamily: headingFont }} className="text-2xl sm:text-4xl font-medium tracking-wide">
                   {acara.nama}
                 </h3>
                 <div className="h-0.5 w-16 mx-auto rounded-full" style={{ backgroundColor: accentColor }} />
                 <div className="space-y-1 text-xs sm:text-sm">
-                  <p className="font-semibold text-ink">
+                  <p className="font-medium text-ink">
                     {formatTanggalLengkap(acara.tanggal, config.bahasa)}
                   </p>
                   <p style={{ color: accentColor }} className="font-mono text-xs">
@@ -240,7 +240,7 @@ export const EventsSection: React.FC<SectionCommonProps> = ({
                       target="_blank"
                       rel="noreferrer"
                       style={{ backgroundColor: accentColor, color: theme.colors.accentContrast }}
-                      className="px-5 py-2.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 shadow-md hover:opacity-90 cursor-pointer"
+                      className="px-5 py-2.5 rounded-full text-xs font-medium inline-flex items-center gap-1.5 shadow-md hover:opacity-90 cursor-pointer"
                     >
                       <MapPin className="w-3.5 h-3.5" />
                       <span>{dict.bukaPeta}</span>
@@ -281,7 +281,7 @@ export const EventsSection: React.FC<SectionCommonProps> = ({
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <span
                       style={{ backgroundColor: theme.colors.accentSoft, color: accentColor }}
-                      className="px-3 py-0.5 rounded-full text-[11px] font-semibold tracking-wider uppercase border border-current/20"
+                      className="px-3 py-0.5 rounded-full text-[11px] font-medium tracking-wider uppercase border border-current/20"
                     >
                       {idx === 0 ? labels.primaryTitle : labels.secondaryTitle}
                     </span>
@@ -290,7 +290,7 @@ export const EventsSection: React.FC<SectionCommonProps> = ({
                     </span>
                   </div>
 
-                  <h3 style={{ fontFamily: headingFont }} className="text-xl sm:text-2xl font-semibold">
+                  <h3 style={{ fontFamily: headingFont }} className="text-xl sm:text-2xl font-medium">
                     {acara.nama}
                   </h3>
 
@@ -320,7 +320,7 @@ export const EventsSection: React.FC<SectionCommonProps> = ({
                           color: theme.colors.accentContrast,
                           borderRadius: theme.radius.button,
                         }}
-                        className="px-4 py-2 text-xs font-semibold inline-flex items-center gap-1.5 transition-opacity hover:opacity-90"
+                        className="px-4 py-2 text-xs font-medium inline-flex items-center gap-1.5 transition-opacity hover:opacity-90"
                       >
                         <MapPin className="w-3.5 h-3.5" />
                         <span>{dict.bukaPeta}</span>
@@ -362,7 +362,7 @@ export const EventsSection: React.FC<SectionCommonProps> = ({
                   <div className="w-8 h-8 rounded-full bg-rose-50 flex items-center justify-center text-rose-700">
                     <Calendar className="w-4 h-4" />
                   </div>
-                  <h3 style={{ fontFamily: headingFont }} className="text-xl font-semibold">
+                  <h3 style={{ fontFamily: headingFont }} className="text-xl font-medium">
                     {acara.nama}
                   </h3>
                   <div style={{ color: theme.colors.textMuted }} className="space-y-1 text-xs">
@@ -389,7 +389,7 @@ export const EventsSection: React.FC<SectionCommonProps> = ({
                         color: theme.colors.accentContrast,
                         borderRadius: theme.radius.button,
                       }}
-                      className="px-3.5 py-2 text-xs font-semibold inline-flex items-center gap-1.5 transition-opacity hover:opacity-90"
+                      className="px-3.5 py-2 text-xs font-medium inline-flex items-center gap-1.5 transition-opacity hover:opacity-90"
                     >
                       <MapPin className="w-3.5 h-3.5" />
                       <span>{dict.bukaPeta}</span>

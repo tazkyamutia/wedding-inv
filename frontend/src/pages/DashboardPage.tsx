@@ -222,7 +222,7 @@ export const DashboardPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveSection('invitations')}
-            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer ${
+            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium inline-flex items-center gap-2 transition-colors cursor-pointer ${
               activeSection === 'invitations'
                 ? 'bg-[#850F37] text-[#FFF9E8] shadow-xs'
                 : 'bg-white border border-[#F5D9E5] text-[#784453] hover:text-[#850F37]'
@@ -235,7 +235,7 @@ export const DashboardPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveSection('orders')}
-            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer ${
+            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium inline-flex items-center gap-2 transition-colors cursor-pointer ${
               activeSection === 'orders'
                 ? 'bg-[#850F37] text-[#FFF9E8] shadow-xs'
                 : 'bg-white border border-[#F5D9E5] text-[#784453] hover:text-[#850F37]'
@@ -321,7 +321,7 @@ export const DashboardPage: React.FC = () => {
                       >
                         <div className="w-full flex items-center justify-between z-10">
                           <span
-                            className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                            className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
                               inv.status === 'terbit'
                                 ? 'bg-sage text-white'
                                 : 'bg-ink/80 text-ivory'
@@ -331,7 +331,7 @@ export const DashboardPage: React.FC = () => {
                           </span>
 
                           {inv.config.tampilan.efek3D && (
-                            <span className="px-2.5 py-0.5 rounded-full bg-ink/85 text-ivory text-[10px] font-semibold inline-flex items-center gap-1">
+                            <span className="px-2.5 py-0.5 rounded-full bg-ink/85 text-ivory text-[10px] font-medium inline-flex items-center gap-1">
                               <Box className="w-3 h-3 text-champagne" />
                               Sampul {inv.config.tampilan.jenisSampul}
                             </span>
@@ -361,7 +361,7 @@ export const DashboardPage: React.FC = () => {
                               style={{
                                 fontFamily: inv.config.tampilan.fontJudul || theme.fonts.heading,
                               }}
-                              className="text-2xl font-semibold leading-tight truncate"
+                              className="text-2xl font-medium leading-tight truncate"
                             >
                               {coupleNames}
                             </p>
@@ -406,7 +406,7 @@ export const DashboardPage: React.FC = () => {
                           ) : pendingOrder ? (
                             <Link
                               to={`/app/checkout/${pendingOrder.id}`}
-                              className="text-xs font-semibold text-rose-clay hover:underline"
+                              className="text-xs font-medium text-rose-clay hover:underline"
                             >
                               Selesaikan Bayar &rarr;
                             </Link>
@@ -464,7 +464,7 @@ export const DashboardPage: React.FC = () => {
                       <div className="flex items-center justify-between gap-2 pt-1">
                         <Link
                           to={`/u/${inv.slug}?to=Tamu+Kehormatan`}
-                          className="text-xs font-semibold text-rose-clay hover:underline inline-flex items-center gap-1"
+                          className="text-xs font-medium text-rose-clay hover:underline inline-flex items-center gap-1"
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
                           <span>Lihat Publik</span>
@@ -540,13 +540,13 @@ export const DashboardPage: React.FC = () => {
               <table className="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead className="bg-ivory border-b border-border-warm text-ink-muted">
                   <tr>
-                    <th className="py-3.5 px-4 font-semibold">ID Pesanan</th>
-                    <th className="py-3.5 px-4 font-semibold">Undangan</th>
-                    <th className="py-3.5 px-4 font-semibold">Paket</th>
-                    <th className="py-3.5 px-4 font-semibold">Metode</th>
-                    <th className="py-3.5 px-4 font-semibold text-right">Nominal</th>
-                    <th className="py-3.5 px-4 font-semibold">Status</th>
-                    <th className="py-3.5 px-4 font-semibold text-right">Aksi</th>
+                    <th className="py-3.5 px-4 font-medium">ID Pesanan</th>
+                    <th className="py-3.5 px-4 font-medium">Undangan</th>
+                    <th className="py-3.5 px-4 font-medium">Paket</th>
+                    <th className="py-3.5 px-4 font-medium">Metode</th>
+                    <th className="py-3.5 px-4 font-medium text-right">Nominal</th>
+                    <th className="py-3.5 px-4 font-medium">Status</th>
+                    <th className="py-3.5 px-4 font-medium text-right">Aksi</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border-warm">
@@ -558,15 +558,15 @@ export const DashboardPage: React.FC = () => {
 
                     return (
                       <tr key={ord.id} className="hover:bg-ivory/60 transition-colors">
-                        <td className="py-3.5 px-4 font-mono font-semibold text-ink">
+                        <td className="py-3.5 px-4 font-mono font-medium text-ink">
                           {ord.id.toUpperCase()}
                         </td>
                         <td className="py-3.5 px-4 text-ink">{invName}</td>
-                        <td className="py-3.5 px-4 uppercase font-semibold text-xs">
+                        <td className="py-3.5 px-4 uppercase font-medium text-xs">
                           {ord.planId}
                         </td>
                         <td className="py-3.5 px-4 text-ink-muted">{ord.metode}</td>
-                        <td className="py-3.5 px-4 text-right font-mono tabular-nums font-semibold text-ink">
+                        <td className="py-3.5 px-4 text-right font-mono tabular-nums font-medium text-ink">
                           {formatRupiah(ord.jumlah)}
                         </td>
                         <td className="py-3.5 px-4">
@@ -608,7 +608,7 @@ export const DashboardPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setActiveSection('invitations')}
-          className={`flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[11px] font-semibold cursor-pointer ${
+          className={`flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[11px] font-medium cursor-pointer ${
             activeSection === 'invitations' ? 'text-[#850F37]' : 'text-[#784453]'
           }`}
         >
@@ -619,7 +619,7 @@ export const DashboardPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setCreateModalOpen(true)}
-          className="flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[11px] font-semibold text-[#784453] hover:text-[#850F37] cursor-pointer"
+          className="flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[11px] font-medium text-[#784453] hover:text-[#850F37] cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>Buat Baru</span>
@@ -630,7 +630,7 @@ export const DashboardPage: React.FC = () => {
           onClick={() => {
             if (invitations[0]) navigate(`/app/undangan/${invitations[0].id}`);
           }}
-          className="flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[11px] font-semibold text-[#784453] hover:text-[#850F37] cursor-pointer"
+          className="flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[11px] font-medium text-[#784453] hover:text-[#850F37] cursor-pointer"
         >
           <Users className="w-4 h-4" />
           <span>Tamu &amp; RSVP</span>
@@ -639,7 +639,7 @@ export const DashboardPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setActiveSection('orders')}
-          className={`flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[11px] font-semibold cursor-pointer ${
+          className={`flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[11px] font-medium cursor-pointer ${
             activeSection === 'orders' ? 'text-[#850F37]' : 'text-[#784453]'
           }`}
         >
@@ -709,14 +709,14 @@ export const DashboardPage: React.FC = () => {
                         className="w-full h-full object-cover"
                       />
                       {tpl.punya3D && (
-                        <span className="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-ink/85 text-ivory text-[10px] font-semibold inline-flex items-center gap-1">
+                        <span className="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-ink/85 text-ivory text-[10px] font-medium inline-flex items-center gap-1">
                           <Box className="w-2.5 h-2.5 text-champagne" />
                           3D
                         </span>
                       )}
                     </div>
                     <div>
-                      <p className="text-xs font-semibold text-ink truncate">{tpl.nama}</p>
+                      <p className="text-xs font-medium text-ink truncate">{tpl.nama}</p>
                       <p className="text-[11px] text-ink-muted">
                         {tpl.kategori} • {tpl.paketMinimal.toUpperCase()}
                       </p>

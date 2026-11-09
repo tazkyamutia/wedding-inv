@@ -590,7 +590,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                      <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                         {opt.label}
                       </span>
                       {active && <Check className="w-3.5 h-3.5 text-rose-clay shrink-0" />}
@@ -739,7 +739,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                 <ImagePlus className="w-5 h-5" />
               </div>
               <div className="space-y-1">
-                <p className="text-xs sm:text-sm font-semibold text-ink">
+                <p className="text-xs sm:text-sm font-medium text-ink">
                   {isBusy
                     ? 'Sedang mengompres gambar ke WebP...'
                     : 'Seret & lepas foto ke sini, atau pilih dari perangkat'}
@@ -815,7 +815,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                         alt={item.caption || `Foto ${idx + 1}`}
                         className="w-full h-full object-cover"
                       />
-                      <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded-md bg-black/60 text-white text-[10px] font-semibold">
+                      <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded-md bg-black/60 text-white text-[10px] font-medium">
                         #{idx + 1}
                       </span>
                     </div>
@@ -932,7 +932,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                     className="rounded-2xl bg-surface border border-border-warm p-4 space-y-3"
                   >
                     <div className="flex items-center justify-between gap-2 pb-2 border-b border-border-warm">
-                      <span className="text-xs font-semibold text-rose-clay uppercase tracking-wider">
+                      <span className="text-xs font-medium text-rose-clay uppercase tracking-wider">
                         {field.itemLabel || 'Item'} #{idx + 1} — {titlePreview}
                       </span>
                       <div className="flex items-center gap-1">
@@ -1065,7 +1065,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
             <div className="rounded-2xl bg-sage/8 border border-sage/20 p-3.5 flex items-start gap-3 text-xs">
               <ShieldCheck className="w-4 h-4 text-sage shrink-0 mt-0.5" />
               <div className="space-y-0.5 text-ink-muted">
-                <p className="font-semibold text-ink">Bebas Royalti & Aman Hak Cipta</p>
+                <p className="font-medium text-ink">Bebas Royalti & Aman Hak Cipta</p>
                 <p className="text-[11px] leading-relaxed">
                   Semua lagu dalam katalog resmi di bawah 100% <strong>Royalty-Free</strong> dan bebas klaim hak cipta. Anda juga bebas mengunggah lagu pilihan sendiri untuk keperluan perayaan pribadi non-komersial.
                 </p>
@@ -1075,7 +1075,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
             {/* Kategori Filter Tabs */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-ink">Koleksi Musik Pilihan</span>
+                <span className="text-xs font-medium text-ink">Koleksi Musik Pilihan</span>
                 <span className="text-[11px] text-ink-muted">
                   {filteredTracks.length} lagu tersedia
                 </span>
@@ -1132,13 +1132,13 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                       </button>
 
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs sm:text-sm font-semibold text-ink truncate">
+                        <p className="text-xs sm:text-sm font-medium text-ink truncate">
                           {track.judul}
                         </p>
                         <p className="text-[11px] text-ink-muted truncate">
                           {track.penyanyi || track.kategori} • {track.durasi}{' '}
                           {isPlaying && (
-                            <span className="text-rose-clay font-semibold ml-1">
+                            <span className="text-rose-clay font-medium ml-1">
                               • Memutar melodi...
                             </span>
                           )}
@@ -1149,7 +1149,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                     <button
                       type="button"
                       onClick={() => handleSelectTrack(track)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-xl text-xs font-medium shrink-0 cursor-pointer ${
                         isSelected
                           ? 'bg-rose-clay text-white'
                           : 'bg-ivory border border-border-warm text-ink hover:border-rose-clay'
@@ -1167,7 +1167,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
               <div className="flex items-center justify-between border-b border-border-warm/70 pb-3">
                 <div className="flex items-center gap-2">
                   <Sliders className="w-4 h-4 text-rose-clay" />
-                  <span className="text-xs sm:text-sm font-semibold text-ink">
+                  <span className="text-xs sm:text-sm font-medium text-ink">
                     Pengaturan & Kustomisasi Musik Latar
                   </span>
                 </div>
@@ -1234,11 +1234,11 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
               {/* Pemotong Audio / Waktu Mulai (Trim Start Offset) */}
               <div className="rounded-xl bg-ivory border border-border-warm p-3.5 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+                  <div className="flex items-center gap-1.5 text-xs font-medium text-ink">
                     <Scissors className="w-3.5 h-3.5 text-rose-clay" />
                     <span>Mulai Putar dari Detik ke-</span>
                   </div>
-                  <span className="text-xs font-semibold tabular-nums text-rose-clay">
+                  <span className="text-xs font-medium tabular-nums text-rose-clay">
                     {currentStartOffset} Detik
                   </span>
                 </div>
@@ -1274,7 +1274,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                         mulaiDetik: val,
                       });
                     }}
-                    className="w-16 min-h-[34px] rounded-lg bg-surface border border-border-warm px-2 py-1 text-xs text-center font-semibold text-ink focus:outline-none focus:border-rose-clay"
+                    className="w-16 min-h-[34px] rounded-lg bg-surface border border-border-warm px-2 py-1 text-xs text-center font-medium text-ink focus:outline-none focus:border-rose-clay"
                   />
                 </div>
 
@@ -1316,11 +1316,11 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
               {/* Tingkat Volume Suara Awal */}
               <div className="rounded-xl bg-ivory border border-border-warm p-3.5 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+                  <div className="flex items-center gap-1.5 text-xs font-medium text-ink">
                     <Volume2 className="w-3.5 h-3.5 text-rose-clay" />
                     <span>Volume Suara Awal</span>
                   </div>
-                  <span className="text-xs font-semibold tabular-nums text-rose-clay">
+                  <span className="text-xs font-medium tabular-nums text-rose-clay">
                     {currentVolume}%
                   </span>
                 </div>
@@ -1375,7 +1375,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                 {/* Loop Switch */}
                 <div className="rounded-xl bg-ivory border border-border-warm p-3 flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-ink flex items-center gap-1.5">
+                    <p className="text-xs font-medium text-ink flex items-center gap-1.5">
                       <Repeat className="w-3.5 h-3.5 text-rose-clay" />
                       <span>Ulangi Lagu (Loop)</span>
                     </p>
@@ -1405,7 +1405,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                 {/* Autoplay Switch */}
                 <div className="rounded-xl bg-ivory border border-border-warm p-3 flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-ink flex items-center gap-1.5">
+                    <p className="text-xs font-medium text-ink flex items-center gap-1.5">
                       <Play className="w-3.5 h-3.5 text-rose-clay" />
                       <span>Putar Otomatis</span>
                     </p>
@@ -1438,7 +1438,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
 
               {/* Posisi Tombol Musik di Layar Undangan */}
               <div className="space-y-2">
-                <label className="block text-xs font-semibold text-ink">
+                <label className="block text-xs font-medium text-ink">
                   Posisi Tombol Pemutar di Layar
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -1458,7 +1458,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                       }
                       className={`p-2.5 rounded-xl text-xs font-medium border text-center transition-all cursor-pointer ${
                         currentPosition === pos.id
-                          ? 'bg-rose-clay text-white border-rose-clay shadow-xs font-semibold'
+                          ? 'bg-rose-clay text-white border-rose-clay shadow-xs font-medium'
                           : 'bg-ivory border-border-warm text-ink-muted hover:border-rose-clay/40'
                       }`}
                     >
@@ -1472,7 +1472,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
               <div className="border-t border-border-warm/70 pt-3 space-y-2.5">
                 <div className="flex items-center gap-2">
                   <Music className="w-4 h-4 text-rose-clay" />
-                  <span className="text-xs font-semibold text-ink">
+                  <span className="text-xs font-medium text-ink">
                     Unggah Lagu Kustom Sendiri (.mp3 / .wav / .m4a)
                   </span>
                 </div>
@@ -1598,7 +1598,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                 <div className="rounded-xl bg-ivory border border-border-warm p-3.5 space-y-2.5">
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <div className="min-w-0">
-                      <p className="font-semibold text-ink truncate">
+                      <p className="font-medium text-ink truncate">
                         {musicVal.judul || 'Lagu Tanpa Judul'}
                       </p>
                       {musicVal.penyanyi && (
@@ -1607,7 +1607,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                         </p>
                       )}
                     </div>
-                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-sage/15 text-sage font-semibold shrink-0">
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-sage/15 text-sage font-medium shrink-0">
                       {currentStartOffset > 0 ? `Mulai ${currentStartOffset}s • ` : ''}Aktif ({currentVolume}% Volume)
                     </span>
                   </div>
@@ -1744,7 +1744,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                       )}
 
                       {variant.is3D && (
-                        <span className="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-ink text-ivory text-[10px] font-semibold inline-flex items-center gap-1">
+                        <span className="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-ink text-ivory text-[10px] font-medium inline-flex items-center gap-1">
                           <Box className="w-2.5 h-2.5 text-champagne" />
                           3D
                         </span>
@@ -1753,7 +1753,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
 
                     <div className="space-y-1">
                       <div className="flex items-center justify-between gap-1">
-                        <span className="text-xs font-semibold text-ink">{variant.nama}</span>
+                        <span className="text-xs font-medium text-ink">{variant.nama}</span>
                         {isSelected ? (
                           <Check className="w-4 h-4 text-rose-clay shrink-0" />
                         ) : !unlocked ? (
@@ -1829,7 +1829,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                         <GripVertical className="w-4 h-4" />
                       </span>
                       <div className="min-w-0">
-                        <p className="text-xs sm:text-sm font-semibold text-ink truncate">
+                        <p className="text-xs sm:text-sm font-medium text-ink truncate">
                           {idx + 1}. {info.nama}
                         </p>
                         <p className="text-[11px] text-ink-muted truncate">{info.deskripsi}</p>
@@ -1979,7 +1979,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
             >
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-display text-base sm:text-lg font-semibold text-ink">
+                  <span className="font-display text-base sm:text-lg font-medium text-ink">
                     {group.judul}
                   </span>
                   {groupErrors.length > 0 && (

@@ -81,7 +81,7 @@ export const GallerySection: React.FC<SectionCommonProps> = ({
           />
           <h2
             style={{ fontFamily: headingFont }}
-            className="text-2xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-balance"
+            className="text-2xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-balance"
           >
             {dict.galeriJudul}
           </h2>

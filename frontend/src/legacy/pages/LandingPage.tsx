@@ -128,7 +128,7 @@ export const LandingPage: React.FC = () => {
             accent
           />
           <ProofNote>
-            “Kepada Yth. <strong className="font-semibold text-[#850F37]">Bpk. Hendra &amp; Istri</strong>…”
+            “Kepada Yth. <strong className="font-medium text-[#850F37]">Bpk. Hendra &amp; Istri</strong>…”
           </ProofNote>
         </>
       ),
@@ -155,7 +155,7 @@ export const LandingPage: React.FC = () => {
               >
                 <motion.h1
                   variants={heroItem}
-                  className="font-display text-[1.6rem] leading-[1.2] sm:text-[2rem] lg:text-[2.4rem] font-semibold tracking-[-0.015em] text-[#300715] text-balance"
+                  className="font-display text-[1.6rem] leading-[1.2] sm:text-[2rem] lg:text-[2.4rem] font-medium tracking-[-0.015em] text-[#300715] text-balance"
                 >
                   Undangan pernikahan digital berestetika editorial yang{' '}
                   <span className="italic font-normal text-[#850F37]">anggun</span>{' '}
@@ -350,7 +350,7 @@ export const LandingPage: React.FC = () => {
                         <Heart className="w-4 h-4" />
                       </div>
                       <div>
-                        <p className="text-sm font-semibold text-[#300715] leading-tight">Laras &amp; Bima</p>
+                        <p className="text-sm font-medium text-[#300715] leading-tight">Laras &amp; Bima</p>
                         <p className="text-[11px] text-[#1E7145]">online</p>
                       </div>
                     </div>
@@ -366,7 +366,7 @@ export const LandingPage: React.FC = () => {
                         Kepada Yth. <strong className="text-[#850F37]">{demoGuestName || 'Nama Tamu'}</strong>,
                       </p>
                       <p>Tanpa mengurangi rasa hormat, kami mengundang Anda ke perayaan pernikahan kami:</p>
-                      <p className="font-display text-sm font-semibold text-[#850F37]">Laras &amp; Bima</p>
+                      <p className="font-display text-sm font-medium text-[#850F37]">Laras &amp; Bima</p>
                       <p className="text-xs text-[#784453] flex items-center gap-1.5">
                         <CalendarHeart className="w-3.5 h-3.5" /> Sabtu, 20 Desember 2026 • Bandung
                       </p>
@@ -503,7 +503,7 @@ export const LandingPage: React.FC = () => {
 const ProofRow: React.FC<{ label: string; value: React.ReactNode; accent?: boolean }> = ({ label, value, accent }) => (
   <div className="flex items-baseline justify-between gap-3 text-xs">
     <span className="text-[#784453]">{label}</span>
-    <span className={`font-semibold tabular-nums text-right whitespace-nowrap ${accent ? 'text-[#850F37]' : 'text-[#300715]'}`}>{value}</span>
+    <span className={`font-medium tabular-nums text-right whitespace-nowrap ${accent ? 'text-[#850F37]' : 'text-[#300715]'}`}>{value}</span>
   </div>
 );
 

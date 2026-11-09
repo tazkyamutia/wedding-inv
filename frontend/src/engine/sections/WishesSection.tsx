@@ -85,7 +85,7 @@ export const WishesSection: React.FC<SectionCommonProps> = ({
           />
           <h2
             style={{ fontFamily: headingFont }}
-            className="text-2xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-balance"
+            className="text-2xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-balance"
           >
             {dict.ucapanDoaJudul} ({wishes.length})
           </h2>
@@ -155,7 +155,7 @@ export const WishesSection: React.FC<SectionCommonProps> = ({
               color: theme.colors.accentContrast,
               borderRadius: theme.radius.button,
             }}
-            className="w-full min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 hover:opacity-90 transition-opacity disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-current"
+            className="w-full min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-2 hover:opacity-90 transition-opacity disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-current"
           >
             <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{dict.kirimUcapan}</span>
@@ -187,7 +187,7 @@ export const WishesSection: React.FC<SectionCommonProps> = ({
                 className="p-4 border space-y-1.5"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs sm:text-sm font-semibold flex items-center gap-1.5 break-words">
+                  <span className="text-xs sm:text-sm font-medium flex items-center gap-1.5 break-words">
                     <MessageSquareHeart
                       className="w-3.5 h-3.5 shrink-0"
                       style={{ color: accentColor }}

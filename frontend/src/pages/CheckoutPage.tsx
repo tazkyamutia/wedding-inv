@@ -258,7 +258,7 @@ export const CheckoutPage: React.FC = () => {
       <div className="print:hidden flex items-center justify-between gap-4">
         <Link
           to="/app"
-          className="text-xs sm:text-sm font-semibold text-ink-muted hover:text-ink inline-flex items-center gap-1.5"
+          className="text-xs sm:text-sm font-medium text-ink-muted hover:text-ink inline-flex items-center gap-1.5"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Kembali ke Dasbor Pasangan</span>
@@ -283,7 +283,7 @@ export const CheckoutPage: React.FC = () => {
                   <Clock className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="text-xs sm:text-sm font-semibold text-ink">
+                  <p className="text-xs sm:text-sm font-medium text-ink">
                     Menunggu Pembayaran Anda
                   </p>
                   <p className="text-xs text-ink-muted">
@@ -295,7 +295,7 @@ export const CheckoutPage: React.FC = () => {
                 <span className="block text-[10px] uppercase tracking-wider text-ink-muted">
                   Sisa Waktu
                 </span>
-                <span className="font-mono text-base font-bold text-rose-clay tabular-nums">
+                <span className="font-mono text-base font-medium text-rose-clay tabular-nums">
                   {formatCountdown(secondsRemaining)}
                 </span>
               </div>
@@ -334,7 +334,7 @@ export const CheckoutPage: React.FC = () => {
                         ) : (
                           <Smartphone className="w-4 h-4 text-ink shrink-0" />
                         )}
-                        <span className="text-xs font-semibold text-ink truncate">
+                        <span className="text-xs font-medium text-ink truncate">
                           {opt.label}
                         </span>
                       </div>
@@ -347,7 +347,7 @@ export const CheckoutPage: React.FC = () => {
               {/* Payment Instructions Box */}
               <div className="rounded-2xl bg-ivory border border-border-warm p-5 space-y-4">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                  <span className="text-xs font-medium uppercase tracking-wider text-ink-muted">
                     Instruksi {activePaymentOption.label}
                   </span>
                   <Badge tone="rose">Simulasi Pembayaran</Badge>
@@ -394,7 +394,7 @@ export const CheckoutPage: React.FC = () => {
                       <span className="text-[11px] text-ink-muted block">
                         Nomor / Kode Pembayaran
                       </span>
-                      <span className="font-mono text-sm sm:text-base font-bold text-ink tabular-nums">
+                      <span className="font-mono text-sm sm:text-base font-medium text-ink tabular-nums">
                         {activePaymentOption.kodeBayar}
                       </span>
                     </div>
@@ -453,7 +453,7 @@ export const CheckoutPage: React.FC = () => {
                     key={tier}
                     type="button"
                     onClick={() => handleChangePlanTier(tier)}
-                    className={`py-2 px-2.5 rounded-xl text-xs font-semibold uppercase border transition-colors cursor-pointer ${
+                    className={`py-2 px-2.5 rounded-xl text-xs font-medium uppercase border transition-colors cursor-pointer ${
                       order.planId === tier
                         ? 'bg-ink text-ivory border-ink'
                         : 'bg-ivory border-border-warm text-ink-muted hover:text-ink'
@@ -468,7 +468,7 @@ export const CheckoutPage: React.FC = () => {
             {/* Plan Features Highlights */}
             <div className="rounded-2xl bg-ivory border border-border-warm p-4 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-ink">
+                <span className="text-sm font-medium text-ink">
                   Paket {selectedPlan.nama}
                 </span>
                 <span className="text-xs text-ink-muted">
@@ -531,7 +531,7 @@ export const CheckoutPage: React.FC = () => {
                   </span>
                 </div>
               )}
-              <div className="flex items-center justify-between text-base font-bold text-ink pt-2 border-t border-border-warm">
+              <div className="flex items-center justify-between text-base font-medium text-ink pt-2 border-t border-border-warm">
                 <span>Total Tagihan</span>
                 <span className="font-mono tabular-nums text-rose-clay">
                   {formatRupiah(finalAmount)}
@@ -552,7 +552,7 @@ export const CheckoutPage: React.FC = () => {
                 <CheckCircle2 className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-ink">
+                <p className="text-sm font-medium text-ink">
                   Pembayaran Lunas &amp; Paket {selectedPlan.nama} Telah Aktif!
                 </p>
                 <p className="text-xs text-ink-muted">
@@ -588,14 +588,14 @@ export const CheckoutPage: React.FC = () => {
           <div className="rounded-3xl bg-surface border border-border-warm p-8 sm:p-10 space-y-8 shadow-[var(--shadow-soft)] print:shadow-none print:border print:border-black/20 print:p-6">
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 border-b border-border-warm">
               <div>
-                <p className="font-display text-xl font-semibold text-[#850F37]">Undangin</p>
+                <p className="font-display text-xl font-medium text-[#850F37]">Undangin</p>
                 <p className="text-xs text-[#784453] mt-0.5">
                   Platform Undangan Pernikahan Digital Indonesia
                 </p>
               </div>
 
               <div className="sm:text-right space-y-1">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sage/15 text-sage text-xs font-bold uppercase tracking-wider">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sage/15 text-sage text-xs font-medium uppercase tracking-wider">
                   LUNAS / PAID
                 </div>
                 <p className="text-xs font-mono text-ink-muted">
@@ -609,18 +609,18 @@ export const CheckoutPage: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs sm:text-sm">
               <div className="space-y-1">
-                <span className="text-xs uppercase tracking-wider text-ink-muted font-semibold">
+                <span className="text-xs uppercase tracking-wider text-ink-muted font-medium">
                   Diterbitkan Untuk:
                 </span>
-                <p className="font-semibold text-ink">{user?.nama || coupleNames}</p>
+                <p className="font-medium text-ink">{user?.nama || coupleNames}</p>
                 <p className="text-ink-muted">{user?.email || 'laras.bima@contoh.id'}</p>
               </div>
 
               <div className="sm:text-right space-y-1">
-                <span className="text-xs uppercase tracking-wider text-ink-muted font-semibold">
+                <span className="text-xs uppercase tracking-wider text-ink-muted font-medium">
                   Metode Pembayaran:
                 </span>
-                <p className="font-semibold text-ink">{order.metode}</p>
+                <p className="font-medium text-ink">{order.metode}</p>
                 <p className="text-ink-muted">
                   Undangan: <strong>{coupleNames}</strong> (<code>/u/{invitation?.slug || 'laras-bima'}</code>)
                 </p>
@@ -632,15 +632,15 @@ export const CheckoutPage: React.FC = () => {
               <table className="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead className="bg-ivory border-b border-border-warm text-ink-muted">
                   <tr>
-                    <th className="py-3 px-4 font-semibold">Deskripsi Layanan</th>
-                    <th className="py-3 px-4 font-semibold">Masa Aktif</th>
-                    <th className="py-3 px-4 font-semibold text-right">Jumlah</th>
+                    <th className="py-3 px-4 font-medium">Deskripsi Layanan</th>
+                    <th className="py-3 px-4 font-medium">Masa Aktif</th>
+                    <th className="py-3 px-4 font-medium text-right">Jumlah</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border-warm">
                   <tr>
                     <td className="py-4 px-4">
-                      <p className="font-semibold text-ink">
+                      <p className="font-medium text-ink">
                         Paket Undangan Digital {selectedPlan.nama}
                       </p>
                       <p className="text-xs text-ink-muted mt-0.5">
@@ -648,17 +648,17 @@ export const CheckoutPage: React.FC = () => {
                       </p>
                     </td>
                     <td className="py-4 px-4 text-ink-muted">{selectedPlan.batas.masaAktif}</td>
-                    <td className="py-4 px-4 text-right font-mono tabular-nums font-semibold text-ink">
+                    <td className="py-4 px-4 text-right font-mono tabular-nums font-medium text-ink">
                       {formatRupiah(order.jumlah)}
                     </td>
                   </tr>
                 </tbody>
                 <tfoot className="bg-ivory border-t border-border-warm">
                   <tr>
-                    <td colSpan={2} className="py-3.5 px-4 text-right font-bold text-ink">
+                    <td colSpan={2} className="py-3.5 px-4 text-right font-medium text-ink">
                       Total Dibayar
                     </td>
-                    <td className="py-3.5 px-4 text-right font-mono tabular-nums font-bold text-base text-sage">
+                    <td className="py-3.5 px-4 text-right font-mono tabular-nums font-medium text-base text-sage">
                       {formatRupiah(order.jumlah)}
                     </td>
                   </tr>

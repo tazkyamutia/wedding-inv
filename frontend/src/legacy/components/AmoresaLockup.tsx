@@ -59,7 +59,7 @@ export const AmoresaLockup: React.FC<AmoresaLockupProps> = ({
 
       {/* Interlocking Capital Serif ("THE SEASONS" Style) */}
       <span
-        className={`font-seasons ${sizeConfig.serif} ${serifColor || textColor} font-bold drop-shadow-xs relative z-10`}
+        className={`font-seasons ${sizeConfig.serif} ${serifColor || textColor} font-medium drop-shadow-xs relative z-10`}
       >
         {serifText}
       </span>

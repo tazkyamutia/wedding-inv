@@ -90,7 +90,7 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
               className={`${
                 embedded ? 'w-7 h-7' : 'w-8 h-8 sm:w-8.5 sm:h-8.5'
               } rounded-full flex items-center justify-center transition-all shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-current ${
-                isCurrent ? 'scale-105 shadow-xs font-semibold' : 'hover:opacity-85'
+                isCurrent ? 'scale-105 shadow-xs font-medium' : 'hover:opacity-85'
               }`}
             >
               <Icon className={`${embedded ? 'w-3 h-3' : 'w-3.5 h-3.5 sm:w-4 sm:h-4'} shrink-0`} />

@@ -159,7 +159,7 @@ export const Envelope3DCover: React.FC<CoverProps> = ({
         />
         <h1
           style={{ fontFamily: headingFont }}
-          className="text-3xl sm:text-5xl font-semibold tracking-tight leading-tight pt-1 break-words"
+          className="text-3xl sm:text-5xl font-medium tracking-tight leading-tight pt-1 break-words"
         >
           {config.mempelai.wanita.namaPanggilan}{' '}
           <span
@@ -223,7 +223,7 @@ export const Envelope3DCover: React.FC<CoverProps> = ({
         <p style={{ color: theme.colors.textMuted }} className="text-xs">
           {dict.kepadaYth}
         </p>
-        <p className="text-base sm:text-lg font-semibold break-words leading-snug">
+        <p className="text-base sm:text-lg font-medium break-words leading-snug">
           {guestName}
         </p>
 
@@ -236,7 +236,7 @@ export const Envelope3DCover: React.FC<CoverProps> = ({
               color: theme.colors.accentContrast,
               borderRadius: theme.radius.button,
             }}
-            className="w-full min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-opacity hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-current"
+            className="w-full min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-2 transition-opacity hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-current"
           >
             <MailOpen className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{dict.bukaUndangan}</span>

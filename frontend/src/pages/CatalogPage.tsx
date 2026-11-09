@@ -187,7 +187,7 @@ export const CatalogPage: React.FC = () => {
               className={[
                 'w-full min-h-[44px] px-3.5 py-2 rounded-2xl text-xs font-medium border flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0',
                 tigaDParam
-                  ? 'bg-[#FFF5F0] border-2 border-[#850F37] text-[#850F37] font-semibold shadow-2xs'
+                  ? 'bg-[#FFF5F0] border-2 border-[#850F37] text-[#850F37] font-medium shadow-2xs'
                   : 'bg-[#FFFDF9] border-[#F5D9E5] text-[#784453] hover:text-[#850F37] hover:border-[#850F37]/40',
               ].join(' ')}
             >
@@ -209,7 +209,7 @@ export const CatalogPage: React.FC = () => {
                 className={[
                   'min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer',
                   active
-                    ? 'bg-[#850F37] text-[#FFF9E8] shadow-xs font-semibold'
+                    ? 'bg-[#850F37] text-[#FFF9E8] shadow-xs font-medium'
                     : 'bg-[#FFFDF9] text-[#784453] hover:text-[#850F37] border border-[#F5D9E5] hover:bg-[#FFF5F0]/50',
                 ].join(' ')}
               >
@@ -233,7 +233,7 @@ export const CatalogPage: React.FC = () => {
                   className={[
                     'min-h-[34px] px-2.5 py-1 rounded-xl text-xs flex items-center gap-1.5 border transition-colors cursor-pointer whitespace-nowrap shrink-0',
                     active
-                      ? 'border-2 border-[#850F37] bg-[#FFF5F0] text-[#850F37] font-semibold'
+                      ? 'border-2 border-[#850F37] bg-[#FFF5F0] text-[#850F37] font-medium'
                       : 'border-[#F5D9E5] bg-[#FFFDF9] text-[#784453] hover:text-[#300715]',
                   ].join(' ')}
                 >

@@ -42,7 +42,7 @@ export const StatCard: React.FC<StatCardProps> = ({
     <div className={`p-5 rounded-2xl bg-[#FFFFFF] border ${themeStyles.border} shadow-xs hover:shadow-md transition-shadow`}>
       <div className="flex items-start justify-between gap-3 mb-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#737370]">
+          <p className="text-xs font-medium uppercase tracking-wider text-[#737370]">
             {title}
           </p>
           <h3 className="type-stat text-[#850F37] mt-1">
@@ -60,7 +60,7 @@ export const StatCard: React.FC<StatCardProps> = ({
           {subtitle && <span className="text-[#737370]">{subtitle}</span>}
           {trend && (
             <span
-              className={`font-semibold ${
+              className={`font-medium ${
                 trendType === 'positive'
                   ? 'text-emerald-600'
                   : trendType === 'negative'

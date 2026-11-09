@@ -140,7 +140,7 @@ export const GuestImportModal: React.FC<GuestImportModalProps> = ({
             <FileSpreadsheet className="w-5 h-5" />
           </div>
           <div className="space-y-1">
-            <p className="text-xs sm:text-sm font-semibold text-ink">
+            <p className="text-xs sm:text-sm font-medium text-ink">
               Seret berkas Excel (.xlsx) atau CSV (.csv) ke sini
             </p>
             <p className="text-xs text-ink-muted">
@@ -150,7 +150,7 @@ export const GuestImportModal: React.FC<GuestImportModalProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <label className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-clay text-white text-xs font-semibold hover:bg-rose-clay-dark cursor-pointer">
+            <label className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-clay text-white text-xs font-medium hover:bg-rose-clay-dark cursor-pointer">
               <Upload className="w-3.5 h-3.5" />
               <span>Pilih Berkas .xlsx / .csv</span>
               <input
@@ -190,7 +190,7 @@ export const GuestImportModal: React.FC<GuestImportModalProps> = ({
           <div className="space-y-4">
             {/* Column Mapper */}
             <div className="rounded-2xl bg-surface border border-border-warm p-4 space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+              <p className="text-xs font-medium uppercase tracking-wider text-ink-muted">
                 Pemetaan Kolom Spreadsheet
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -253,12 +253,12 @@ export const GuestImportModal: React.FC<GuestImportModalProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl bg-ivory border border-border-warm p-3.5">
               <div className="flex items-center gap-2 text-xs">
                 {duplicateCount > 0 ? (
-                  <span className="text-warning font-semibold inline-flex items-center gap-1.5">
+                  <span className="text-warning font-medium inline-flex items-center gap-1.5">
                     <AlertTriangle className="w-4 h-4 shrink-0" />
                     Terdeteksi {duplicateCount} nama tamu duplikat
                   </span>
                 ) : (
-                  <span className="text-sage font-semibold inline-flex items-center gap-1.5">
+                  <span className="text-sage font-medium inline-flex items-center gap-1.5">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
                     Seluruh {candidates.length} baris unik &amp; siap diimpor
                   </span>
@@ -281,11 +281,11 @@ export const GuestImportModal: React.FC<GuestImportModalProps> = ({
               <table className="w-full text-left border-collapse text-xs">
                 <thead className="bg-ivory border-b border-border-warm text-ink-muted sticky top-0">
                   <tr>
-                    <th className="py-2.5 px-3 font-semibold">Baris</th>
-                    <th className="py-2.5 px-3 font-semibold">Nama Tamu</th>
-                    <th className="py-2.5 px-3 font-semibold">Kelompok</th>
-                    <th className="py-2.5 px-3 font-semibold">WhatsApp</th>
-                    <th className="py-2.5 px-3 font-semibold">Status</th>
+                    <th className="py-2.5 px-3 font-medium">Baris</th>
+                    <th className="py-2.5 px-3 font-medium">Nama Tamu</th>
+                    <th className="py-2.5 px-3 font-medium">Kelompok</th>
+                    <th className="py-2.5 px-3 font-medium">WhatsApp</th>
+                    <th className="py-2.5 px-3 font-medium">Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border-warm">

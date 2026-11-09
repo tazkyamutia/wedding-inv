@@ -53,7 +53,7 @@ const Names: React.FC<PartProps & { size?: string; align?: string; stacked?: boo
   stacked ? (
     <p
       style={{ fontFamily: theme.fonts.heading, color: theme.colors.text }}
-      className={`${size} ${align} font-semibold leading-[1.15] tracking-tight text-balance`}
+      className={`${size} ${align} font-medium leading-[1.15] tracking-tight text-balance`}
     >
       {couple.wanita}
       <span
@@ -67,7 +67,7 @@ const Names: React.FC<PartProps & { size?: string; align?: string; stacked?: boo
   ) : (
     <p
       style={{ fontFamily: theme.fonts.heading, color: theme.colors.text }}
-      className={`${size} ${align} font-semibold leading-tight tracking-tight text-balance`}
+      className={`${size} ${align} font-medium leading-tight tracking-tight text-balance`}
     >
       {couple.wanita}{' '}
       <span style={{ fontFamily: theme.fonts.script, color: inkAccent }}>&amp;</span>{' '}
@@ -78,7 +78,7 @@ const Names: React.FC<PartProps & { size?: string; align?: string; stacked?: boo
 const Salam: React.FC<PartProps & { className?: string }> = ({ muted, couple, className = '' }) => (
   <span
     style={{ color: muted }}
-    className={`block text-[9px] uppercase tracking-[0.22em] font-semibold ${className}`}
+    className={`block text-[9px] uppercase tracking-[0.22em] font-medium ${className}`}
   >
     {couple.salam}
   </span>
@@ -93,7 +93,7 @@ const Tanggal: React.FC<PartProps & { className?: string }> = ({ muted, classNam
 const Cta: React.FC<PartProps & { className?: string }> = ({ theme, accent, className = '' }) => (
   <div
     style={{ backgroundColor: accent, color: readableOn(theme.colors.accentContrast, accent) }}
-    className={`inline-flex items-center justify-center px-3 py-1 rounded-full text-[9px] font-semibold tracking-wide ${className}`}
+    className={`inline-flex items-center justify-center px-3 py-1 rounded-full text-[9px] font-medium tracking-wide ${className}`}
   >
     Buka Undangan
   </div>
@@ -200,7 +200,7 @@ const BannerLayout: React.FC<PartProps> = (p) => (
         color={readableOn(p.theme.colors.accentContrast, p.accent)}
         className="w-24 h-3 opacity-90"
       />
-      <span className="text-[9px] uppercase tracking-[0.3em] font-semibold">{p.couple.salam}</span>
+      <span className="text-[9px] uppercase tracking-[0.3em] font-medium">{p.couple.salam}</span>
     </div>
     <div className="mt-auto space-y-1.5 pb-1">
       <Landmark theme={p.theme} color={p.inkAccent} className="mx-auto w-32 h-20 opacity-85" />
@@ -288,7 +288,7 @@ const HorizonLayout: React.FC<PartProps> = (p) => {
         />
         <p
           style={{ fontFamily: p.theme.fonts.heading }}
-          className="text-base sm:text-lg font-semibold leading-[1.15] text-balance"
+          className="text-base sm:text-lg font-medium leading-[1.15] text-balance"
         >
           {p.couple.wanita}
           <span
@@ -302,7 +302,7 @@ const HorizonLayout: React.FC<PartProps> = (p) => {
         <p className="text-[10px] tracking-wide">{TANGGAL}</p>
         <div
           style={{ backgroundColor: onBand, color: readableOn(p.accent, onBand) }}
-          className="inline-flex items-center justify-center px-3 py-1 rounded-full text-[9px] font-semibold tracking-wide"
+          className="inline-flex items-center justify-center px-3 py-1 rounded-full text-[9px] font-medium tracking-wide"
         >
           Buka Undangan
         </div>

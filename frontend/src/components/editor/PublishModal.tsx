@@ -124,7 +124,7 @@ export const PublishModal: React.FC<PublishModalProps> = ({
             }`}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-ink">
+              <span className="text-xs font-medium uppercase tracking-wider text-ink">
                 1. Kelengkapan Data Wajib
               </span>
               {isDataValid ? (
@@ -172,7 +172,7 @@ export const PublishModal: React.FC<PublishModalProps> = ({
             }`}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-ink">
+              <span className="text-xs font-medium uppercase tracking-wider text-ink">
                 2. Status Paket Undangan
               </span>
               {hasActivePaidPlan ? (
@@ -210,7 +210,7 @@ export const PublishModal: React.FC<PublishModalProps> = ({
                   <button
                     type="button"
                     onClick={onActivateDemoPlan}
-                    className="text-xs font-semibold text-rose-clay hover:underline cursor-pointer"
+                    className="text-xs font-medium text-rose-clay hover:underline cursor-pointer"
                   >
                     Simulasikan Paket Aktif (Demo)
                   </button>
@@ -224,7 +224,7 @@ export const PublishModal: React.FC<PublishModalProps> = ({
         {!isPublished ? (
           <div className="rounded-2xl bg-ivory border border-border-warm p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="space-y-1 text-center sm:text-left">
-              <p className="text-sm font-semibold text-ink">
+              <p className="text-sm font-medium text-ink">
                 Siap menerbitkan undangan {coupleNames}?
               </p>
               <p className="text-xs text-ink-muted">
@@ -248,7 +248,7 @@ export const PublishModal: React.FC<PublishModalProps> = ({
             {/* Unique URL Bar */}
             <div className="rounded-2xl bg-sage/10 border border-sage/30 p-4 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-sage inline-flex items-center gap-1.5">
+                <span className="text-xs font-medium text-sage inline-flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4" />
                   Tautan Undangan Publik Aktif
                 </span>
@@ -256,7 +256,7 @@ export const PublishModal: React.FC<PublishModalProps> = ({
                   href={`#/u/${encodeURIComponent(slug)}?to=Tamu+Kehormatan`}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-xs font-semibold text-rose-clay hover:underline inline-flex items-center gap-1"
+                  className="text-xs font-medium text-rose-clay hover:underline inline-flex items-center gap-1"
                 >
                   <span>Buka Halaman Publik</span>
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -286,7 +286,7 @@ export const PublishModal: React.FC<PublishModalProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
               {/* Client-side SVG QR Code */}
               <div className="md:col-span-5 rounded-2xl bg-surface border border-border-warm p-4 flex flex-col items-center text-center space-y-3">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+                <div className="flex items-center gap-1.5 text-xs font-medium text-ink">
                   <QrCode className="w-4 h-4 text-rose-clay" />
                   <span>Kode QR Undangan</span>
                 </div>
@@ -332,7 +332,7 @@ export const PublishModal: React.FC<PublishModalProps> = ({
               {/* WhatsApp Share + Open Graph Preview */}
               <div className="md:col-span-7 space-y-3">
                 <div className="space-y-1">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                  <p className="text-xs font-medium uppercase tracking-wider text-ink-muted">
                     Pratinjau Pesan &amp; Kartu Tautan (Open Graph)
                   </p>
                   <OgPreviewCard config={config} slug={slug} guestName="Tamu Kehormatan" />
@@ -343,7 +343,7 @@ export const PublishModal: React.FC<PublishModalProps> = ({
                     href={whatsappUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#25D366] text-white text-xs sm:text-sm font-semibold hover:opacity-95 transition-opacity shadow-xs"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#25D366] text-white text-xs sm:text-sm font-medium hover:opacity-95 transition-opacity shadow-xs"
                   >
                     <MessageCircle className="w-4 h-4" />
                     <span>Bagikan ke WhatsApp</span>

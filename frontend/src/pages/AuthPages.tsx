@@ -29,7 +29,7 @@ const INPUT =
   'w-full h-11 rounded-xl bg-white border border-[#F5D9E5] text-base sm:text-sm text-[#300715] placeholder:text-[#A87B8A] focus:outline-none focus:border-[#850F37] focus:ring-4 focus:ring-[#850F37]/10 transition-[border-color,box-shadow] duration-200';
 
 const PRIMARY_BTN =
-  '!bg-[#850F37] hover:!bg-[#700C2E] !text-[#FFF9E8] !rounded-xl !min-h-[46px] font-semibold text-sm transition-colors cursor-pointer';
+  '!bg-[#850F37] hover:!bg-[#700C2E] !text-[#FFF9E8] !rounded-xl !min-h-[46px] font-medium text-sm transition-colors cursor-pointer';
 
 const withRedirect = (path: string, redirect: string | null) =>
   `${path}${redirect && redirect !== '/app' ? `?redirect=${encodeURIComponent(redirect)}` : ''}`;
@@ -95,7 +95,7 @@ const AuthShowcasePanel: React.FC<{ mode: 'login' | 'register' }> = ({ mode }) =
           >
             <Star className="w-3.5 h-3.5 fill-[#FDBEC0] text-[#FDBEC0]" />
           </motion.span>
-          <span className="font-semibold">4.9</span>
+          <span className="font-medium">4.9</span>
           <span className="opacity-80">· 3.400+ pasangan</span>
         </motion.div>
         <motion.h2 variants={panelItem} className="type-section text-[#FFF9E8]">
@@ -399,7 +399,7 @@ export const LoginPage: React.FC = () => {
 
           <p className="text-[13px] text-center text-[#784453]">
             Belum punya akun?{' '}
-            <Link to={withRedirect('/daftar', redirect)} className="text-[#850F37] font-semibold hover:underline">
+            <Link to={withRedirect('/daftar', redirect)} className="text-[#850F37] font-medium hover:underline">
               Daftar gratis
             </Link>
           </p>
@@ -541,11 +541,11 @@ export const LoginPage: React.FC = () => {
               onClick={() => handleSimulatedGoogleSelect(a.email, a.peran)}
               className="w-full p-3 rounded-2xl bg-[#FFFDF9] border border-[#F5D9E5] hover:border-[#850F37] hover:bg-[#FFF5F0]/50 flex items-center gap-3 text-left transition-colors cursor-pointer group"
             >
-              <div className={`w-9 h-9 rounded-full ${a.color} text-[#FFF9E8] font-semibold text-xs flex items-center justify-center shrink-0`}>
+              <div className={`w-9 h-9 rounded-full ${a.color} text-[#FFF9E8] font-medium text-xs flex items-center justify-center shrink-0`}>
                 {a.initials}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-[#300715] group-hover:text-[#850F37] transition-colors">{a.name}</p>
+                <p className="text-sm font-medium text-[#300715] group-hover:text-[#850F37] transition-colors">{a.name}</p>
                 <p className="text-xs text-[#784453] truncate">
                   {a.email} • {a.role}
                 </p>
@@ -711,7 +711,7 @@ export const RegisterPage: React.FC = () => {
 
           <p className="text-[13px] text-center text-[#784453]">
             Sudah punya akun?{' '}
-            <Link to={withRedirect('/masuk', redirect)} className="text-[#850F37] font-semibold hover:underline">
+            <Link to={withRedirect('/masuk', redirect)} className="text-[#850F37] font-medium hover:underline">
               Masuk di sini
             </Link>
           </p>

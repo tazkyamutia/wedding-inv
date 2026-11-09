@@ -60,7 +60,7 @@ export const GiftSection: React.FC<SectionCommonProps> = ({
           />
           <h2
             style={{ fontFamily: headingFont }}
-            className="text-2xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-balance"
+            className="text-2xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-balance"
           >
             {dict.amplopDigitalJudul}
           </h2>
@@ -88,12 +88,12 @@ export const GiftSection: React.FC<SectionCommonProps> = ({
               <div className="space-y-1 min-w-0">
                 <div
                   style={{ color: accentColor }}
-                  className="flex items-center gap-1.5 text-xs font-semibold"
+                  className="flex items-center gap-1.5 text-xs font-medium"
                 >
                   <CreditCard className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>{rek.bank}</span>
                 </div>
-                <p className="text-base sm:text-lg font-bold tabular-nums tracking-wide">
+                <p className="text-base sm:text-lg font-medium tabular-nums tracking-wide">
                   {rek.nomor}
                 </p>
                 <p style={{ color: theme.colors.textMuted }} className="text-xs">
@@ -109,7 +109,7 @@ export const GiftSection: React.FC<SectionCommonProps> = ({
                   color: theme.colors.accentContrast,
                   borderRadius: theme.radius.button,
                 }}
-                className="w-full min-h-[42px] px-4 py-2 text-xs font-semibold inline-flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-current"
+                className="w-full min-h-[42px] px-4 py-2 text-xs font-medium inline-flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-current"
               >
                 <Copy className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>{dict.salinRekening}</span>
@@ -129,7 +129,7 @@ export const GiftSection: React.FC<SectionCommonProps> = ({
             }}
             className="p-5 border text-center space-y-3"
           >
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold" style={{ color: accentColor }}>
+            <div className="inline-flex items-center gap-1.5 text-xs font-medium" style={{ color: accentColor }}>
               <QrCode className="w-4 h-4" aria-hidden="true" />
               <span>{dict.qrisJudul}</span>
             </div>
@@ -174,7 +174,7 @@ export const GiftSection: React.FC<SectionCommonProps> = ({
           >
             <div
               style={{ color: accentColor }}
-              className="flex items-center gap-1.5 text-xs font-semibold"
+              className="flex items-center gap-1.5 text-xs font-medium"
             >
               <Gift className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{dict.kirimKadoFisik}</span>
