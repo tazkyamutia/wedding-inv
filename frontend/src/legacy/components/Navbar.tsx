@@ -115,22 +115,12 @@ export const Navbar: React.FC = () => {
         </nav>
 
         {/* Desktop Action Buttons */}
-        <div className="hidden md:flex items-center gap-2.5">
+        <div className="hidden md:flex items-center">
           <Link
             to="/masuk"
-            className={`px-3.5 py-2 text-xs sm:text-[13px] font-medium rounded-xl transition-colors min-h-[40px] inline-flex items-center ${
-              location.pathname === '/masuk'
-                ? 'bg-[#FFF5F0] text-[#850F37] font-semibold'
-                : 'text-[#850F37] hover:bg-[#FFF5F0]'
-            }`}
-          >
-            Masuk
-          </Link>
-          <Link
-            to="/template"
             className="inline-flex items-center gap-1.5 px-4.5 py-2 rounded-full bg-[#850F37] hover:bg-[#700C2E] text-[#FFF9E8] text-xs sm:text-[13px] font-medium shadow-xs transition-colors min-h-[40px]"
           >
-            <span>Mulai Desain</span>
+            <span>Masuk</span>
             <ArrowRight className="w-3.5 h-3.5 text-[#FDBEC0]" />
           </Link>
         </div>
@@ -173,20 +163,13 @@ export const Navbar: React.FC = () => {
             })}
           </div>
 
-          <div className="pt-3 border-t border-[#F5D9E5] flex flex-col gap-2">
+          <div className="pt-3 border-t border-[#F5D9E5]">
             <Link
               to="/masuk"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="w-full py-2.5 px-4 text-center rounded-xl text-sm font-medium text-[#850F37] bg-[#FFF5F0] hover:bg-[#FCE6EE] transition-colors min-h-[44px] flex items-center justify-center"
-            >
-              Masuk ke Akun
-            </Link>
-            <Link
-              to="/template"
-              onClick={() => setIsMobileMenuOpen(false)}
               className="w-full py-2.5 px-4 text-center rounded-xl text-sm font-semibold text-[#FFF9E8] bg-[#850F37] hover:bg-[#700C2E] shadow-md shadow-[#850F37]/20 transition-all min-h-[44px] flex items-center justify-center gap-2"
             >
-              <span>Mulai Desain</span>
+              <span>Masuk</span>
               <ArrowRight className="w-4 h-4 text-[#FDBEC0]" />
             </Link>
           </div>
