@@ -7,12 +7,10 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
-  Gift,
   KeyRound,
   Lock,
   Mail,
   MailCheck,
-  ShieldCheck,
   Sparkles,
   Star,
   UserCheck,
@@ -62,18 +60,7 @@ const AuthShowcasePanel: React.FC<{ mode: 'login' | 'register' }> = ({ mode }) =
             : 'Nikmati editor interaktif dengan sampul 3D dan kemudahan sebar undangan personal.'}
         </p>
       </div>
-      <ul className="flex flex-wrap gap-2 pt-1 text-xs">
-        {[
-          { icon: Sparkles, label: 'Bebas Iklan' },
-          { icon: Gift, label: '0% Potongan Hadiah' },
-          { icon: ShieldCheck, label: 'RSVP Aman' },
-        ].map(({ icon: Icon, label }) => (
-          <li key={label} className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-2.5 py-1">
-            <Icon className="w-3.5 h-3.5 text-[#FDBEC0]" />
-            {label}
-          </li>
-        ))}
-      </ul>
+      <p className="pt-1 text-xs text-[#FFF9E8]/70">Bebas iklan · 0% potongan hadiah · RSVP aman</p>
     </div>
   </div>
 );
@@ -371,52 +358,34 @@ export const LoginPage: React.FC = () => {
 
           <GoogleButton onClick={() => setGoogleModalOpen(true)} disabled={loading} />
 
-          {/* Akun demo: masuk tanpa mengisi form */}
-          <div className="rounded-2xl bg-[#FFFDF9] border border-dashed border-[#F5D9E5] p-4 space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-[13px] font-medium text-[#300715] inline-flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-[#E7627D]" />
-                Coba tanpa mendaftar
-              </p>
-              <button
-                type="button"
-                onClick={() => setScreen('verify-email')}
-                className="text-xs text-[#784453] hover:text-[#850F37] hover:underline cursor-pointer"
-              >
-                Simulasi OTP
-              </button>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {[
-                { peran: 'pasangan' as const, initials: 'LB', name: 'Laras & Bima', role: 'Pasangan', color: 'bg-[#850F37]' },
-                { peran: 'admin' as const, initials: 'RP', name: 'Admin WO', role: 'Wedding Organizer', color: 'bg-[#300715]' },
-              ].map((d) => (
-                <button
-                  key={d.peran}
-                  type="button"
-                  disabled={loading}
-                  onClick={() => handleDemoOneClick(d.peran)}
-                  className="group flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-[#F5D9E5] hover:border-[#850F37]/40 text-left transition-colors cursor-pointer disabled:opacity-60"
-                >
-                  <span className={`w-8 h-8 rounded-full ${d.color} text-[#FFF9E8] text-[11px] font-semibold flex items-center justify-center shrink-0`}>
-                    {d.initials}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[13px] font-medium text-[#300715] truncate">{d.name}</span>
-                    <span className="block text-[11px] text-[#784453] truncate">{d.role}</span>
-                  </span>
-                  <ArrowRight className="w-4 h-4 text-[#A87B8A] transition-transform group-hover:translate-x-0.5 group-hover:text-[#850F37]" />
-                </button>
-              ))}
-            </div>
-          </div>
-
           <p className="text-[13px] text-center text-[#784453]">
             Belum punya akun?{' '}
             <Link to={withRedirect('/daftar', redirect)} className="text-[#850F37] font-semibold hover:underline">
               Daftar gratis
             </Link>
           </p>
+
+          {/* Akun demo: cukup satu baris tautan, tanpa kotak tambahan */}
+          <div className="pt-4 border-t border-[#F5D9E5] flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-xs text-[#A87B8A]">
+            <span>Coba demo:</span>
+            {[
+              { label: 'Pasangan', onClick: () => handleDemoOneClick('pasangan') },
+              { label: 'Admin WO', onClick: () => handleDemoOneClick('admin') },
+              { label: 'Simulasi OTP', onClick: () => setScreen('verify-email') },
+            ].map((d, i) => (
+              <React.Fragment key={d.label}>
+                {i > 0 && <span aria-hidden>·</span>}
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={d.onClick}
+                  className="font-medium text-[#784453] hover:text-[#850F37] underline-offset-2 hover:underline cursor-pointer disabled:opacity-60"
+                >
+                  {d.label}
+                </button>
+              </React.Fragment>
+            ))}
+          </div>
         </div>
       )}
 
