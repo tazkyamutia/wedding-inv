@@ -15,7 +15,7 @@ import {
   Star,
   UserCheck,
 } from 'lucide-react';
-import { motion } from 'motion/react';
+import { MotionConfig, motion } from 'motion/react';
 import { dataLayer } from '../lib/dataLayer';
 import { Button, Modal, SafeImage, useToast } from '../components/ui';
 
@@ -34,35 +34,96 @@ const PRIMARY_BTN =
 const withRedirect = (path: string, redirect: string | null) =>
   `${path}${redirect && redirect !== '/app' ? `?redirect=${encodeURIComponent(redirect)}` : ''}`;
 
-/** Panel foto di sisi kiri (desktop saja). */
-const AuthShowcasePanel: React.FC<{ mode: 'login' | 'register' }> = ({ mode }) => (
-  <div className="relative hidden lg:flex lg:col-span-5 flex-col justify-between rounded-3xl overflow-hidden min-h-[540px] p-8 select-none">
-    <SafeImage
-      src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80"
-      alt=""
-      className="absolute inset-0 w-full h-full object-cover"
-    />
-    <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#300715]/90 via-[#300715]/35 to-[#300715]/20" />
+const PANEL_EASE = [0.22, 1, 0.36, 1] as const;
 
-    <div className="relative z-10 mt-auto space-y-4 text-[#FFF9E8]">
-      <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 px-3 py-1 text-xs">
-        <Star className="w-3.5 h-3.5 fill-[#FDBEC0] text-[#FDBEC0]" />
-        <span className="font-semibold">4.9</span>
-        <span className="opacity-80">· dipercaya 3.400+ pasangan</span>
-      </div>
-      <div className="space-y-2">
-        <h2 className="type-section text-[#FFF9E8]">
+const panelText = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.12, delayChildren: 0.35 } },
+};
+const panelItem = {
+  hidden: { opacity: 0, y: 14 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: PANEL_EASE } },
+};
+
+const PANEL_FEATURES = ['Bebas iklan', '0% potongan hadiah', 'RSVP aman'];
+
+/** Panel foto di sisi kiri (desktop saja) dengan animasi halus. */
+const AuthShowcasePanel: React.FC<{ mode: 'login' | 'register' }> = ({ mode }) => (
+  <MotionConfig reducedMotion="user">
+    <div className="relative hidden lg:flex lg:col-span-5 flex-col justify-between rounded-3xl overflow-hidden min-h-[540px] p-8 select-none bg-[#300715]">
+      {/* Foto: masuk dengan zoom-out lalu bergerak sangat pelan (efek Ken Burns) */}
+      <motion.div
+        className="absolute inset-0"
+        initial={{ scale: 1.15, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ duration: 1.6, ease: PANEL_EASE }}
+      >
+        <motion.div
+          className="absolute inset-0"
+          animate={{ scale: [1, 1.07, 1], x: [0, -12, 0], y: [0, -8, 0] }}
+          transition={{ duration: 24, ease: 'easeInOut', repeat: Infinity, delay: 1.6 }}
+        >
+          <SafeImage
+            src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80"
+            alt=""
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+        </motion.div>
+      </motion.div>
+      <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#300715]/90 via-[#300715]/35 to-[#300715]/20" />
+
+      {/* Cahaya lembut yang bergerak perlahan */}
+      <motion.div
+        aria-hidden
+        className="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-[#FDBEC0]/25 blur-3xl pointer-events-none"
+        animate={{ x: [0, 120, 40, 0], y: [0, 60, 160, 0], opacity: [0.5, 0.8, 0.6, 0.5] }}
+        transition={{ duration: 18, ease: 'easeInOut', repeat: Infinity }}
+      />
+
+      <motion.div
+        className="relative z-10 mt-auto space-y-4 text-[#FFF9E8]"
+        variants={panelText}
+        initial="hidden"
+        animate="show"
+      >
+        <motion.div
+          variants={panelItem}
+          className="inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 px-3 py-1 text-xs"
+        >
+          <motion.span
+            className="inline-flex"
+            animate={{ scale: [1, 1.25, 1], rotate: [0, 12, 0] }}
+            transition={{ duration: 1.2, ease: 'easeInOut', repeat: Infinity, repeatDelay: 3.5, delay: 1.2 }}
+          >
+            <Star className="w-3.5 h-3.5 fill-[#FDBEC0] text-[#FDBEC0]" />
+          </motion.span>
+          <span className="font-semibold">4.9</span>
+          <span className="opacity-80">· dipercaya 3.400+ pasangan</span>
+        </motion.div>
+        <motion.h2 variants={panelItem} className="type-section text-[#FFF9E8]">
           {mode === 'login' ? 'Menyulam Kisah Cinta Abadi' : 'Wujudkan Undangan Impian Anda'}
-        </h2>
-        <p className="text-[13px] leading-relaxed text-[#FFF9E8]/80 max-w-sm">
+        </motion.h2>
+        <motion.p variants={panelItem} className="text-[13px] leading-relaxed text-[#FFF9E8]/80 max-w-sm">
           {mode === 'login'
             ? 'Kelola buku tamu, RSVP real-time, dan amplop digital dalam satu dasbor eksklusif bebas iklan.'
             : 'Nikmati editor interaktif dengan sampul 3D dan kemudahan sebar undangan personal.'}
-        </p>
-      </div>
-      <p className="pt-1 text-xs text-[#FFF9E8]/70">Bebas iklan · 0% potongan hadiah · RSVP aman</p>
+        </motion.p>
+        <motion.p variants={panelItem} className="pt-1 text-xs text-[#FFF9E8]/70">
+          {PANEL_FEATURES.map((f, i) => (
+            <motion.span
+              key={f}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.5, delay: 1 + i * 0.18 }}
+            >
+              {i > 0 && ' · '}
+              {f}
+            </motion.span>
+          ))}
+        </motion.p>
+      </motion.div>
     </div>
-  </div>
+  </MotionConfig>
 );
 
 /** Tombol segmen Masuk / Daftar dengan indikator yang bergeser. */
