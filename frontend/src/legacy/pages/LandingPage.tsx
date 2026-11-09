@@ -109,7 +109,7 @@ export const LandingPage: React.FC = () => {
       proof: (
         <>
           <ProofRow label="Biaya Admin / Platform" value="Rp 0 (Gratis)" accent />
-          <ProofRow label="Kado Tamu Rp 500.000" value="Diterima Utuh Rp 500.000" />
+          <ProofRow label="Kado Tamu Rp 500.000" value="Diterima Utuh" />
           <ProofNote>Mendukung langsung: BCA • Mandiri • BRI • QRIS</ProofNote>
         </>
       ),
@@ -121,14 +121,15 @@ export const LandingPage: React.FC = () => {
       desc: 'Sapa setiap tamu dengan nama dan gelar mereka. Teks ucapan dan tautan resmi siap dikirim dalam satu sentuhan langsung.',
       proof: (
         <>
-          <div className="p-2.5 rounded-xl bg-[#FFF9E8] border border-[#F5D9E5] text-xs text-[#300715] leading-snug">
-            “Kepada Yth. <strong className="text-[#850F37]">Bpk. Hendra &amp; Istri</strong>...”
-          </div>
+          <ProofRow label="Sapaan Otomatis" value="Nama & Gelar Tamu" />
           <ProofRow
-            label="Parameter link resmi"
+            label="Parameter Link Resmi"
             value={<span className="font-mono text-[11px]">?to=NamaTamu</span>}
             accent
           />
+          <ProofNote>
+            “Kepada Yth. <strong className="font-semibold text-[#850F37]">Bpk. Hendra &amp; Istri</strong>…”
+          </ProofNote>
         </>
       ),
     },
@@ -278,7 +279,7 @@ export const LandingPage: React.FC = () => {
                     <h3 className="type-card mt-5 text-[#300715]">{title}</h3>
                     <p className="mt-1.5 text-[13px] text-[#784453] leading-relaxed">{desc}</p>
                     <div className="mt-auto pt-5">
-                      <div className="pt-4 border-t border-[#F5D9E5] space-y-2">{proof}</div>
+                      <div className="pt-4 border-t border-[#F5D9E5] space-y-2.5">{proof}</div>
                     </div>
                   </div>
                 </StaggerItem>
@@ -500,14 +501,14 @@ export const LandingPage: React.FC = () => {
 /* ---------- Sub-komponen kecil untuk kartu keunggulan & form ---------- */
 
 const ProofRow: React.FC<{ label: string; value: React.ReactNode; accent?: boolean }> = ({ label, value, accent }) => (
-  <div className="flex items-center justify-between gap-3 text-[11.5px]">
+  <div className="flex items-baseline justify-between gap-3 text-xs">
     <span className="text-[#784453]">{label}</span>
-    <span className={`font-semibold tabular-nums text-right ${accent ? 'text-[#850F37]' : 'text-[#300715]'}`}>{value}</span>
+    <span className={`font-semibold tabular-nums text-right whitespace-nowrap ${accent ? 'text-[#850F37]' : 'text-[#300715]'}`}>{value}</span>
   </div>
 );
 
 const ProofNote: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="p-2 rounded-xl bg-[#FFF9E8] border border-[#F5D9E5] flex items-center gap-2 text-[11.5px] text-[#300715]">
+  <div className="mt-1 px-3 py-2.5 min-h-[56px] rounded-xl bg-[#FFF9E8] border border-[#F5D9E5] flex items-center gap-2 text-xs leading-snug text-[#300715]">
     <CheckCircle2 className="w-3.5 h-3.5 text-[#850F37] shrink-0" />
     <span>{children}</span>
   </div>
