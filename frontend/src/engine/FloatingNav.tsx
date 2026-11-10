@@ -58,8 +58,8 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
   const navPositionClass =
     className ||
     (embedded
-      ? 'relative z-30 mx-auto w-fit max-w-[94vw] px-2'
-      : 'fixed bottom-4 left-1/2 -translate-x-1/2 z-30 mx-auto w-fit max-w-[94vw] px-2');
+      ? 'relative z-30 w-fit max-w-[94vw]'
+      : 'fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-fit max-w-[94vw] px-2');
 
   return (
     <nav aria-label="Navigasi Seksi Undangan" className={navPositionClass}>

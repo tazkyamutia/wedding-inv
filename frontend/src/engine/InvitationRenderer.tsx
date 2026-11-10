@@ -338,8 +338,8 @@ const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
 
         {/* Pinned Floating Controls Overlay (Strictly contained inside the preview container) */}
         {opened && (
-          <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden flex flex-col justify-end p-4 sm:p-6 pb-4 sm:pb-6">
-            {/* Floating Music Button (Bottom Right, spaced inward nicely from border) */}
+          <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden flex flex-col justify-end pb-4 sm:pb-6">
+            {/* Floating Music Button (Bottom Right) */}
             <div className="pointer-events-auto ml-auto mr-3 sm:mr-6 mb-3 sm:mb-4">
               <MusicButton
                 config={config}
@@ -352,7 +352,7 @@ const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
             </div>
 
             {/* Floating Bottom Nav (Bottom Center) */}
-            <div className="pointer-events-auto mx-auto max-w-full">
+            <div className="pointer-events-auto flex justify-center w-full px-2">
               <FloatingNav
                 config={config}
                 theme={theme}
