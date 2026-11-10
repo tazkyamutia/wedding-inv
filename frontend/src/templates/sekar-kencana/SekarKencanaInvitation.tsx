@@ -30,10 +30,15 @@ function loadLocalWishes(seed: SKWish[]): SKWish[] {
  * dengan `invitationId` RSVP & ucapan masuk ke dataLayer undangan tersebut
  * sehingga muncul di dasbor pasangan.
  */
-export const SekarKencanaInvitation: React.FC<{ data?: SKData; guest: string }> = ({
-  data = sekarKencanaData,
-  guest,
-}) => {
+export const SekarKencanaInvitation: React.FC<{
+  data?: SKData;
+  guest: string;
+  /**
+   * Putar musik otomatis saat amplop dibuka. Hanya untuk undangan publik;
+   * di editor/pratinjau musik baru berbunyi saat tombol piringan diklik.
+   */
+  autoPlayMusic?: boolean;
+}> = ({ data = sekarKencanaData, guest, autoPlayMusic = false }) => {
   const reducedMotion = useReducedMotion();
   const [opened, setOpened] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -132,7 +137,7 @@ export const SekarKencanaInvitation: React.FC<{ data?: SKData; guest: string }> 
               data={data}
               guest={guest}
               reducedMotion={reducedMotion}
-              onStart={play}
+              onStart={autoPlayMusic ? play : () => undefined}
               onOpened={() => setOpened(true)}
             />
           )}

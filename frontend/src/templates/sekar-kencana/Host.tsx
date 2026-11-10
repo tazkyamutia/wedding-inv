@@ -59,7 +59,10 @@ const SekarKencanaHost: React.FC<SekarKencanaHostProps> = ({
     return () => window.removeEventListener('message', onMsg);
   }, [direct, data]);
 
-  if (direct) return <SekarKencanaInvitation data={data} guest={guest} />;
+  if (direct)
+    return (
+      <SekarKencanaInvitation data={data} guest={guest} autoPlayMusic={config.musik?.mulaiOtomatis ?? true} />
+    );
 
   return (
     <iframe
