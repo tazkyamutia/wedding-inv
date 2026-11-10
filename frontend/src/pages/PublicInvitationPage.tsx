@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { PhoneMockup } from '../legacy/components/PhoneMockup';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
@@ -28,13 +28,22 @@ export const PublicInvitationPage: React.FC = () => {
   const sampulParam = searchParams.get('sampul');
   const langParam = searchParams.get('lang') as 'id' | 'en' | null;
   const statusSimParam = searchParams.get('status') as 'draf' | 'terbit' | 'kedaluwarsa' | null;
+  /** `frame=1`: dimuat di dalam bingkai HP (iframe) → tampil persis seperti di HP asli. */
+  const isFrame = searchParams.get('frame') === '1';
 
   const [invitation, setInvitation] = useState<Invitation | null>(null);
   const [template, setTemplate] = useState<Template | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
   const [passwordInput, setPasswordInput] = useState<string>('');
-  const [passwordUnlocked, setPasswordUnlocked] = useState<boolean>(false);
+  const unlockKey = `undangan-unlocked:${slug ?? ''}`;
+  const [passwordUnlocked, setPasswordUnlocked] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem(unlockKey) === '1';
+    } catch {
+      return false;
+    }
+  });
   const [passwordError, setPasswordError] = useState<string | undefined>(undefined);
   const [switcherOpen, setSwitcherOpen] = useState<boolean>(false);
   const [desktopDeviceView, setDesktopDeviceView] = useState<'phone' | 'desktop'>('phone');
@@ -202,6 +211,11 @@ export const PublicInvitationPage: React.FC = () => {
       e.preventDefault();
       if (passwordInput.trim() === requiredPassword) {
         setPasswordUnlocked(true);
+        try {
+          sessionStorage.setItem(unlockKey, '1');
+        } catch {
+          /* abaikan */
+        }
         setPasswordError(undefined);
       } else {
         setPasswordError('Kata sandi undangan tidak sesuai. Silakan periksa kembali.');
@@ -271,6 +285,28 @@ export const PublicInvitationPage: React.FC = () => {
 
   const allCovers = listRegisteredCoverVariants();
 
+  if (isFrame) {
+    return (
+      <div className="min-h-screen w-full">
+        {/* Seperti HP asli: tanpa scrollbar */}
+        <style>{'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}'}</style>
+        <InvitationRenderer
+          config={effectiveConfig}
+          theme={activeTheme}
+          mode="live"
+          guestName={sanitizedGuest}
+          invitationId={invitation.id}
+          embedded={false}
+        />
+      </div>
+    );
+  }
+
+  const isDraft = effectiveStatus === 'draf';
+  const frameParams = new URLSearchParams(searchParams);
+  frameParams.set('frame', '1');
+  const frameSrc = `${window.location.pathname}${window.location.search}#/u/${slug}?${frameParams.toString()}`;
+
   return (
     <div className="relative min-h-screen w-full overflow-x-hidden">
       {/* Draft Status Banner if status === 'draf' */}
@@ -282,7 +318,7 @@ export const PublicInvitationPage: React.FC = () => {
       )}
 
       {/* Desktop Device View Mode Switcher (HP vs Layar Lebar) */}
-      <div className="hidden lg:flex fixed top-3 left-1/2 -translate-x-1/2 z-50 items-center gap-1 bg-[#1A1A1E]/85 backdrop-blur-md border border-white/10 rounded-full p-1 shadow-lg text-xs select-none">
+      <div className={`hidden lg:flex fixed ${isDraft ? 'top-12' : 'top-3'} left-1/2 -translate-x-1/2 z-50 items-center gap-1 bg-[#1A1A1E]/85 backdrop-blur-md border border-white/10 rounded-full p-1 shadow-lg text-xs select-none`}>
         <button
           type="button"
           onClick={() => setDesktopDeviceView('phone')}
@@ -459,36 +495,18 @@ export const PublicInvitationPage: React.FC = () => {
 
       {/* 2. DESKTOP SCREEN (>= 1024px): Choice between Phone Frame and Full Width */}
       {desktopDeviceView === 'phone' ? (
-        <div className="hidden lg:flex min-h-screen w-full flex-col items-center justify-center px-6 pt-20 pb-8 bg-[#141518] relative overflow-hidden select-auto">
-          {/* Ambient Blurred Backdrop */}
-          <div
-            aria-hidden="true"
-            style={{
-              backgroundImage: `radial-gradient(circle at 50% 20%, ${activeTheme.colors.accent}20, transparent 65%), radial-gradient(circle at 80% 80%, ${activeTheme.colors.background}25, transparent 55%)`,
-            }}
-            className="absolute inset-0 pointer-events-none"
+        <PhoneStage
+          isDraft={isDraft}
+          glow={`radial-gradient(circle at 50% 20%, ${activeTheme.colors.accent}20, transparent 65%), radial-gradient(circle at 80% 80%, ${activeTheme.colors.background}25, transparent 55%)`}
+          screenStyle={{ backgroundColor: activeTheme.colors.background, color: activeTheme.colors.text }}
+        >
+          <iframe
+            key={frameSrc}
+            src={frameSrc}
+            title="Pratinjau undangan"
+            className="block w-full h-full border-0"
           />
-
-          {/* Bingkai HP standar */}
-          <PhoneMockup
-            fluid
-            style={{ height: 'min(calc(100dvh - 120px), 860px)', minHeight: '560px', aspectRatio: '1 / 2.03', maxWidth: '100%' }}
-            screenStyle={{ backgroundColor: activeTheme.colors.background, color: activeTheme.colors.text }}
-            className="my-auto z-10"
-          >
-            <div className="flex-1 min-h-0 w-full relative">
-              <InvitationRenderer
-                key={activeTheme.slug}
-                config={effectiveConfig}
-                theme={activeTheme}
-                mode="live"
-                guestName={sanitizedGuest}
-                invitationId={invitation.id}
-                embedded={true}
-              />
-            </div>
-          </PhoneMockup>
-        </div>
+        </PhoneStage>
       ) : (
         <div className="hidden lg:block w-full min-h-screen">
           <InvitationRenderer
@@ -501,6 +519,56 @@ export const PublicInvitationPage: React.FC = () => {
           />
         </div>
       )}
+    </div>
+  );
+};
+
+/** Ukuran asli bingkai: layar 412px (lebar HP sungguhan) + rangka 14px tiap sisi. */
+const PHONE_W = 440;
+const PHONE_H = Math.round(PHONE_W * 2.03);
+
+/** Menampilkan HP berukuran asli, diskalakan agar selalu muat & berada tepat di tengah layar. */
+const PhoneStage: React.FC<{
+  children: React.ReactNode;
+  isDraft: boolean;
+  glow: string;
+  screenStyle: React.CSSProperties;
+}> = ({ children, isDraft, glow, screenStyle }) => {
+  const areaRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+
+  useEffect(() => {
+    const el = areaRef.current;
+    if (!el) return;
+    const update = () => {
+      const { width, height } = el.getBoundingClientRect();
+      if (!width || !height) return;
+      setScale(Math.min(1, width / PHONE_W, height / PHONE_H));
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  return (
+    <div
+      className={`hidden lg:flex ${isDraft ? 'h-[calc(100dvh-36px)]' : 'h-dvh'} w-full items-center justify-center bg-[#141518] relative overflow-hidden`}
+    >
+      <div aria-hidden="true" style={{ backgroundImage: glow }} className="absolute inset-0 pointer-events-none" />
+      {/* Area aman: di bawah tombol mode, dengan jarak bawah yang sama */}
+      <div ref={areaRef} className="absolute inset-x-6 top-16 bottom-6 flex items-center justify-center">
+        <div className="relative z-10" style={{ width: PHONE_W * scale, height: PHONE_H * scale }}>
+          <div
+            className="absolute left-0 top-0 origin-top-left"
+            style={{ width: PHONE_W, height: PHONE_H, transform: `scale(${scale})` }}
+          >
+            <PhoneMockup fluid style={{ width: '100%', height: '100%' }} screenStyle={screenStyle}>
+              <div className="flex-1 min-h-0 w-full relative">{children}</div>
+            </PhoneMockup>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
