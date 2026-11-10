@@ -173,6 +173,14 @@
   background: transparent !important;
 }
 
+.phone-screen *::-webkit-scrollbar {
+  display: none !important;
+}
+
+.phone-screen * {
+  scrollbar-width: none;
+}
+
 .no-scrollbar,
 .scrollbar-none {
   -ms-overflow-style: none !important;

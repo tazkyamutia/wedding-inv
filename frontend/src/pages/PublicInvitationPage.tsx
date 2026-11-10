@@ -459,7 +459,7 @@ export const PublicInvitationPage: React.FC = () => {
 
       {/* 2. DESKTOP SCREEN (>= 1024px): Choice between Phone Frame and Full Width */}
       {desktopDeviceView === 'phone' ? (
-        <div className="hidden lg:flex min-h-screen w-full flex-col items-center justify-center p-6 bg-[#141518] relative overflow-hidden select-auto">
+        <div className="hidden lg:flex min-h-screen w-full flex-col items-center justify-center px-6 pt-20 pb-8 bg-[#141518] relative overflow-hidden select-auto">
           {/* Ambient Blurred Backdrop */}
           <div
             aria-hidden="true"
@@ -472,7 +472,7 @@ export const PublicInvitationPage: React.FC = () => {
           {/* Bingkai HP standar */}
           <PhoneMockup
             fluid
-            style={{ width: '414px', maxWidth: '100%', height: 'calc(100dvh - 56px)', maxHeight: '860px' }}
+            style={{ height: 'min(calc(100dvh - 120px), 860px)', minHeight: '560px', aspectRatio: '1 / 2.03', maxWidth: '100%' }}
             screenStyle={{ backgroundColor: activeTheme.colors.background, color: activeTheme.colors.text }}
             className="my-auto z-10"
           >
