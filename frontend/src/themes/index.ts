@@ -7,6 +7,7 @@ import { rosewoodGardenTheme } from './rosewood-garden/theme';
 import { vintageParchmentTheme } from './vintage-parchment/theme';
 import { storybookMeadowTheme } from './storybook-meadow/theme';
 import { ADAT_THEMES } from './adat';
+import { sekarKencanaTheme } from './sekar-kencana/theme';
 
 export * from './types';
 
@@ -19,6 +20,8 @@ export const themesRegistry: Record<string, ThemeDefinition> = {
   'rosewood-garden': rosewoodGardenTheme,
   'vintage-parchment': vintageParchmentTheme,
   'storybook-meadow': storybookMeadowTheme,
+  // Template premium beranimasi 2D (dirender oleh src/templates/sekar-kencana)
+  'sekar-kencana': sekarKencanaTheme,
   // Keluarga tema Adat Nusantara (lihat ./adat)
   ...Object.fromEntries(ADAT_THEMES.map(t => [t.slug, t])),
   // Legacy/alias mappings for other catalog templates
@@ -34,6 +37,7 @@ export const AVAILABLE_THEME_LIST: ThemeDefinition[] = [
   rosewoodGardenTheme,
   vintageParchmentTheme,
   storybookMeadowTheme,
+  sekarKencanaTheme,
   ...ADAT_THEMES,
 ];
 

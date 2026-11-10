@@ -3,6 +3,25 @@ import { ADAT_INPUTS } from '../themes/adat';
 
 const baseTemplates: Template[] = [
   {
+    id: 'tpl-sekar-kencana',
+    slug: 'sekar-kencana',
+    nama: 'Sekar Kencana',
+    kategori: 'Floral & Elegan',
+    paketMinimal: 'eksklusif',
+    warnaDominan: ['#FBF7EF', '#D9A5A0', '#6F8668'],
+    schemaVersion: 1,
+    thumbnail: 'https://picsum.photos/seed/sekar-kencana-garden/800/1000',
+    fitur: ['Amplop Pembuka Animasi', 'Ilustrasi 2D Pasangan', 'Bunga Mekar & Kupu-kupu', 'Linimasa Kisah Bergerak'],
+    punya3D: false,
+    varianSampul: ['classic'],
+    aktif: true,
+    populer: 428,
+    dibuatPada: '2026-11-10',
+    deskripsi:
+      'Taman bunga cat air yang hidup: amplop bersegel lilin terbuka, bunga mekar, kupu-kupu terbang, dan ilustrasi kedua mempelai di bawah gapura bunga.',
+    themeSlug: 'sekar-kencana',
+  },
+  {
     id: 'tpl-01',
     slug: 'minimal-ivory',
     nama: 'Minimal Ivory',

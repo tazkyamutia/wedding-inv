@@ -50,6 +50,7 @@ const THEME_COUPLES: Record<string, SampleCouple> = {
   'midnight-luxe': { wanita: 'Clarissa', pria: 'Nathan', salam: 'The Wedding Of' },
   'gerbang-nusantara-3d': { wanita: 'Kirana', pria: 'Baskara', salam: 'Pernikahan Adat' },
   'rosewood-garden': { wanita: 'Amara', pria: 'Gilang', salam: 'The Wedding Of' },
+  'sekar-kencana': { wanita: 'Ayudia', pria: 'Raka', salam: 'The Wedding Of' },
   'vintage-parchment': { wanita: 'Eleonora', pria: 'Wilhelm', salam: 'Save The Date' },
   'storybook-meadow': { wanita: 'Hawa', pria: 'Adam', salam: 'Our Story Begins' },
   ...ADAT_COUPLES,

@@ -1,0 +1,274 @@
+/*
+ * Sekar Kencana — style guide
+ * ---------------------------------------------------------------
+ * Palet   : ivory, cream, champagne gold, dusty rose, sage green.
+ *           Varian "-ink" adalah versi gelap yang lolos kontras teks
+ *           (≥ 4.5:1 di atas ivory) — dipakai untuk teks & ikon.
+ * Huruf   : Cormorant Garamond (heading), Pinyon Script (nama/aksen),
+ *           Plus Jakarta Sans (informasi).
+ * Gerak   : easing "silk" (0.22, 1, 0.36, 1), durasi 0.8–1.4s untuk
+ *           reveal, 6–14s untuk loop ambient (daun, kupu-kupu, kelopak).
+ * Semua loop CSS dimatikan di bawah prefers-reduced-motion.
+ */
+
+.sk-root {
+  --sk-ivory: #fbf7ef;
+  --sk-cream: #f3e9d8;
+  --sk-cream-deep: #eadcc4;
+  --sk-gold: #c6a15b;
+  --sk-gold-light: #e6cf9c;
+  --sk-gold-ink: #8a6a2e;
+  --sk-rose: #d9a5a0;
+  --sk-rose-light: #f0d4cf;
+  --sk-rose-deep: #b97a78;
+  --sk-rose-ink: #8e4f52;
+  --sk-sage: #a7b89c;
+  --sk-sage-light: #d6dfcd;
+  --sk-sage-deep: #6f8668;
+  --sk-sage-ink: #4b5f46;
+  --sk-ink: #3d302a;
+  --sk-ink-soft: #6d5c52;
+  --sk-skin: #ecc9a8;
+  --sk-skin-shade: #d9ad88;
+
+  --sk-font-head: 'Cormorant Garamond', Georgia, serif;
+  --sk-font-script: 'Pinyon Script', 'Great Vibes', cursive;
+  --sk-font-body: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+  --sk-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--sk-ivory);
+  color: var(--sk-ink);
+  font-family: var(--sk-font-body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+/* Tekstur kertas: noise turbulence yang sangat halus, digambar sekali. */
+.sk-paper {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .25 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.sk-head { font-family: var(--sk-font-head); font-variant-numeric: lining-nums; }
+.sk-script { font-family: var(--sk-font-script); font-weight: 400; }
+.sk-eyebrow {
+  font-family: var(--sk-font-body);
+  font-size: 0.6875rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--sk-gold-ink);
+}
+
+.sk-section {
+  position: relative;
+  padding: 5.5rem 1.25rem;
+  scroll-margin-top: 0;
+}
+@media (min-width: 768px) {
+  .sk-section { padding: 7.5rem 2rem; }
+}
+
+/* ---------- Tombol ---------- */
+.sk-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 48px;
+  padding: 0.8rem 1.9rem;
+  border-radius: 999px;
+  font-family: var(--sk-font-body);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sk-ivory);
+  background: var(--sk-sage-ink);
+  border: 1px solid var(--sk-sage-ink);
+  overflow: hidden;
+  isolation: isolate;
+  cursor: pointer;
+  transition: transform 0.45s var(--sk-ease), box-shadow 0.45s var(--sk-ease), background 0.3s;
+  box-shadow: 0 10px 24px -14px rgba(61, 48, 42, 0.55);
+}
+.sk-btn::before {
+  /* kilau emas yang menyapu tombol saat hover */
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgba(230, 207, 156, 0.55) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.9s var(--sk-ease);
+}
+.sk-btn:hover { transform: translateY(-2px); box-shadow: 0 16px 30px -14px rgba(61, 48, 42, 0.6); }
+.sk-btn:hover::before { transform: translateX(120%); }
+.sk-btn:active { transform: translateY(0) scale(0.97); }
+.sk-btn:focus-visible { outline: 2px solid var(--sk-gold); outline-offset: 3px; }
+
+.sk-btn--ghost {
+  background: transparent;
+  color: var(--sk-sage-ink);
+  box-shadow: none;
+}
+.sk-btn--ghost:hover { background: rgba(111, 134, 104, 0.08); box-shadow: none; }
+.sk-btn--sm { min-height: 40px; padding: 0.55rem 1.2rem; font-size: 0.72rem; }
+
+/* ---------- Input ---------- */
+.sk-field {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.85rem 0.25rem 0.6rem;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgba(138, 106, 46, 0.35);
+  font-family: var(--sk-font-body);
+  font-size: 0.95rem;
+  color: var(--sk-ink);
+  transition: border-color 0.3s;
+  border-radius: 0;
+}
+.sk-field::placeholder { color: rgba(109, 92, 82, 0.6); }
+.sk-field:focus { outline: none; border-bottom-color: var(--sk-sage-ink); }
+.sk-field:focus-visible { box-shadow: 0 2px 0 0 var(--sk-sage-ink); }
+
+/* ---------- Loop ambient ---------- */
+.sk-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sk-sway 7s ease-in-out infinite;
+}
+.sk-sway--slow { animation-duration: 10s; }
+.sk-sway--rev { animation-direction: reverse; }
+@keyframes sk-sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3.5deg); }
+}
+
+.sk-float {
+  animation: sk-float 9s ease-in-out infinite;
+}
+@keyframes sk-float {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -10px, 0) rotate(1.5deg); }
+}
+
+.sk-veil {
+  transform-box: fill-box;
+  transform-origin: 0% 0%;
+  animation: sk-veil 6s ease-in-out infinite;
+}
+@keyframes sk-veil {
+  0%, 100% { transform: skewX(0deg) scaleX(1); }
+  50% { transform: skewX(-4deg) scaleX(1.04); }
+}
+
+.sk-wing-l, .sk-wing-r {
+  transform-box: fill-box;
+  animation: sk-flap 0.42s ease-in-out infinite alternate;
+}
+.sk-wing-l { transform-origin: 100% 50%; }
+.sk-wing-r { transform-origin: 0% 50%; }
+@keyframes sk-flap {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0.28); }
+}
+
+.sk-bird-wing {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sk-bird 0.6s ease-in-out infinite alternate;
+}
+@keyframes sk-bird {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(-0.7); }
+}
+
+.sk-twinkle { animation: sk-twinkle 3.2s ease-in-out infinite; }
+@keyframes sk-twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.7); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+/* Kelopak jatuh */
+.sk-petal-fall {
+  position: absolute;
+  top: -8%;
+  will-change: transform;
+  animation: sk-fall linear infinite;
+}
+.sk-petal-fall > span {
+  display: block;
+  animation: sk-petal-spin ease-in-out infinite alternate;
+}
+@keyframes sk-fall {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  8% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translate3d(var(--sk-drift, 60px), 112vh, 0); opacity: 0; }
+}
+@keyframes sk-petal-spin {
+  from { transform: rotate(-35deg) rotateY(0deg) translateX(-14px); }
+  to { transform: rotate(55deg) rotateY(160deg) translateX(14px); }
+}
+
+/* Kartu ucapan: catatan kertas */
+.sk-note {
+  position: relative;
+  background: #fffdf7;
+  box-shadow: 0 1px 0 rgba(61, 48, 42, 0.04), 0 14px 30px -22px rgba(61, 48, 42, 0.45);
+}
+.sk-note::before {
+  /* selotip washi */
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 74px;
+  height: 20px;
+  transform: translateX(-50%) rotate(-3deg);
+  background: rgba(214, 223, 205, 0.85);
+  border-left: 1px dashed rgba(111, 134, 104, 0.35);
+  border-right: 1px dashed rgba(111, 134, 104, 0.35);
+}
+.sk-note[data-tone='rose']::before { background: rgba(240, 212, 207, 0.9); border-color: rgba(185, 122, 120, 0.35); }
+.sk-note[data-tone='gold']::before { background: rgba(230, 207, 156, 0.7); border-color: rgba(138, 106, 46, 0.3); }
+
+/* Tepi kertas bergerigi lembut (deckle) */
+.sk-deckle {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cfilter id='d'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' seed='4'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='2.2'/%3E%3C/filter%3E%3Crect x='1.2' y='0.8' width='97.6' height='98.4' filter='url(%23d)'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cfilter id='d'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' seed='4'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='2.2'/%3E%3C/filter%3E%3Crect x='1.2' y='0.8' width='97.6' height='98.4' filter='url(%23d)'/%3E%3C/svg%3E");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+
+.sk-scrollbar-none { scrollbar-width: none; }
+.sk-scrollbar-none::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-root *, .sk-root *::before, .sk-root *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .sk-petal-fall { display: none; }
+}
+
+.sk-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sk-spin 120s linear infinite;
+}
+@keyframes sk-spin { to { transform: rotate(360deg); } }
+
+/* Mode gerak-minimal dari hook QA (selain media query OS) */
+.sk-root.sk-reduced *, .sk-root.sk-reduced *::before, .sk-root.sk-reduced *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+}
+.sk-root.sk-reduced .sk-petal-fall { display: none; }

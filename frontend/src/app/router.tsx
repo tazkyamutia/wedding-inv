@@ -48,6 +48,9 @@ const AdminPage = React.lazy(() =>
 const Dev3DPage = React.lazy(() =>
   import('../pages/Dev3DPage').then((m) => ({ default: m.Dev3DPage }))
 );
+const SekarKencanaPage = React.lazy(() =>
+  import('../pages/SekarKencanaPage').then((m) => ({ default: m.SekarKencanaPage }))
+);
 const NotFoundPage = React.lazy(() =>
   import('../pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
 );
@@ -100,6 +103,8 @@ export const AppRouter: React.FC = () => {
 
           {/* Rute undangan publik, editor layar penuh, & panel admin dengan sidebar khusus */}
           <Route path="/u/:slug" element={<PublicInvitationPage />} />
+          {/* Template premium beranimasi 2D (pratinjau mandiri, nama tamu via ?to=) */}
+          <Route path="/premium/sekar-kencana" element={<SekarKencanaPage />} />
           <Route
             path="/app/undangan/:id/editor"
             element={

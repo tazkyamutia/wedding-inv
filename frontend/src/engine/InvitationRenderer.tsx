@@ -13,6 +13,7 @@ import { Particles } from './Particles';
 import { SafeImage, Skeleton } from '../components/ui';
 import { Cover3DErrorBoundary } from '../components/system/ErrorBoundary';
 import { useInkAccent } from './contrastInk';
+import { SEKAR_KENCANA_SLUG } from '../themes/sekar-kencana/theme';
 
 // Code-split sections for fast initial render
 const CoupleSection = React.lazy(() => import('./sections/CoupleSection'));
@@ -41,7 +42,7 @@ export interface InvitationRendererProps {
   onEdit?: () => void;
 }
 
-export const InvitationRenderer: React.FC<InvitationRendererProps> = ({
+const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
   config,
   theme: propTheme,
   themeSlug = 'minimal-ivory',
@@ -490,4 +491,31 @@ export const InvitationRenderer: React.FC<InvitationRendererProps> = ({
       )}
     </div>
   );
+};
+
+// Template berilustrasi khusus yang punya renderer sendiri (bukan section engine).
+const SekarKencanaHost = React.lazy(() => import('../templates/sekar-kencana/Host'));
+
+/**
+ * Titik masuk renderer undangan. Tema dengan template khusus (Sekar Kencana)
+ * dialihkan ke renderernya sendiri; tema lain memakai section engine.
+ * Dipisah sebagai pembungkus supaya urutan hook tiap renderer tetap stabil
+ * ketika tema diganti di editor.
+ */
+export const InvitationRenderer: React.FC<InvitationRendererProps> = (props) => {
+  const theme = props.theme || getThemeBySlug(props.themeSlug || 'minimal-ivory');
+  if (theme.slug === SEKAR_KENCANA_SLUG) {
+    return (
+      <Suspense fallback={<div className="h-full min-h-[60vh] w-full" style={{ background: theme.colors.background }} aria-busy="true" />}>
+        <SekarKencanaHost
+          config={props.config}
+          mode={props.mode}
+          embedded={props.embedded}
+          guestName={props.guestName}
+          invitationId={props.invitationId}
+        />
+      </Suspense>
+    );
+  }
+  return <EngineInvitationRenderer {...props} />;
 };
