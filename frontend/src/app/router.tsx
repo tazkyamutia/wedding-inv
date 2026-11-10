@@ -103,6 +103,8 @@ export const AppRouter: React.FC = () => {
 
           {/* Rute undangan publik, editor layar penuh, & panel admin dengan sidebar khusus */}
           <Route path="/u/:slug" element={<PublicInvitationPage />} />
+          {/* Pratinjau template layar penuh — sengaja di luar PlatformLayout (tanpa Navbar/Footer) */}
+          <Route path="/template/:slug" element={<TemplateDetailPage />} />
           {/* Template premium beranimasi 2D (pratinjau mandiri, nama tamu via ?to=) */}
           <Route path="/premium/sekar-kencana" element={<SekarKencanaPage />} />
           <Route
@@ -125,7 +127,6 @@ export const AppRouter: React.FC = () => {
           {/* Rute platform dengan Navbar & Footer */}
           <Route element={<PlatformLayout />}>
             <Route path="/template" element={<CatalogPage />} />
-            <Route path="/template/:slug" element={<TemplateDetailPage />} />
             <Route path="/harga" element={<PricingPage />} />
             <Route path="/masuk" element={<LoginPage />} />
             <Route path="/daftar" element={<RegisterPage />} />

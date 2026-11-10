@@ -40,6 +40,8 @@ export interface InvitationRendererProps {
   /** Bagian awal yang ditampilkan saat pratinjau dimuat atau tab berganti */
   initialSection?: SectionId;
   onEdit?: () => void;
+  /** Sembunyikan tombol 3D bawaan bila halaman induk menyediakan kontrolnya sendiri. */
+  hide3DToggle?: boolean;
 }
 
 const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
@@ -54,6 +56,7 @@ const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
   autoScroll = false,
   initialSection,
   onEdit,
+  hide3DToggle = false,
 }) => {
   const reducedMotion = useReducedMotion();
   const theme = propTheme || getThemeBySlug(themeSlug);
@@ -268,7 +271,7 @@ const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
     config.galeri[0]?.url || config.mempelai.wanita.foto || config.mempelai.pria.foto;
 
   // Show user 3D preference button whenever a 3D cover is configured & config.tampilan.efek3D is true
-  const show3DToggleControl = requestedVariant.is3D && config.tampilan.efek3D;
+  const show3DToggleControl = !hide3DToggle && requestedVariant.is3D && config.tampilan.efek3D;
 
   // Tampilan Embedded (Pratinjau Editor / Kartu Workspace)
   if (embedded) {
