@@ -567,7 +567,13 @@ export const InvitationWorkspacePage: React.FC = () => {
             type="button"
             size="md"
             leftIcon={<FileEdit className="w-4 h-4" />}
-            onClick={() => navigate(`/app/undangan/${invitation.id}/editor`)}
+            onClick={() =>
+              window.open(
+                `/app/undangan/${invitation.id}/editor`,
+                '_blank',
+                'noopener,noreferrer'
+              )
+            }
           >
             Buka Editor Desain
           </Button>
@@ -850,7 +856,13 @@ export const InvitationWorkspacePage: React.FC = () => {
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={() => navigate(`/app/undangan/${invitation.id}/editor`)}
+                  onClick={() =>
+                    window.open(
+                      `/app/undangan/${invitation.id}/editor`,
+                      '_blank',
+                      'noopener,noreferrer'
+                    )
+                  }
                 >
                   Edit
                 </Button>

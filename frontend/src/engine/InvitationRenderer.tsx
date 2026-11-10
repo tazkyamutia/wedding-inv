@@ -42,6 +42,15 @@ export interface InvitationRendererProps {
   onEdit?: () => void;
   /** Sembunyikan tombol 3D bawaan bila halaman induk menyediakan kontrolnya sendiri. */
   hide3DToggle?: boolean;
+  /**
+   * Navigasi section dikendalikan halaman induk (mis. menu di panel hero
+   * pratinjau template): FloatingNav bawaan disembunyikan, section aktif
+   * dilaporkan lewat `onActiveSectionChange`, dan gulir diminta lewat
+   * `scrollRequest` (nonce baru = gulir lagi walau id sama).
+   */
+  externalNav?: boolean;
+  onActiveSectionChange?: (id: SectionId) => void;
+  scrollRequest?: { id: SectionId; nonce: number } | null;
 }
 
 const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
@@ -57,6 +66,9 @@ const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
   initialSection,
   onEdit,
   hide3DToggle = false,
+  externalNav = false,
+  onActiveSectionChange,
+  scrollRequest,
 }) => {
   const reducedMotion = useReducedMotion();
   const theme = propTheme || getThemeBySlug(themeSlug);
@@ -167,6 +179,17 @@ const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
       container.removeEventListener('touchstart', stopOnUserInteraction);
     };
   }, [autoScroll, reducedMotion, embedded, opened]);
+
+  // Navigasi eksternal: laporkan section aktif & layani permintaan gulir.
+  useEffect(() => {
+    onActiveSectionChange?.(activeSection);
+  }, [activeSection, onActiveSectionChange]);
+
+  useEffect(() => {
+    if (!scrollRequest || !opened) return;
+    scrollToSection(scrollRequest.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scrollRequest?.nonce, opened]);
 
   // Track active section on scroll
   useEffect(() => {
@@ -308,8 +331,8 @@ const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
                   {canUse3D
                     ? 'Matikan efek 3D'
                     : report.userDisabled3D
-                    ? 'Aktifkan efek 3D'
-                    : 'Mode 2D (Otomatis)'}
+                      ? 'Aktifkan efek 3D'
+                      : 'Mode 2D (Otomatis)'}
                 </span>
               </button>
             </div>
@@ -336,30 +359,36 @@ const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
           </div>
         </div>
 
-        {/* Music Button — absolute bottom-right dalam container preview */}
+        {/* Pinned Floating Controls Overlay (Strictly contained inside the preview container) */}
         {opened && (
-          <div className="absolute bottom-16 right-3 sm:right-5 z-30 pointer-events-auto">
-            <MusicButton
-              config={config}
-              theme={theme}
-              opened={opened}
-              reducedMotion={reducedMotion}
-              embedded={true}
-              mode={mode}
-            />
-          </div>
-        )}
+          <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden">
+            {/* Floating Music Button — absolute bottom-right */}
+            <div
+              className={`absolute right-3 sm:right-5 pointer-events-auto ${externalNav ? 'bottom-4' : 'bottom-16'
+                }`}
+            >
+              <MusicButton
+                config={config}
+                theme={theme}
+                opened={opened}
+                reducedMotion={reducedMotion}
+                embedded={true}
+                mode={mode}
+              />
+            </div>
 
-        {/* Floating Bottom Nav — absolute bottom-center dalam container preview */}
-        {opened && (
-          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 pointer-events-auto">
-            <FloatingNav
-              config={config}
-              theme={theme}
-              activeSection={activeSection}
-              onSelectSection={scrollToSection}
-              embedded={true}
-            />
+            {/* Floating Bottom Nav — absolute bottom-center (kecuali dikendalikan induk) */}
+            {!externalNav && (
+              <div className="absolute bottom-4 left-0 right-0 flex justify-center px-2 pointer-events-auto">
+                <FloatingNav
+                  config={config}
+                  theme={theme}
+                  activeSection={activeSection}
+                  onSelectSection={scrollToSection}
+                  embedded={true}
+                />
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -375,9 +404,8 @@ const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
         color: theme.colors.text,
         fontFamily: bodyFont,
       }}
-      className={`${
-        !opened && coverEnabled ? 'h-[100dvh] overflow-hidden' : 'min-h-screen'
-      } w-full relative`}
+      className={`${!opened && coverEnabled ? 'h-[100dvh] overflow-hidden' : 'min-h-screen'
+        } w-full relative`}
     >
       {/* Small Floating Button: "Matikan efek 3D" / "Aktifkan efek 3D" (saved in localStorage) */}
       {show3DToggleControl && (
@@ -398,8 +426,8 @@ const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
               {canUse3D
                 ? 'Matikan efek 3D'
                 : report.userDisabled3D
-                ? 'Aktifkan efek 3D'
-                : 'Mode 2D (Otomatis)'}
+                  ? 'Aktifkan efek 3D'
+                  : 'Mode 2D (Otomatis)'}
             </span>
           </button>
         </div>

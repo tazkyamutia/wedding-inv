@@ -20,6 +20,8 @@ export interface FloatingNavProps {
   onSelectSection: (id: SectionId) => void;
   embedded?: boolean;
   className?: string;
+  /** 'glass': pil putih semi-transparan untuk diletakkan di atas foto (panel hero pratinjau). */
+  variant?: 'solid' | 'glass';
 }
 
 export const FloatingNav: React.FC<FloatingNavProps> = ({
@@ -29,7 +31,9 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
   onSelectSection,
   embedded = false,
   className = '',
+  variant = 'solid',
 }) => {
+  const glass = variant === 'glass';
   const dict = engineDictionaries[config.bahasa || 'id'];
   const accentColor = config.tampilan.warnaAksen || theme.colors.accent;
 
@@ -64,12 +68,23 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
   return (
     <nav aria-label="Navigasi Seksi Undangan" className={navPositionClass}>
       <div
-        style={{
-          backgroundColor: theme.colors.surfaceElevated,
-          borderColor: theme.colors.border,
-          boxShadow: theme.shadow.floating,
-        }}
-        className="flex items-center gap-1 p-1.5 rounded-full border overflow-x-auto max-w-full"
+        style={
+          glass
+            ? {
+                backgroundColor: 'rgba(255, 255, 255, 0.78)',
+                scrollbarWidth: 'none',
+                borderColor: 'rgba(255, 255, 255, 0.7)',
+                boxShadow: '0 12px 32px -14px rgba(20, 12, 10, 0.45)',
+              }
+            : {
+                backgroundColor: theme.colors.surfaceElevated,
+                borderColor: theme.colors.border,
+                boxShadow: theme.shadow.floating,
+              }
+        }
+        className={`flex items-center gap-1 p-1.5 rounded-full border overflow-x-auto max-w-full ${
+          glass ? 'backdrop-blur-md' : ''
+        }`}
       >
         {activeItems.map(({ id, label, Icon }) => {
           const isCurrent = activeSection === id;
@@ -82,12 +97,20 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
               aria-current={isCurrent ? 'true' : undefined}
               style={{
                 backgroundColor: isCurrent ? accentColor : 'transparent',
-                color: isCurrent ? theme.colors.accentContrast : theme.colors.textMuted,
+                color: isCurrent
+                  ? theme.colors.accentContrast
+                  : glass
+                  ? '#4A3B36'
+                  : theme.colors.textMuted,
               }}
               className="min-w-[44px] min-h-[44px] px-3 py-2 rounded-full flex items-center justify-center gap-1.5 text-xs font-medium transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-current"
             >
               <Icon className="w-4 h-4 shrink-0" />
-              {isCurrent && <span className="hidden sm:inline whitespace-nowrap">{label}</span>}
+              {isCurrent && (
+                <span className={`${glass ? 'hidden lg:inline' : 'hidden sm:inline'} whitespace-nowrap`}>
+                  {label}
+                </span>
+              )}
             </button>
           );
         })}

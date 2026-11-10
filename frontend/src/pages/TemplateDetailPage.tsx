@@ -2,7 +2,9 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowLeft, Maximize, Minimize, Sparkles, Wand2 } from 'lucide-react';
-import { Invitation, Template } from '../types';
+import { Invitation, SectionId, Template } from '../types';
+import { FloatingNav } from '../engine/FloatingNav';
+import { SEKAR_KENCANA_SLUG } from '../themes/sekar-kencana/theme';
 import { dataLayer } from '../lib/dataLayer';
 import { formatTanggalLengkap } from '../lib/date';
 import { getSampleCouple } from '../data/sampleCouples';
@@ -35,10 +37,14 @@ export const TemplateDetailPage: React.FC = () => {
   const [efek3DAktif, setEfek3DAktif] = useState<boolean>(true);
   const [selectedCoverId, setSelectedCoverId] = useState<string>('classic');
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  const [activeSection, setActiveSection] = useState<SectionId>('cover');
+  const [scrollRequest, setScrollRequest] = useState<{ id: SectionId; nonce: number } | null>(null);
 
   useEffect(() => {
     let mounted = true;
     setLoading(true);
+    setScrollRequest(null);
+    setActiveSection('cover');
     Promise.all([
       dataLayer.getTemplateBySlug(slug || 'minimal-ivory'),
       dataLayer.getInvitation('laras-bima'),
@@ -164,6 +170,20 @@ export const TemplateDetailPage: React.FC = () => {
   const namaWanita = previewConfig.mempelai.wanita.namaPanggilan;
   const namaPria = previewConfig.mempelai.pria.namaPanggilan;
 
+  // Sekar Kencana punya navigasi sendiri di dalam iframe-nya; tema engine
+  // memakai satu menu yang diletakkan di hero (desktop) / bawah layar (mobile).
+  const usesEngineNav = theme.slug !== SEKAR_KENCANA_SLUG;
+  const heroNav = usesEngineNav ? (
+    <FloatingNav
+      config={previewConfig}
+      theme={theme}
+      activeSection={activeSection}
+      onSelectSection={(id) => setScrollRequest({ id, nonce: Date.now() })}
+      variant="glass"
+      className="relative w-fit max-w-full"
+    />
+  ) : null;
+
   return (
     <div
       className="fixed inset-0 flex h-[100dvh] w-screen overflow-hidden"
@@ -187,8 +207,9 @@ export const TemplateDetailPage: React.FC = () => {
           }}
           aria-hidden="true"
         />
+        <div className="absolute inset-x-0 bottom-0 pb-10">
         <motion.div
-          className="absolute inset-x-0 bottom-0 px-12 pb-16 xl:px-16"
+          className="px-12 xl:px-16"
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1.4, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
@@ -211,6 +232,19 @@ export const TemplateDetailPage: React.FC = () => {
             {template.nama} · {template.kategori}
           </p>
         </motion.div>
+
+        {/* Menu section undangan — bagian dari hero, di tengah terhadap area foto */}
+        {heroNav && (
+          <motion.div
+            className="mt-8 flex justify-center px-6"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1.2, delay: 0.9, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {heroNav}
+          </motion.div>
+        )}
+        </div>
       </section>
 
       {/* ================= Undangan (kolom ponsel di desktop, penuh di mobile) ================= */}
@@ -228,7 +262,17 @@ export const TemplateDetailPage: React.FC = () => {
           embedded={true}
           disableWebGL={!efek3DAktif}
           hide3DToggle
+          externalNav={usesEngineNav}
+          onActiveSectionChange={setActiveSection}
+          scrollRequest={scrollRequest}
         />
+
+        {/* Mobile: panel hero tidak tampil, jadi menu yang sama mengambang di bawah undangan */}
+        {heroNav && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-4 z-40 flex justify-center pl-2 pr-[4.25rem] lg:hidden">
+            <div className="pointer-events-auto min-w-0 max-w-full">{heroNav}</div>
+          </div>
+        )}
       </section>
 
       {/* ================= Kontrol mengambang ================= */}
@@ -252,6 +296,7 @@ export const TemplateDetailPage: React.FC = () => {
                 onChange={(e) => {
                   const id = e.target.value;
                   setSelectedCoverId(id);
+                  setScrollRequest(null);
                   if (getCoverVariant(id, true).is3D) setEfek3DAktif(true);
                 }}
                 className="h-8 max-w-[8.5rem] cursor-pointer truncate rounded-full bg-transparent pr-1 text-xs font-semibold text-ink focus:outline-none xl:max-w-[12rem]"
@@ -270,7 +315,10 @@ export const TemplateDetailPage: React.FC = () => {
               type="button"
               role="switch"
               aria-checked={efek3DAktif}
-              onClick={() => setEfek3DAktif((v) => !v)}
+              onClick={() => {
+                setEfek3DAktif((v) => !v);
+                setScrollRequest(null);
+              }}
               className={`inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold transition-colors ${glass} ${
                 efek3DAktif ? 'text-rose-clay' : 'text-ink-muted'
               }`}
