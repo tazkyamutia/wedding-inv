@@ -87,7 +87,7 @@ export const WishesSection: React.FC<SectionCommonProps> = ({
             style={{ fontFamily: headingFont }}
             className="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight"
           >
-            {dict.ucapanDoaJudul} ({wishes.length})
+            {dict.ucapanDoaJudul}
           </h2>
           <p
             style={{ color: theme.colors.textMuted }}
