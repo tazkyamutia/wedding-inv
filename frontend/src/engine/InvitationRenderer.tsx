@@ -336,31 +336,30 @@ const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
           </div>
         </div>
 
-        {/* Pinned Floating Controls Overlay (Strictly contained inside the preview container) */}
+        {/* Music Button — absolute bottom-right dalam container preview */}
         {opened && (
-          <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden">
-            {/* Floating Music Button — absolute bottom-right */}
-            <div className="absolute bottom-16 right-3 sm:right-5 pointer-events-auto">
-              <MusicButton
-                config={config}
-                theme={theme}
-                opened={opened}
-                reducedMotion={reducedMotion}
-                embedded={true}
-                mode={mode}
-              />
-            </div>
+          <div className="absolute bottom-16 right-3 sm:right-5 z-30 pointer-events-auto">
+            <MusicButton
+              config={config}
+              theme={theme}
+              opened={opened}
+              reducedMotion={reducedMotion}
+              embedded={true}
+              mode={mode}
+            />
+          </div>
+        )}
 
-            {/* Floating Bottom Nav — absolute bottom-center */}
-            <div className="absolute bottom-4 left-0 right-0 flex justify-center px-2 pointer-events-auto">
-              <FloatingNav
-                config={config}
-                theme={theme}
-                activeSection={activeSection}
-                onSelectSection={scrollToSection}
-                embedded={true}
-              />
-            </div>
+        {/* Floating Bottom Nav — absolute bottom-center dalam container preview */}
+        {opened && (
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 pointer-events-auto">
+            <FloatingNav
+              config={config}
+              theme={theme}
+              activeSection={activeSection}
+              onSelectSection={scrollToSection}
+              embedded={true}
+            />
           </div>
         )}
       </div>
