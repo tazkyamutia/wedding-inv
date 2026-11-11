@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { MotionConfig, motion } from 'motion/react';
 import { dataLayer } from '../lib/dataLayer';
+import { Ornament } from '../legacy/components/Reveal';
 import { Button, Modal, SafeImage, useToast } from '../components/ui';
 
 type LoginScreenState = 'login' | 'forgot-password' | 'forgot-sent' | 'verify-email';
@@ -26,10 +27,10 @@ type LoginScreenState = 'login' | 'forgot-password' | 'forgot-sent' | 'verify-em
    ========================================================================== */
 
 const INPUT =
-  'w-full h-11 rounded-xl bg-white border border-[#F5D9E5] text-base sm:text-sm text-[#300715] placeholder:text-[#A87B8A] focus:outline-none focus:border-[#850F37] focus:ring-4 focus:ring-[#850F37]/10 transition-[border-color,box-shadow] duration-200';
+  'w-full h-11 rounded-full bg-white border border-[#F5D9E5] text-base sm:text-sm text-[#300715] placeholder:text-[#A87B8A] focus:outline-none focus:border-[#850F37] focus:ring-4 focus:ring-[#850F37]/10 transition-[border-color,box-shadow] duration-200';
 
 const PRIMARY_BTN =
-  '!bg-[#850F37] hover:!bg-[#700C2E] !text-[#FFF9E8] !rounded-xl !min-h-[46px] font-medium text-sm transition-colors cursor-pointer';
+  '!bg-[#850F37] hover:!bg-[#700C2E] !text-[#FFF9E8] !rounded-full !min-h-[46px] font-medium text-sm transition-colors cursor-pointer';
 
 const withRedirect = (path: string, redirect: string | null) =>
   `${path}${redirect && redirect !== '/app' ? `?redirect=${encodeURIComponent(redirect)}` : ''}`;
@@ -48,7 +49,7 @@ const panelItem = {
 /** Panel foto di sisi kiri (desktop saja) dengan animasi halus. */
 const AuthShowcasePanel: React.FC<{ mode: 'login' | 'register' }> = ({ mode }) => (
   <MotionConfig reducedMotion="user">
-    <div className="relative hidden lg:flex lg:col-span-5 flex-col justify-between rounded-3xl overflow-hidden min-h-[540px] p-8 select-none bg-[#300715]">
+    <div className="relative hidden lg:flex lg:col-span-5 flex-col justify-between rounded-[1.75rem] overflow-hidden min-h-[540px] p-8 select-none bg-[#300715]">
       {/* Foto: masuk dengan zoom-out lalu bergerak sangat pelan (efek Ken Burns) */}
       <motion.div
         className="absolute inset-0"
@@ -98,7 +99,7 @@ const AuthShowcasePanel: React.FC<{ mode: 'login' | 'register' }> = ({ mode }) =
           <span className="font-medium">4.9</span>
           <span className="opacity-80">· 3.400+ pasangan</span>
         </motion.div>
-        <motion.h2 variants={panelItem} className="type-section text-[#FFF9E8]">
+        <motion.h2 variants={panelItem} className="font-serif-elegant text-[2rem] leading-[1.15] font-medium text-[#FFF9E8]">
           {mode === 'login' ? 'Menyulam Kisah Cinta Abadi' : 'Wujudkan Undangan Impian Anda'}
         </motion.h2>
       </motion.div>
@@ -113,7 +114,7 @@ const AuthModeSwitch: React.FC<{ active: 'login' | 'register'; redirect: string 
     { key: 'register' as const, label: 'Daftar', to: withRedirect('/daftar', redirect) },
   ];
   return (
-    <div className="grid grid-cols-2 p-1 rounded-xl bg-[#FFF9E8] border border-[#F5D9E5] text-sm font-medium" role="tablist">
+    <div className="grid grid-cols-2 p-1 rounded-full bg-[#FFFDF9] border border-[#F5D9E5] text-[13px]" role="tablist">
       {items.map((item) => {
         const isActive = item.key === active;
         return (
@@ -122,14 +123,14 @@ const AuthModeSwitch: React.FC<{ active: 'login' | 'register'; redirect: string 
             to={item.to}
             role="tab"
             aria-selected={isActive}
-            className={`relative h-9 rounded-lg flex items-center justify-center transition-colors ${
-              isActive ? 'text-[#850F37]' : 'text-[#784453] hover:text-[#850F37]'
+            className={`relative h-9 rounded-full flex items-center justify-center transition-colors ${
+              isActive ? 'text-[#FFF9E8]' : 'text-[#784453] hover:text-[#850F37]'
             }`}
           >
             {isActive && (
               <motion.span
                 layoutId="authModePill"
-                className="absolute inset-0 rounded-lg bg-white border border-[#F5D9E5] shadow-[0_1px_2px_rgba(48,7,21,0.06)]"
+                className="absolute inset-0 rounded-full bg-[#850F37]"
                 transition={{ type: 'spring', stiffness: 400, damping: 34 }}
               />
             )}
@@ -171,7 +172,7 @@ const PasswordToggle: React.FC<{ shown: boolean; onToggle: () => void }> = ({ sh
     type="button"
     onClick={onToggle}
     aria-label={shown ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-    className="w-9 h-9 rounded-lg flex items-center justify-center text-[#784453] hover:text-[#850F37] hover:bg-[#FFF5F0] transition-colors cursor-pointer"
+    className="w-9 h-9 rounded-full flex items-center justify-center text-[#784453] hover:text-[#850F37] hover:bg-[#FFF5F0] transition-colors cursor-pointer"
   >
     {shown ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
   </button>
@@ -182,7 +183,7 @@ const GoogleButton: React.FC<{ onClick: () => void; disabled?: boolean }> = ({ o
     type="button"
     onClick={onClick}
     disabled={disabled}
-    className="w-full h-11 rounded-xl bg-white border border-[#F5D9E5] hover:border-[#850F37]/40 hover:bg-[#FFFDF9] text-sm font-medium text-[#300715] flex items-center justify-center gap-2.5 transition-colors cursor-pointer disabled:opacity-60"
+    className="w-full h-11 rounded-full bg-white border border-[#F5D9E5] hover:border-[#850F37]/40 hover:bg-[#FFFDF9] text-sm font-medium text-[#300715] flex items-center justify-center gap-2.5 transition-colors cursor-pointer disabled:opacity-60"
   >
     <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
       <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z" />
@@ -215,11 +216,11 @@ const BackLink: React.FC<{ onClick: () => void; children: React.ReactNode }> = (
 
 const StepHeader: React.FC<{ icon: React.ElementType; title: string; children: React.ReactNode }> = ({ icon: Icon, title, children }) => (
   <div className="space-y-3">
-    <div className="w-11 h-11 rounded-xl bg-[#FFF5F0] border border-[#F5D9E5] text-[#850F37] flex items-center justify-center">
-      <Icon className="w-5 h-5" />
+    <div className="w-11 h-11 rounded-full border border-[#E7627D]/30 text-[#850F37] flex items-center justify-center">
+      <Icon className="w-[18px] h-[18px] stroke-[1.5]" />
     </div>
     <div className="space-y-1">
-      <h1 className="type-title text-[#300715]">{title}</h1>
+      <h1 className="type-elegant text-[#300715]">{title}</h1>
       <p className="type-lead text-[#784453]">{children}</p>
     </div>
   </div>
@@ -235,7 +236,7 @@ const AuthLayout: React.FC<{ mode: 'login' | 'register'; children: React.ReactNo
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="w-full max-w-md lg:max-w-none mx-auto rounded-3xl bg-white border border-[#F5D9E5] p-5 sm:p-7 lg:px-9 shadow-[0_10px_35px_-12px_rgba(48,7,21,0.10)]"
+          className="w-full max-w-md lg:max-w-none mx-auto rounded-[1.75rem] bg-white border border-[#F5D9E5]/80 p-6 sm:p-8 lg:px-10 shadow-[0_30px_60px_-35px_rgba(133,15,55,0.3)]"
         >
           {children}
         </motion.div>
@@ -323,14 +324,15 @@ export const LoginPage: React.FC = () => {
         <div className="space-y-5">
           <AuthModeSwitch active="login" redirect={redirect} />
 
-          <div className="space-y-1">
-            <h1 className="type-title text-[#300715]">Selamat Datang Kembali</h1>
+          <div className="space-y-2 pt-1 text-center">
+            <Ornament />
+            <h1 className="type-elegant text-[#300715]">Selamat Datang Kembali</h1>
             <p className="type-lead text-[#784453]">Masuk untuk mengelola undangan Anda.</p>
           </div>
 
           <form onSubmit={handleEmailLogin} className="space-y-4" noValidate>
             {errorMsg && (
-              <div role="alert" className="px-3.5 py-2.5 rounded-xl bg-red-50 border border-red-200 text-[13px] text-red-700 flex items-center gap-2">
+              <div role="alert" className="px-4 py-2.5 rounded-2xl bg-red-50 border border-red-200 text-[13px] text-red-700 flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 {errorMsg}
               </div>
@@ -466,7 +468,7 @@ export const LoginPage: React.FC = () => {
             <CheckCircle2 className="w-6 h-6" />
           </div>
           <div className="space-y-1">
-            <h1 className="type-title text-[#300715]">Cek Email Anda</h1>
+            <h1 className="type-elegant text-[#300715]">Cek Email Anda</h1>
             <p className="type-lead text-[#784453] max-w-sm mx-auto">
               Tautan dikirim ke <strong className="text-[#300715]">{email || 'email Anda'}</strong>.
             </p>
@@ -539,7 +541,7 @@ export const LoginPage: React.FC = () => {
               key={a.email}
               type="button"
               onClick={() => handleSimulatedGoogleSelect(a.email, a.peran)}
-              className="w-full p-3 rounded-2xl bg-[#FFFDF9] border border-[#F5D9E5] hover:border-[#850F37] hover:bg-[#FFF5F0]/50 flex items-center gap-3 text-left transition-colors cursor-pointer group"
+              className="w-full p-3 rounded-[1.25rem] bg-[#FFFDF9] border border-[#F5D9E5] hover:border-[#850F37] hover:bg-[#FFF5F0]/50 flex items-center gap-3 text-left transition-colors cursor-pointer group"
             >
               <div className={`w-9 h-9 rounded-full ${a.color} text-[#FFF9E8] font-medium text-xs flex items-center justify-center shrink-0`}>
                 {a.initials}
@@ -628,8 +630,9 @@ export const RegisterPage: React.FC = () => {
         <div className="space-y-5">
           <AuthModeSwitch active="register" redirect={redirect} />
 
-          <div className="space-y-1">
-            <h1 className="type-title text-[#300715]">Buat Akun</h1>
+          <div className="space-y-2 pt-1 text-center">
+            <Ornament />
+            <h1 className="type-elegant text-[#300715]">Buat Akun</h1>
             <p className="type-lead text-[#784453]">
               {templateSlug
                 ? `Tema: ${templateSlug}`
@@ -694,7 +697,7 @@ export const RegisterPage: React.FC = () => {
             type="button"
             variant="outline"
             fullWidth
-            className="!rounded-xl !min-h-[44px] text-sm font-medium !border-[#F5D9E5] text-[#850F37] hover:!bg-[#FFF5F0]"
+            className="!rounded-full !min-h-[44px] text-sm font-medium !border-[#850F37]/25 text-[#850F37] hover:!bg-[#FFF5F0]"
             leftIcon={<Sparkles className="w-4 h-4 text-[#E7627D]" />}
             onClick={async () => {
               await dataLayer.loginDemoAccount('pasangan');
@@ -749,7 +752,7 @@ export const RegisterPage: React.FC = () => {
               type="button"
               variant="ghost"
               fullWidth
-              className="!rounded-xl text-[13px] font-medium text-[#784453]"
+              className="!rounded-full text-[13px] font-medium text-[#784453]"
               onClick={() => setStep('form')}
             >
               Ubah Alamat Email
