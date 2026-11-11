@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, Menu, X } from 'lucide-react';
+import { ArrowRight, LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { BrandLogo } from './BrandLogo';
+import { AccountMenu, MENU_ITEM, initials, useLogout, useSessionUser } from './AccountMenu';
 
 export const Navbar: React.FC = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -10,6 +11,8 @@ export const Navbar: React.FC = () => {
   const navigate = useNavigate();
   const [activeSection, setActiveSection] = useState<'beranda' | 'harga' | null>(null);
   const [scrolled, setScrolled] = useState(false);
+  const user = useSessionUser();
+  const logout = useLogout();
 
   // Navbar menjadi solid & sedikit mengecil setelah halaman digulir
   useEffect(() => {
@@ -134,6 +137,9 @@ export const Navbar: React.FC = () => {
 
         {/* Desktop Action Button */}
         <div className="hidden md:flex items-center">
+          {user ? (
+            <AccountMenu user={user} />
+          ) : (
           <Link
             to="/masuk"
             className="group inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#850F37] hover:bg-[#700C2E] text-[#FFF9E8] text-[13px] font-medium transition-all duration-300 min-h-[38px]"
@@ -141,6 +147,7 @@ export const Navbar: React.FC = () => {
             <span>Masuk</span>
             <ArrowRight className="w-3.5 h-3.5 text-[#FDBEC0] transition-transform duration-300 group-hover:translate-x-0.5" />
           </Link>
+          )}
         </div>
 
         {/* Mobile Hamburger Button */}
@@ -209,6 +216,38 @@ export const Navbar: React.FC = () => {
                 variants={{ hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0 } }}
                 className="pt-3 mt-2 border-t border-[#F5D9E5]"
               >
+                {user ? (
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-3 px-4 py-2">
+                      <span className="w-9 h-9 rounded-full bg-[#850F37] text-[#FFF9E8] text-xs uppercase flex items-center justify-center shrink-0">
+                        {initials(user.nama)}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-sm text-[#300715] truncate">{user.nama}</p>
+                        <p className="text-xs text-[#784453] truncate">{user.email}</p>
+                      </div>
+                    </div>
+                    <Link
+                      to={user.peran === 'admin' ? '/admin' : '/app'}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className={`${MENU_ITEM} min-h-[48px] !px-4 !text-sm`}
+                    >
+                      <LayoutDashboard className="w-4 h-4 text-[#850F37]" />
+                      {user.peran === 'admin' ? 'Panel Admin' : 'Dasbor Saya'}
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMobileMenuOpen(false);
+                        logout();
+                      }}
+                      className={`${MENU_ITEM} min-h-[48px] !px-4 !text-sm !text-[#850F37]`}
+                    >
+                      <LogOut className="w-4 h-4" />
+                      Keluar
+                    </button>
+                  </div>
+                ) : (
                 <Link
                   to="/masuk"
                   onClick={() => setIsMobileMenuOpen(false)}
@@ -217,6 +256,7 @@ export const Navbar: React.FC = () => {
                   <span>Masuk</span>
                   <ArrowRight className="w-4 h-4 text-[#FDBEC0]" />
                 </Link>
+                )}
               </motion.div>
             </motion.div>
           </motion.div>

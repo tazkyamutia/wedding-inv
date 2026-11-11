@@ -10,10 +10,8 @@ import {
   FileEdit,
   FolderKanban,
   LayoutGrid,
-  LogOut,
   Plus,
   Receipt,
-  ShieldCheck,
   Sparkles,
   Trash2,
   Users,
@@ -149,15 +147,6 @@ export const DashboardPage: React.FC = () => {
     navigate(`/app/undangan/${created.id}/editor`);
   };
 
-  const handleLogout = async () => {
-    await dataLayer.logout();
-    showToast({
-      judul: 'Berhasil keluar',
-      deskripsi: 'Sampai jumpa kembali di Undangin.',
-      tipe: 'info',
-    });
-    navigate('/masuk');
-  };
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24 md:pb-14 space-y-10">
@@ -174,27 +163,6 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            leftIcon={<ShieldCheck className="w-4 h-4 text-sage" />}
-            onClick={async () => {
-              await dataLayer.loginDemoAccount('admin');
-              navigate('/admin');
-            }}
-          >
-            Mode Admin
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            leftIcon={<LogOut className="w-4 h-4" />}
-            onClick={handleLogout}
-          >
-            Keluar
-          </Button>
           <Button
             type="button"
             size="md"
