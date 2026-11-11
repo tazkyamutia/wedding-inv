@@ -7,9 +7,11 @@ import { DepthLayer3D, TiltCard } from '../three-d';
 import { ThemeMiniRender } from './ThemeMiniRender';
 import { dataLayer } from '../../lib/dataLayer';
 
-// Buat base URL absolut agar window.open bisa buka tab baru
-const makeAbsoluteUrl = (path: string) =>
-  `${window.location.origin}${path}`;
+// Buat base URL absolut agar window.open bisa buka tab baru dengan HashRouter
+const makeAbsoluteUrl = (path: string) => {
+  const cleanPath = path.startsWith('/') ? path : `/${path}`;
+  return `${window.location.origin}/#${cleanPath}`;
+};
 
 export interface TemplateCardProps {
   template: Template;
