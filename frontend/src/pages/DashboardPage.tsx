@@ -272,7 +272,7 @@ export const DashboardPage: React.FC = () => {
               </Button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
               {invitations.map((inv) => {
                 const tpl = templates.find(
                   (t) => t.id === inv.templateId || t.slug === inv.templateId
@@ -299,7 +299,7 @@ export const DashboardPage: React.FC = () => {
                 return (
                   <div
                     key={inv.id}
-                    className="rounded-[1.75rem] bg-surface border border-border-warm overflow-hidden flex flex-col justify-between hover:border-rose-clay/50 transition-all"
+                    className="rounded-[1.5rem] bg-surface border border-border-warm overflow-hidden flex flex-col justify-between hover:border-rose-clay/50 transition-all"
                   >
                     <div>
                       {/* Mini-Render Thumbnail Header */}
@@ -309,11 +309,11 @@ export const DashboardPage: React.FC = () => {
                           backgroundImage: theme.assets.backgroundPatternCss,
                           color: theme.colors.text,
                         }}
-                        className="h-52 relative p-5 flex flex-col items-center justify-between text-center border-b border-border-warm overflow-hidden"
+                        className="h-36 relative p-4 flex flex-col items-center justify-between text-center border-b border-border-warm overflow-hidden"
                       >
                         <div className="w-full flex items-center justify-between z-10">
                           <span
-                            className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${
                               inv.status === 'terbit'
                                 ? 'bg-sage text-white'
                                 : 'bg-ink/80 text-ivory'
@@ -323,7 +323,7 @@ export const DashboardPage: React.FC = () => {
                           </span>
 
                           {inv.config.tampilan.efek3D && (
-                            <span className="px-2.5 py-0.5 rounded-full bg-ink/85 text-ivory text-[10px] font-medium inline-flex items-center gap-1">
+                            <span className="px-2 py-0.5 rounded-full bg-ink/85 text-ivory text-[10px] font-medium inline-flex items-center gap-1">
                               <Box className="w-3 h-3 text-champagne" />
                               Sampul {inv.config.tampilan.jenisSampul}
                             </span>
@@ -331,10 +331,10 @@ export const DashboardPage: React.FC = () => {
                         </div>
 
                         {/* Mini Couple Card Render */}
-                        <div className="z-10 flex items-center gap-3.5 my-auto">
+                        <div className="z-10 flex items-center gap-3 my-auto">
                           <div
                             style={{ borderColor: inv.config.tampilan.warnaAksen || theme.colors.accent }}
-                            className="w-16 h-20 rounded-t-full rounded-b-2xl overflow-hidden border-2 shrink-0"
+                            className="w-11 h-14 rounded-t-full rounded-b-xl overflow-hidden border-2 shrink-0"
                           >
                             <SafeImage
                               src={coverPhoto}
@@ -345,7 +345,7 @@ export const DashboardPage: React.FC = () => {
                           <div className="text-left min-w-0">
                             <p
                               style={{ color: theme.colors.textMuted }}
-                              className="text-[10px] uppercase tracking-[0.2em]"
+                              className="text-[9px] uppercase tracking-[0.2em]"
                             >
                               The Wedding Of
                             </p>
@@ -353,35 +353,24 @@ export const DashboardPage: React.FC = () => {
                               style={{
                                 fontFamily: inv.config.tampilan.fontJudul || theme.fonts.heading,
                               }}
-                              className="text-2xl font-medium leading-tight truncate"
+                              className="text-lg font-medium leading-tight truncate"
                             >
                               {coupleNames}
                             </p>
-                            {inv.config.acara[0] && (
-                              <p
-                                style={{ color: theme.colors.textMuted }}
-                                className="text-xs mt-0.5 truncate"
-                              >
-                                {formatTanggalLengkap(inv.config.acara[0].tanggal, 'id')}
-                              </p>
-                            )}
                           </div>
                         </div>
 
-                        <div className="w-full flex items-center justify-between text-[11px] z-10 opacity-80">
-                          <span>Tema: {tpl?.nama || theme.nama}</span>
-                          <span className="font-mono">/u/{inv.slug}</span>
-                        </div>
+                        <div className="w-full text-[10px] z-10 opacity-70 truncate">{tpl?.nama || theme.nama}</div>
                       </div>
 
                       {/* Body Details & Quick Metrics */}
-                      <div className="p-5 space-y-4">
-                        <div className="flex items-center justify-between gap-2">
-                          <div>
-                            <h2 className="type-section text-[#300715]">
-                              Undangan {coupleNames}
+                      <div className="p-4 space-y-3">
+                        <div className="space-y-2">
+                          <div className="min-w-0">
+                            <h2 className="font-serif-elegant text-[1.2rem] leading-tight font-medium text-[#300715]">
+                              {coupleNames}
                             </h2>
-                            <p className="text-xs text-ink-muted flex items-center gap-1.5 mt-0.5">
+                            <p className="text-xs text-ink-muted flex items-center gap-1.5 mt-0.5 whitespace-nowrap">
                               <Calendar className="w-3.5 h-3.5 text-rose-clay" />
                               <span>
                                 {inv.config.acara[0]
@@ -408,7 +397,7 @@ export const DashboardPage: React.FC = () => {
                         </div>
 
                         {/* Quick Tabular Stats Strip */}
-                        <div className="grid grid-cols-3 gap-2 p-3 rounded-2xl bg-ivory border border-border-warm text-center text-xs">
+                        <div className="grid grid-cols-3 gap-2 py-2 px-3 rounded-xl bg-ivory border border-border-warm text-center text-xs">
                           <div>
                             <span className="text-ink-muted block text-[11px]">Tamu</span>
                             <strong className="text-ink font-mono tabular-nums">
@@ -432,7 +421,7 @@ export const DashboardPage: React.FC = () => {
                     </div>
 
                     {/* Action Bar: Kelola, Edit, Lihat, Duplikat, Hapus */}
-                    <div className="px-5 pb-5 pt-2 border-t border-border-warm space-y-2.5">
+                    <div className="px-4 pb-4 pt-3 border-t border-border-warm space-y-2">
                       <div className="grid grid-cols-2 gap-2">
                         <Button
                           type="button"
@@ -440,7 +429,7 @@ export const DashboardPage: React.FC = () => {
                           leftIcon={<FolderKanban className="w-3.5 h-3.5" />}
                           onClick={() => navigate(`/app/undangan/${inv.id}`)}
                         >
-                          Kelola &amp; Tamu
+                          Kelola
                         </Button>
                         <Button
                           type="button"
@@ -449,7 +438,7 @@ export const DashboardPage: React.FC = () => {
                           leftIcon={<FileEdit className="w-3.5 h-3.5" />}
                           onClick={() => navigate(`/app/undangan/${inv.id}/editor`)}
                         >
-                          Edit Desain
+                          Desain
                         </Button>
                       </div>
 
@@ -459,7 +448,7 @@ export const DashboardPage: React.FC = () => {
                           className="text-xs font-medium text-rose-clay hover:underline inline-flex items-center gap-1"
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
-                          <span>Lihat Publik</span>
+                          <span>Lihat</span>
                         </Link>
 
                         <div className="flex items-center gap-1">
