@@ -18,7 +18,6 @@ import {
   Sparkles,
   LogOut,
   ArrowUpRight,
-  Tag,
   AlertTriangle,
 } from 'lucide-react';
 import {
@@ -993,131 +992,157 @@ export const AdminPage: React.FC = () => {
 
           {/* TAB 3: PAKET & HARGA + KODE PROMO */}
           {activeTab === 'paket' && (
-            <div className="space-y-8">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                {plans.map((plan) => (
-                  <div
-                    key={plan.id}
-                    className="bg-white rounded-2xl border border-stone-200/80 p-6 flex flex-col justify-between space-y-5"
-                  >
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between">
-                        <h3 className="type-card text-[#300715]">{plan.nama}</h3>
-                        {plan.populer && <Badge tone="gold">Rekomendasi</Badge>}
-                      </div>
-                      <div>
-                        {plan.hargaCoret > plan.harga && (
-                          <p className="text-xs text-stone-500 line-through tabular-nums">
-                            {formatRupiah(plan.hargaCoret)}
-                          </p>
-                        )}
-                        <p className="type-stat text-[#300715] tracking-tight">
-                          {formatRupiah(plan.harga)}
-                        </p>
-                      </div>
-                      <p className="text-xs text-stone-600">{plan.deskripsi}</p>
-                      <div className="pt-2 border-t border-stone-100 text-xs text-stone-700 space-y-1">
-                        <p>• Maks. Foto Galeri: {plan.batas.foto} foto</p>
-                        <p>• Maks. Tamu Terdaftar: {plan.batas.tamu}</p>
-                        <p>• Masa Aktif: {plan.batas.masaAktif}</p>
-                      </div>
-                    </div>
-
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => openEditPlan(plan)}
-                      className="w-full"
-                    >
-                      Edit Paket {plan.nama}
-                    </Button>
-                  </div>
-                ))}
-              </div>
-
-              {/* Kelola Kode Promo */}
-              <div className="bg-white rounded-2xl border border-stone-200/80 p-6 space-y-6">
-                <div>
-                  <h2 className="type-section text-[#300715] flex items-center gap-2">
-                    <Tag className="w-5 h-5 text-[#850F37]" />
-                    Manajemen Kode Promo Checkout
-                  </h2>
-                  <p className="text-xs text-stone-600">
-                    Buat kode promo baru atau nonaktifkan kode promo yang sudah berakhir.
-                  </p>
+            <div className="space-y-6">
+              {/* Paket harga: satu tabel ringkas */}
+              <section className="bg-white rounded-[1.5rem] border border-[#F5D9E5]/80 overflow-hidden">
+                <div className="px-5 sm:px-6 pt-5 pb-3">
+                  <h2 className="type-section text-[#300715]">Paket Harga</h2>
                 </div>
-
-                <form
-                  onSubmit={handleCreatePromo}
-                  className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end bg-stone-50 p-4 rounded-2xl border border-stone-200/70"
-                >
-                  <Input
-                    label="Kode Promo"
-                    placeholder="Mis. BERKAH25"
-                    value={newPromoKode}
-                    onChange={(e) => setNewPromoKode(e.target.value.toUpperCase())}
-                  />
-                  <Input
-                    label="Potongan (%)"
-                    type="number"
-                    min={1}
-                    max={90}
-                    value={String(newPromoPersen)}
-                    onChange={(e) => setNewPromoPersen(Number(e.target.value))}
-                  />
-                  <Input
-                    label="Keterangan"
-                    placeholder="Diskon spesial akhir pekan"
-                    value={newPromoKet}
-                    onChange={(e) => setNewPromoKet(e.target.value)}
-                  />
-                  <Button type="submit" variant="primary">
-                    <Plus className="w-4 h-4" />
-                    Buat Kode Promo
-                  </Button>
-                </form>
-
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse text-sm">
-                    <thead>
-                      <tr className="border-b border-stone-200 text-xs text-stone-600 uppercase">
-                        <th className="py-3 px-3">Kode</th>
-                        <th className="py-3 px-3">Potongan</th>
-                        <th className="py-3 px-3">Keterangan</th>
-                        <th className="py-3 px-3">Status</th>
-                        <th className="py-3 px-3 text-right">Aksi</th>
+                <table className="hidden md:table w-full text-left text-[13px]">
+                  <thead>
+                    <tr className="border-y border-[#F5D9E5]/80 text-[10.5px] uppercase tracking-[0.14em] text-[#784453]">
+                      <th className="py-3 px-6 font-medium">Paket</th>
+                      <th className="py-3 px-3 font-medium">Harga</th>
+                      <th className="py-3 px-3 font-medium">Foto</th>
+                      <th className="py-3 px-3 font-medium">Tamu</th>
+                      <th className="py-3 px-3 font-medium">Masa Aktif</th>
+                      <th className="py-3 px-3 font-medium">Terjual</th>
+                      <th className="py-3 px-6 font-medium text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#F5D9E5]/60">
+                    {plans.map((plan) => (
+                      <tr key={plan.id} className="hover:bg-[#FFFDF9]">
+                        <td className="py-3 px-6">
+                          <span className="text-[#300715]">{plan.nama}</span>
+                          {plan.populer && (
+                            <span className="ml-2 text-[10px] uppercase tracking-[0.12em] text-[#850F37]/70">Rekomendasi</span>
+                          )}
+                        </td>
+                        <td className="py-3 px-3 tabular-nums">
+                          <span className="text-[#300715]">{formatRupiah(plan.harga)}</span>
+                          {plan.hargaCoret > plan.harga && (
+                            <span className="ml-2 text-[11px] text-[#A87B8A] line-through">{formatRupiah(plan.hargaCoret)}</span>
+                          )}
+                        </td>
+                        <td className="py-3 px-3 text-[#784453] tabular-nums">{plan.batas.foto}</td>
+                        <td className="py-3 px-3 text-[#784453] tabular-nums">{plan.batas.tamu}</td>
+                        <td className="py-3 px-3 text-[#784453]">{plan.batas.masaAktif}</td>
+                        <td className="py-3 px-3 text-[#784453] tabular-nums">
+                          {orders.filter((o) => o.planId === plan.id && o.status === 'lunas').length}
+                        </td>
+                        <td className="py-3 px-6 text-right">
+                          <button
+                            type="button"
+                            onClick={() => openEditPlan(plan)}
+                            className="text-xs text-[#850F37] hover:underline cursor-pointer"
+                          >
+                            Edit
+                          </button>
+                        </td>
                       </tr>
-                    </thead>
-                    <tbody className="divide-y divide-stone-200/70">
-                      {promos.map((p) => (
-                        <tr key={p.kode}>
-                          <td className="py-3 px-3 font-mono font-medium text-stone-900">
-                            {p.kode}
-                          </td>
-                          <td className="py-3 px-3 font-medium text-amber-800 tabular-nums">
-                            {p.diskonPersen}%
-                          </td>
-                          <td className="py-3 px-3 text-stone-600 text-xs">{p.deskripsi}</td>
-                          <td className="py-3 px-3">
-                            <Badge tone={p.aktif ? 'sage' : 'neutral'}>
-                              {p.aktif ? 'Aktif' : 'Nonaktif'}
-                            </Badge>
-                          </td>
-                          <td className="py-3 px-3 text-right">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => handleTogglePromo(p)}
-                            >
-                              {p.aktif ? 'Nonaktifkan' : 'Aktifkan'}
-                            </Button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                    ))}
+                  </tbody>
+                </table>
+                <ul className="md:hidden divide-y divide-[#F5D9E5]/60 border-t border-[#F5D9E5]/80">
+                  {plans.map((plan) => (
+                    <li key={plan.id}>
+                      <button
+                        type="button"
+                        onClick={() => openEditPlan(plan)}
+                        className="w-full flex items-center justify-between gap-3 px-5 py-3 text-left hover:bg-[#FFFDF9] cursor-pointer"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-[13px] text-[#300715]">
+                            {plan.nama}
+                            {plan.populer && <span className="ml-2 text-[10px] uppercase tracking-[0.12em] text-[#850F37]/70">Rekomendasi</span>}
+                          </p>
+                          <p className="text-[11px] text-[#A87B8A] truncate">
+                            {plan.batas.foto} foto · {plan.batas.tamu} tamu · {plan.batas.masaAktif}
+                          </p>
+                        </div>
+                        <span className="text-[13px] text-[#300715] tabular-nums shrink-0">{formatRupiah(plan.harga)}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
+              {/* Kode promo */}
+              <section className="bg-white rounded-[1.5rem] border border-[#F5D9E5]/80 overflow-hidden">
+                <div className="px-5 sm:px-6 pt-5 pb-4 space-y-4">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <h2 className="type-section text-[#300715]">Kode Promo</h2>
+                    <span className="text-xs text-[#784453] tabular-nums">
+                      {promos.filter((p) => p.aktif).length} aktif dari {promos.length}
+                    </span>
+                  </div>
+
+                  {/* Buat kode baru: satu baris */}
+                  <form onSubmit={handleCreatePromo} className="grid grid-cols-2 sm:grid-cols-[1fr_96px_2fr_auto] gap-2">
+                    <input
+                      aria-label="Kode promo"
+                      placeholder="KODE"
+                      value={newPromoKode}
+                      onChange={(e) => setNewPromoKode(e.target.value.toUpperCase())}
+                      className="h-10 px-4 rounded-full bg-white border border-[#F5D9E5] text-[13px] text-[#300715] placeholder:text-[#A87B8A] focus:outline-none focus:border-[#850F37]/50 font-mono uppercase"
+                    />
+                    <div className="relative">
+                      <input
+                        aria-label="Potongan persen"
+                        type="number"
+                        min={1}
+                        max={90}
+                        value={String(newPromoPersen)}
+                        onChange={(e) => setNewPromoPersen(Number(e.target.value))}
+                        className="h-10 px-4 rounded-full bg-white border border-[#F5D9E5] text-[13px] text-[#300715] placeholder:text-[#A87B8A] focus:outline-none focus:border-[#850F37]/50 w-full pr-8 tabular-nums"
+                      />
+                      <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[13px] text-[#A87B8A] pointer-events-none">%</span>
+                    </div>
+                    <input
+                      aria-label="Keterangan"
+                      placeholder="Keterangan (opsional)"
+                      value={newPromoKet}
+                      onChange={(e) => setNewPromoKet(e.target.value)}
+                      className="h-10 px-4 rounded-full bg-white border border-[#F5D9E5] text-[13px] text-[#300715] placeholder:text-[#A87B8A] focus:outline-none focus:border-[#850F37]/50 col-span-2 sm:col-span-1"
+                    />
+                    <Button type="submit" variant="primary" size="sm" className="col-span-2 sm:col-span-1 !min-h-[40px]" leftIcon={<Plus className="w-4 h-4" />}>
+                      Buat
+                    </Button>
+                  </form>
                 </div>
-              </div>
+
+                {promos.length === 0 ? (
+                  <p className="px-6 pb-6 text-[13px] text-[#784453]">Belum ada kode promo.</p>
+                ) : (
+                  <ul className="divide-y divide-[#F5D9E5]/60 border-t border-[#F5D9E5]/80">
+                    {promos.map((p) => (
+                      <li key={p.kode} className={`flex items-center gap-4 px-5 sm:px-6 py-3 ${p.aktif ? '' : 'opacity-60'}`}>
+                        <span className="font-mono text-[13px] text-[#300715] w-28 sm:w-36 truncate">{p.kode}</span>
+                        <span className="text-[13px] text-[#850F37] tabular-nums w-12 shrink-0">{p.diskonPersen}%</span>
+                        <span className="flex-1 min-w-0 text-xs text-[#784453] truncate hidden sm:block">{p.deskripsi}</span>
+                        <span className="flex-1 sm:hidden" />
+                        <button
+                                type="button"
+                                role="switch"
+                                aria-checked={p.aktif}
+                                aria-label={`${p.aktif ? 'Nonaktifkan' : 'Aktifkan'} kode ${p.kode}`}
+                                onClick={() => handleTogglePromo(p)}
+                                className={`relative w-9 h-5 rounded-full transition-colors cursor-pointer shrink-0 ${
+                                  p.aktif ? 'bg-[#850F37]' : 'bg-[#F5D9E5]'
+                                }`}
+                              >
+                                <span
+                                  className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-all ${
+                                    p.aktif ? 'left-[18px]' : 'left-0.5'
+                                  }`}
+                                />
+                              </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
             </div>
           )}
 
