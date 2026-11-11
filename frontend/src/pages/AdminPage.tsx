@@ -392,12 +392,25 @@ export const AdminPage: React.FC = () => {
   const filteredOrders = useMemo(() => {
     return orders.filter((ord) => {
       const q = dirSearch.toLowerCase();
+      const owner = users.find((u) => u.id === ord.userId);
       const matchQuery =
-        !q || ord.id.toLowerCase().includes(q) || ord.planId.toLowerCase().includes(q);
+        !q ||
+        ord.id.toLowerCase().includes(q) ||
+        ord.planId.toLowerCase().includes(q) ||
+        !!owner?.nama.toLowerCase().includes(q) ||
+        !!owner?.email.toLowerCase().includes(q);
       const matchStatus = dirFilterStatus === 'semua' || ord.status === dirFilterStatus;
       return matchQuery && matchStatus;
     });
-  }, [orders, dirSearch, dirFilterStatus]);
+  }, [orders, users, dirSearch, dirFilterStatus]);
+
+  /** Buka tab Pengguna & Transaksi langsung pada sub-tab & filter tertentu. */
+  const openDirectory = (sub: DirectorySubTab, status = 'semua') => {
+    setDirSubTab(sub);
+    setDirFilterStatus(status);
+    setDirSearch('');
+    setActiveTab('direktori');
+  };
 
   // --- 5. MODERASI & MODAL KONFIRMASI TAKEDOWN ---
   const [modFilter, setModFilter] = useState<'semua' | 'menunggu' | 'ditindak' | 'diabaikan'>('semua');
@@ -676,14 +689,14 @@ export const AdminPage: React.FC = () => {
                     <h2 className="type-section text-[#300715] mb-3">Perlu Tindakan</h2>
                     <ul className="space-y-1">
                       {[
-                        { label: 'Transaksi menunggu', count: stats.pendingOrders, tab: 'direktori' as AdminTab },
-                        { label: 'Laporan konten', count: stats.pendingReports, tab: 'moderasi' as AdminTab },
-                        { label: 'Akun ditangguhkan', count: stats.suspendedUsers, tab: 'direktori' as AdminTab },
+                        { label: 'Transaksi menunggu', count: stats.pendingOrders, go: () => openDirectory('transaksi', 'menunggu') },
+                        { label: 'Laporan konten', count: stats.pendingReports, go: () => setActiveTab('moderasi') },
+                        { label: 'Akun ditangguhkan', count: stats.suspendedUsers, go: () => openDirectory('pengguna', 'ditangguhkan') },
                       ].map((item) => (
                         <li key={item.label}>
                           <button
                             type="button"
-                            onClick={() => setActiveTab(item.tab)}
+                            onClick={item.go}
                             className="w-full flex items-center justify-between gap-3 px-3 py-2.5 -mx-3 rounded-xl text-[13px] text-[#300715] hover:bg-[#FFF5F0] transition-colors cursor-pointer"
                           >
                             <span className="flex items-center gap-2.5">
@@ -1147,259 +1160,306 @@ export const AdminPage: React.FC = () => {
           )}
 
           {/* TAB 4: DIREKTORI PENGGUNA, UNDANGAN, TRANSAKSI */}
-          {activeTab === 'direktori' && (
-            <div className="bg-white rounded-2xl border border-stone-200/80 p-6 space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex flex-wrap gap-2">
-                  {(
-                    [
-                      { id: 'pengguna', label: `Pengguna (${users.length})` },
-                      { id: 'undangan', label: `Undangan (${invitations.length})` },
-                      { id: 'transaksi', label: `Transaksi (${orders.length})` },
-                    ] as { id: DirectorySubTab; label: string }[]
-                  ).map((t) => (
+          {activeTab === 'direktori' && (() => {
+            const FILTERS: Record<DirectorySubTab, Array<[string, string, number]>> = {
+              pengguna: [
+                ['semua', 'Semua', users.length],
+                ['aktif', 'Aktif', users.filter((u) => u.status === 'aktif').length],
+                ['ditangguhkan', 'Ditangguhkan', users.filter((u) => u.status === 'ditangguhkan').length],
+              ],
+              undangan: [
+                ['semua', 'Semua', invitations.length],
+                ['terbit', 'Terbit', invitations.filter((i) => i.status === 'terbit').length],
+                ['draf', 'Draf', invitations.filter((i) => i.status === 'draf').length],
+                ['kedaluwarsa', 'Takedown', invitations.filter((i) => i.status === 'kedaluwarsa').length],
+              ],
+              transaksi: [
+                ['semua', 'Semua', orders.length],
+                ['lunas', 'Lunas', orders.filter((o) => o.status === 'lunas').length],
+                ['menunggu', 'Menunggu', orders.filter((o) => o.status === 'menunggu').length],
+                ['gagal', 'Gagal', orders.filter((o) => o.status === 'gagal').length],
+              ],
+            };
+            const statusDot = (tone: 'ok' | 'wait' | 'bad') =>
+              tone === 'ok' ? 'bg-[#1E7145]' : tone === 'wait' ? 'bg-[#E7627D]' : 'bg-[#A87B8A]';
+            const ownerOf = (userId: string) => users.find((u) => u.id === userId);
+            const invCount = (userId: string) => invitations.filter((i) => i.ownerId === userId).length;
+            const tplName = (id: string) => templates.find((t) => t.id === id || t.slug === id)?.nama || id;
+            const toggleUser = async (u: User) => {
+              const nextStatus = u.status === 'aktif' ? 'ditangguhkan' : 'aktif';
+              await dataLayer.updateUserStatus(u.id, nextStatus);
+              await loadAllAdminData();
+              showToast({ judul: `${u.nama} ${nextStatus === 'aktif' ? 'diaktifkan' : 'ditangguhkan'}.`, tipe: 'info' });
+            };
+            const empty = <p className="p-8 text-center text-[13px] text-[#784453]">Tidak ada data yang cocok.</p>;
+            const TH = 'py-3 px-3 font-medium';
+            const TD = 'py-3 px-3';
+            const LINK = 'text-xs text-[#850F37] hover:underline cursor-pointer';
+
+            return (
+              <div className="space-y-5">
+                {/* Sub-tab */}
+                <div className="flex items-center p-1 rounded-full bg-white border border-[#F5D9E5] text-[13px] w-full sm:w-fit" role="tablist">
+                  {([
+                    ['pengguna', 'Pengguna', users.length],
+                    ['undangan', 'Undangan', invitations.length],
+                    ['transaksi', 'Transaksi', orders.length],
+                  ] as Array<[DirectorySubTab, string, number]>).map(([id, label, count]) => (
                     <button
-                      key={t.id}
+                      key={id}
                       type="button"
+                      role="tab"
+                      aria-selected={dirSubTab === id}
                       onClick={() => {
-                        setDirSubTab(t.id);
+                        setDirSubTab(id);
                         setDirFilterStatus('semua');
                       }}
-                      className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
-                        dirSubTab === t.id
-                          ? 'bg-stone-900 text-white'
-                          : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
+                      className={`flex-1 sm:flex-none px-4 h-9 rounded-full transition-colors cursor-pointer whitespace-nowrap ${
+                        dirSubTab === id ? 'bg-[#850F37] text-[#FFF9E8]' : 'text-[#784453] hover:text-[#850F37]'
                       }`}
                     >
-                      {t.label}
+                      {label} <span className="opacity-70 tabular-nums">{count}</span>
                     </button>
                   ))}
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-2.5">
-                  <div className="relative">
-                    <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                {/* Cari + filter status */}
+                <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+                  <div className="relative flex-1">
+                    <Search className="w-4 h-4 text-[#A87B8A] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="search"
-                      aria-label="Cari data direktori"
-                      placeholder="Cari nama, email, slug, ID..."
+                      aria-label="Cari data"
+                      placeholder={
+                        dirSubTab === 'pengguna'
+                          ? 'Cari nama atau email'
+                          : dirSubTab === 'undangan'
+                          ? 'Cari nama mempelai atau slug'
+                          : 'Cari ID, paket, atau nama pengguna'
+                      }
                       value={dirSearch}
                       onChange={(e) => setDirSearch(e.target.value)}
-                      className="min-h-[44px] pl-9 pr-4 py-2 rounded-xl border border-stone-300 text-xs focus:outline-none focus:ring-2 focus:ring-amber-700"
+                      className="w-full h-10 pl-10 pr-4 rounded-full bg-white border border-[#F5D9E5] text-[13px] text-[#300715] placeholder:text-[#A87B8A] focus:outline-none focus:border-[#850F37]/50"
                     />
                   </div>
-                  <Select
-                    aria-label="Filter status"
-                    value={dirFilterStatus}
-                    onChange={(e) => setDirFilterStatus(e.target.value)}
-                    options={
-                      dirSubTab === 'pengguna'
-                        ? [
-                            { value: 'semua', label: 'Semua Status/Peran' },
-                            { value: 'aktif', label: 'Status: Aktif' },
-                            { value: 'ditangguhkan', label: 'Status: Ditangguhkan' },
-                            { value: 'pasangan', label: 'Peran: Pasangan' },
-                            { value: 'admin', label: 'Peran: Admin' },
-                          ]
-                        : dirSubTab === 'undangan'
-                        ? [
-                            { value: 'semua', label: 'Semua Status' },
-                            { value: 'terbit', label: 'Terbit' },
-                            { value: 'draf', label: 'Draf' },
-                            { value: 'kedaluwarsa', label: 'Kedaluwarsa / Takedown' },
-                          ]
-                        : [
-                            { value: 'semua', label: 'Semua Status' },
-                            { value: 'lunas', label: 'Lunas' },
-                            { value: 'menunggu', label: 'Menunggu Pembayaran' },
-                            { value: 'gagal', label: 'Gagal' },
-                          ]
-                    }
-                  />
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    {FILTERS[dirSubTab].map(([value, label, count]) => (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => setDirFilterStatus(value)}
+                        className={`h-8 px-3 rounded-full text-xs border transition-colors cursor-pointer tabular-nums ${
+                          dirFilterStatus === value
+                            ? 'border-[#850F37] bg-[#FFF5F0] text-[#850F37]'
+                            : 'border-[#F5D9E5] bg-white text-[#784453] hover:text-[#850F37]'
+                        }`}
+                      >
+                        {label} {count}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
 
-              {/* Tabel Pengguna */}
-              {dirSubTab === 'pengguna' && (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse text-sm">
-                    <thead>
-                      <tr className="border-b border-stone-200 text-xs text-stone-600 uppercase">
-                        <th className="py-3 px-3">Nama</th>
-                        <th className="py-3 px-3">Email</th>
-                        <th className="py-3 px-3">Peran</th>
-                        <th className="py-3 px-3">Terdaftar</th>
-                        <th className="py-3 px-3">Status</th>
-                        <th className="py-3 px-3 text-right">Aksi</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-stone-200/70">
-                      {filteredUsers.map((u) => (
-                        <tr key={u.id}>
-                          <td className="py-3 px-3 font-medium text-stone-900">{u.nama}</td>
-                          <td className="py-3 px-3 text-stone-600 text-xs">{u.email}</td>
-                          <td className="py-3 px-3">
-                            <Badge tone={u.peran === 'admin' ? 'gold' : 'neutral'}>
-                              {u.peran === 'admin' ? 'Admin' : 'Pasangan'}
-                            </Badge>
-                          </td>
-                          <td className="py-3 px-3 text-xs text-stone-600">
-                            {u.dibuatPada ? formatTanggalSingkat(u.dibuatPada) : '-'}
-                          </td>
-                          <td className="py-3 px-3">
-                            <Badge tone={u.status === 'aktif' ? 'sage' : 'danger'}>
-                              {u.status === 'aktif' ? 'Aktif' : 'Ditangguhkan'}
-                            </Badge>
-                          </td>
-                          <td className="py-3 px-3 text-right">
-                            {u.peran !== 'admin' && (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={async () => {
-                                  const nextStatus =
-                                    u.status === 'aktif' ? 'ditangguhkan' : 'aktif';
-                                  await dataLayer.updateUserStatus(u.id, nextStatus);
-                                  await loadAllAdminData();
-                                  showToast({
-                                    judul: `Status pengguna ${u.nama} diubah menjadi ${nextStatus}.`,
-                                    tipe: 'info',
-                                  });
-                                }}
-                              >
-                                {u.status === 'aktif' ? 'Tangguhkan' : 'Aktifkan'}
-                              </Button>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+                {/* Ringkasan transaksi */}
+                {dirSubTab === 'transaksi' && (
+                  <p className="text-xs text-[#784453]">
+                    Lunas <span className="text-[#300715] tabular-nums">{formatRupiah(stats.totalRevenue)}</span>
+                    <span className="mx-2 text-[#F5D9E5]">·</span>
+                    Menunggu{' '}
+                    <span className="text-[#300715] tabular-nums">
+                      {formatRupiah(orders.filter((o) => o.status === 'menunggu').reduce((a, o) => a + o.jumlah, 0))}
+                    </span>
+                  </p>
+                )}
 
-              {/* Tabel Undangan */}
-              {dirSubTab === 'undangan' && (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse text-sm">
-                    <thead>
-                      <tr className="border-b border-stone-200 text-xs text-stone-600 uppercase">
-                        <th className="py-3 px-3">Mempelai & Slug</th>
-                        <th className="py-3 px-3">ID Template</th>
-                        <th className="py-3 px-3">Tanggal Acara</th>
-                        <th className="py-3 px-3">Status</th>
-                        <th className="py-3 px-3 text-right">Aksi</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-stone-200/70">
-                      {filteredInvitations.map((inv) => {
-                        const coupleTitle = `${inv.config.mempelai.wanita.namaPanggilan} & ${inv.config.mempelai.pria.namaPanggilan}`;
-                        return (
-                          <tr key={inv.id}>
-                            <td className="py-3 px-3">
-                              <p className="font-medium text-stone-900">{coupleTitle}</p>
-                              <p className="text-xs font-mono text-stone-500">/u/{inv.slug}</p>
-                            </td>
-                            <td className="py-3 px-3 text-xs text-stone-700 font-mono">
-                              {inv.templateId}
-                            </td>
-                            <td className="py-3 px-3 text-xs text-stone-600">
-                              {formatTanggalSingkat(inv.tanggalAcara)}
-                            </td>
-                            <td className="py-3 px-3">
-                              <Badge
-                                tone={
-                                  inv.status === 'terbit'
-                                    ? 'sage'
-                                    : inv.status === 'draf'
-                                    ? 'gold'
-                                    : 'danger'
-                                }
-                              >
-                                {inv.status}
-                              </Badge>
-                            </td>
-                            <td className="py-3 px-3 text-right">
-                              <div className="inline-flex items-center gap-2">
-                                <Link
-                                  to={`/u/${inv.slug}`}
-                                  className="min-h-[36px] px-3 py-1.5 rounded-xl border border-stone-200 text-xs font-medium text-stone-700 hover:bg-stone-100 inline-flex items-center gap-1"
-                                >
-                                  <Eye className="w-3.5 h-3.5" />
-                                  Lihat
-                                </Link>
-                                {inv.status !== 'kedaluwarsa' && (
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() =>
-                                      setTakedownTarget({
-                                        invitationId: inv.id,
-                                        invitationTitle: coupleTitle,
-                                      })
-                                    }
-                                  >
-                                    <Ban className="w-3.5 h-3.5 text-rose-700" />
-                                    Takedown
-                                  </Button>
-                                )}
+                <section className="bg-white rounded-[1.5rem] border border-[#F5D9E5]/80 overflow-hidden">
+                  {/* ---------- Pengguna ---------- */}
+                  {dirSubTab === 'pengguna' &&
+                    (filteredUsers.length === 0 ? empty : (
+                      <>
+                        <table className="hidden md:table w-full text-left text-[13px]">
+                          <thead>
+                            <tr className="border-b border-[#F5D9E5]/80 text-[10.5px] uppercase tracking-[0.14em] text-[#784453]">
+                              <th className={`${TH} pl-6`}>Pengguna</th>
+                              <th className={TH}>Peran</th>
+                              <th className={TH}>Undangan</th>
+                              <th className={TH}>Terdaftar</th>
+                              <th className={TH}>Status</th>
+                              <th className={`${TH} pr-6 text-right`}>Aksi</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#F5D9E5]/60">
+                            {filteredUsers.map((u) => (
+                              <tr key={u.id} className="hover:bg-[#FFFDF9]">
+                                <td className={`${TD} pl-6`}>
+                                  <p className="text-[#300715]">{u.nama}</p>
+                                  <p className="text-[11px] text-[#A87B8A]">{u.email}</p>
+                                </td>
+                                <td className={`${TD} text-[11px] uppercase tracking-[0.1em] text-[#784453]`}>{u.peran}</td>
+                                <td className={`${TD} text-[#784453] tabular-nums`}>{invCount(u.id)}</td>
+                                <td className={`${TD} text-[#784453]`}>{u.dibuatPada ? formatTanggalSingkat(u.dibuatPada) : '-'}</td>
+                                <td className={TD}>
+                                  <span className="inline-flex items-center gap-1.5 text-[#784453]">
+                                    <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${statusDot(u.status === 'aktif' ? 'ok' : 'wait')}`} />
+                                    {u.status === 'aktif' ? 'Aktif' : 'Ditangguhkan'}
+                                  </span>
+                                </td>
+                                <td className={`${TD} pr-6 text-right`}>
+                                  {u.peran !== 'admin' && (
+                                    <button type="button" onClick={() => toggleUser(u)} className={LINK}>
+                                      {u.status === 'aktif' ? 'Tangguhkan' : 'Aktifkan'}
+                                    </button>
+                                  )}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                        <ul className="md:hidden divide-y divide-[#F5D9E5]/60">
+                          {filteredUsers.map((u) => (
+                            <li key={u.id} className="flex items-center gap-3 px-4 py-3">
+                              <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${statusDot(u.status === 'aktif' ? 'ok' : 'wait')}`} />
+                              <div className="flex-1 min-w-0">
+                                <p className="text-[13px] text-[#300715] truncate">{u.nama}</p>
+                                <p className="text-[11px] text-[#A87B8A] truncate">{u.email}</p>
                               </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+                              {u.peran !== 'admin' ? (
+                                <button type="button" onClick={() => toggleUser(u)} className={`${LINK} shrink-0`}>
+                                  {u.status === 'aktif' ? 'Tangguhkan' : 'Aktifkan'}
+                                </button>
+                              ) : (
+                                <span className="text-[10px] uppercase tracking-[0.1em] text-[#A87B8A]">Admin</span>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    ))}
 
-              {/* Tabel Transaksi */}
-              {dirSubTab === 'transaksi' && (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse text-sm">
-                    <thead>
-                      <tr className="border-b border-stone-200 text-xs text-stone-600 uppercase">
-                        <th className="py-3 px-3">ID Pesanan</th>
-                        <th className="py-3 px-3">Paket</th>
-                        <th className="py-3 px-3">Metode</th>
-                        <th className="py-3 px-3">Total Nominal</th>
-                        <th className="py-3 px-3">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-stone-200/70">
-                      {filteredOrders.map((ord) => (
-                        <tr key={ord.id}>
-                          <td className="py-3 px-3 font-mono text-xs font-medium text-stone-900">
-                            {ord.id}
-                          </td>
-                          <td className="py-3 px-3">
-                            <Badge tone="gold">{ord.planId.toUpperCase()}</Badge>
-                          </td>
-                          <td className="py-3 px-3 text-xs text-stone-700">{ord.metode}</td>
-                          <td className="py-3 px-3 font-medium text-stone-900 tabular-nums">
-                            {formatRupiah(ord.jumlah)}
-                          </td>
-                          <td className="py-3 px-3">
-                            <Badge
-                              tone={
-                                ord.status === 'lunas'
-                                  ? 'sage'
-                                  : ord.status === 'menunggu'
-                                  ? 'gold'
-                                  : 'danger'
-                              }
-                            >
-                              {ord.status}
-                            </Badge>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-          )}
+                  {/* ---------- Undangan ---------- */}
+                  {dirSubTab === 'undangan' &&
+                    (filteredInvitations.length === 0 ? empty : (
+                      <>
+                        <table className="hidden md:table w-full text-left text-[13px]">
+                          <thead>
+                            <tr className="border-b border-[#F5D9E5]/80 text-[10.5px] uppercase tracking-[0.14em] text-[#784453]">
+                              <th className={`${TH} pl-6`}>Mempelai</th>
+                              <th className={TH}>Template</th>
+                              <th className={TH}>Acara</th>
+                              <th className={TH}>Status</th>
+                              <th className={`${TH} pr-6 text-right`}>Aksi</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#F5D9E5]/60">
+                            {filteredInvitations.map((inv) => {
+                              const coupleTitle = `${inv.config.mempelai.wanita.namaPanggilan} & ${inv.config.mempelai.pria.namaPanggilan}`;
+                              return (
+                                <tr key={inv.id} className="hover:bg-[#FFFDF9]">
+                                  <td className={`${TD} pl-6`}>
+                                    <p className="text-[#300715]">{coupleTitle}</p>
+                                    <p className="text-[11px] text-[#A87B8A] font-mono">/u/{inv.slug}</p>
+                                  </td>
+                                  <td className={`${TD} text-[#784453]`}>{tplName(inv.templateId)}</td>
+                                  <td className={`${TD} text-[#784453]`}>{formatTanggalSingkat(inv.tanggalAcara)}</td>
+                                  <td className={TD}>
+                                    <span className="inline-flex items-center gap-1.5 text-[#784453] capitalize">
+                                      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${statusDot(inv.status === 'terbit' ? 'ok' : inv.status === 'draf' ? 'wait' : 'bad')}`} />
+                                      {inv.status === 'kedaluwarsa' ? 'Takedown' : inv.status}
+                                    </span>
+                                  </td>
+                                  <td className={`${TD} pr-6 text-right whitespace-nowrap`}>
+                                    <Link to={`/u/${inv.slug}`} className={LINK}>Lihat</Link>
+                                    {inv.status !== 'kedaluwarsa' && (
+                                      <button
+                                        type="button"
+                                        onClick={() => setTakedownTarget({ invitationId: inv.id, invitationTitle: coupleTitle })}
+                                        className="ml-4 text-xs text-[#784453] hover:text-[#850F37] hover:underline cursor-pointer"
+                                      >
+                                        Takedown
+                                      </button>
+                                    )}
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                        <ul className="md:hidden divide-y divide-[#F5D9E5]/60">
+                          {filteredInvitations.map((inv) => {
+                            const coupleTitle = `${inv.config.mempelai.wanita.namaPanggilan} & ${inv.config.mempelai.pria.namaPanggilan}`;
+                            return (
+                              <li key={inv.id} className="flex items-center gap-3 px-4 py-3">
+                                <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${statusDot(inv.status === 'terbit' ? 'ok' : inv.status === 'draf' ? 'wait' : 'bad')}`} />
+                                <div className="flex-1 min-w-0">
+                                  <p className="text-[13px] text-[#300715] truncate">{coupleTitle}</p>
+                                  <p className="text-[11px] text-[#A87B8A] truncate">
+                                    {tplName(inv.templateId)} · {formatTanggalSingkat(inv.tanggalAcara)}
+                                  </p>
+                                </div>
+                                <Link to={`/u/${inv.slug}`} className={`${LINK} shrink-0`}>Lihat</Link>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </>
+                    ))}
+
+                  {/* ---------- Transaksi ---------- */}
+                  {dirSubTab === 'transaksi' &&
+                    (filteredOrders.length === 0 ? empty : (
+                      <>
+                        <table className="hidden md:table w-full text-left text-[13px]">
+                          <thead>
+                            <tr className="border-b border-[#F5D9E5]/80 text-[10.5px] uppercase tracking-[0.14em] text-[#784453]">
+                              <th className={`${TH} pl-6`}>Pengguna</th>
+                              <th className={TH}>Paket</th>
+                              <th className={TH}>Metode</th>
+                              <th className={TH}>Tanggal</th>
+                              <th className={`${TH} text-right`}>Nominal</th>
+                              <th className={`${TH} pr-6`}>Status</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#F5D9E5]/60">
+                            {filteredOrders.map((ord) => (
+                              <tr key={ord.id} className="hover:bg-[#FFFDF9]">
+                                <td className={`${TD} pl-6`}>
+                                  <p className="text-[#300715]">{ownerOf(ord.userId)?.nama || ord.userId}</p>
+                                  <p className="text-[11px] text-[#A87B8A] font-mono">{ord.id}</p>
+                                </td>
+                                <td className={`${TD} text-[11px] uppercase tracking-[0.1em] text-[#784453]`}>{ord.planId}</td>
+                                <td className={`${TD} text-[#784453]`}>{ord.metode}</td>
+                                <td className={`${TD} text-[#784453]`}>{formatTanggalSingkat(ord.waktu)}</td>
+                                <td className={`${TD} text-right text-[#300715] tabular-nums`}>{formatRupiah(ord.jumlah)}</td>
+                                <td className={`${TD} pr-6`}>
+                                  <span className="inline-flex items-center gap-1.5 text-[#784453]">
+                                    <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${statusDot(ord.status === 'lunas' ? 'ok' : ord.status === 'menunggu' ? 'wait' : 'bad')}`} />
+                                    {ord.status === 'lunas' ? 'Lunas' : ord.status === 'menunggu' ? 'Menunggu' : 'Gagal'}
+                                  </span>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                        <ul className="md:hidden divide-y divide-[#F5D9E5]/60">
+                          {filteredOrders.map((ord) => (
+                            <li key={ord.id} className="flex items-center gap-3 px-4 py-3">
+                              <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${statusDot(ord.status === 'lunas' ? 'ok' : ord.status === 'menunggu' ? 'wait' : 'bad')}`} />
+                              <div className="flex-1 min-w-0">
+                                <p className="text-[13px] text-[#300715] truncate">{ownerOf(ord.userId)?.nama || ord.userId}</p>
+                                <p className="text-[11px] text-[#A87B8A] truncate uppercase tracking-[0.06em]">
+                                  {ord.planId} · {ord.metode}
+                                </p>
+                              </div>
+                              <span className="text-[13px] text-[#300715] tabular-nums shrink-0">{formatRupiah(ord.jumlah)}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    ))}
+                </section>
+              </div>
+            );
+          })()}
 
           {/* TAB 5: MODERASI KONTEN */}
           {activeTab === 'moderasi' && (
