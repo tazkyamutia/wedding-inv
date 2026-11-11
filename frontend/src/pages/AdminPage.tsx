@@ -18,7 +18,6 @@ import {
   Sparkles,
   LogOut,
   ArrowUpRight,
-  FileCode,
   Tag,
   AlertTriangle,
 } from 'lucide-react';
@@ -166,6 +165,25 @@ export const AdminPage: React.FC = () => {
 
   // State simulasi unggah paket tema
   const [uploadedFileNames, setUploadedFileNames] = useState<string[]>([]);
+  const [templateQuery, setTemplateQuery] = useState('');
+  const [templateStatusFilter, setTemplateStatusFilter] = useState<'semua' | 'aktif' | 'nonaktif'>('semua');
+  const [showPackageUpload, setShowPackageUpload] = useState(false);
+
+  const filteredTemplates = useMemo(() => {
+    const q = templateQuery.trim().toLowerCase();
+    return templates.filter((t) => {
+      if (templateStatusFilter === 'aktif' && !t.aktif) return false;
+      if (templateStatusFilter === 'nonaktif' && t.aktif) return false;
+      if (!q) return true;
+      return `${t.nama} ${t.slug} ${t.kategori}`.toLowerCase().includes(q);
+    });
+  }, [templates, templateQuery, templateStatusFilter]);
+
+  const handleToggleTemplateActive = async (tpl: Template) => {
+    await dataLayer.saveTemplate({ ...tpl, aktif: !tpl.aktif });
+    await loadAllAdminData();
+    showToast({ judul: `${tpl.nama} ${tpl.aktif ? 'dinonaktifkan' : 'diaktifkan'}.`, tipe: 'info' });
+  };
   const [isDraggingPackage, setIsDraggingPackage] = useState(false);
 
   const openAddTemplateModal = () => {
@@ -717,241 +735,259 @@ export const AdminPage: React.FC = () => {
 
           {/* TAB 2: MANAJEMEN TEMPLATE & SIMULASI UNGGAH PAKET TEMA */}
           {activeTab === 'template' && (
-            <div className="space-y-8">
-              <div className="bg-white rounded-2xl border border-stone-200/80 p-6 space-y-5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div>
-                    <h2 className="type-section text-[#300715]">
-                      Daftar Template Undangan ({templates.length})
-                    </h2>
-                    <p className="text-xs text-stone-600">
-                      Atur metadata template, paket minimal, versi schema, dan varian sampul yang
-                      didukung.
-                    </p>
-                  </div>
-                  <Button variant="primary" size="sm" onClick={openAddTemplateModal}>
-                    <Plus className="w-4 h-4" />
-                    Tambah Template
-                  </Button>
+            <div className="space-y-6">
+              {/* Toolbar: cari, filter status, aksi */}
+              <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+                <div className="relative flex-1">
+                  <Search className="w-4 h-4 text-[#A87B8A] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="search"
+                    value={templateQuery}
+                    onChange={(e) => setTemplateQuery(e.target.value)}
+                    placeholder="Cari nama, slug, atau kategori"
+                    aria-label="Cari template"
+                    className="w-full h-10 pl-10 pr-4 rounded-full bg-white border border-[#F5D9E5] text-[13px] text-[#300715] placeholder:text-[#A87B8A] focus:outline-none focus:border-[#850F37]/50"
+                  />
                 </div>
-
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse text-sm">
-                    <thead>
-                      <tr className="border-b border-stone-200 text-xs text-stone-600 uppercase">
-                        <th className="py-3 px-3">Template</th>
-                        <th className="py-3 px-3">Kategori</th>
-                        <th className="py-3 px-3">Paket Min.</th>
-                        <th className="py-3 px-3">Sampul & 3D</th>
-                        <th className="py-3 px-3">Schema</th>
-                        <th className="py-3 px-3">Status</th>
-                        <th className="py-3 px-3 text-right">Aksi</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-stone-200/70">
-                      {templates.map((tpl) => (
-                        <tr key={tpl.id} className="hover:bg-stone-50/80">
-                          <td className="py-3.5 px-3">
-                            <div className="flex items-center gap-3">
-                              <img
-                                src={tpl.thumbnail}
-                                alt={tpl.nama}
-                                loading="lazy"
-                                className="w-10 h-12 rounded-lg object-cover border border-stone-200 shrink-0"
-                              />
-                              <div>
-                                <p className="font-medium text-stone-900">{tpl.nama}</p>
-                                <p className="text-xs text-stone-500 font-mono">{tpl.slug}</p>
-                              </div>
-                            </div>
-                          </td>
-                          <td className="py-3.5 px-3">
-                            <Badge tone="neutral">{tpl.kategori}</Badge>
-                          </td>
-                          <td className="py-3.5 px-3">
-                            <Badge
-                              tone={
-                                tpl.paketMinimal === 'eksklusif'
-                                  ? 'gold'
-                                  : tpl.paketMinimal === 'premium'
-                                  ? 'sage'
-                                  : 'neutral'
-                              }
-                            >
-                              {tpl.paketMinimal.toUpperCase()}
-                            </Badge>
-                          </td>
-                          <td className="py-3.5 px-3">
-                            <div className="flex flex-wrap gap-1">
-                              {tpl.punya3D && <Badge tone="gold">3D</Badge>}
-                              {tpl.varianSampul.map((v: string) => (
-                                <span
-                                  key={v}
-                                  className="px-2 py-0.5 rounded-md bg-stone-100 text-stone-700 text-[11px] font-mono"
-                                >
-                                  {v}
-                                </span>
-                              ))}
-                            </div>
-                          </td>
-                          <td className="py-3.5 px-3 font-mono text-xs text-stone-700">
-                            v{tpl.schemaVersion}
-                          </td>
-                          <td className="py-3.5 px-3">
-                            <Badge tone={tpl.aktif ? 'sage' : 'danger'}>
-                              {tpl.aktif ? 'Aktif' : 'Nonaktif'}
-                            </Badge>
-                          </td>
-                          <td className="py-3.5 px-3 text-right">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => openEditTemplateModal(tpl)}
-                            >
-                              Edit
-                            </Button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <div className="flex items-center p-1 rounded-full bg-white border border-[#F5D9E5] text-xs" role="tablist">
+                    {([
+                      ['semua', `Semua ${templates.length}`],
+                      ['aktif', `Aktif ${templates.filter((t) => t.aktif).length}`],
+                      ['nonaktif', `Nonaktif ${templates.filter((t) => !t.aktif).length}`],
+                    ] as const).map(([key, label]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        role="tab"
+                        aria-selected={templateStatusFilter === key}
+                        onClick={() => setTemplateStatusFilter(key)}
+                        className={`px-3 h-8 rounded-full transition-colors cursor-pointer tabular-nums ${
+                          templateStatusFilter === key ? 'bg-[#850F37] text-[#FFF9E8]' : 'text-[#784453] hover:text-[#850F37]'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowPackageUpload((v) => !v)}
+                    aria-expanded={showPackageUpload}
+                    leftIcon={<Upload className="w-4 h-4" />}
+                  >
+                    Unggah Paket
+                  </Button>
+                  <Button variant="primary" size="sm" onClick={openAddTemplateModal} leftIcon={<Plus className="w-4 h-4" />}>
+                    Tambah
+                  </Button>
                 </div>
               </div>
 
-              {/* Simulasi Unggah Paket Tema */}
-              <div className="bg-white rounded-2xl border border-stone-200/80 p-6 space-y-5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div>
-                    <h2 className="type-section text-[#300715] flex items-center gap-2">
-                      <FileCode className="w-5 h-5 text-[#850F37]" />
-                      Validator &amp; Simulasi Unggah Paket Tema
-                    </h2>
-                    <p className="text-xs text-stone-600">
-                      Tarik dan lepas berkas folder tema ke zona di bawah untuk memvalidasi
-                      keberadaan berkas wajib <code className="font-mono">theme.ts</code> dan{' '}
-                      <code className="font-mono">assets.ts</code>.
-                    </p>
+              {/* Validator paket tema: dilipat sampai dibutuhkan */}
+              {showPackageUpload && (
+                <section className="bg-white rounded-[1.5rem] border border-[#F5D9E5]/80 p-5 sm:p-6 space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <h2 className="type-section text-[#300715]">Unggah Paket Tema</h2>
+                    <div className="flex items-center gap-3 text-xs whitespace-nowrap">
+                      <span className="text-[#A87B8A]">Coba:</span>
+                      <button
+                        type="button"
+                        onClick={() => setUploadedFileNames(['theme.ts', 'assets.ts', 'preview.webp'])}
+                        className="text-[#850F37] hover:underline cursor-pointer"
+                      >
+                        paket valid
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setUploadedFileNames(['theme.ts', 'README.md'])}
+                        className="text-[#850F37] hover:underline cursor-pointer"
+                      >
+                        paket kurang
+                      </button>
+                    </div>
                   </div>
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() =>
-                        setUploadedFileNames(['theme.ts', 'assets.ts', 'preview.webp'])
-                      }
-                    >
-                      Simulasi Paket Valid
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setUploadedFileNames(['theme.ts', 'README.md'])}
-                    >
-                      Simulasi Kurang assets.ts
-                    </Button>
-                  </div>
-                </div>
 
-                <div
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setIsDraggingPackage(true);
-                  }}
-                  onDragLeave={() => setIsDraggingPackage(false)}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    setIsDraggingPackage(false);
-                    handlePackageFilesSelected(e.dataTransfer.files);
-                  }}
-                  className={`border-2 border-dashed rounded-2xl p-8 text-center transition-colors ${
-                    isDraggingPackage
-                      ? 'border-amber-700 bg-amber-50/50'
-                      : 'border-stone-300 bg-stone-50/60'
-                  }`}
-                >
-                  <Upload className="w-8 h-8 text-amber-800 mx-auto mb-3" />
-                  <p className="text-sm font-medium text-stone-900">
-                    Jatuhkan berkas paket tema di sini, atau pilih berkas dari komputer Anda
-                  </p>
-                  <p className="text-xs text-stone-600 mt-1 mb-4">
-                    Wajib menyertakan <code className="font-mono font-medium">theme.ts</code>{' '}
-                    (token desain) dan <code className="font-mono font-medium">assets.ts</code>{' '}
-                    (ornamen SVG inline).
-                  </p>
-                  <label className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-xl bg-white border border-stone-300 text-xs font-medium text-stone-800 hover:bg-stone-100 cursor-pointer">
-                    <span>Pilih Berkas Paket Tema</span>
-                    <input
-                      type="file"
-                      multiple
-                      onChange={(e) => handlePackageFilesSelected(e.target.files)}
-                      className="sr-only"
-                    />
-                  </label>
-                </div>
-
-                {packageValidation && (
                   <div
-                    role="status"
-                    className={`rounded-2xl border p-4 space-y-3 ${
-                      packageValidation.valid
-                        ? 'bg-emerald-50/80 border-emerald-200 text-emerald-950'
-                        : 'bg-rose-50/80 border-rose-200 text-rose-950'
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setIsDraggingPackage(true);
+                    }}
+                    onDragLeave={() => setIsDraggingPackage(false)}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      setIsDraggingPackage(false);
+                      handlePackageFilesSelected(e.dataTransfer.files);
+                    }}
+                    className={`border border-dashed rounded-[1.25rem] px-5 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 transition-colors ${
+                      isDraggingPackage ? 'border-[#850F37] bg-[#FFF5F0]' : 'border-[#E7627D]/40 bg-[#FFFDF9]'
                     }`}
                   >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2 font-medium text-sm">
-                        {packageValidation.valid ? (
-                          <CheckCircle2 className="w-5 h-5 text-emerald-700" />
-                        ) : (
-                          <XCircle className="w-5 h-5 text-rose-700" />
-                        )}
-                        <span>
-                          {packageValidation.valid
-                            ? 'Paket tema valid dan siap didaftarkan ke katalog!'
-                            : 'Paket tema belum memenuhi syarat struktur berkas.'}
+                    <div className="flex items-center gap-3 text-center sm:text-left">
+                      <Upload className="w-5 h-5 text-[#850F37] shrink-0 hidden sm:block" />
+                      <p className="text-[13px] text-[#300715]">
+                        Tarik berkas ke sini. Wajib <code className="font-mono text-[#850F37]">theme.ts</code> &amp;{' '}
+                        <code className="font-mono text-[#850F37]">assets.ts</code>
+                      </p>
+                    </div>
+                    <label className="inline-flex items-center justify-center h-9 px-4 rounded-full bg-white border border-[#850F37]/25 text-xs text-[#850F37] hover:bg-[#FFF5F0] cursor-pointer shrink-0">
+                      Pilih Berkas
+                      <input
+                        type="file"
+                        multiple
+                        onChange={(e) => handlePackageFilesSelected(e.target.files)}
+                        className="sr-only"
+                      />
+                    </label>
+                  </div>
+
+                  {packageValidation && (
+                    <div role="status" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px]">
+                      <span className={`flex items-center gap-1.5 ${packageValidation.valid ? 'text-[#1E7145]' : 'text-[#850F37]'}`}>
+                        {packageValidation.valid ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
+                        {packageValidation.valid ? 'Paket valid' : 'Paket belum lengkap'}
+                      </span>
+                      {([
+                        ['theme.ts', packageValidation.hasThemeTs],
+                        ['assets.ts', packageValidation.hasAssetsTs],
+                      ] as const).map(([file, ok]) => (
+                        <span key={file} className="flex items-center gap-1.5 text-[#784453]">
+                          <span className={`w-1.5 h-1.5 rounded-full ${ok ? 'bg-[#1E7145]' : 'bg-[#E7627D]'}`} />
+                          <code className="font-mono">{file}</code>
                         </span>
-                      </div>
+                      ))}
+                      <span className="text-xs text-[#A87B8A] truncate">{uploadedFileNames.length} berkas</span>
                       <button
                         type="button"
                         onClick={() => setUploadedFileNames([])}
-                        className="text-xs underline cursor-pointer"
+                        className="ml-auto text-xs text-[#784453] hover:text-[#850F37] cursor-pointer"
                       >
                         Bersihkan
                       </button>
                     </div>
+                  )}
+                </section>
+              )}
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                      <div className="flex items-center gap-2 bg-white/80 rounded-xl p-2.5 border border-black/5">
-                        {packageValidation.hasThemeTs ? (
-                          <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
-                        ) : (
-                          <XCircle className="w-4 h-4 text-rose-700 shrink-0" />
-                        )}
-                        <span>
-                          Berkas <code className="font-mono font-medium">theme.ts</code>:{' '}
-                          {packageValidation.hasThemeTs ? 'Ditemukan' : 'Tidak ditemukan'}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2 bg-white/80 rounded-xl p-2.5 border border-black/5">
-                        {packageValidation.hasAssetsTs ? (
-                          <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
-                        ) : (
-                          <XCircle className="w-4 h-4 text-rose-700 shrink-0" />
-                        )}
-                        <span>
-                          Berkas <code className="font-mono font-medium">assets.ts</code>:{' '}
-                          {packageValidation.hasAssetsTs ? 'Ditemukan' : 'Tidak ditemukan'}
-                        </span>
-                      </div>
-                    </div>
+              {/* Daftar template */}
+              <section className="bg-white rounded-[1.5rem] border border-[#F5D9E5]/80 overflow-hidden">
+                {filteredTemplates.length === 0 ? (
+                  <p className="p-8 text-center text-[13px] text-[#784453]">Tidak ada template yang cocok.</p>
+                ) : (
+                  <>
+                    {/* Desktop: tabel ringkas */}
+                    <table className="hidden md:table w-full text-left text-[13px]">
+                      <thead>
+                        <tr className="border-b border-[#F5D9E5]/80 text-[10.5px] uppercase tracking-[0.14em] text-[#784453]">
+                          <th className="py-3.5 px-5 font-medium">Template</th>
+                          <th className="py-3.5 px-3 font-medium">Paket</th>
+                          <th className="py-3.5 px-3 font-medium">Sampul</th>
+                          <th className="py-3.5 px-3 font-medium">Status</th>
+                          <th className="py-3.5 px-5 font-medium text-right">Aksi</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#F5D9E5]/60">
+                        {filteredTemplates.map((tpl) => (
+                          <tr key={tpl.id} className={`hover:bg-[#FFFDF9] ${tpl.aktif ? '' : 'opacity-60'}`}>
+                            <td className="py-2.5 px-5">
+                              <div className="flex items-center gap-3">
+                                <img
+                                  src={tpl.thumbnail}
+                                  alt=""
+                                  loading="lazy"
+                                  className="w-8 h-10 rounded-md object-cover border border-[#F5D9E5] shrink-0"
+                                />
+                                <div className="min-w-0">
+                                  <p className="text-[#300715] truncate">{tpl.nama}</p>
+                                  <p className="text-[11px] text-[#A87B8A] truncate">
+                                    {tpl.kategori} · v{tpl.schemaVersion}
+                                  </p>
+                                </div>
+                              </div>
+                            </td>
+                            <td className="py-2.5 px-3 text-[11px] uppercase tracking-[0.1em] text-[#784453]">
+                              {tpl.paketMinimal}
+                            </td>
+                            <td className="py-2.5 px-3 text-[#784453]" title={tpl.varianSampul.join(', ')}>
+                              {tpl.varianSampul.length} varian
+                              {tpl.punya3D && <span className="ml-1.5 text-[11px] text-[#850F37]">· 3D</span>}
+                            </td>
+                            <td className="py-2.5 px-3">
+                              <button
+                                type="button"
+                                role="switch"
+                                aria-checked={tpl.aktif}
+                                aria-label={`${tpl.aktif ? 'Nonaktifkan' : 'Aktifkan'} ${tpl.nama}`}
+                                onClick={() => handleToggleTemplateActive(tpl)}
+                                className={`relative w-9 h-5 rounded-full transition-colors cursor-pointer ${
+                                  tpl.aktif ? 'bg-[#850F37]' : 'bg-[#F5D9E5]'
+                                }`}
+                              >
+                                <span
+                                  className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-all ${
+                                    tpl.aktif ? 'left-[18px]' : 'left-0.5'
+                                  }`}
+                                />
+                              </button>
+                            </td>
+                            <td className="py-2.5 px-5 text-right">
+                              <button
+                                type="button"
+                                onClick={() => openEditTemplateModal(tpl)}
+                                className="text-xs text-[#850F37] hover:underline cursor-pointer"
+                              >
+                                Edit
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
 
-                    <p className="text-xs opacity-80">
-                      Berkas terdeteksi ({uploadedFileNames.length}):{' '}
-                      <span className="font-mono">{uploadedFileNames.join(', ')}</span>
-                    </p>
-                  </div>
+                    {/* HP: daftar ringkas */}
+                    <ul className="md:hidden divide-y divide-[#F5D9E5]/60">
+                      {filteredTemplates.map((tpl) => (
+                        <li key={tpl.id} className={`flex items-center gap-3 px-4 py-3 ${tpl.aktif ? '' : 'opacity-60'}`}>
+                          <img
+                            src={tpl.thumbnail}
+                            alt=""
+                            loading="lazy"
+                            className="w-9 h-11 rounded-md object-cover border border-[#F5D9E5] shrink-0"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => openEditTemplateModal(tpl)}
+                            className="flex-1 min-w-0 text-left cursor-pointer"
+                          >
+                            <p className="text-[13px] text-[#300715] truncate">{tpl.nama}</p>
+                            <p className="text-[11px] text-[#A87B8A] truncate">
+                              {tpl.kategori} · {tpl.paketMinimal}
+                              {tpl.punya3D ? ' · 3D' : ''}
+                            </p>
+                          </button>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={tpl.aktif}
+                            aria-label={`${tpl.aktif ? 'Nonaktifkan' : 'Aktifkan'} ${tpl.nama}`}
+                            onClick={() => handleToggleTemplateActive(tpl)}
+                            className={`relative w-9 h-5 rounded-full transition-colors cursor-pointer shrink-0 ${
+                              tpl.aktif ? 'bg-[#850F37]' : 'bg-[#F5D9E5]'
+                            }`}
+                          >
+                            <span
+                              className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-all ${
+                                tpl.aktif ? 'left-[18px]' : 'left-0.5'
+                              }`}
+                            />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
                 )}
-              </div>
+              </section>
             </div>
           )}
 
