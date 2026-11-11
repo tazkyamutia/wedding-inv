@@ -150,7 +150,7 @@ export const LandingPage: React.FC = () => {
                 </motion.div>
                 <motion.h1
                   variants={heroItem}
-                  className="font-serif-elegant text-[2.4rem] leading-[1.08] sm:text-[3rem] lg:text-[3.6rem] font-medium tracking-[-0.01em] text-[#300715] text-balance"
+                  className="font-serif-elegant text-[2.1rem] leading-[1.12] sm:text-[2.5rem] lg:text-[2.9rem] font-medium tracking-[-0.01em] text-[#300715] text-balance"
                 >
                   Undangan pernikahan digital yang{' '}
                   <span className="italic text-[#850F37]">anggun</span>{' '}
@@ -252,7 +252,7 @@ export const LandingPage: React.FC = () => {
                     <div className="w-12 h-12 rounded-full border border-[#E7627D]/30 text-[#850F37] flex items-center justify-center">
                       <Icon className="w-[18px] h-[18px] stroke-[1.5]" />
                     </div>
-                    <h3 className="font-serif-elegant text-[1.6rem] leading-tight font-medium mt-5 text-[#300715]">{title}</h3>
+                    <h3 className="font-serif-elegant text-[1.35rem] leading-tight font-medium mt-5 text-[#300715]">{title}</h3>
                     <p className="mt-2 text-[13px] text-[#784453] leading-relaxed max-w-[240px]">{desc}</p>
                     <div className="mt-auto pt-6 w-full max-w-[240px] space-y-2">{proof}</div>
                   </div>

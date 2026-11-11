@@ -36,7 +36,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
 
   return (
     <TiltCard maxTiltDeg={2.5} className="h-full">
-      <article className="group h-full rounded-2xl bg-[#FFFFFF] border border-[#F5D9E5]/80 overflow-hidden transition-all duration-300 flex flex-col shadow-2xs hover:shadow-sm hover:border-[#850F37]/30">
+      <article className="group h-full rounded-2xl bg-white border border-[#F5D9E5]/70 overflow-hidden transition-all duration-500 flex flex-col hover:shadow-[0_24px_50px_-30px_rgba(133,15,55,0.35)] hover:border-[#E7627D]/30">
         {/* Aspect Ratio Container for Authentic Invitation Preview */}
         <div
           onClick={() => navigate(`/template/${template.slug}`)}
@@ -88,10 +88,10 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
         </div>
 
         {/* Card Body */}
-        <div className="p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between gap-2">
+        <div className="px-3 py-3 sm:px-4 sm:py-4 flex-1 flex flex-col justify-between gap-3">
           <div>
             {/* Metadata row: Kategori · Paket · 3D */}
-            <div className="flex items-center gap-1.5 flex-wrap mb-1 text-[11px] sm:text-xs">
+            <div className="flex items-center gap-1.5 flex-wrap mb-1 text-[10px] sm:text-[11px] uppercase tracking-[0.12em]">
               <span className="font-medium text-[#784453]">{template.kategori}</span>
               <span className="text-[#A87B8A]" aria-hidden="true">
                 ·
@@ -114,19 +114,14 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
 
             <Link
               to={`/template/${template.slug}`}
-              className="font-display text-base sm:text-lg font-medium text-[#300715] tracking-tight group-hover:text-[#850F37] transition-colors block truncate"
+              className="font-serif-elegant text-[1.15rem] sm:text-[1.3rem] leading-snug font-medium text-[#300715] group-hover:text-[#850F37] transition-colors block truncate"
             >
               {template.nama}
             </Link>
 
-            {template.deskripsi && (
-              <p className="text-xs text-[#784453] mt-0.5 line-clamp-2 leading-relaxed hidden sm:block">
-                {template.deskripsi}
-              </p>
-            )}
           </div>
 
-          <div className="pt-2 sm:pt-2.5 border-t border-[#F5D9E5] flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] sm:text-xs">
+          <div className="pt-2.5 border-t border-[#F5D9E5]/70 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] sm:text-xs">
             <span className="text-[#784453] tabular-nums truncate">
               {template.populer.toLocaleString('id-ID')} pasangan
             </span>

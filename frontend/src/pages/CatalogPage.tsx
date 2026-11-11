@@ -6,7 +6,7 @@ import { FILTER_COLOR_SWATCHES } from '../data/marketingContent';
 import { dataLayer } from '../lib/dataLayer';
 import { Button, Input, Select, Skeleton } from '../components/ui';
 import { TemplateCard } from '../components/marketing/TemplateCard';
-import { FloatingOrnaments3D } from '../components/three-d';
+import { Ornament } from '../legacy/components/Reveal';
 
 const KATEGORI_LIST: Array<'Semua' | TemplateCategory> = [
   'Semua',
@@ -132,29 +132,22 @@ export const CatalogPage: React.FC = () => {
     urutParam !== 'populer';
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-8 relative">
-      {/* Header with Soft Romantic 3D Floating Ornaments */}
-      <div className="relative rounded-3xl bg-[#FFFFFF] border border-[#F5D9E5] p-6 sm:p-8 overflow-hidden shadow-xs">
-        <FloatingOrnaments3D variant="header" className="absolute inset-0" />
-        <div className="relative z-10 max-w-2xl space-y-1.5">
-          <h1 className="type-title text-[#300715]">
-            Katalog Template Undangan
-          </h1>
-          <p className="type-lead text-[#784453]">
-            Temukan desain undangan digital yang paling serasi dengan konsep pernikahan Anda. Bebas
-            uji pratinjau langsung sebelum memilih.
-          </p>
-        </div>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-10 relative">
+      {/* Judul */}
+      <div className="text-center space-y-3 pt-2">
+        <Ornament />
+        <h1 className="type-elegant text-[#300715]">Katalog Desain</h1>
+        <p className="type-lead text-[#784453]">Pratinjau langsung sebelum memilih.</p>
       </div>
 
       {/* Filter & Search Panel */}
-      <div className="rounded-3xl bg-[#FFFFFF] border border-[#F5D9E5] p-4 sm:p-6 space-y-4 sm:space-y-5 shadow-xs">
+      <div className="space-y-5">
         {/* Top Row: Responsive Search, Paket, Sort, 3D Toggle */}
         <div className="grid grid-cols-2 md:grid-cols-12 gap-3 sm:gap-4 items-center">
           <div className="col-span-2 md:col-span-5">
             <Input
               aria-label="Cari nama atau kategori tema"
-              placeholder="Cari nama tema, adat, atau fitur..."
+              placeholder="Cari tema..."
               value={qParam}
               onChange={(e) => updateFilter('q', e.target.value)}
               leftAddon={<Search className="w-4 h-4 text-[#850F37]" />}
@@ -185,20 +178,20 @@ export const CatalogPage: React.FC = () => {
               aria-pressed={tigaDParam}
               onClick={() => updateFilter('tigaD', !tigaDParam)}
               className={[
-                'w-full min-h-[44px] px-3.5 py-2 rounded-2xl text-xs font-medium border flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0',
+                'w-full min-h-[44px] px-3.5 py-2 rounded-full text-xs font-medium border flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0',
                 tigaDParam
-                  ? 'bg-[#FFF5F0] border-2 border-[#850F37] text-[#850F37] font-medium shadow-2xs'
+                  ? 'bg-[#850F37] border-[#850F37] text-[#FFF9E8]'
                   : 'bg-[#FFFDF9] border-[#F5D9E5] text-[#784453] hover:text-[#850F37] hover:border-[#850F37]/40',
               ].join(' ')}
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#850F37]" aria-hidden="true" />
+              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Efek 3D</span>
             </button>
           </div>
         </div>
 
         {/* Category Horizontal Scroll Filter Bar */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none]">
+        <div className="flex items-center md:justify-center gap-6 overflow-x-auto -mx-1 px-1 border-b border-[#F5D9E5]/80 scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none]">
           {KATEGORI_LIST.map((kat) => {
             const active = kategoriParam === kat;
             return (
@@ -207,10 +200,10 @@ export const CatalogPage: React.FC = () => {
                 type="button"
                 onClick={() => updateFilter('kategori', kat)}
                 className={[
-                  'min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer',
+                  'min-h-[40px] -mb-px py-2 text-[13px] border-b transition-colors whitespace-nowrap shrink-0 cursor-pointer',
                   active
-                    ? 'bg-[#850F37] text-[#FFF9E8] shadow-xs font-medium'
-                    : 'bg-[#FFFDF9] text-[#784453] hover:text-[#850F37] border border-[#F5D9E5] hover:bg-[#FFF5F0]/50',
+                    ? 'border-[#850F37] text-[#850F37]'
+                    : 'border-transparent text-[#784453] hover:text-[#850F37]',
                 ].join(' ')}
               >
                 {kat}
@@ -220,9 +213,9 @@ export const CatalogPage: React.FC = () => {
         </div>
 
         {/* Bottom Row: Dominant Color Swatches + Result Count + Reset */}
-        <div className="pt-3.5 sm:pt-4 border-t border-[#F5D9E5] flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs font-medium text-[#784453] mr-1">Palet:</span>
+            <span className="text-xs text-[#784453] mr-1">Palet</span>
             {FILTER_COLOR_SWATCHES.map((swatch) => {
               const active = warnaParam === swatch.id;
               return (
@@ -231,16 +224,16 @@ export const CatalogPage: React.FC = () => {
                   type="button"
                   onClick={() => updateFilter('warna', swatch.id)}
                   className={[
-                    'min-h-[34px] px-2.5 py-1 rounded-xl text-xs flex items-center gap-1.5 border transition-colors cursor-pointer whitespace-nowrap shrink-0',
+                    'min-h-[32px] px-3 py-1 rounded-full text-xs flex items-center gap-1.5 border transition-colors cursor-pointer whitespace-nowrap shrink-0',
                     active
-                      ? 'border-2 border-[#850F37] bg-[#FFF5F0] text-[#850F37] font-medium'
+                      ? 'border-[#850F37] bg-[#FFF5F0] text-[#850F37]'
                       : 'border-[#F5D9E5] bg-[#FFFDF9] text-[#784453] hover:text-[#300715]',
                   ].join(' ')}
                 >
                   {swatch.id !== 'all' && (
                     <span
                       style={{ backgroundColor: swatch.hex }}
-                      className="w-3 h-3 rounded-full border border-black/20 shrink-0"
+                      className="w-2.5 h-2.5 rounded-full border border-black/15 shrink-0"
                     />
                   )}
                   <span>{swatch.label}</span>
@@ -251,7 +244,7 @@ export const CatalogPage: React.FC = () => {
 
           <div className="flex items-center justify-between sm:justify-end gap-3 pt-1 sm:pt-0">
             <span className="text-xs text-[#784453] tabular-nums">
-              Menampilkan <strong className="text-[#300715]">{filteredTemplates.length}</strong> tema
+              {filteredTemplates.length} tema
             </span>
             {hasActiveFilter && (
               <Button
@@ -277,7 +270,7 @@ export const CatalogPage: React.FC = () => {
           </Button>
         </div>
       ) : loading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-7">
           {Array.from({ length: 8 }).map((_, idx) => (
             <div
               key={idx}
@@ -292,22 +285,18 @@ export const CatalogPage: React.FC = () => {
       ) : filteredTemplates.length === 0 ? (
         <div className="rounded-3xl bg-[#FFFFFF] border border-[#F5D9E5] p-12 text-center space-y-3 shadow-xs">
           <h2 className="type-section text-[#300715]">
-            Tidak Ada Template yang Cocok
+            Tidak ada tema yang cocok
           </h2>
-          <p className="text-xs sm:text-[13px] text-[#784453] max-w-md mx-auto leading-relaxed">
-            Kami tidak menemukan tema dengan kombinasi pencarian dan filter yang Anda pilih. Coba
-            aturan filter lain atau reset pencarian.
-          </p>
           <Button
             variant="outline"
             onClick={handleResetFilters}
             leftIcon={<RotateCcw className="w-4 h-4" />}
           >
-            Reset Semua Filter
+            Reset Filter
           </Button>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-7">
           {filteredTemplates.map((tpl) => (
             <TemplateCard key={tpl.id} template={tpl} mode="catalog" />
           ))}
