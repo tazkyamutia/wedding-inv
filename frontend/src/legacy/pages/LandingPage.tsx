@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight, Sparkles, CheckCircle2, Gift, ShieldCheck, MessageSquareHeart,
+  ArrowRight, Sparkles, Gift, ShieldCheck, MessageSquareHeart,
   Eye, Check, Send, Copy, ExternalLink, Mail, CalendarHeart, Heart,
 } from 'lucide-react';
 import { motion, MotionConfig } from 'motion/react';
@@ -62,74 +62,66 @@ export const LandingPage: React.FC = () => {
   const faqItems: AccordionItem[] = [
     {
       id: 'faq-1',
-      title: 'Apa kelebihan Undangin dibanding undangan online biasa?',
-      content: 'Undangin dirancang agar website undangan Anda tampil rapi, cepat dibuka, dan 100% bebas dari iklan komersial yang mengganggu. Selain itu, amplop digital ditransfer langsung ke rekening atau QRIS pribadi Anda tanpa potongan sepeser pun, serta dilengkapi generator pesan WhatsApp otomatis dengan nama tamu.',
+      title: 'Apa bedanya dengan undangan online biasa?',
+      content: 'Tanpa iklan, amplop digital masuk utuh, dan tiap tamu disapa dengan namanya.',
     },
     {
       id: 'faq-2',
-      title: 'Apakah saya bisa mengganti lagu latar atau mengunggah musik sendiri?',
-      content: 'Tentu. Anda dapat memilih dari katalog melodi piano akustik berlisensi kami atau memasukkan lagu favorit Anda agar suasana saat tamu membuka undangan terasa sangat personal dan mengharukan.',
+      title: 'Bisa ganti lagu latar?',
+      content: 'Bisa. Pilih dari katalog atau unggah lagu sendiri.',
     },
     {
       id: 'faq-3',
-      title: 'Bagaimana cara kerja link personal per tamu?',
-      content: 'Cukup masukkan daftar nama tamu di dasbor kami. Sistem Undangin secara instan membuat ribuan tautan personal unik (contoh: undangin.id/laras-bima?to=Nama+Tamu). Saat dibuka, sampul, salam pembuka, dan RSVP otomatis menyapa nama tamu secara eksklusif.',
+      title: 'Bagaimana link personal per tamu bekerja?',
+      content: 'Masukkan daftar tamu di dasbor, lalu setiap tamu mendapat link dengan namanya sendiri.',
     },
     {
       id: 'faq-4',
-      title: 'Apakah ada potongan untuk amplop digital atau QRIS?',
-      content: 'Sama sekali TIDAK ADA biaya potongan sepeser pun. 100% amplop digital dan transfer dari para tamu langsung masuk ke rekening bank (BCA, Mandiri, BRI) atau QRIS pribadi yang Anda daftarkan.',
+      title: 'Ada potongan untuk amplop digital?',
+      content: 'Tidak ada. Dana masuk langsung ke rekening atau QRIS Anda.',
     },
     {
       id: 'faq-5',
-      title: 'Bagaimana jika ada perubahan waktu atau tempat di menit-menit terakhir?',
-      content: 'Semua perubahan data dapat Anda edit secara seketika melalui dasbor kami dan langsung terbarui di seluruh tautan undangan yang sudah tersebar secara otomatis tanpa perlu mengirim ulang link.',
+      title: 'Bagaimana jika jadwal berubah?',
+      content: 'Ubah di dasbor, dan semua link yang sudah dikirim ikut terbarui.',
     },
   ];
 
   const pillars = [
     {
       icon: ShieldCheck,
-      badge: '100% Khidmat',
-      title: 'Bebas Iklan Komersial',
-      desc: 'Undangan Anda bersih tanpa banner promosi pihak ketiga, pop-up, atau video sponsor yang mengganggu kekhidmatan.',
+      title: 'Bebas Iklan',
+      desc: 'Tanpa banner, pop-up, atau video sponsor.',
       proof: (
         <>
-          <ProofRow label="Kecepatan Buka Halaman" value="< 1 Detik" />
-          <ProofRow label="Iklan Pihak Ketiga" value="0 (Nol) Iklan" accent />
-          <ProofNote>Privasi data tamu terjaga tanpa pelacak iklan</ProofNote>
+          <ProofRow label="Waktu buka" value="< 1 detik" />
+          <ProofRow label="Iklan" value="0" accent />
         </>
       ),
     },
     {
       icon: Gift,
-      badge: 'Transparan 100%',
-      title: '0% Potongan Hadiah',
-      desc: 'Amplop digital dan transfer hadiah masuk utuh tanpa potongan biaya perantara. Langsung ke rekening bank atau QRIS Anda.',
+      title: 'Amplop Utuh',
+      desc: 'Hadiah masuk langsung ke rekening atau QRIS Anda.',
       proof: (
         <>
-          <ProofRow label="Biaya Admin / Platform" value="Rp 0 (Gratis)" accent />
-          <ProofRow label="Kado Tamu Rp 500.000" value="Diterima Utuh" />
-          <ProofNote>Mendukung langsung: BCA • Mandiri • BRI • QRIS</ProofNote>
+          <ProofRow label="Biaya admin" value="Rp 0" accent />
+          <ProofRow label="Kado Rp 500.000" value="Diterima utuh" />
         </>
       ),
     },
     {
       icon: MessageSquareHeart,
-      badge: 'Sentuhan Hangat',
-      title: 'Tautan WhatsApp Personal',
-      desc: 'Sapa setiap tamu dengan nama dan gelar mereka. Teks ucapan dan tautan resmi siap dikirim dalam satu sentuhan langsung.',
+      title: 'Link Personal',
+      desc: 'Setiap tamu disapa dengan namanya.',
       proof: (
         <>
-          <ProofRow label="Sapaan Otomatis" value="Nama & Gelar Tamu" />
+          <ProofRow label="Sapaan" value="Nama tamu" />
           <ProofRow
-            label="Parameter Link Resmi"
+            label="Link"
             value={<span className="font-mono text-[11px]">?to=NamaTamu</span>}
             accent
           />
-          <ProofNote>
-            “Kepada Yth. <strong className="font-medium text-[#850F37]">Bpk. Hendra &amp; Istri</strong>…”
-          </ProofNote>
         </>
       ),
     },
@@ -157,7 +149,7 @@ export const LandingPage: React.FC = () => {
                   variants={heroItem}
                   className="font-display text-[1.6rem] leading-[1.2] sm:text-[2rem] lg:text-[2.4rem] font-medium tracking-[-0.015em] text-[#300715] text-balance"
                 >
-                  Undangan pernikahan digital berestetika editorial yang{' '}
+                  Undangan pernikahan digital yang{' '}
                   <span className="italic font-normal text-[#850F37]">anggun</span>{' '}
                   dan personal.
                 </motion.h1>
@@ -166,8 +158,7 @@ export const LandingPage: React.FC = () => {
                   variants={heroItem}
                   className="text-[13px] sm:text-sm text-[#784453] max-w-lg mx-auto lg:mx-0 leading-relaxed"
                 >
-                  Hadirkan kesan pertama yang berharga bagi keluarga dan sahabat. Website undangan tanpa iklan komersial,
-                  amplop digital langsung ke rekening pribadi, dan tautan unik terpersonalisasi via WhatsApp.
+                  Tanpa iklan, amplop utuh, dan link personal untuk setiap tamu.
                 </motion.p>
 
                 <motion.div
@@ -178,7 +169,7 @@ export const LandingPage: React.FC = () => {
                     to="/template"
                     className="group px-5 py-2.5 rounded-xl bg-[#850F37] hover:bg-[#700C2E] text-[#FFF9E8] font-medium text-[13px] flex items-center justify-center gap-2 transition-colors min-h-[44px]"
                   >
-                    <span>Jelajahi Katalog Desain</span>
+                    <span>Lihat Katalog</span>
                     <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
                   </Link>
                   <Link
@@ -186,21 +177,9 @@ export const LandingPage: React.FC = () => {
                     className="px-5 py-2.5 rounded-xl bg-white hover:bg-[#FFF5F0] text-[#850F37] border border-[#F5D9E5] font-medium text-[13px] flex items-center justify-center gap-2 transition-colors min-h-[44px]"
                   >
                     <Eye className="w-4 h-4" />
-                    <span>Lihat Contoh Undangan</span>
+                    <span>Lihat Contoh</span>
                   </Link>
                 </motion.div>
-
-                <motion.ul
-                  variants={heroItem}
-                  className="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 pt-1 text-xs text-[#300715]"
-                >
-                  {['100% Bebas Iklan', '0% Potongan Hadiah', 'Sampul Interaktif 3D & 2D'].map((t) => (
-                    <li key={t} className="flex items-center gap-1.5">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#850F37]" />
-                      {t}
-                    </li>
-                  ))}
-                </motion.ul>
               </motion.div>
 
               {/* Kolom kanan: studio pratinjau */}
@@ -260,21 +239,17 @@ export const LandingPage: React.FC = () => {
         <section className={`${SECTION} bg-[#FFFFFF]`}>
           <div className={CONTAINER}>
             <SectionHeader
-              title="Kenyamanan Tamu & Kualitas Atelier"
-              description="Standar privasi, transparansi finansial, dan estetika tanpa kompromi untuk menjaga kekhidmatan hari bahagia Anda."
+              title="Kenapa Undangin"
             />
 
             <Stagger className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-4" stagger={0.12}>
-              {pillars.map(({ icon: Icon, badge, title, desc, proof }) => (
+              {pillars.map(({ icon: Icon, title, desc, proof }) => (
                 <StaggerItem key={title} className="h-full">
                   <div className="h-full rounded-2xl bg-[#FFFDF9] border border-[#F5D9E5] p-5 sm:p-6 flex flex-col transition-colors duration-300 hover:border-[#850F37]/30">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center">
                       <div className="w-10 h-10 rounded-xl bg-[#FFF9E8] border border-[#F5D9E5] text-[#850F37] flex items-center justify-center">
                         <Icon className="w-[18px] h-[18px]" />
                       </div>
-                      <span className="text-[10.5px] font-medium px-2 py-0.5 rounded-full bg-white text-[#850F37] border border-[#F5D9E5]">
-                        {badge}
-                      </span>
                     </div>
                     <h3 className="type-card mt-5 text-[#300715]">{title}</h3>
                     <p className="mt-1.5 text-[13px] text-[#784453] leading-relaxed">{desc}</p>
@@ -296,12 +271,12 @@ export const LandingPage: React.FC = () => {
                 <SectionHeader
                   align="left"
                   className="text-center lg:text-left mx-auto lg:mx-0"
-                  title="Pratinjau Pesan WhatsApp Personal"
-                  description="Nama tamu otomatis disematkan pada pesan pembuka dan tautan undangan."
+                  title="Pesan WhatsApp Personal"
+                  description="Nama tamu terisi otomatis."
                 />
 
                 <Reveal delay={0.15} className={`${CARD} p-5 space-y-3.5`}>
-                  <Field label="Nama Tamu Terhormat">
+                  <Field label="Nama Tamu">
                     <input
                       type="text"
                       value={demoGuestName}
@@ -310,7 +285,7 @@ export const LandingPage: React.FC = () => {
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[#F5D9E5] bg-[#FFFDF9] text-[13px] text-[#300715] focus:outline-none focus:border-[#850F37] transition-colors"
                     />
                   </Field>
-                  <Field label="Nomor WhatsApp Tamu (Opsional)">
+                  <Field label="Nomor WhatsApp (opsional)">
                     <input
                       type="tel"
                       value={simulatedWaNumber}
@@ -390,15 +365,15 @@ export const LandingPage: React.FC = () => {
               <SectionHeader
                 align="left"
                 className="text-center md:text-left mx-auto md:mx-0"
-                title="Katalog Desain Pilihan"
-                description="Pilihan tema berestetika editorial dari adat nusantara hingga modern klasik. Uji langsung sebelum memilih."
+                title="Katalog Desain"
+                description="Dari adat nusantara hingga modern."
               />
               <Reveal delay={0.2} className="flex justify-center md:justify-end shrink-0">
                 <Link
                   to="/template"
                   className="group inline-flex items-center gap-1.5 text-[13px] font-medium text-[#850F37] hover:text-[#700C2E] transition-colors"
                 >
-                  <span>Lihat Semua Tema ({mockTemplates.length}+)</span>
+                  <span>Lihat semua</span>
                   <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </Link>
               </Reveal>
@@ -422,8 +397,8 @@ export const LandingPage: React.FC = () => {
           />
           <div className={CONTAINER}>
             <SectionHeader
-              title="Pilihan Paket yang Jelas & Transparan"
-              description="Sekali bayar tanpa langganan. 0% potongan amplop digital."
+              title="Harga"
+              description="Sekali bayar, tanpa langganan."
             />
 
             <Stagger className="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-5 max-w-md lg:max-w-5xl mx-auto items-stretch pt-4" stagger={0.12}>
@@ -438,24 +413,13 @@ export const LandingPage: React.FC = () => {
                 </StaggerItem>
               ))}
             </Stagger>
-
-            <Reveal delay={0.1} className="mt-10">
-              <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-[#300715]">
-                {['Sekali Bayar Selamanya', '0% Potongan Hadiah Tamu', 'Aktivasi Instan & Garansi Bantuan'].map((t) => (
-                  <li key={t} className="flex items-center gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-[#1E7145] stroke-[2.5]" />
-                    {t}
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
           </div>
         </section>
 
         {/* ================= FAQ ================= */}
         <section className={`${SECTION} bg-[#FFFFFF]`}>
           <div className="relative max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-            <SectionHeader title="Hal yang Sering Ditanyakan" />
+            <SectionHeader title="Pertanyaan Umum" />
             <Reveal delay={0.1} className="mt-8">
               <Accordion items={faqItems} />
             </Reveal>
@@ -467,17 +431,14 @@ export const LandingPage: React.FC = () => {
           <Reveal className="relative max-w-6xl mx-auto overflow-hidden rounded-2xl bg-[#850F37] px-6 py-10 sm:px-12 sm:py-12 text-center">
             <div className="relative space-y-4 max-w-xl mx-auto">
               <h2 className="type-title text-[#FFF9E8]">
-                Siap membagikan kabar bahagia Anda?
+                Siap berbagi kabar bahagia?
               </h2>
-              <p className="text-[13px] sm:text-sm text-[#FDBEC0]">
-                Pilih tema, isi data mempelai, dan undangan siap dikirim ke seluruh tamu hari ini juga.
-              </p>
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-2">
                 <Link
                   to="/template"
                   className="group px-5 py-2.5 rounded-xl bg-[#FFF9E8] hover:bg-white text-[#850F37] font-medium text-[13px] flex items-center justify-center gap-2 transition-colors min-h-[44px]"
                 >
-                  <span>Jelajahi Katalog Desain</span>
+                  <span>Lihat Katalog</span>
                   <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </Link>
                 <Link
@@ -485,7 +446,7 @@ export const LandingPage: React.FC = () => {
                   className="px-5 py-2.5 rounded-xl border border-[#FDBEC0]/40 hover:bg-white/10 text-[#FFF9E8] font-medium text-[13px] flex items-center justify-center gap-2 transition-colors min-h-[44px]"
                 >
                   <Eye className="w-4 h-4" />
-                  <span>Lihat Contoh Undangan</span>
+                  <span>Lihat Contoh</span>
                 </Link>
               </div>
             </div>
@@ -507,12 +468,6 @@ const ProofRow: React.FC<{ label: string; value: React.ReactNode; accent?: boole
   </div>
 );
 
-const ProofNote: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="mt-1 px-3 py-2.5 min-h-[56px] rounded-xl bg-[#FFF9E8] border border-[#F5D9E5] flex items-center gap-2 text-xs leading-snug text-[#300715]">
-    <CheckCircle2 className="w-3.5 h-3.5 text-[#850F37] shrink-0" />
-    <span>{children}</span>
-  </div>
-);
 
 const Field: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
   <label className="block">
