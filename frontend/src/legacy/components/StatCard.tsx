@@ -17,7 +17,7 @@ export const StatCard: React.FC<StatCardProps> = ({ title, value, subtitle, icon
       <p className="text-[10.5px] uppercase tracking-[0.14em] text-[#784453]">{title}</p>
       {icon && <span className="text-[#850F37]/60 [&_svg]:w-4 [&_svg]:h-4 [&_svg]:text-current">{icon}</span>}
     </div>
-    <p className="mt-3 font-serif-elegant text-[2.25rem] leading-none font-medium text-[#300715] tabular-nums">{value}</p>
+    <p className="mt-3 font-serif-elegant text-[1.6rem] leading-none font-medium text-[#300715] tabular-nums">{value}</p>
     {(subtitle || trend) && (
       <p className="mt-3 text-[11.5px] text-[#784453]">
         {trend ?? subtitle}

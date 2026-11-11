@@ -110,20 +110,20 @@
   /* Judul halaman (h1): serif elegan, tidak tebal */
   font-family: var(--font-serif-elegant);
   font-weight: 500;
-  font-size: 1.625rem;
+  font-size: 1.375rem;
   line-height: 1.2;
   letter-spacing: -0.005em;
-  @media (width >= 40rem) { font-size: 1.875rem; }
-  @media (width >= 64rem) { font-size: 2.125rem; }
+  @media (width >= 40rem) { font-size: 1.5rem; }
+  @media (width >= 64rem) { font-size: 1.625rem; }
 }
 
 @utility type-section {
   /* Judul bagian (h2): serif elegan */
   font-family: var(--font-serif-elegant);
   font-weight: 500;
-  font-size: 1.375rem;
+  font-size: 1.125rem;
   line-height: 1.25;
-  @media (width >= 40rem) { font-size: 1.5rem; }
+  @media (width >= 40rem) { font-size: 1.25rem; }
 }
 
 @utility type-card {
@@ -132,28 +132,28 @@
   font-weight: 500;
   font-size: 0.9375rem;
   line-height: 1.4;
-  @media (width >= 40rem) { font-size: 1.0625rem; }
+  @media (width >= 40rem) { font-size: 1rem; }
 }
 
 @utility type-stat {
   /* Angka statistik: serif seperti kartu angka Dasbor Tamu */
   font-family: var(--font-serif-elegant);
   font-weight: 500;
-  font-size: 1.875rem;
+  font-size: 1.5rem;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
-  @media (width >= 40rem) { font-size: 2.25rem; }
+  @media (width >= 40rem) { font-size: 1.625rem; }
 }
 
 @utility type-elegant {
   /* Judul serif untuk landing page (tetap tidak tebal) */
   font-family: var(--font-serif-elegant);
   font-weight: 500;
-  font-size: 1.625rem;
+  font-size: 1.375rem;
   line-height: 1.2;
   letter-spacing: -0.005em;
-  @media (width >= 40rem) { font-size: 1.875rem; }
-  @media (width >= 64rem) { font-size: 2.125rem; }
+  @media (width >= 40rem) { font-size: 1.5rem; }
+  @media (width >= 64rem) { font-size: 1.625rem; }
 }
 
 @utility type-lead {
@@ -165,13 +165,13 @@
 
 /* Panel admin: ukuran judul & angka lebih kecil agar padat dan mudah dipindai */
 .admin-compact .type-title {
-  font-size: 1.5rem;
+  font-size: 1.375rem;
 }
 .admin-compact .type-section {
-  font-size: 1.15rem;
+  font-size: 1.0625rem;
 }
 .admin-compact .type-stat {
-  font-size: 1.6rem;
+  font-size: 1.375rem;
 }
 .admin-compact .type-card {
   font-size: 0.9375rem;

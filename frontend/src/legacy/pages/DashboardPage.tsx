@@ -101,7 +101,7 @@ export const DashboardPage: React.FC = () => {
             <div className="w-14 h-14 mx-auto rounded-full border border-[#E7627D]/30 flex items-center justify-center text-[#850F37] font-serif-elegant italic text-xl">
               L&amp;B
             </div>
-            <h4 className="mt-3 font-serif-elegant text-[1.35rem] leading-tight font-medium text-[#300715]">
+            <h4 className="mt-3 font-serif-elegant text-[1.2rem] leading-tight font-medium text-[#300715]">
               Laras &amp; Bima
             </h4>
             <span className="mt-1 block text-[10px] uppercase tracking-[0.14em] text-[#850F37]/70">
@@ -271,7 +271,7 @@ export const DashboardPage: React.FC = () => {
               {/* Visual Breakdown Bar */}
               <div className="bg-white p-6 sm:p-7 rounded-[1.5rem] border border-[#F5D9E5]/80 space-y-5">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-serif-elegant text-[1.35rem] font-medium text-[#300715]">Respon Tamu</h3>
+                  <h3 className="font-serif-elegant text-[1.2rem] font-medium text-[#300715]">Respon Tamu</h3>
                   <span className="text-xs text-[#784453]">
                     {Math.round(((hadirCount + tidakHadirCount) / totalGuests) * 100)}% menjawab
                   </span>
@@ -459,7 +459,7 @@ export const DashboardPage: React.FC = () => {
                 ].map((item, idx) => (
                   <div key={idx} className="p-6 rounded-[1.5rem] bg-white border border-[#F5D9E5]/80 space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="font-serif-elegant font-medium text-[1.2rem] text-[#300715]">
+                      <span className="font-serif-elegant font-medium text-[1.1rem] text-[#300715]">
                         {item.name}
                       </span>
                       <span className="text-[11px] text-[#784453]/70">{item.time}</span>
@@ -467,7 +467,7 @@ export const DashboardPage: React.FC = () => {
                     <span className="block text-[10.5px] uppercase tracking-[0.12em] text-[#850F37]/70">
                       {item.status}
                     </span>
-                    <p className="font-serif-elegant italic text-[1.05rem] text-[#4A1525] leading-relaxed">
+                    <p className="font-serif-elegant italic text-[1rem] text-[#4A1525] leading-relaxed">
                       “{item.msg}”
                     </p>
                   </div>
@@ -483,7 +483,7 @@ export const DashboardPage: React.FC = () => {
                 <Settings className="w-5 h-5 stroke-[1.5]" />
               </div>
               <div>
-                <h3 className="font-serif-elegant text-[1.6rem] font-medium text-[#300715]">Atur Undangan</h3>
+                <h3 className="font-serif-elegant text-[1.3rem] font-medium text-[#300715]">Atur Undangan</h3>
                 <p className="text-xs text-[#784453] mt-1">Ubah semuanya di editor.</p>
               </div>
               <Link

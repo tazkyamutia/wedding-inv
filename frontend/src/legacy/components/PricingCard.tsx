@@ -82,12 +82,12 @@ export const PlanCardView: React.FC<PlanCardViewProps> = ({
         </span>
       )}
 
-      <h3 className="font-serif-elegant text-[1.6rem] leading-tight font-medium">{name}</h3>
+      <h3 className="font-serif-elegant text-[1.3rem] leading-tight font-medium">{name}</h3>
       <p className={`mt-1 text-xs ${featured ? 'text-[#FDBEC0]' : 'text-[#784453]'}`}>{tagline}</p>
 
       <div className={`mt-6 pb-6 border-b ${featured ? 'border-white/15' : 'border-[#F5D9E5]/80'}`}>
         <div className="flex items-baseline gap-1.5">
-          <span className="font-serif-elegant text-[2.1rem] leading-none font-medium tabular-nums">{price}</span>
+          <span className="font-serif-elegant text-[1.6rem] leading-none font-medium tabular-nums">{price}</span>
           <span className={`text-[11px] ${featured ? 'text-[#FDBEC0]' : 'text-[#784453]'}`}>/ {period}</span>
         </div>
         {(originalPrice || saving) && (

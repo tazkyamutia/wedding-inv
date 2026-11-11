@@ -587,7 +587,7 @@ export const AdminPage: React.FC = () => {
 
                 <div className="bg-white rounded-[1.5rem] border border-[#F5D9E5]/80 p-5 sm:p-6 space-y-2">
                   <p className="text-[10.5px] uppercase tracking-[0.14em] text-[#784453]">Template Terpopuler</p>
-                  <p className="font-serif-elegant text-[1.3rem] leading-tight font-medium text-[#300715] truncate">
+                  <p className="font-serif-elegant text-[1.15rem] leading-tight font-medium text-[#300715] truncate">
                     {stats.topTemplate?.nama || '-'}
                   </p>
                   <p className="text-xs text-[#850F37] font-medium">

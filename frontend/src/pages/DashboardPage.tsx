@@ -367,7 +367,7 @@ export const DashboardPage: React.FC = () => {
                       <div className="p-4 space-y-3">
                         <div className="space-y-2">
                           <div className="min-w-0">
-                            <h2 className="font-serif-elegant text-[1.2rem] leading-tight font-medium text-[#300715]">
+                            <h2 className="font-serif-elegant text-[1.1rem] leading-tight font-medium text-[#300715]">
                               {coupleNames}
                             </h2>
                             <p className="text-xs text-ink-muted flex items-center gap-1.5 mt-0.5 whitespace-nowrap">

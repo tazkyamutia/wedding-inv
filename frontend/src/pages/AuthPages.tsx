@@ -99,7 +99,7 @@ const AuthShowcasePanel: React.FC<{ mode: 'login' | 'register' }> = ({ mode }) =
           <span className="font-medium">4.9</span>
           <span className="opacity-80">· 3.400+ pasangan</span>
         </motion.div>
-        <motion.h2 variants={panelItem} className="font-serif-elegant text-[2rem] leading-[1.15] font-medium text-[#FFF9E8]">
+        <motion.h2 variants={panelItem} className="font-serif-elegant text-[1.6rem] leading-[1.2] font-medium text-[#FFF9E8]">
           {mode === 'login' ? 'Menyulam Kisah Cinta Abadi' : 'Wujudkan Undangan Impian Anda'}
         </motion.h2>
       </motion.div>
