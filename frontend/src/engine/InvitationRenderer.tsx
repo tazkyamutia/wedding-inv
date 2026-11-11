@@ -14,6 +14,7 @@ import { SafeImage, Skeleton } from '../components/ui';
 import { Cover3DErrorBoundary } from '../components/system/ErrorBoundary';
 import { useInkAccent } from './contrastInk';
 import { SEKAR_KENCANA_SLUG } from '../themes/sekar-kencana/theme';
+import { DESA_BAHAGIA_SLUG } from '../themes/desa-bahagia-3d/theme';
 
 // Code-split sections for fast initial render
 const CoupleSection = React.lazy(() => import('./sections/CoupleSection'));
@@ -525,6 +526,7 @@ const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
 
 // Template berilustrasi khusus yang punya renderer sendiri (bukan section engine).
 const SekarKencanaHost = React.lazy(() => import('../templates/sekar-kencana/Host'));
+const DesaBahagiaHost = React.lazy(() => import('../templates/desa-bahagia/Host'));
 
 /**
  * Titik masuk renderer undangan. Tema dengan template khusus (Sekar Kencana)
@@ -538,6 +540,19 @@ export const InvitationRenderer: React.FC<InvitationRendererProps> = (props) => 
     return (
       <Suspense fallback={<div className="h-full min-h-[60vh] w-full" style={{ background: theme.colors.background }} aria-busy="true" />}>
         <SekarKencanaHost
+          config={props.config}
+          mode={props.mode}
+          embedded={props.embedded}
+          guestName={props.guestName}
+          invitationId={props.invitationId}
+        />
+      </Suspense>
+    );
+  }
+  if (theme.slug === DESA_BAHAGIA_SLUG) {
+    return (
+      <Suspense fallback={<div className="h-full min-h-[60vh] w-full" style={{ background: '#7FD0E6' }} aria-busy="true" />}>
+        <DesaBahagiaHost
           config={props.config}
           mode={props.mode}
           embedded={props.embedded}

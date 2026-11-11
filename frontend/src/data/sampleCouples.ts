@@ -360,6 +360,13 @@ const THEME_COUPLES: Record<string, SampleCouple> = {
     deskripsiAdat: 'Busana Pengantin Keraton Sekar Kencana Bernuansa Emas & Daun Emas Khas Jawa',
     fotoSampul: 'https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&w=1600&q=85',
   },
+  'desa-bahagia-3d': {
+    wanita: 'Sekar',
+    pria: 'Bima',
+    salam: 'The Wedding Of',
+    deskripsiAdat: 'Desa Isometrik 3D Bergaya Game dengan Rumah Limasan, Sungai & Pelaminan Bunga',
+    fotoSampul: 'https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&w=1600&q=85',
+  },
   'vintage-parchment': {
     wanita: 'Eleonora',
     pria: 'Wilhelm',

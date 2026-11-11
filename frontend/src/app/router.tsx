@@ -51,6 +51,9 @@ const Dev3DPage = React.lazy(() =>
 const SekarKencanaPage = React.lazy(() =>
   import('../pages/SekarKencanaPage').then((m) => ({ default: m.SekarKencanaPage }))
 );
+const DesaBahagiaPage = React.lazy(() =>
+  import('../pages/DesaBahagiaPage').then((m) => ({ default: m.DesaBahagiaPage }))
+);
 const NotFoundPage = React.lazy(() =>
   import('../pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
 );
@@ -107,6 +110,8 @@ export const AppRouter: React.FC = () => {
           <Route path="/template/:slug" element={<TemplateDetailPage />} />
           {/* Template premium beranimasi 2D (pratinjau mandiri, nama tamu via ?to=) */}
           <Route path="/premium/sekar-kencana" element={<SekarKencanaPage />} />
+          {/* Template premium desa isometrik 3D yang bisa dijelajahi */}
+          <Route path="/premium/desa-bahagia" element={<DesaBahagiaPage />} />
           <Route
             path="/app/undangan/:id/editor"
             element={

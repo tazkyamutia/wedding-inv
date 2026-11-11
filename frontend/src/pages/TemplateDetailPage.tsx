@@ -5,6 +5,7 @@ import { ArrowLeft, Camera, Maximize, Minimize, Sparkles, Wand2 } from 'lucide-r
 import { Invitation, SectionId, Template } from '../types';
 import { FloatingNav } from '../engine/FloatingNav';
 import { SEKAR_KENCANA_SLUG } from '../themes/sekar-kencana/theme';
+import { DESA_BAHAGIA_SLUG } from '../themes/desa-bahagia-3d/theme';
 import { dataLayer } from '../lib/dataLayer';
 import { formatTanggalLengkap } from '../lib/date';
 import { getSampleCouple } from '../data/sampleCouples';
@@ -196,7 +197,7 @@ export const TemplateDetailPage: React.FC = () => {
 
   // Sekar Kencana punya navigasi sendiri di dalam iframe-nya; tema engine
   // memakai satu menu yang diletakkan di hero (desktop) / bawah layar (mobile).
-  const usesEngineNav = theme.slug !== SEKAR_KENCANA_SLUG;
+  const usesEngineNav = theme.slug !== SEKAR_KENCANA_SLUG && theme.slug !== DESA_BAHAGIA_SLUG;
   const heroNav = usesEngineNav ? (
     <FloatingNav
       config={previewConfig}
