@@ -2,16 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
-  ArrowRight,
   Check,
-  Crown,
-  Heart,
   Minus,
-  Sparkles,
   Tag,
   X,
 } from 'lucide-react';
-import { motion } from 'motion/react';
 import { Plan } from '../types';
 import {
   MOCK_PROMO_CODES,
@@ -21,14 +16,14 @@ import {
 } from '../data/marketingContent';
 import { dataLayer } from '../lib/dataLayer';
 import { formatRupiah } from '../lib/date';
-import { useReducedMotion } from '../hooks/useReducedMotion';
 import {
   Accordion,
   Button,
   Skeleton,
   useToast,
 } from '../components/ui';
-import { TiltCard3D } from '../components/three-d';
+import { Ornament } from '../legacy/components/Reveal';
+import { PlanCardView } from '../legacy/components/PricingCard';
 
 const PLAN_DETAILS: Record<
   string,
@@ -100,7 +95,6 @@ export const PricingPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { showToast } = useToast();
-  const reducedMotion = useReducedMotion();
 
   const contextInvitationId = searchParams.get('invitationId');
   const contextSlug = searchParams.get('slug');
@@ -173,7 +167,7 @@ export const PricingPage: React.FC = () => {
     : PRICING_COMPARISON_ROWS.filter((r) => r.utama);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-12 sm:space-y-16">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-16 sm:space-y-24">
       {/* Context Invitation Banner (for direct publishing flow) */}
       {contextInvitationId && (
         <div className="rounded-2xl bg-[#FFF9E8] border border-[#F5D9E5] p-4 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xs">
@@ -201,26 +195,23 @@ export const PricingPage: React.FC = () => {
       {/* ========================================================
           HERO HEADER & SLEEK PROMO CODE STRIP
          ======================================================== */}
-      <div className="text-center max-w-2xl mx-auto space-y-3.5">
-        <h1 className="type-title text-[#300715] text-balance">
-          Pilihan Paket yang Jelas &amp; Transparan
-        </h1>
-        <p className="type-lead text-[#784453] max-w-lg mx-auto">
-          Sekali bayar tanpa langganan. 100% amplop digital langsung ke rekening pribadi tanpa potongan biaya perantara.
-        </p>
+      <div className="text-center max-w-2xl mx-auto space-y-3">
+        <Ornament />
+        <h1 className="type-elegant text-[#300715] text-balance">Paket &amp; Biaya</h1>
+        <p className="type-lead text-[#784453]">Sekali bayar, tanpa langganan.</p>
 
         {/* Sleek Minimalist Promo Code Pill Bar */}
-        <div className="pt-1 flex flex-col items-center gap-2">
+        <div className="pt-4 flex flex-col items-center gap-2">
           {!appliedPromo ? (
             <form
               onSubmit={handleApplyPromo}
-              className="inline-flex items-center gap-2 p-1 rounded-2xl bg-white border border-[#F5D9E5] shadow-xs max-w-sm w-full transition-all focus-within:border-[#850F37]/60 focus-within:ring-2 focus-within:ring-[#850F37]/10"
+              className="inline-flex items-center gap-2 p-1 rounded-full bg-white border border-[#F5D9E5] max-w-xs w-full transition-all focus-within:border-[#850F37]/60 focus-within:ring-2 focus-within:ring-[#850F37]/10"
             >
               <div className="flex items-center gap-2 pl-3 flex-1">
                 <Tag className="w-3.5 h-3.5 text-[#850F37] shrink-0" aria-hidden="true" />
                 <input
                   type="text"
-                  placeholder="Kode promo (cth: HEMAT10)"
+                  placeholder="Kode promo"
                   value={promoInput}
                   onChange={(e) => {
                     setPromoInput(e.target.value);
@@ -232,13 +223,13 @@ export const PricingPage: React.FC = () => {
               </div>
               <button
                 type="submit"
-                className="px-3.5 py-1.5 rounded-xl bg-[#850F37] hover:bg-[#700C2E] text-white text-xs font-medium shadow-2xs transition-colors cursor-pointer shrink-0 min-h-[34px]"
+                className="px-4 py-1.5 rounded-full bg-[#850F37] hover:bg-[#700C2E] text-white text-xs font-medium transition-colors cursor-pointer shrink-0 min-h-[34px]"
               >
                 Terapkan
               </button>
             </form>
           ) : (
-            <div className="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-2xl bg-[#EBF7F0] border border-[#1E7145]/30 text-[#1E7145] text-xs font-medium shadow-2xs">
+            <div className="inline-flex items-center gap-3 px-4 py-1.5 rounded-full bg-[#EBF7F0] border border-[#1E7145]/30 text-[#1E7145] text-xs font-medium shadow-2xs">
               <span className="flex items-center gap-1.5">
                 <Check className="w-3.5 h-3.5 stroke-[2.5]" />
                 <span>Promo <strong>{appliedPromo.kode}</strong> aktif (-{appliedPromo.diskonPersen}%)</span>
@@ -275,7 +266,7 @@ export const PricingPage: React.FC = () => {
               }}
               className="text-[11px] text-[#784453] hover:text-[#850F37] transition-colors cursor-pointer"
             >
-              Punya kupon? <span className="font-medium text-[#850F37] underline">Gunakan contoh: HEMAT10</span>
+              Coba <span className="text-[#850F37] underline">HEMAT10</span>
             </button>
           )}
         </div>
@@ -285,14 +276,14 @@ export const PricingPage: React.FC = () => {
           PRICING CARDS: ATELIER EQUAL BASELINE & SPRING LIFT
          ======================================================== */}
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-4xl mx-auto pt-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 max-w-md lg:max-w-5xl mx-auto">
           {Array.from({ length: 3 }).map((_, idx) => (
-            <Skeleton key={idx} className="h-[480px] w-full rounded-2xl" />
+            <Skeleton key={idx} className="h-[520px] w-full rounded-[1.75rem]" />
           ))}
         </div>
       ) : (
         <div>
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 max-w-4xl mx-auto items-stretch pt-6 sm:pt-7">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 max-w-md lg:max-w-5xl mx-auto items-stretch">
             {plans.map((plan, idx) => {
               const details = PLAN_DETAILS[plan.id] || {
                 tagline: plan.deskripsi,
@@ -300,7 +291,6 @@ export const PricingPage: React.FC = () => {
                 ctaText: `Pilih ${plan.nama}`,
               };
               const isPremium = plan.populer || plan.id === 'premium';
-              const isEksklusif = plan.id === 'eksklusif';
               const isSelected = selectedPlanId === plan.id;
               const finalPrice = getDiscountedPrice(plan.harga);
               const discountPercent = Math.round(
@@ -308,287 +298,27 @@ export const PricingPage: React.FC = () => {
               );
 
               return (
-                <div
+                <PlanCardView
                   key={plan.id}
-                  className={`h-full transition-transform duration-300 ease-out ${
-                    isSelected
-                      ? '-translate-y-2.5 z-20'
-                      : 'translate-y-0 z-0 hover:-translate-y-2.5 hover:z-20'
-                  }`}
-                  onClick={() =>
-                    setSelectedPlanId((prev) => (prev === plan.id ? null : plan.id))
-                  }
-                >
-                  <TiltCard3D maxTiltDeg={2} className="h-full">
-                    <div className="relative h-full group pt-3 sm:pt-3.5 flex flex-col">
-                      {/* Aura Ambient Glow 1: Basic (Petal) */}
-                      {!isPremium && !isEksklusif && (
-                        <motion.div
-                          animate={
-                            reducedMotion
-                              ? {}
-                              : { scale: [1, 1.15, 1], opacity: [0.25, 0.45, 0.25] }
-                          }
-                          transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-                          className="absolute top-0 -right-6 w-24 h-24 rounded-full bg-[radial-gradient(circle,#FDBEC0_0%,transparent_70%)] pointer-events-none -z-10 group-hover:scale-130 transition-transform duration-700"
-                          aria-hidden="true"
-                        />
-                      )}
-
-                      {/* Aura Ambient Glow 2: Premium (Breathing Halo) */}
-                      {isPremium && (
-                        <motion.div
-                          animate={
-                            reducedMotion
-                              ? {}
-                              : {
-                                  opacity: isSelected ? 0.95 : [0.65, 0.95, 0.65],
-                                  scale: [0.995, 1.025, 0.995],
-                                }
-                          }
-                          transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-                          className="absolute top-2 -inset-x-1 bottom-0 rounded-2xl bg-gradient-to-r from-[#850F37]/25 via-[#E7627D]/40 to-[#850F37]/25 blur-md pointer-events-none -z-10 group-hover:opacity-100 group-hover:blur-lg transition-all duration-500"
-                          aria-hidden="true"
-                        />
-                      )}
-
-                      {/* Top Floating Badge (without overflow clipping) */}
-                      {details.badge && (
-                        <div className="absolute top-0 left-1/2 -translate-x-1/2 whitespace-nowrap z-30 pointer-events-none">
-                          {isPremium ? (
-                            <span
-                              className={`relative inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[10.5px] font-medium tracking-wider uppercase transition-all duration-300 ${
-                                isSelected
-                                  ? 'bg-[#850F37] text-[#FFF9E8] shadow-lg shadow-[#850F37]/50 ring-2 ring-[#850F37]'
-                                  : 'bg-[#850F37] text-[#FFF9E8] shadow-md shadow-[#850F37]/40 ring-2 ring-white group-hover:ring-[#850F37]/30'
-                              }`}
-                            >
-                              <motion.div
-                                animate={reducedMotion ? {} : { rotate: [0, 360] }}
-                                transition={{ duration: 12, repeat: Infinity, ease: 'linear' }}
-                                className="shrink-0"
-                              >
-                                <Sparkles className="w-3.5 h-3.5 text-[#FDBEC0]" />
-                              </motion.div>
-                              <span>{details.badge}</span>
-                            </span>
-                          ) : (
-                            <span
-                              className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[10.5px] font-medium tracking-wider uppercase transition-all duration-300 ${
-                                isSelected
-                                  ? 'bg-gradient-to-r from-[#FFF9E8] via-[#FFF3D6] to-[#FFF9E8] text-[#8C6D23] border border-[#C9A66B] shadow-md ring-2 ring-[#C9A66B]/50'
-                                  : 'bg-gradient-to-r from-[#FFF9E8] via-[#FFF3D6] to-[#FFF9E8] text-[#8C6D23] border border-[#E8D5A3] shadow-sm ring-2 ring-white group-hover:ring-[#C9A66B]/30'
-                              }`}
-                            >
-                              <motion.div
-                                animate={
-                                  reducedMotion
-                                    ? {}
-                                    : { y: [0, -2, 0], rotate: [0, -3, 3, 0] }
-                                }
-                                transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
-                                className="shrink-0"
-                              >
-                                <Crown className="w-3.5 h-3.5 text-[#C9A66B]" />
-                              </motion.div>
-                              <span>{details.badge}</span>
-                            </span>
-                          )}
-                        </div>
-                      )}
-
-                      {/* Card Content Shell */}
-                      <div
-                        className={`relative rounded-2xl p-5 sm:p-5.5 flex flex-col justify-between transition-all duration-300 h-full flex-1 cursor-pointer ${
-                          isSelected
-                            ? isPremium
-                              ? 'bg-gradient-to-b from-[#FFF7F9] via-[#FFFFFF] to-[#FFF9FB] border-2 border-[#850F37] shadow-xl shadow-[#850F37]/25 ring-2 ring-[#850F37]/25'
-                              : isEksklusif
-                              ? 'bg-gradient-to-b from-[#FFFDF9] via-[#FFFFFF] to-[#FFFDF9] border-2 border-[#C9A66B] shadow-xl shadow-[#C9A66B]/25 ring-2 ring-[#C9A66B]/25'
-                              : 'bg-[#FFFFFF] border-2 border-[#850F37] shadow-xl shadow-[#850F37]/15 ring-2 ring-[#850F37]/20'
-                            : isPremium
-                            ? 'bg-gradient-to-b from-[#FFF7F9] via-[#FFFFFF] to-[#FFF9FB] border-2 border-[#850F37]/85 shadow-sm shadow-[#850F37]/10 ring-1 ring-[#850F37]/15 group-hover:shadow-xl group-hover:shadow-[#850F37]/20 group-hover:border-[#850F37]'
-                            : isEksklusif
-                            ? 'bg-gradient-to-b from-[#FFFDF9] via-[#FFFFFF] to-[#FFFDF9] border border-[#E5CF9F]/90 shadow-2xs group-hover:shadow-xl group-hover:shadow-[#C9A66B]/20 group-hover:border-[#C9A66B]'
-                            : 'bg-[#FFFFFF] border border-[#F5D9E5]/80 shadow-2xs group-hover:shadow-lg group-hover:shadow-black/8 group-hover:border-[#850F37]/40'
-                        }`}
-                      >
-                        {/* Liquid Gold Foil Reflection Sheen for Eksklusif */}
-                        {isEksklusif && (
-                          <div className="absolute inset-0 rounded-2xl overflow-hidden pointer-events-none z-10">
-                            <motion.div
-                              animate={reducedMotion ? {} : { x: ['-120%', '280%'] }}
-                              transition={{
-                                duration: 4.5,
-                                repeat: Infinity,
-                                repeatDelay: 3.5,
-                                ease: 'easeInOut',
-                              }}
-                              className="w-1/2 h-full -skew-x-20 bg-gradient-to-r from-transparent via-[#E8D5A3]/30 to-transparent pointer-events-none"
-                              aria-hidden="true"
-                            />
-                          </div>
-                        )}
-
-                        <div>
-                          {/* Plan Title & Optional Icon */}
-                          <div className="flex items-center justify-between mb-1">
-                            <div className="flex items-center gap-1.5">
-                              <h3 className="type-card text-[#300715]">
-                                {plan.nama}
-                              </h3>
-                              {!isPremium && !isEksklusif && (
-                                <motion.span
-                                  animate={reducedMotion ? {} : { scale: [1, 1.15, 1] }}
-                                  transition={{
-                                    duration: 2.5,
-                                    repeat: Infinity,
-                                    ease: 'easeInOut',
-                                  }}
-                                  className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-[#FFF9E8] border border-[#F5D9E5] text-[#850F37]"
-                                  title="Momen Intim"
-                                >
-                                  <Heart className="w-2.5 h-2.5 fill-[#FDBEC0] text-[#850F37]" />
-                                </motion.span>
-                              )}
-                            </div>
-                          </div>
-
-                          {/* Tagline */}
-                          <p className="text-[11.5px] text-[#784453] mb-3 leading-relaxed">
-                            {details.tagline}
-                          </p>
-
-                          {/* Price Block */}
-                          <div className="pb-3 mb-3.5 border-b border-[#F5D9E5]/70">
-                            <div className="flex items-baseline gap-1.5">
-                              <span
-                                className={`font-display text-2xl sm:text-[1.85rem] font-medium text-[#850F37] tracking-tight tabular-nums transition-transform duration-300 origin-left inline-block ${
-                                  isPremium ? 'group-hover:scale-103' : ''
-                                }`}
-                              >
-                                {formatRupiah(finalPrice)}
-                              </span>
-                              <span className="text-[11px] text-[#784453] font-normal">
-                                / {plan.batas.masaAktif}
-                              </span>
-                            </div>
-
-                            <div className="flex items-center gap-2 mt-1">
-                              <span className="text-[11px] text-[#784453]/60 line-through tabular-nums">
-                                {formatRupiah(plan.hargaCoret)}
-                              </span>
-                              <span
-                                className={`text-[9.5px] font-medium px-1.5 py-0.5 rounded transition-transform group-hover:scale-105 duration-200 ${
-                                  isPremium
-                                    ? 'bg-[#F5D9E5] text-[#850F37]'
-                                    : isEksklusif
-                                    ? 'bg-[#FFF9E8] text-[#8C6D23] border border-[#E8D5A3]/60'
-                                    : 'bg-[#FFF9E8] text-[#784453] border border-[#F5D9E5]'
-                                }`}
-                              >
-                                {appliedPromo
-                                  ? `Hemat ${discountPercent}% (Promo)`
-                                  : `Hemat ${discountPercent}%`}
-                              </span>
-                            </div>
-                          </div>
-
-                          {/* Features Checklist (Exactly 6 rows for uniform height) */}
-                          <ul className="space-y-2 mb-4">
-                            {details.features.map((feature, fIdx) => (
-                              <li
-                                key={fIdx}
-                                className="flex items-start gap-2 text-xs group/item transition-colors"
-                              >
-                                <div
-                                  className={`w-3.5 h-3.5 rounded-full flex items-center justify-center shrink-0 mt-0.5 transition-transform duration-200 group-hover/item:scale-115 ${
-                                    feature.highlight
-                                      ? isEksklusif
-                                        ? 'bg-[#8C6D23] text-[#FFF9E8]'
-                                        : 'bg-[#850F37] text-[#FFF9E8]'
-                                      : isEksklusif
-                                      ? 'bg-[#FFF9E8] border border-[#E8D5A3] text-[#8C6D23]'
-                                      : 'bg-[#FFF9E8] border border-[#F5D9E5] text-[#850F37]'
-                                  }`}
-                                >
-                                  <Check className="w-2.5 h-2.5 stroke-[2.5]" />
-                                </div>
-                                <div className="flex-1 flex items-center justify-between gap-1 leading-snug">
-                                  <span
-                                    className={`text-[11.5px] transition-colors ${
-                                      feature.highlight
-                                        ? 'font-medium text-[#300715]'
-                                        : 'text-[#4A1525] group-hover/item:text-[#850F37]'
-                                    }`}
-                                  >
-                                    {feature.text}
-                                  </span>
-                                  {feature.tag && (
-                                    <span
-                                      className={`text-[8.5px] font-medium px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0 ${
-                                        isPremium
-                                          ? 'bg-[#F5D9E5] text-[#850F37]'
-                                          : 'bg-[#FFF3D6] text-[#8C6D23] border border-[#E8D5A3]'
-                                      }`}
-                                    >
-                                      {feature.tag}
-                                    </span>
-                                  )}
-                                </div>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-
-                        {/* CTA Action Button */}
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleChoosePlan(plan.id);
-                          }}
-                          className={`relative overflow-hidden group/btn w-full py-2.5 px-3.5 rounded-xl text-center text-xs font-medium transition-all duration-300 flex items-center justify-center gap-1.5 min-h-[40px] cursor-pointer hover:scale-[1.02] active:scale-[0.98] ${
-                            isPremium
-                              ? 'bg-[#850F37] hover:bg-[#700C2E] text-[#FFF9E8] shadow-sm shadow-[#850F37]/35 hover:shadow-lg hover:shadow-[#850F37]/40 ring-1 ring-[#850F37]/20'
-                              : isEksklusif
-                              ? 'bg-gradient-to-r from-[#300715] via-[#4A0A1F] to-[#300715] hover:from-[#5E0824] hover:to-[#850F37] text-[#FFF9E8] shadow-2xs hover:shadow-sm'
-                              : 'bg-[#FFF9E8] hover:bg-[#850F37] text-[#850F37] hover:text-[#FFF9E8] border border-[#F5D9E5] hover:border-[#850F37] shadow-2xs'
-                          }`}
-                        >
-                          <span className="relative z-10">{details.ctaText}</span>
-                          <ArrowRight className="w-3.5 h-3.5 relative z-10 group-hover/btn:translate-x-1.5 transition-transform duration-300" />
-                          {/* Shimmer sweep effect */}
-                          <div
-                            className="absolute inset-0 -translate-x-full group-hover/btn:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none"
-                            aria-hidden="true"
-                          />
-                        </button>
-                      </div>
-                    </div>
-                  </TiltCard3D>
-                </div>
+                  index={idx}
+                  name={plan.nama}
+                  tagline={details.tagline}
+                  price={formatRupiah(finalPrice)}
+                  period={plan.batas.masaAktif}
+                  originalPrice={formatRupiah(plan.hargaCoret)}
+                  saving={`Hemat ${discountPercent}%`}
+                  features={details.features}
+                  ctaText={details.ctaText}
+                  onCta={() => handleChoosePlan(plan.id)}
+                  featured={isPremium}
+                  badge={isPremium ? details.badge : undefined}
+                  isSelected={isSelected}
+                  onSelect={() => setSelectedPlanId((prev) => (prev === plan.id ? null : plan.id))}
+                />
               );
             })}
           </div>
 
-          {/* Reassurance Micro-Strip */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-[#784453]">
-            <div className="flex items-center gap-1.5">
-              <Check className="w-3.5 h-3.5 text-[#1E7145] stroke-[2.5]" />
-              <span className="font-medium text-[#300715]">Sekali Bayar Selamanya</span>
-            </div>
-            <span className="text-[#F5D9E5] hidden sm:inline">•</span>
-            <div className="flex items-center gap-1.5">
-              <Check className="w-3.5 h-3.5 text-[#1E7145] stroke-[2.5]" />
-              <span className="font-medium text-[#300715]">0% Potongan Hadiah Tamu</span>
-            </div>
-            <span className="text-[#F5D9E5] hidden sm:inline">•</span>
-            <div className="flex items-center gap-1.5">
-              <Check className="w-3.5 h-3.5 text-[#1E7145] stroke-[2.5]" />
-              <span className="font-medium text-[#300715]">Aktivasi Instan &amp; Garansi Bantuan</span>
-            </div>
-          </div>
         </div>
       )}
 
@@ -596,24 +326,20 @@ export const PricingPage: React.FC = () => {
           FEATURE COMPARISON TABLE
          ======================================================== */}
       <section className="space-y-6 pt-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h2 className="type-section text-[#300715]">
-              Perbandingan Detail Antar Paket
-            </h2>
-            <p className="text-xs sm:text-[13px] text-[#784453] mt-0.5 leading-relaxed">
-              Rincian kuota tamu, akses tema, sampul 3D, hingga fasilitas ekspor data.
-            </p>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-3 text-center sm:text-left">
+            <Ornament align="left" />
+            <h2 className="type-elegant text-[#300715]">Perbandingan Paket</h2>
           </div>
 
           {/* Clean Segmented Filter Pill */}
-          <div className="flex items-center p-1 rounded-xl bg-white border border-[#F5D9E5] shadow-xs self-start sm:self-auto">
+          <div className="flex items-center p-1 rounded-full bg-white border border-[#F5D9E5] self-center sm:self-auto">
             <button
               type="button"
               onClick={() => setShowAllFeatures(false)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
                 !showAllFeatures
-                  ? 'bg-[#850F37] text-[#FFF9E8] shadow-xs'
+                  ? 'bg-[#850F37] text-[#FFF9E8]'
                   : 'text-[#784453] hover:text-[#850F37]'
               }`}
             >
@@ -622,39 +348,36 @@ export const PricingPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowAllFeatures(true)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
                 showAllFeatures
-                  ? 'bg-[#850F37] text-[#FFF9E8] shadow-xs'
+                  ? 'bg-[#850F37] text-[#FFF9E8]'
                   : 'text-[#784453] hover:text-[#850F37]'
               }`}
             >
-              Semua Fitur ({PRICING_COMPARISON_ROWS.length})
+              Semua Fitur
             </button>
           </div>
         </div>
 
         {/* Desktop Comparison Table */}
-        <div className="hidden md:block rounded-2xl bg-white border border-[#F5D9E5] overflow-hidden shadow-xs">
+        <div className="hidden md:block rounded-[1.75rem] bg-white border border-[#F5D9E5]/80 overflow-hidden">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#F5D9E5] bg-[#FFF9E8]/70 text-xs sm:text-sm">
-                <th className="py-3.5 px-6 font-medium text-[#300715] w-2/5">Fitur &amp; Fasilitas</th>
-                <th className="py-3.5 px-6 font-medium text-[#300715]">Basic</th>
-                <th className="py-3.5 px-6 font-medium text-[#850F37] bg-[#FFF5F0]/60">Premium (Rekomendasi)</th>
-                <th className="py-3.5 px-6 font-medium text-[#300715]">Eksklusif</th>
+              <tr className="border-b border-[#F5D9E5]/80 text-[11px] uppercase tracking-[0.12em]">
+                <th className="py-4 px-6 font-medium text-[#784453] w-2/5">Fitur</th>
+                <th className="py-4 px-6 font-medium text-[#784453]">Basic</th>
+                <th className="py-4 px-6 font-medium text-[#850F37] bg-[#FFF5F0]/50">Premium</th>
+                <th className="py-4 px-6 font-medium text-[#784453]">Eksklusif</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F5D9E5] text-xs sm:text-sm">
+            <tbody className="divide-y divide-[#F5D9E5]/60 text-[13px]">
               {visibleComparisonRows.map((row) => (
                 <tr key={row.id} className="hover:bg-[#FFFDF9] transition-colors">
                   <td className="py-3.5 px-6">
-                    <p className="font-medium text-[#300715]">{row.fitur}</p>
-                    {row.keterangan && (
-                      <p className="text-[11px] text-[#784453] mt-0.5 leading-snug">{row.keterangan}</p>
-                    )}
+                    <p className="text-[#300715]">{row.fitur}</p>
                   </td>
                   <td className="py-3.5 px-6 tabular-nums">{renderComparisonCell(row.basic)}</td>
-                  <td className="py-3.5 px-6 tabular-nums bg-[#FFF5F0]/60">
+                  <td className="py-3.5 px-6 tabular-nums bg-[#FFF5F0]/50">
                     {renderComparisonCell(row.premium)}
                   </td>
                   <td className="py-3.5 px-6 tabular-nums">{renderComparisonCell(row.eksklusif)}</td>
@@ -667,13 +390,9 @@ export const PricingPage: React.FC = () => {
         {/* Mobile Stacked Comparison Cards */}
         <div className="md:hidden space-y-3">
           {visibleComparisonRows.map((row) => (
-            <TiltCard3D key={row.id} maxTiltDeg={3}>
-              <div className="rounded-2xl bg-white border border-[#F5D9E5] p-4 space-y-2.5 shadow-2xs">
+            <div key={row.id} className="rounded-2xl bg-white border border-[#F5D9E5]/80 p-4 space-y-2.5">
                 <div>
                   <h3 className="font-sans text-xs sm:text-sm font-medium text-[#300715]">{row.fitur}</h3>
-                  {row.keterangan && (
-                    <p className="text-[11px] text-[#784453] mt-0.5 leading-snug">{row.keterangan}</p>
-                  )}
                 </div>
                 <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#F5D9E5] text-xs">
                   <div>
@@ -689,8 +408,7 @@ export const PricingPage: React.FC = () => {
                     {renderComparisonCell(row.eksklusif)}
                   </div>
                 </div>
-              </div>
-            </TiltCard3D>
+            </div>
           ))}
         </div>
       </section>
@@ -699,16 +417,12 @@ export const PricingPage: React.FC = () => {
           FAQ HARGA
          ======================================================== */}
       <section className="max-w-3xl mx-auto space-y-6 pt-4">
-        <div className="text-center space-y-1">
-          <h2 className="type-section text-[#300715]">
-            Pertanyaan Seputar Harga &amp; Pembayaran
-          </h2>
-          <p className="text-xs sm:text-[13px] text-[#784453] leading-relaxed">
-            Penjelasan transparan mengenai masa aktif, upgrade paket, dan kode promo.
-          </p>
+        <div className="text-center space-y-3">
+          <Ornament />
+          <h2 className="type-elegant text-[#300715]">Pertanyaan Umum</h2>
         </div>
 
-        <div className="rounded-2xl bg-white border border-[#F5D9E5] p-3 sm:p-5 shadow-xs">
+        <div>
           <Accordion items={PRICING_FAQ_ITEMS} defaultOpenId="pfaq-1" />
         </div>
       </section>
