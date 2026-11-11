@@ -63,12 +63,31 @@ interface SectionHeaderProps {
   className?: string;
 }
 
-/** Judul section yang seragam: judul dan deskripsi singkat. */
+/** Ornamen tipis: garis, belah ketupat, garis. */
+export const Ornament: React.FC<{ align?: 'center' | 'left'; className?: string; light?: boolean }> = ({
+  align = 'center',
+  className = '',
+  light = false,
+}) => {
+  const line = light ? 'bg-[#FDBEC0]/50' : 'bg-[#E7627D]/40';
+  const dot = light ? 'bg-[#FDBEC0]' : 'bg-[#E7627D]/70';
+  const justify = align === 'center' ? 'justify-center' : 'justify-center lg:justify-start';
+  return (
+    <div aria-hidden className={`flex items-center gap-2.5 ${justify} ${className}`}>
+      <span className={`h-px w-8 ${line}`} />
+      <span className={`w-1.5 h-1.5 rotate-45 ${dot}`} />
+      <span className={`h-px w-8 ${line}`} />
+    </div>
+  );
+};
+
+/** Judul section yang seragam: ornamen, judul serif, dan deskripsi singkat. */
 export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, description, align = 'center', className = '' }) => {
   const centered = align === 'center';
   return (
-    <Reveal className={`space-y-2 ${centered ? 'text-center max-w-xl mx-auto' : 'max-w-xl'} ${className}`}>
-      <h2 className="type-title text-[#300715]">
+    <Reveal className={`space-y-3 ${centered ? 'text-center max-w-xl mx-auto' : 'max-w-xl'} ${className}`}>
+      <Ornament align={align} />
+      <h2 className="type-elegant text-[#300715]">
         {title}
       </h2>
       {description && (

@@ -17,15 +17,15 @@ import { mockTemplates } from '../../data/templates';
 import { TemplateCard } from '../../components/marketing/TemplateCard';
 import { TiltCard3D } from '../../components/three-d';
 import {
-  Reveal, SectionHeader, SMOOTH_EASE, Stagger, StaggerItem,
+  Reveal, SectionHeader, Ornament, SMOOTH_EASE, Stagger, StaggerItem,
 } from '../components/Reveal';
 
 type PreviewTab = 'sampul' | 'mempelai';
 
 /* Kelas bersama agar setiap section memakai ritme jarak & lebar yang sama. */
-const SECTION = 'relative py-14 sm:py-16 lg:py-20 overflow-hidden border-b border-[#F5D9E5]/60';
+const SECTION = 'relative py-20 sm:py-24 lg:py-28 overflow-hidden';
 const CONTAINER = 'relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8';
-const CARD = 'rounded-2xl bg-[#FFFFFF] border border-[#F5D9E5]';
+const CARD = 'rounded-3xl bg-white/80 border border-[#F5D9E5]/70 shadow-[0_20px_50px_-30px_rgba(133,15,55,0.25)]';
 
 const heroContainer = {
   hidden: {},
@@ -133,30 +133,33 @@ export const LandingPage: React.FC = () => {
         <Navbar />
 
         {/* ================= HERO ================= */}
-        <section className="relative pt-8 pb-14 sm:pt-12 sm:pb-16 lg:pt-14 lg:pb-20 overflow-hidden border-b border-[#F5D9E5]/60">
+        <section className="relative pt-10 pb-20 sm:pt-14 sm:pb-24 lg:pt-16 lg:pb-28 overflow-hidden">
           <div aria-hidden className="absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_60%_60%_at_50%_0%,#F5D9E5_0%,transparent_70%)] opacity-50 pointer-events-none" />
 
           <div className={CONTAINER}>
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
               {/* Kolom kiri: headline */}
               <motion.div
-                className="lg:col-span-7 space-y-5 text-center lg:text-left"
+                className="lg:col-span-7 space-y-6 text-center lg:text-left"
                 variants={heroContainer}
                 initial="hidden"
                 animate="show"
               >
+                <motion.div variants={heroItem}>
+                  <Ornament align="left" />
+                </motion.div>
                 <motion.h1
                   variants={heroItem}
-                  className="font-display text-[1.6rem] leading-[1.2] sm:text-[2rem] lg:text-[2.4rem] font-medium tracking-[-0.015em] text-[#300715] text-balance"
+                  className="font-serif-elegant text-[2.4rem] leading-[1.08] sm:text-[3rem] lg:text-[3.6rem] font-medium tracking-[-0.01em] text-[#300715] text-balance"
                 >
                   Undangan pernikahan digital yang{' '}
-                  <span className="italic font-normal text-[#850F37]">anggun</span>{' '}
+                  <span className="italic text-[#850F37]">anggun</span>{' '}
                   dan personal.
                 </motion.h1>
 
                 <motion.p
                   variants={heroItem}
-                  className="text-[13px] sm:text-sm text-[#784453] max-w-lg mx-auto lg:mx-0 leading-relaxed"
+                  className="text-[13px] sm:text-sm text-[#784453] max-w-md mx-auto lg:mx-0 leading-relaxed tracking-[0.01em]"
                 >
                   Tanpa iklan, amplop utuh, dan link personal untuk setiap tamu.
                 </motion.p>
@@ -167,14 +170,14 @@ export const LandingPage: React.FC = () => {
                 >
                   <Link
                     to="/template"
-                    className="group px-5 py-2.5 rounded-xl bg-[#850F37] hover:bg-[#700C2E] text-[#FFF9E8] font-medium text-[13px] flex items-center justify-center gap-2 transition-colors min-h-[44px]"
+                    className="group px-6 py-2.5 rounded-full bg-[#850F37] hover:bg-[#700C2E] text-[#FFF9E8] font-medium text-[13px] flex items-center justify-center gap-2 transition-colors min-h-[44px]"
                   >
                     <span>Lihat Katalog</span>
                     <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
                   </Link>
                   <Link
                     to="/u/laras-bima?tema=jawa-watercolor"
-                    className="px-5 py-2.5 rounded-xl bg-white hover:bg-[#FFF5F0] text-[#850F37] border border-[#F5D9E5] font-medium text-[13px] flex items-center justify-center gap-2 transition-colors min-h-[44px]"
+                    className="px-6 py-2.5 rounded-full bg-white hover:bg-[#FFF5F0] text-[#850F37] border border-[#F5D9E5] font-medium text-[13px] flex items-center justify-center gap-2 transition-colors min-h-[44px]"
                   >
                     <Eye className="w-4 h-4" />
                     <span>Lihat Contoh</span>
@@ -236,26 +239,22 @@ export const LandingPage: React.FC = () => {
         </section>
 
         {/* ================= KEUNGGULAN (BENTO) ================= */}
-        <section className={`${SECTION} bg-[#FFFFFF]`}>
+        <section className={`${SECTION} bg-[#FBF5EF]`}>
           <div className={CONTAINER}>
             <SectionHeader
               title="Kenapa Undangin"
             />
 
-            <Stagger className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-4" stagger={0.12}>
+            <Stagger className="mt-14 grid grid-cols-1 md:grid-cols-3 md:divide-x divide-[#E7627D]/20 gap-y-12" stagger={0.12}>
               {pillars.map(({ icon: Icon, title, desc, proof }) => (
                 <StaggerItem key={title} className="h-full">
-                  <div className="h-full rounded-2xl bg-[#FFFDF9] border border-[#F5D9E5] p-5 sm:p-6 flex flex-col transition-colors duration-300 hover:border-[#850F37]/30">
-                    <div className="flex items-center">
-                      <div className="w-10 h-10 rounded-xl bg-[#FFF9E8] border border-[#F5D9E5] text-[#850F37] flex items-center justify-center">
-                        <Icon className="w-[18px] h-[18px]" />
-                      </div>
+                  <div className="h-full px-2 md:px-10 flex flex-col items-center text-center">
+                    <div className="w-12 h-12 rounded-full border border-[#E7627D]/30 text-[#850F37] flex items-center justify-center">
+                      <Icon className="w-[18px] h-[18px] stroke-[1.5]" />
                     </div>
-                    <h3 className="type-card mt-5 text-[#300715]">{title}</h3>
-                    <p className="mt-1.5 text-[13px] text-[#784453] leading-relaxed">{desc}</p>
-                    <div className="mt-auto pt-5">
-                      <div className="pt-4 border-t border-[#F5D9E5] space-y-2.5">{proof}</div>
-                    </div>
+                    <h3 className="font-serif-elegant text-[1.6rem] leading-tight font-medium mt-5 text-[#300715]">{title}</h3>
+                    <p className="mt-2 text-[13px] text-[#784453] leading-relaxed max-w-[240px]">{desc}</p>
+                    <div className="mt-auto pt-6 w-full max-w-[240px] space-y-2">{proof}</div>
                   </div>
                 </StaggerItem>
               ))}
@@ -298,7 +297,7 @@ export const LandingPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleCopyWaText}
-                      className="flex-1 px-4 py-2.5 rounded-xl bg-[#850F37] hover:bg-[#700C2E] text-[#FFF9E8] text-[13px] font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer min-h-[44px]"
+                      className="flex-1 px-4 py-2.5 rounded-full bg-[#850F37] hover:bg-[#700C2E] text-[#FFF9E8] text-[13px] font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer min-h-[44px]"
                     >
                       {copiedWaMessage ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                       <span>{copiedWaMessage ? 'Tersalin' : 'Salin Pesan'}</span>
@@ -307,7 +306,7 @@ export const LandingPage: React.FC = () => {
                       href={`https://wa.me/?text=${encodeURIComponent(`Kepada Yth. ${demoGuestName},\n\nTanpa mengurangi rasa hormat, kami mengundang Anda ke pernikahan Laras & Bima. Tautan resmi: ${guestLink}`)}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="flex-1 px-4 py-2.5 rounded-xl bg-[#1E7145] hover:bg-[#165634] text-white text-[13px] font-medium flex items-center justify-center gap-2 transition-colors min-h-[44px]"
+                      className="flex-1 px-4 py-2.5 rounded-full bg-[#1E7145] hover:bg-[#165634] text-white text-[13px] font-medium flex items-center justify-center gap-2 transition-colors min-h-[44px]"
                     >
                       <Send className="w-4 h-4" />
                       <span>Kirim via WA</span>
@@ -359,7 +358,7 @@ export const LandingPage: React.FC = () => {
         </section>
 
         {/* ================= KATALOG ================= */}
-        <section className={`${SECTION} bg-[#FFFFFF]`}>
+        <section className={`${SECTION} bg-[#FBF5EF]`}>
           <div className={CONTAINER}>
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
               <SectionHeader
@@ -417,7 +416,7 @@ export const LandingPage: React.FC = () => {
         </section>
 
         {/* ================= FAQ ================= */}
-        <section className={`${SECTION} bg-[#FFFFFF]`}>
+        <section className={`${SECTION} bg-[#FBF5EF]`}>
           <div className="relative max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
             <SectionHeader title="Pertanyaan Umum" />
             <Reveal delay={0.1} className="mt-8">
@@ -427,23 +426,24 @@ export const LandingPage: React.FC = () => {
         </section>
 
         {/* ================= CTA PENUTUP ================= */}
-        <section className="relative px-4 sm:px-6 lg:px-8 py-14 sm:py-16 bg-[#FFFDF9]">
-          <Reveal className="relative max-w-6xl mx-auto overflow-hidden rounded-2xl bg-[#850F37] px-6 py-10 sm:px-12 sm:py-12 text-center">
-            <div className="relative space-y-4 max-w-xl mx-auto">
-              <h2 className="type-title text-[#FFF9E8]">
+        <section className="relative px-4 sm:px-6 lg:px-8 py-20 sm:py-24 bg-[#FFFDF9]">
+          <Reveal className="relative max-w-6xl mx-auto overflow-hidden rounded-[2rem] bg-[#850F37] px-6 py-14 sm:px-12 sm:py-16 text-center">
+            <div className="relative space-y-5 max-w-xl mx-auto">
+              <Ornament light />
+              <h2 className="type-elegant text-[#FFF9E8]">
                 Siap berbagi kabar bahagia?
               </h2>
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-2">
                 <Link
                   to="/template"
-                  className="group px-5 py-2.5 rounded-xl bg-[#FFF9E8] hover:bg-white text-[#850F37] font-medium text-[13px] flex items-center justify-center gap-2 transition-colors min-h-[44px]"
+                  className="group px-6 py-2.5 rounded-full bg-[#FFF9E8] hover:bg-white text-[#850F37] font-medium text-[13px] flex items-center justify-center gap-2 transition-colors min-h-[44px]"
                 >
                   <span>Lihat Katalog</span>
                   <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </Link>
                 <Link
                   to="/u/laras-bima?tema=jawa-watercolor"
-                  className="px-5 py-2.5 rounded-xl border border-[#FDBEC0]/40 hover:bg-white/10 text-[#FFF9E8] font-medium text-[13px] flex items-center justify-center gap-2 transition-colors min-h-[44px]"
+                  className="px-6 py-2.5 rounded-full border border-[#FDBEC0]/40 hover:bg-white/10 text-[#FFF9E8] font-medium text-[13px] flex items-center justify-center gap-2 transition-colors min-h-[44px]"
                 >
                   <Eye className="w-4 h-4" />
                   <span>Lihat Contoh</span>

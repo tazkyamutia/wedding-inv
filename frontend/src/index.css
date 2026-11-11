@@ -147,6 +147,17 @@
   @media (width >= 40rem) { font-size: 1.625rem; }
 }
 
+@utility type-elegant {
+  /* Judul serif untuk landing page (tetap tidak tebal) */
+  font-family: var(--font-serif-elegant);
+  font-weight: 500;
+  font-size: 1.875rem;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  @media (width >= 40rem) { font-size: 2.25rem; }
+  @media (width >= 64rem) { font-size: 2.625rem; }
+}
+
 @utility type-lead {
   /* Paragraf pengantar di bawah judul */
   font-size: 0.8125rem;
