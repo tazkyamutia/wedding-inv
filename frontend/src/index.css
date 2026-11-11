@@ -163,6 +163,20 @@
   @media (width >= 40rem) { font-size: 0.875rem; }
 }
 
+/* Panel admin: ukuran judul & angka lebih kecil agar padat dan mudah dipindai */
+.admin-compact .type-title {
+  font-size: 1.5rem;
+}
+.admin-compact .type-section {
+  font-size: 1.15rem;
+}
+.admin-compact .type-stat {
+  font-size: 1.6rem;
+}
+.admin-compact .type-card {
+  font-size: 0.9375rem;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
