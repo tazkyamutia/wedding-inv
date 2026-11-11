@@ -27,10 +27,10 @@ type LoginScreenState = 'login' | 'forgot-password' | 'forgot-sent' | 'verify-em
    ========================================================================== */
 
 const INPUT =
-  'w-full h-11 rounded-full bg-white border border-[#F5D9E5] text-base sm:text-sm text-[#300715] placeholder:text-[#A87B8A] focus:outline-none focus:border-[#850F37] focus:ring-4 focus:ring-[#850F37]/10 transition-[border-color,box-shadow] duration-200';
+  'w-full h-10 rounded-full bg-white border border-[#F5D9E5] text-base sm:text-sm text-[#300715] placeholder:text-[#A87B8A] focus:outline-none focus:border-[#850F37] focus:ring-4 focus:ring-[#850F37]/10 transition-[border-color,box-shadow] duration-200';
 
 const PRIMARY_BTN =
-  '!bg-[#850F37] hover:!bg-[#700C2E] !text-[#FFF9E8] !rounded-full !min-h-[46px] font-medium text-sm transition-colors cursor-pointer';
+  '!bg-[#850F37] hover:!bg-[#700C2E] !text-[#FFF9E8] !rounded-full !min-h-[42px] font-medium text-sm transition-colors cursor-pointer';
 
 const withRedirect = (path: string, redirect: string | null) =>
   `${path}${redirect && redirect !== '/app' ? `?redirect=${encodeURIComponent(redirect)}` : ''}`;
@@ -49,7 +49,7 @@ const panelItem = {
 /** Panel foto di sisi kiri (desktop saja) dengan animasi halus. */
 const AuthShowcasePanel: React.FC<{ mode: 'login' | 'register' }> = ({ mode }) => (
   <MotionConfig reducedMotion="user">
-    <div className="relative hidden lg:flex lg:col-span-5 flex-col justify-between rounded-[1.75rem] overflow-hidden min-h-[540px] p-8 select-none bg-[#300715]">
+    <div className="relative hidden lg:flex lg:col-span-5 flex-col justify-between rounded-[1.75rem] overflow-hidden p-8 select-none bg-[#300715]">
       {/* Foto: masuk dengan zoom-out lalu bergerak sangat pelan (efek Ken Burns) */}
       <motion.div
         className="absolute inset-0"
@@ -123,7 +123,7 @@ const AuthModeSwitch: React.FC<{ active: 'login' | 'register'; redirect: string 
             to={item.to}
             role="tab"
             aria-selected={isActive}
-            className={`relative h-9 rounded-full flex items-center justify-center transition-colors ${
+            className={`relative h-8 rounded-full flex items-center justify-center transition-colors ${
               isActive ? 'text-[#FFF9E8]' : 'text-[#784453] hover:text-[#850F37]'
             }`}
           >
@@ -183,7 +183,7 @@ const GoogleButton: React.FC<{ onClick: () => void; disabled?: boolean }> = ({ o
     type="button"
     onClick={onClick}
     disabled={disabled}
-    className="w-full h-11 rounded-full bg-white border border-[#F5D9E5] hover:border-[#850F37]/40 hover:bg-[#FFFDF9] text-sm font-medium text-[#300715] flex items-center justify-center gap-2.5 transition-colors cursor-pointer disabled:opacity-60"
+    className="w-full h-10 rounded-full bg-white border border-[#F5D9E5] hover:border-[#850F37]/40 hover:bg-[#FFFDF9] text-sm font-medium text-[#300715] flex items-center justify-center gap-2.5 transition-colors cursor-pointer disabled:opacity-60"
   >
     <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
       <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z" />
@@ -228,15 +228,15 @@ const StepHeader: React.FC<{ icon: React.ElementType; title: string; children: R
 
 /** Kerangka halaman: panel foto + kartu form, logo ringkas di HP. */
 const AuthLayout: React.FC<{ mode: 'login' | 'register'; children: React.ReactNode }> = ({ mode, children }) => (
-  <div className="min-h-[calc(100dvh-5rem)] flex items-center justify-center px-4 py-5 sm:py-8">
-    <div className="w-full max-w-[960px] grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+  <div className="min-h-[calc(100dvh-73px)] flex items-center justify-center px-4 py-3">
+    <div className="w-full max-w-[920px] grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
       <AuthShowcasePanel mode={mode} />
       <div className="lg:col-span-7 flex flex-col justify-center">
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="w-full max-w-md lg:max-w-none mx-auto rounded-[1.75rem] bg-white border border-[#F5D9E5]/80 p-6 sm:p-8 lg:px-10 shadow-[0_30px_60px_-35px_rgba(133,15,55,0.3)]"
+          className="w-full max-w-md lg:max-w-none mx-auto rounded-[1.75rem] bg-white border border-[#F5D9E5]/80 px-6 py-5 sm:px-8 lg:px-10 shadow-[0_30px_60px_-35px_rgba(133,15,55,0.3)]"
         >
           {children}
         </motion.div>
@@ -321,16 +321,15 @@ export const LoginPage: React.FC = () => {
   return (
     <AuthLayout mode="login">
       {screen === 'login' && (
-        <div className="space-y-5">
+        <div className="space-y-4">
           <AuthModeSwitch active="login" redirect={redirect} />
 
-          <div className="space-y-2 pt-1 text-center">
+          <div className="space-y-1.5 text-center">
             <Ornament />
             <h1 className="type-elegant text-[#300715]">Selamat Datang Kembali</h1>
-            <p className="type-lead text-[#784453]">Masuk untuk mengelola undangan Anda.</p>
           </div>
 
-          <form onSubmit={handleEmailLogin} className="space-y-4" noValidate>
+          <form onSubmit={handleEmailLogin} className="space-y-3.5" noValidate>
             {errorMsg && (
               <div role="alert" className="px-4 py-2.5 rounded-2xl bg-red-50 border border-red-200 text-[13px] text-red-700 flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
@@ -362,27 +361,27 @@ export const LoginPage: React.FC = () => {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Masukkan kata sandi"
               aria-invalid={!!errorMsg && !password.trim()}
-              hint={
-                <button
-                  type="button"
-                  onClick={() => setScreen('forgot-password')}
-                  className="text-[13px] font-medium text-[#850F37] hover:underline cursor-pointer"
-                >
-                  Lupa kata sandi?
-                </button>
-              }
               trailing={<PasswordToggle shown={showPassword} onToggle={() => setShowPassword((v) => !v)} />}
             />
 
-            <label className="flex items-center gap-2 w-fit text-[13px] text-[#784453] cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={remember}
-                onChange={(e) => setRemember(e.target.checked)}
-                className="w-4 h-4 rounded border-[#F5D9E5] accent-[#850F37] cursor-pointer"
-              />
-              Ingat saya
-            </label>
+            <div className="flex items-center justify-between gap-3">
+              <label className="flex items-center gap-2 w-fit text-[13px] text-[#784453] cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={remember}
+                  onChange={(e) => setRemember(e.target.checked)}
+                  className="w-4 h-4 rounded border-[#F5D9E5] accent-[#850F37] cursor-pointer"
+                />
+                Ingat saya
+              </label>
+              <button
+                type="button"
+                onClick={() => setScreen('forgot-password')}
+                className="text-[13px] font-medium text-[#850F37] hover:underline cursor-pointer"
+              >
+                Lupa kata sandi?
+              </button>
+            </div>
 
             <Button
               type="submit"
@@ -399,15 +398,8 @@ export const LoginPage: React.FC = () => {
 
           <GoogleButton onClick={() => setGoogleModalOpen(true)} disabled={loading} />
 
-          <p className="text-[13px] text-center text-[#784453]">
-            Belum punya akun?{' '}
-            <Link to={withRedirect('/daftar', redirect)} className="text-[#850F37] font-medium hover:underline">
-              Daftar gratis
-            </Link>
-          </p>
-
           {/* Akun demo: cukup satu baris tautan, tanpa kotak tambahan */}
-          <div className="pt-4 border-t border-[#F5D9E5] flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-xs text-[#A87B8A]">
+          <div className="pt-3.5 border-t border-[#F5D9E5] flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-xs text-[#A87B8A]">
             <span>Demo:</span>
             {[
               { label: 'Pasangan', onClick: () => handleDemoOneClick('pasangan') },
@@ -627,22 +619,20 @@ export const RegisterPage: React.FC = () => {
   return (
     <AuthLayout mode="register">
       {step === 'form' ? (
-        <div className="space-y-5">
+        <div className="space-y-4">
           <AuthModeSwitch active="register" redirect={redirect} />
 
-          <div className="space-y-2 pt-1 text-center">
+          <div className="space-y-1.5 text-center">
             <Ornament />
             <h1 className="type-elegant text-[#300715]">Buat Akun</h1>
-            <p className="type-lead text-[#784453]">
-              {templateSlug
-                ? `Tema: ${templateSlug}`
-                : planId
-                ? `Paket ${planId.toUpperCase()}`
-                : 'Mulai rancang undangan digital Anda.'}
-            </p>
+            {(templateSlug || planId) && (
+              <p className="type-lead text-[#784453]">
+                {templateSlug ? `Tema: ${templateSlug}` : `Paket ${planId?.toUpperCase()}`}
+              </p>
+            )}
           </div>
 
-          <form onSubmit={handleRegisterSubmit} className="space-y-4">
+          <form onSubmit={handleRegisterSubmit} className="space-y-3.5">
             <AuthField
               id="reg-nama"
               label="Nama Pasangan"
@@ -712,12 +702,6 @@ export const RegisterPage: React.FC = () => {
             Pakai Akun Demo
           </Button>
 
-          <p className="text-[13px] text-center text-[#784453]">
-            Sudah punya akun?{' '}
-            <Link to={withRedirect('/masuk', redirect)} className="text-[#850F37] font-medium hover:underline">
-              Masuk di sini
-            </Link>
-          </p>
         </div>
       ) : (
         <div className="space-y-5">
