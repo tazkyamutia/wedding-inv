@@ -228,7 +228,7 @@ const StepHeader: React.FC<{ icon: React.ElementType; title: string; children: R
 
 /** Kerangka halaman: panel foto + kartu form, logo ringkas di HP. */
 const AuthLayout: React.FC<{ mode: 'login' | 'register'; children: React.ReactNode }> = ({ mode, children }) => (
-  <div className="min-h-[calc(100dvh-73px)] flex items-center justify-center px-4 py-3">
+  <div className="min-h-[calc(100dvh-73px)] flex items-start lg:items-center justify-center px-4 pt-6 pb-10 lg:py-3">
     <div className="w-full max-w-[920px] grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
       <AuthShowcasePanel mode={mode} />
       <div className="lg:col-span-7 flex flex-col justify-center">
