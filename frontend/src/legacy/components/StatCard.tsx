@@ -4,75 +4,24 @@ interface StatCardProps {
   title: string;
   value: number | string;
   subtitle?: string;
-  icon: React.ReactNode;
+  icon?: React.ReactNode;
   trend?: string;
   trendType?: 'positive' | 'neutral' | 'negative';
   colorTheme?: 'blush' | 'sage' | 'charcoal' | 'gold';
 }
 
-export const StatCard: React.FC<StatCardProps> = ({
-  title,
-  value,
-  subtitle,
-  icon,
-  trend,
-  trendType = 'neutral',
-  colorTheme = 'blush',
-}) => {
-  const themeStyles = {
-    blush: {
-      iconBg: 'bg-[#E8C4C4]/35 text-[#8C3A48]',
-      border: 'border-[#E8DFD8]',
-    },
-    sage: {
-      iconBg: 'bg-[#9CAF88]/30 text-[#435C33]',
-      border: 'border-[#E8DFD8]',
-    },
-    charcoal: {
-      iconBg: 'bg-stone-100 text-stone-700',
-      border: 'border-[#E8DFD8]',
-    },
-    gold: {
-      iconBg: 'bg-amber-100 text-amber-800',
-      border: 'border-amber-200',
-    },
-  }[colorTheme];
-
-  return (
-    <div className={`p-5 rounded-2xl bg-[#FFFFFF] border ${themeStyles.border} shadow-xs hover:shadow-md transition-shadow`}>
-      <div className="flex items-start justify-between gap-3 mb-3">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-[#737370]">
-            {title}
-          </p>
-          <h3 className="type-stat text-[#850F37] mt-1">
-            {value}
-          </h3>
-        </div>
-
-        <div className={`p-3 rounded-2xl ${themeStyles.iconBg} shrink-0`}>
-          {icon}
-        </div>
-      </div>
-
-      {(subtitle || trend) && (
-        <div className="flex items-center justify-between text-xs pt-2 border-t border-[#E8DFD8]/60">
-          {subtitle && <span className="text-[#737370]">{subtitle}</span>}
-          {trend && (
-            <span
-              className={`font-medium ${
-                trendType === 'positive'
-                  ? 'text-emerald-600'
-                  : trendType === 'negative'
-                  ? 'text-rose-600'
-                  : 'text-stone-500'
-              }`}
-            >
-              {trend}
-            </span>
-          )}
-        </div>
-      )}
+/** Kartu angka bergaya elegan: label kecil kapital, angka serif, keterangan tipis. */
+export const StatCard: React.FC<StatCardProps> = ({ title, value, subtitle, icon, trend }) => (
+  <div className="p-5 sm:p-6 rounded-[1.5rem] bg-white border border-[#F5D9E5]/80 transition-shadow duration-500 hover:shadow-[0_24px_50px_-30px_rgba(133,15,55,0.3)]">
+    <div className="flex items-center justify-between gap-3">
+      <p className="text-[10.5px] uppercase tracking-[0.14em] text-[#784453]">{title}</p>
+      {icon && <span className="text-[#850F37]/60 [&_svg]:w-4 [&_svg]:h-4 [&_svg]:text-current">{icon}</span>}
     </div>
-  );
-};
+    <p className="mt-3 font-serif-elegant text-[2.25rem] leading-none font-medium text-[#300715] tabular-nums">{value}</p>
+    {(subtitle || trend) && (
+      <p className="mt-3 text-[11.5px] text-[#784453]">
+        {trend ?? subtitle}
+      </p>
+    )}
+  </div>
+);

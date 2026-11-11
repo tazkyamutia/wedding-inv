@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { StatCard } from '../components/StatCard';
+import { Ornament } from '../components/Reveal';
 import { Modal } from '../components/Modal';
 import { INITIAL_GUESTS, Guest } from '../data/guests';
 import { APP_CONFIG } from '../data/constants';
@@ -93,31 +94,29 @@ export const DashboardPage: React.FC = () => {
     <div className="min-h-screen bg-[#FFFDF9] flex flex-col font-sans">
       <Navbar />
 
-      <div className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex flex-col lg:flex-row gap-8 items-start">
+      <div className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 w-full flex flex-col lg:flex-row gap-10 items-start">
         {/* Left Sidebar */}
-        <aside className="w-full lg:w-64 bg-[#FFFFFF] rounded-3xl p-5 border border-[#F5D9E5] shadow-xs shrink-0">
-          <div className="flex items-center gap-3 pb-5 mb-5 border-b border-[#F5D9E5]">
-            <div className="w-12 h-12 rounded-2xl bg-[#FFF9E8] flex items-center justify-center text-[#850F37] font-display font-medium text-lg border border-[#F5D9E5]">
+        <aside className="w-full lg:w-64 bg-white rounded-[1.75rem] p-6 border border-[#F5D9E5]/80 shrink-0">
+          <div className="text-center pb-6 mb-5 border-b border-[#F5D9E5]/70">
+            <div className="w-14 h-14 mx-auto rounded-full border border-[#E7627D]/30 flex items-center justify-center text-[#850F37] font-serif-elegant italic text-xl">
               L&amp;B
             </div>
-            <div>
-              <h4 className="type-card text-[#300715]">
-                Laras &amp; Bima
-              </h4>
-              <span className="text-[11px] font-medium text-[#850F37] bg-[#FFF9E8] px-2 py-0.5 rounded-full inline-block mt-0.5 border border-[#F5D9E5]">
-                Paket Premium Aktif
-              </span>
-            </div>
+            <h4 className="mt-3 font-serif-elegant text-[1.35rem] leading-tight font-medium text-[#300715]">
+              Laras &amp; Bima
+            </h4>
+            <span className="mt-1 block text-[10px] uppercase tracking-[0.14em] text-[#850F37]/70">
+              Paket Premium
+            </span>
           </div>
 
           {/* Navigation Links */}
-          <nav className="space-y-1 text-xs sm:text-sm font-medium">
+          <nav className="space-y-1 text-[13px]">
             <button
               type="button"
               onClick={() => setActiveTab('ringkasan')}
-              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-colors cursor-pointer ${
+              className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-full transition-colors cursor-pointer ${
                 activeTab === 'ringkasan'
-                  ? 'bg-[#850F37] text-[#FFF9E8] font-medium shadow-xs'
+                  ? 'bg-[#850F37] text-[#FFF9E8]'
                   : 'text-[#784453] hover:bg-[#FFF9E8]'
               }`}
             >
@@ -128,9 +127,9 @@ export const DashboardPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveTab('tamu')}
-              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-colors cursor-pointer ${
+              className={`w-full flex items-center justify-between px-4 py-2.5 rounded-full transition-colors cursor-pointer ${
                 activeTab === 'tamu'
-                  ? 'bg-[#850F37] text-[#FFF9E8] font-medium shadow-xs'
+                  ? 'bg-[#850F37] text-[#FFF9E8]'
                   : 'text-[#784453] hover:bg-[#FFF9E8]'
               }`}
             >
@@ -148,9 +147,9 @@ export const DashboardPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveTab('rsvp')}
-              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-colors cursor-pointer ${
+              className={`w-full flex items-center justify-between px-4 py-2.5 rounded-full transition-colors cursor-pointer ${
                 activeTab === 'rsvp'
-                  ? 'bg-[#850F37] text-[#FFF9E8] font-medium shadow-xs'
+                  ? 'bg-[#850F37] text-[#FFF9E8]'
                   : 'text-[#784453] hover:bg-[#FFF9E8]'
               }`}
             >
@@ -159,18 +158,18 @@ export const DashboardPage: React.FC = () => {
                 <span>RSVP &amp; Ucapan</span>
               </div>
               <span className={`text-[10px] px-2 py-0.5 rounded-full ${
-                activeTab === 'rsvp' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'
+                activeTab === 'rsvp' ? 'bg-white/20 text-white' : 'bg-[#FFF5F0] text-[#850F37]'
               }`}>
-                {hadirCount} Hadir
+                {hadirCount}
               </span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab('undangan')}
-              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-colors cursor-pointer ${
+              className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-full transition-colors cursor-pointer ${
                 activeTab === 'undangan'
-                  ? 'bg-[#850F37] text-[#FFF9E8] font-medium shadow-xs'
+                  ? 'bg-[#850F37] text-[#FFF9E8]'
                   : 'text-[#784453] hover:bg-[#FFF9E8]'
               }`}
             >
@@ -181,9 +180,9 @@ export const DashboardPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveTab('pengaturan')}
-              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-colors cursor-pointer ${
+              className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-full transition-colors cursor-pointer ${
                 activeTab === 'pengaturan'
-                  ? 'bg-[#850F37] text-[#FFF9E8] font-medium shadow-xs'
+                  ? 'bg-[#850F37] text-[#FFF9E8]'
                   : 'text-[#784453] hover:bg-[#FFF9E8]'
               }`}
             >
@@ -192,19 +191,19 @@ export const DashboardPage: React.FC = () => {
             </button>
           </nav>
 
-          <div className="mt-8 pt-5 border-t border-[#F5D9E5] space-y-2">
+          <div className="mt-6 pt-5 border-t border-[#F5D9E5]/70 space-y-2">
             <Link
               to="/u/laras-bima"
               target="_blank"
-              className="w-full py-2.5 px-3 rounded-xl bg-white hover:bg-[#FFF9E8] text-[#850F37] text-xs font-medium flex items-center justify-center gap-2 border border-[#F5D9E5] transition-colors"
+              className="w-full py-2.5 px-3 rounded-full bg-white hover:bg-[#FFF5F0] text-[#850F37] text-xs font-medium flex items-center justify-center gap-2 border border-[#850F37]/25 transition-colors"
             >
               <ExternalLink className="w-3.5 h-3.5" />
-              <span>Buka Website Publik</span>
+              <span>Lihat Undangan</span>
             </Link>
 
             <Link
               to="/app/undangan/inv-laras-bima/editor"
-              className="w-full py-2.5 px-3 rounded-xl bg-[#FFF9E8] hover:bg-[#F5D9E5]/50 text-[#850F37] text-xs font-medium flex items-center justify-center gap-2 border border-[#F5D9E5] transition-colors"
+              className="w-full py-2.5 px-3 rounded-full bg-[#850F37] hover:bg-[#700C2E] text-[#FFF9E8] text-xs font-medium flex items-center justify-center gap-2 transition-colors"
             >
               <Edit3 className="w-3.5 h-3.5" />
               <span>Edit Undangan</span>
@@ -217,21 +216,18 @@ export const DashboardPage: React.FC = () => {
           {/* TAB 1: RINGKASAN */}
           {activeTab === 'ringkasan' && (
             <div className="space-y-6 animate-in fade-in duration-300">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <h1 className="type-title text-[#300715]">
-                    Ringkasan Acara &amp; Kehadiran
-                  </h1>
-                  <p className="type-lead text-[#784453] mt-0.5">
-                    Sabtu, 20 Desember 2026 • Sabuga &amp; Masjid Agung Bandung
-                  </p>
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div className="space-y-2">
+                  <Ornament align="left" />
+                  <h1 className="type-elegant text-[#300715]">Ringkasan</h1>
+                  <p className="type-lead text-[#784453]">Sabtu, 20 Desember 2026 · Bandung</p>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setIsAddGuestModalOpen(true)}
-                    className="px-4 py-2 rounded-xl bg-[#850F37] hover:bg-[#700C2E] text-[#FFF9E8] text-xs font-medium flex items-center gap-1.5 shadow-xs cursor-pointer min-h-[40px]"
+                    className="px-5 py-2 rounded-full bg-[#850F37] hover:bg-[#700C2E] text-[#FFF9E8] text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer min-h-[40px]"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Tambah Tamu</span>
@@ -240,52 +236,49 @@ export const DashboardPage: React.FC = () => {
               </div>
 
               {/* 4 Stat Cards */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
                 <StatCard
                   title="Total Tamu"
                   value={totalGuests}
-                  subtitle="Terdaftar di sistem"
-                  icon={<Users className="w-5 h-5 text-[#850F37]" />}
+                  subtitle="Terdaftar"
+                  icon={<Users />}
                   colorTheme="charcoal"
                 />
                 <StatCard
                   title="Pasti Hadir"
                   value={hadirCount}
                   subtitle={`Estimasi ${totalPaxEst} orang`}
-                  icon={<UserCheck className="w-5 h-5 text-[#850F37]" />}
-                  trend={`${Math.round((hadirCount / totalGuests) * 100)}% kehadiran`}
-                  trendType="positive"
+                  icon={<UserCheck />}
+                  trend={`${totalPaxEst} orang · ${Math.round((hadirCount / totalGuests) * 100)}%`}
                   colorTheme="blush"
                 />
                 <StatCard
                   title="Belum Jawab"
                   value={belumMenjawabCount}
                   subtitle="Perlu dihubungi"
-                  icon={<Clock className="w-5 h-5 text-amber-700" />}
+                  icon={<Clock />}
                   colorTheme="gold"
                 />
                 <StatCard
                   title="Tidak Hadir"
                   value={tidakHadirCount}
-                  subtitle="Berhalangan hadir"
-                  icon={<UserX className="w-5 h-5 text-[#850F37]" />}
+                  subtitle="Berhalangan"
+                  icon={<UserX />}
                   colorTheme="blush"
                 />
               </div>
 
               {/* Visual Breakdown Bar */}
-              <div className="bg-[#FFFFFF] p-6 rounded-3xl border border-[#F5D9E5] shadow-xs space-y-4">
+              <div className="bg-white p-6 sm:p-7 rounded-[1.5rem] border border-[#F5D9E5]/80 space-y-5">
                 <div className="flex items-center justify-between">
-                  <h3 className="type-card text-[#300715]">
-                    Distribusi Respon Undangan
-                  </h3>
+                  <h3 className="font-serif-elegant text-[1.35rem] font-medium text-[#300715]">Respon Tamu</h3>
                   <span className="text-xs text-[#784453]">
-                    {Math.round(((hadirCount + tidakHadirCount) / totalGuests) * 100)}% Respon
+                    {Math.round(((hadirCount + tidakHadirCount) / totalGuests) * 100)}% menjawab
                   </span>
                 </div>
 
                 {/* Progress bar */}
-                <div className="h-3 rounded-full bg-[#FFF9E8] overflow-hidden flex border border-[#F5D9E5]">
+                <div className="h-1.5 rounded-full bg-[#FFF5F0] overflow-hidden flex">
                   <div
                     style={{ width: `${(hadirCount / totalGuests) * 100}%` }}
                     className="bg-[#850F37] transition-all"
@@ -305,16 +298,16 @@ export const DashboardPage: React.FC = () => {
 
                 <div className="grid grid-cols-3 gap-2 pt-2 text-xs">
                   <div className="flex items-center gap-2">
-                    <span className="w-3 h-3 rounded-full bg-[#850F37]" />
-                    <span className="text-[#300715] font-medium">Hadir ({hadirCount})</span>
+                    <span className="w-2 h-2 rounded-full bg-[#850F37]" />
+                    <span className="text-[#784453]">Hadir ({hadirCount})</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="w-3 h-3 rounded-full bg-[#E7627D]" />
-                    <span className="text-[#300715] font-medium">Tidak Hadir ({tidakHadirCount})</span>
+                    <span className="w-2 h-2 rounded-full bg-[#E7627D]" />
+                    <span className="text-[#784453]">Tidak Hadir ({tidakHadirCount})</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="w-3 h-3 rounded-full bg-[#FDBEC0]" />
-                    <span className="text-[#300715] font-medium">Belum Menjawab ({belumMenjawabCount})</span>
+                    <span className="w-2 h-2 rounded-full bg-[#FDBEC0]" />
+                    <span className="text-[#784453]">Belum Menjawab ({belumMenjawabCount})</span>
                   </div>
                 </div>
               </div>
@@ -324,29 +317,25 @@ export const DashboardPage: React.FC = () => {
           {/* TAB 2: DAFTAR TAMU */}
           {activeTab === 'tamu' && (
             <div className="space-y-6 animate-in fade-in duration-300">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <h2 className="type-section text-[#300715]">
-                    Manajemen Tamu Undangan
-                  </h2>
-                  <p className="text-xs sm:text-[13px] text-[#784453] leading-relaxed">
-                    Kelola nama personal, salin link undangan spesifik, dan kirim via WhatsApp.
-                  </p>
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div className="space-y-2">
+                  <Ornament align="left" />
+                  <h2 className="type-elegant text-[#300715]">Daftar Tamu</h2>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setIsImportModalOpen(true)}
-                    className="px-3 py-2 rounded-xl bg-[#FFF9E8] hover:bg-[#F5D9E5]/40 text-[#300715] text-xs font-medium border border-[#F5D9E5] flex items-center gap-1.5 transition-colors cursor-pointer min-h-[40px]"
+                    className="px-4 py-2 rounded-full bg-white hover:bg-[#FFF5F0] text-[#850F37] text-xs font-medium border border-[#850F37]/25 flex items-center gap-1.5 transition-colors cursor-pointer min-h-[40px]"
                   >
-                    <FileSpreadsheet className="w-4 h-4 text-[#850F37]" />
+                    <FileSpreadsheet className="w-4 h-4" />
                     <span>Import Excel</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setIsAddGuestModalOpen(true)}
-                    className="px-4 py-2 rounded-xl bg-[#850F37] hover:bg-[#700C2E] text-white text-xs font-medium flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer min-h-[40px]"
+                    className="px-5 py-2 rounded-full bg-[#850F37] hover:bg-[#700C2E] text-[#FFF9E8] text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer min-h-[40px]"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Tambah Tamu</span>
@@ -363,16 +352,15 @@ export const DashboardPage: React.FC = () => {
                     value={searchGuest}
                     onChange={e => setSearchGuest(e.target.value)}
                     placeholder="Cari nama tamu..."
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#FFF9E8] border border-[#F5D9E5] text-xs text-[#300715] focus:bg-white"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-full bg-white border border-[#F5D9E5] text-xs text-[#300715] focus:outline-none focus:border-[#850F37]/50"
                   />
                 </div>
 
                 <div className="w-full sm:w-auto flex items-center gap-2">
-                  <span className="text-xs text-[#784453]">Status:</span>
-                  <select
+                                    <select
                     value={filterStatus}
                     onChange={e => setFilterStatus(e.target.value)}
-                    className="px-3 py-2 rounded-xl bg-[#FFF9E8] border border-[#F5D9E5] text-xs text-[#300715]"
+                    className="px-4 py-2.5 rounded-full bg-white border border-[#F5D9E5] text-xs text-[#300715] focus:outline-none focus:border-[#850F37]/50"
                   >
                     <option value="all">Semua Status</option>
                     <option value="Hadir">Pasti Hadir</option>
@@ -383,50 +371,55 @@ export const DashboardPage: React.FC = () => {
               </div>
 
               {/* Table of Guests */}
-              <div className="overflow-x-auto border border-[#F5D9E5] rounded-2xl bg-white shadow-xs">
-                <table className="w-full text-left text-xs text-[#300715]">
-                  <thead className="bg-[#FFF9E8] text-[#300715] font-medium border-b border-[#F5D9E5]">
+              <div className="overflow-x-auto border border-[#F5D9E5]/80 rounded-[1.5rem] bg-white">
+                <table className="w-full text-left text-[13px] text-[#300715]">
+                  <thead className="text-[10.5px] uppercase tracking-[0.14em] text-[#784453] border-b border-[#F5D9E5]/80">
                     <tr>
-                      <th className="py-3 px-4">Nama Tamu</th>
-                      <th className="py-3 px-3">Kategori</th>
-                      <th className="py-3 px-3">Pax</th>
-                      <th className="py-3 px-3">Status</th>
-                      <th className="py-3 px-4 text-right">Aksi Undangan</th>
+                      <th className="py-4 px-5 font-medium">Nama</th>
+                      <th className="py-4 px-3 font-medium">Kategori</th>
+                      <th className="py-4 px-3 font-medium">Pax</th>
+                      <th className="py-4 px-3 font-medium">Status</th>
+                      <th className="py-4 px-5 text-right font-medium">Aksi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#F5D9E5]">
+                  <tbody className="divide-y divide-[#F5D9E5]/60">
                     {filteredGuests.map(guest => {
                       const isCopied = copiedGuestId === guest.id;
 
                       return (
-                        <tr key={guest.id} className="hover:bg-[#FFF9E8]/40 transition-colors">
-                          <td className="py-3 px-4 font-medium text-[#300715]">
+                        <tr key={guest.id} className="hover:bg-[#FFFDF9] transition-colors">
+                          <td className="py-3.5 px-5 text-[#300715]">
                             {guest.name}
                           </td>
-                          <td className="py-3 px-3 text-[#784453]">
+                          <td className="py-3.5 px-3 text-[#784453]">
                             {guest.category}
                           </td>
-                          <td className="py-3 px-3">
+                          <td className="py-3.5 px-3">
                             {guest.pax} Orang
                           </td>
-                          <td className="py-3 px-3">
-                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${
+                          <td className="py-3.5 px-3">
+                            <span className={`inline-flex items-center gap-1.5 text-[11.5px] ${
                               guest.status === 'Hadir'
-                                ? 'bg-emerald-50 text-emerald-700'
-                                : guest.status === 'Tidak Hadir'
-                                ? 'bg-rose-50 text-rose-700'
-                                : 'bg-amber-50 text-amber-700'
+                                ? 'text-[#850F37]'
+                                : 'text-[#784453]'
                             }`}>
+                              <span className={`w-1.5 h-1.5 rounded-full ${
+                                guest.status === 'Hadir'
+                                  ? 'bg-[#850F37]'
+                                  : guest.status === 'Tidak Hadir'
+                                  ? 'bg-[#E7627D]'
+                                  : 'bg-[#FDBEC0]'
+                              }`} />
                               {guest.status}
                             </span>
                           </td>
-                          <td className="py-3 px-4 text-right">
+                          <td className="py-3.5 px-5 text-right">
                             <div className="flex items-center justify-end gap-2">
                               <button
                                 type="button"
                                 onClick={() => handleCopyPersonalLink(guest)}
                                 title="Salin Link Personal"
-                                className="p-2 rounded-lg bg-[#FFF9E8] hover:bg-[#F5D9E5]/60 text-[#850F37] border border-[#F5D9E5] transition-colors cursor-pointer"
+                                className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-[#FFF5F0] text-[#850F37] border border-[#F5D9E5] transition-colors cursor-pointer"
                               >
                                 {isCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                               </button>
@@ -434,10 +427,10 @@ export const DashboardPage: React.FC = () => {
                                 type="button"
                                 onClick={() => handleSendWhatsApp(guest)}
                                 title="Kirim via WhatsApp"
-                                className="px-3 py-1.5 rounded-lg bg-[#25D366] hover:bg-[#1EBE5D] text-white font-medium flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
+                                className="h-8 px-3.5 rounded-full bg-[#1E7145] hover:bg-[#165634] text-white text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                               >
                                 <Send className="w-3 h-3" />
-                                <span>Kirim WA</span>
+                                <span>WA</span>
                               </button>
                             </div>
                           </td>
@@ -453,13 +446,9 @@ export const DashboardPage: React.FC = () => {
           {/* TAB 3: RSVP & UCAPAN */}
           {activeTab === 'rsvp' && (
             <div className="space-y-6 animate-in fade-in duration-300">
-              <div>
-                <h2 className="type-section text-[#300715]">
-                  Daftar RSVP &amp; Doa Restu
-                </h2>
-                <p className="text-xs sm:text-[13px] text-[#784453] leading-relaxed">
-                  Pesan hangat dan konfirmasi kehadiran yang dikirimkan para tamu langsung dari website Anda.
-                </p>
+              <div className="space-y-2">
+                <Ornament align="left" />
+                <h2 className="type-elegant text-[#300715]">RSVP &amp; Ucapan</h2>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -468,18 +457,18 @@ export const DashboardPage: React.FC = () => {
                   { name: 'Keluarga Bpk. Wijaya', status: 'Hadir (4 Orang)', msg: 'Insya Allah kami hadir sekeluarga. Semoga lancar sampai hari H yaa!', time: '1 jam lalu' },
                   { name: 'Risa Amelia (Sahabat)', status: 'Hadir (1 Orang)', msg: 'Cantik banget Laras! Can’t wait to celebrate with you guys! ❤️', time: '3 jam lalu' },
                 ].map((item, idx) => (
-                  <div key={idx} className="p-5 rounded-2xl bg-[#FFFFFF] border border-[#F5D9E5] shadow-xs space-y-2">
+                  <div key={idx} className="p-6 rounded-[1.5rem] bg-white border border-[#F5D9E5]/80 space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="font-display font-medium text-sm sm:text-base text-[#850F37] tracking-tight">
+                      <span className="font-serif-elegant font-medium text-[1.2rem] text-[#300715]">
                         {item.name}
                       </span>
-                      <span className="text-[10px] font-mono text-[#784453]">{item.time}</span>
+                      <span className="text-[11px] text-[#784453]/70">{item.time}</span>
                     </div>
-                    <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 text-emerald-700">
+                    <span className="block text-[10.5px] uppercase tracking-[0.12em] text-[#850F37]/70">
                       {item.status}
                     </span>
-                    <p className="text-xs text-[#300715] leading-relaxed pt-1">
-                      "{item.msg}"
+                    <p className="font-serif-elegant italic text-[1.05rem] text-[#4A1525] leading-relaxed">
+                      “{item.msg}”
                     </p>
                   </div>
                 ))}
@@ -489,23 +478,19 @@ export const DashboardPage: React.FC = () => {
 
           {/* TAB 4 & 5: UNDANGAN & PENGATURAN */}
           {(activeTab === 'undangan' || activeTab === 'pengaturan') && (
-            <div className="p-8 rounded-3xl bg-[#FFFFFF] border border-[#F5D9E5] text-center space-y-4">
-              <div className="w-12 h-12 rounded-full bg-[#FFF9E8] text-[#850F37] flex items-center justify-center mx-auto">
-                <Settings className="w-6 h-6" />
+            <div className="p-10 rounded-[1.75rem] bg-white border border-[#F5D9E5]/80 text-center space-y-5">
+              <div className="w-12 h-12 rounded-full border border-[#E7627D]/30 text-[#850F37] flex items-center justify-center mx-auto">
+                <Settings className="w-5 h-5 stroke-[1.5]" />
               </div>
               <div>
-                <h3 className="type-card text-[#300715]">
-                  Pengaturan Undangan Aktif
-                </h3>
-                <p className="text-xs text-[#784453] mt-1 max-w-sm mx-auto">
-                  Anda dapat mengubah domain kustom, musik latar, integrasi Google Calendar, dan data rekening kapan saja.
-                </p>
+                <h3 className="font-serif-elegant text-[1.6rem] font-medium text-[#300715]">Atur Undangan</h3>
+                <p className="text-xs text-[#784453] mt-1">Ubah semuanya di editor.</p>
               </div>
               <Link
                 to="/app/undangan/inv-laras-bima/editor"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#850F37] text-[#FFF9E8] text-xs font-medium hover:bg-[#700C2E] transition-colors"
               >
-                <span>Buka Studio Editor Lengkap</span>
+                <span>Buka Editor</span>
                 <ChevronRight className="w-4 h-4" />
               </Link>
             </div>
@@ -518,28 +503,28 @@ export const DashboardPage: React.FC = () => {
         isOpen={isAddGuestModalOpen}
         onClose={() => setIsAddGuestModalOpen(false)}
         title="Tambah Tamu Baru"
-        subtitle="Buatkan tautan undangan unik personal untuk tamu Anda."
+        subtitle="Setiap tamu mendapat link dengan namanya."
       >
         <form onSubmit={handleAddGuest} className="space-y-4 text-xs">
           <div>
-            <label className="block font-medium mb-1 text-[#300715]">Nama Tamu Lengkap:</label>
+            <label className="block mb-1.5 text-[#784453]">Nama Tamu</label>
             <input
               type="text"
               required
               value={newGuestName}
               onChange={e => setNewGuestName(e.target.value)}
               placeholder="Contoh: Bpk. Prof. Hendra & Istri"
-              className="w-full px-3 py-2.5 rounded-xl border border-[#F5D9E5] bg-[#FFF9E8] text-[#300715] focus:outline-none focus:border-[#850F37]"
+              className="w-full px-4 py-2.5 rounded-full border border-[#F5D9E5] bg-white text-[#300715] focus:outline-none focus:border-[#850F37]"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-medium mb-1 text-[#300715]">Kategori Tamu:</label>
+              <label className="block mb-1.5 text-[#784453]">Kategori</label>
               <select
                 value={newGuestCategory}
                 onChange={e => setNewGuestCategory(e.target.value as Guest['category'])}
-                className="w-full px-3 py-2.5 rounded-xl border border-[#F5D9E5] bg-[#FFF9E8] text-[#300715]"
+                className="w-full px-4 py-2.5 rounded-full border border-[#F5D9E5] bg-white text-[#300715]"
               >
                 <option value="Keluarga Besar">Keluarga Besar</option>
                 <option value="Teman Kantor">Teman Kantor</option>
@@ -550,11 +535,11 @@ export const DashboardPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block font-medium mb-1 text-[#300715]">Estimasi Pax (Orang):</label>
+              <label className="block mb-1.5 text-[#784453]">Jumlah Orang</label>
               <select
                 value={newGuestPax}
                 onChange={e => setNewGuestPax(Number(e.target.value))}
-                className="w-full px-3 py-2.5 rounded-xl border border-[#F5D9E5] bg-[#FFF9E8] text-[#300715]"
+                className="w-full px-4 py-2.5 rounded-full border border-[#F5D9E5] bg-white text-[#300715]"
               >
                 <option value={1}>1 Orang</option>
                 <option value={2}>2 Orang</option>
@@ -565,29 +550,29 @@ export const DashboardPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block font-medium mb-1 text-[#300715]">Nomor WhatsApp (Diawali 62):</label>
+            <label className="block mb-1.5 text-[#784453]">Nomor WhatsApp</label>
             <input
               type="tel"
               value={newGuestPhone}
               onChange={e => setNewGuestPhone(e.target.value)}
               placeholder="6281234567890"
-              className="w-full px-3 py-2.5 rounded-xl border border-[#F5D9E5] bg-[#FFF9E8] text-[#300715] focus:outline-none focus:border-[#850F37]"
+              className="w-full px-4 py-2.5 rounded-full border border-[#F5D9E5] bg-white text-[#300715] focus:outline-none focus:border-[#850F37]"
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-[#F5D9E5]">
+          <div className="flex justify-end gap-2 pt-4">
             <button
               type="button"
               onClick={() => setIsAddGuestModalOpen(false)}
-              className="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700"
+              className="px-5 py-2 rounded-full text-[#784453] hover:bg-[#FFF5F0] cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-xl bg-[#850F37] hover:bg-[#700C2E] text-white font-medium"
+              className="px-5 py-2 rounded-full bg-[#850F37] hover:bg-[#700C2E] text-[#FFF9E8] font-medium cursor-pointer"
             >
-              Simpan &amp; Buat Link
+              Simpan
             </button>
           </div>
         </form>
@@ -597,14 +582,14 @@ export const DashboardPage: React.FC = () => {
       <Modal
         isOpen={isImportModalOpen}
         onClose={() => setIsImportModalOpen(false)}
-        title="Import Tamu dari Excel / CSV"
-        subtitle="Unggah spreadsheet buku tamu Anda untuk membuat ratusan tautan otomatis."
+        title="Import Tamu"
+        subtitle="Link personal dibuat otomatis untuk setiap tamu."
       >
         <div className="space-y-4 text-xs text-center py-4">
-          <div className="p-8 border-2 border-dashed border-[#F5D9E5] rounded-3xl bg-[#FFF9E8] space-y-2">
-            <FileSpreadsheet className="w-10 h-10 text-[#850F37] mx-auto" />
-            <p className="font-medium text-stone-700">Tarik &amp; lepas file .xlsx atau .csv di sini</p>
-            <p className="text-[11px] text-[#784453]">Format kolom: Nama, Kategori, No WA, Pax</p>
+          <div className="p-8 border border-dashed border-[#E7627D]/40 rounded-[1.5rem] bg-[#FFFDF9] space-y-2">
+            <FileSpreadsheet className="w-8 h-8 text-[#850F37] mx-auto stroke-[1.5]" />
+            <p className="text-[#300715]">Tarik file .xlsx atau .csv ke sini</p>
+            <p className="text-[11px] text-[#784453]">Kolom: Nama, Kategori, No WA, Pax</p>
           </div>
 
           <button
@@ -613,9 +598,9 @@ export const DashboardPage: React.FC = () => {
               setIsImportModalOpen(false);
               showToast('Contoh 50 tamu dari spreadsheet berhasil diimpor!', 'success');
             }}
-            className="w-full py-3 rounded-xl bg-[#850F37] text-white font-medium hover:bg-[#700C2E]"
+            className="w-full py-3 rounded-full bg-[#850F37] text-[#FFF9E8] font-medium hover:bg-[#700C2E] cursor-pointer"
           >
-            Simulasi Impor Contoh Excel (50 Tamu)
+            Coba Impor Contoh (50 Tamu)
           </button>
         </div>
       </Modal>
