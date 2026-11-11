@@ -12,9 +12,6 @@ import {
   CheckCircle2,
   XCircle,
   Search,
-  Eye,
-  EyeOff,
-  Ban,
   Sparkles,
   LogOut,
   ArrowUpRight,
@@ -413,7 +410,9 @@ export const AdminPage: React.FC = () => {
   };
 
   // --- 5. MODERASI & MODAL KONFIRMASI TAKEDOWN ---
-  const [modFilter, setModFilter] = useState<'semua' | 'menunggu' | 'ditindak' | 'diabaikan'>('semua');
+  const [modFilter, setModFilter] = useState<'semua' | 'menunggu' | 'ditindak' | 'diabaikan'>('menunggu');
+  const [wishFilter, setWishFilter] = useState<'semua' | 'tampil' | 'disembunyikan'>('semua');
+  const [showAllWishes, setShowAllWishes] = useState(false);
   const [takedownTarget, setTakedownTarget] = useState<{
     invitationId: string;
     invitationTitle: string;
@@ -1462,166 +1461,171 @@ export const AdminPage: React.FC = () => {
           })()}
 
           {/* TAB 5: MODERASI KONTEN */}
-          {activeTab === 'moderasi' && (
-            <div className="space-y-8">
-              <div className="bg-white rounded-2xl border border-stone-200/80 p-6 space-y-5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div>
-                    <h2 className="type-section text-[#300715]">
-                      Antrean Laporan Moderasi ({reports.length})
-                    </h2>
-                    <p className="text-xs text-stone-600">
-                      Tinjau laporan ucapan atau undangan bermasalah, sembunyikan ucapan, atau
-                      lakukan takedown undangan dengan alasan tercatat.
+          {activeTab === 'moderasi' && (() => {
+            const visibleWishes = allWishes.filter((w) =>
+              wishFilter === 'semua' ? true : wishFilter === 'tampil' ? w.tampil : !w.tampil
+            );
+            const shownWishes = showAllWishes ? visibleWishes : visibleWishes.slice(0, 8);
+            const toggleWish = async (w: (typeof allWishes)[number]) => {
+              await dataLayer.hideWish(w.id, !w.tampil);
+              await loadAllAdminData();
+              showToast({ judul: w.tampil ? 'Ucapan disembunyikan.' : 'Ucapan ditampilkan kembali.', tipe: 'info' });
+            };
+            const pill = (active: boolean) =>
+              `h-8 px-3 rounded-full text-xs border transition-colors cursor-pointer tabular-nums ${
+                active
+                  ? 'border-[#850F37] bg-[#FFF5F0] text-[#850F37]'
+                  : 'border-[#F5D9E5] bg-white text-[#784453] hover:text-[#850F37]'
+              }`;
+            const LINK = 'text-xs text-[#850F37] hover:underline cursor-pointer';
+            const MUTED_LINK = 'text-xs text-[#784453] hover:text-[#850F37] hover:underline cursor-pointer';
+
+            return (
+              <div className="space-y-6">
+                {/* ---------- Antrean laporan ---------- */}
+                <section className="bg-white rounded-[1.5rem] border border-[#F5D9E5]/80 overflow-hidden">
+                  <div className="px-5 sm:px-6 pt-5 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <h2 className="type-section text-[#300715]">Laporan</h2>
+                    <div className="flex flex-wrap gap-1.5">
+                      {([
+                        ['menunggu', 'Menunggu'],
+                        ['ditindak', 'Ditindak'],
+                        ['diabaikan', 'Diabaikan'],
+                        ['semua', 'Semua'],
+                      ] as const).map(([st, label]) => (
+                        <button key={st} type="button" onClick={() => setModFilter(st)} className={pill(modFilter === st)}>
+                          {label} {st === 'semua' ? reports.length : reports.filter((r) => r.status === st).length}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {filteredReports.length === 0 ? (
+                    <p className="px-6 pb-8 pt-2 text-center text-[13px] text-[#784453]">
+                      {modFilter === 'menunggu' ? 'Semua laporan sudah ditinjau.' : 'Tidak ada laporan.'}
                     </p>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {(['semua', 'menunggu', 'ditindak', 'diabaikan'] as const).map((st) => (
-                      <button
-                        key={st}
-                        type="button"
-                        onClick={() => setModFilter(st)}
-                        className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-medium capitalize cursor-pointer ${
-                          modFilter === st
-                            ? 'bg-amber-800 text-white'
-                            : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
-                        }`}
-                      >
-                        {st}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                  ) : (
+                    <ul className="divide-y divide-[#F5D9E5]/60 border-t border-[#F5D9E5]/80">
+                      {filteredReports.map((rep) => (
+                        <li key={rep.id} className="px-5 sm:px-6 py-4 flex flex-col md:flex-row md:items-start gap-3 md:gap-6">
+                          <div className="flex-1 min-w-0 space-y-1">
+                            <div className="flex items-center gap-2 text-[10.5px] uppercase tracking-[0.12em]">
+                              <span
+                                className={`w-1.5 h-1.5 rounded-full ${
+                                  rep.status === 'menunggu'
+                                    ? 'bg-[#E7627D]'
+                                    : rep.status === 'ditindak'
+                                    ? 'bg-[#1E7145]'
+                                    : 'bg-[#A87B8A]'
+                                }`}
+                              />
+                              <span className="text-[#850F37]/80">{rep.tipe}</span>
+                              <span className="text-[#A87B8A] normal-case tracking-normal text-[11px]">
+                                {rep.pelapor} · {formatTanggalSingkat(rep.waktu)}
+                              </span>
+                            </div>
+                            <p className="text-[13px] text-[#300715]">{rep.targetRingkasan}</p>
+                            <p className="text-xs text-[#784453]">{rep.alasan}</p>
+                            {rep.catatanTindakan && (
+                              <p className="text-xs text-[#A87B8A] italic">Catatan: {rep.catatanTindakan}</p>
+                            )}
+                          </div>
 
-                <div className="space-y-3">
-                  {filteredReports.map((rep) => (
-                    <div
-                      key={rep.id}
-                      className="rounded-2xl border border-stone-200 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
-                    >
-                      <div className="space-y-1.5">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Badge tone={rep.tipe === 'undangan' ? 'gold' : 'neutral'}>
-                            Laporan {rep.tipe}
-                          </Badge>
-                          <Badge
-                            tone={
-                              rep.status === 'menunggu'
-                                ? 'danger'
-                                : rep.status === 'ditindak'
-                                ? 'sage'
-                                : 'neutral'
-                            }
-                          >
-                            {rep.status}
-                          </Badge>
-                          <span className="text-xs text-stone-500">
-                            Pelapor: {rep.pelapor} • {formatTanggalSingkat(rep.waktu)}
-                          </span>
-                        </div>
-                        <p className="font-medium text-sm text-stone-900">
-                          {rep.targetRingkasan}
-                        </p>
-                        <p className="text-xs text-stone-700">
-                          <span className="font-medium">Alasan:</span> {rep.alasan}
-                        </p>
-                        {rep.catatanTindakan && (
-                          <p className="text-xs text-amber-900 bg-amber-50 border border-amber-200/70 rounded-xl px-3 py-1.5">
-                            <span className="font-medium">Catatan Moderator:</span>{' '}
-                            {rep.catatanTindakan}
-                          </p>
-                        )}
-                      </div>
-
-                      {rep.status === 'menunggu' && (
-                        <div className="flex flex-wrap items-center gap-2 shrink-0">
-                          {rep.tipe === 'ucapan' && (
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => handleHideReportedWish(rep)}
-                            >
-                              <EyeOff className="w-4 h-4 text-amber-800" />
-                              Sembunyikan Ucapan
-                            </Button>
+                          {rep.status === 'menunggu' && (
+                            <div className="flex items-center gap-4 shrink-0 md:pt-5">
+                              {rep.tipe === 'ucapan' && (
+                                <button type="button" onClick={() => handleHideReportedWish(rep)} className={LINK}>
+                                  Sembunyikan
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setTakedownTarget({
+                                    invitationId: rep.tipe === 'undangan' ? rep.targetId : 'inv-laras-bima',
+                                    invitationTitle: rep.targetRingkasan,
+                                    reportId: rep.id,
+                                  })
+                                }
+                                className={LINK}
+                              >
+                                Takedown
+                              </button>
+                              <button type="button" onClick={() => handleIgnoreReport(rep)} className={MUTED_LINK}>
+                                Abaikan
+                              </button>
+                            </div>
                           )}
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() =>
-                              setTakedownTarget({
-                                invitationId:
-                                  rep.tipe === 'undangan' ? rep.targetId : 'inv-laras-bima',
-                                invitationTitle: rep.targetRingkasan,
-                                reportId: rep.id,
-                              })
-                            }
-                          >
-                            <Ban className="w-4 h-4 text-rose-700" />
-                            Takedown Undangan
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleIgnoreReport(rep)}
-                          >
-                            Abaikan
-                          </Button>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
 
-              {/* Daftar Cepat Moderasi Semua Ucapan */}
-              <div className="bg-white rounded-2xl border border-stone-200/80 p-6 space-y-4">
-                <h3 className="type-card text-[#300715]">
-                  Moderasi Cepat Ucapan Tamu ({allWishes.length})
-                </h3>
-                <div className="divide-y divide-stone-200/70">
-                  {allWishes.slice(0, 12).map((w) => (
-                    <div
-                      key={w.id}
-                      className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                    >
-                      <div className="space-y-0.5">
-                        <div className="flex items-center gap-2">
-                          <span className="font-medium text-sm text-stone-900">{w.nama}</span>
-                          {!w.tampil && <Badge tone="danger">Disembunyikan</Badge>}
-                        </div>
-                        <p className="text-xs text-stone-600">{w.isi}</p>
-                      </div>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={async () => {
-                          await dataLayer.hideWish(w.id, !w.tampil);
-                          await loadAllAdminData();
-                          showToast({
-                            judul: !w.tampil
-                              ? 'Ucapan ditampilkan kembali.'
-                              : 'Ucapan disembunyikan.',
-                            tipe: 'info',
-                          });
-                        }}
-                      >
-                        {!w.tampil ? (
-                          <>
-                            <Eye className="w-3.5 h-3.5" /> Tampilkan
-                          </>
-                        ) : (
-                          <>
-                            <EyeOff className="w-3.5 h-3.5" /> Sembunyikan
-                          </>
-                        )}
-                      </Button>
+                {/* ---------- Ucapan tamu ---------- */}
+                <section className="bg-white rounded-[1.5rem] border border-[#F5D9E5]/80 overflow-hidden">
+                  <div className="px-5 sm:px-6 pt-5 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <h2 className="type-section text-[#300715]">Ucapan Tamu</h2>
+                    <div className="flex flex-wrap gap-1.5">
+                      {([
+                        ['semua', 'Semua', allWishes.length],
+                        ['tampil', 'Tampil', allWishes.filter((w) => w.tampil).length],
+                        ['disembunyikan', 'Disembunyikan', allWishes.filter((w) => !w.tampil).length],
+                      ] as const).map(([key, label, count]) => (
+                        <button key={key} type="button" onClick={() => setWishFilter(key)} className={pill(wishFilter === key)}>
+                          {label} {count}
+                        </button>
+                      ))}
                     </div>
-                  ))}
-                </div>
+                  </div>
+
+                  {visibleWishes.length === 0 ? (
+                    <p className="px-6 pb-8 pt-2 text-center text-[13px] text-[#784453]">Tidak ada ucapan.</p>
+                  ) : (
+                    <ul className="divide-y divide-[#F5D9E5]/60 border-t border-[#F5D9E5]/80">
+                      {shownWishes.map((w) => (
+                        <li key={w.id} className={`px-5 sm:px-6 py-3 flex items-center gap-4 ${w.tampil ? '' : 'opacity-60'}`}>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-[13px] text-[#300715] truncate">
+                              {w.nama}
+                              {w.invitationSlug && (
+                                <span className="ml-2 text-[11px] text-[#A87B8A] font-mono">/u/{w.invitationSlug}</span>
+                              )}
+                            </p>
+                            <p className="text-xs text-[#784453] line-clamp-1">{w.isi}</p>
+                          </div>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={w.tampil}
+                            aria-label={`${w.tampil ? 'Sembunyikan' : 'Tampilkan'} ucapan dari ${w.nama}`}
+                            title={w.tampil ? 'Tampil' : 'Disembunyikan'}
+                            onClick={() => toggleWish(w)}
+                            className={`relative w-9 h-5 rounded-full transition-colors cursor-pointer shrink-0 ${
+                              w.tampil ? 'bg-[#850F37]' : 'bg-[#F5D9E5]'
+                            }`}
+                          >
+                            <span
+                              className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-all ${
+                                w.tampil ? 'left-[18px]' : 'left-0.5'
+                              }`}
+                            />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {visibleWishes.length > 8 && (
+                    <div className="border-t border-[#F5D9E5]/80 px-6 py-3 text-center">
+                      <button type="button" onClick={() => setShowAllWishes((v) => !v)} className={LINK}>
+                        {showAllWishes ? 'Tampilkan lebih sedikit' : `Lihat semua (${visibleWishes.length})`}
+                      </button>
+                    </div>
+                  )}
+                </section>
               </div>
-            </div>
-          )}
+            );
+          })()}
         </main>
       </div>
 
