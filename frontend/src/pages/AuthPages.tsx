@@ -414,7 +414,7 @@ export const LoginPage: React.FC = () => {
                 title="Klik untuk mengisi email & kata sandi"
                 className="w-full flex items-center justify-between gap-3 px-3 py-1 rounded-full text-xs hover:bg-[#FFF5F0] transition-colors cursor-pointer disabled:opacity-60"
               >
-                <span className="text-[#850F37] w-24 text-left shrink-0">Demo {acc.label}</span>
+                <span className="text-[#850F37] text-left whitespace-nowrap shrink-0">Demo {acc.label}</span>
                 <span className="text-[#784453] truncate">{acc.email}</span>
                 <span className="font-mono text-[#300715] shrink-0">{acc.password}</span>
               </button>

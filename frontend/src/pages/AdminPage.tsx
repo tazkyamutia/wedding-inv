@@ -124,16 +124,32 @@ export const AdminPage: React.FC = () => {
       (a, b) => (usageCount[b.id] || b.populer) - (usageCount[a.id] || a.populer)
     );
     const topTemplate = sortedTemplates[0];
+    const topTemplates = sortedTemplates.slice(0, 5);
+    const maxPopuler = Math.max(1, ...templates.map((t) => t.populer));
+
+    const pendingOrders = orders.filter((o) => o.status === 'menunggu').length;
+    const pendingReports = reports.filter((r) => r.status === 'menunggu').length;
+    const suspendedUsers = users.filter((u) => u.status === 'ditangguhkan').length;
+    const recentOrders = [...orders]
+      .sort((a, b) => new Date(b.waktu).getTime() - new Date(a.waktu).getTime())
+      .slice(0, 4);
 
     return {
       totalUsers,
+      activeUsers: users.filter((u) => u.status === 'aktif').length,
       publishedInvitations,
       totalRevenue,
       paidOrdersCount: paidOrders.length,
       topTemplate,
+      topTemplates,
+      maxPopuler,
       usageCount,
+      pendingOrders,
+      pendingReports,
+      suspendedUsers,
+      recentOrders,
     };
-  }, [users, invitations, orders, templates]);
+  }, [users, invitations, orders, templates, reports]);
 
   // --- 2. TEMPLATE FORM & SIMULASI UNGGAH PAKET TEMA ---
   const [templateModalOpen, setTemplateModalOpen] = useState(false);
@@ -553,94 +569,147 @@ export const AdminPage: React.FC = () => {
         <main className="p-4 sm:p-8 max-w-6xl w-full mx-auto space-y-8">
           {/* TAB 1: STATISTIK PLATFORM */}
           {activeTab === 'statistik' && (
-            <div className="space-y-8">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-white rounded-[1.5rem] border border-[#F5D9E5]/80 p-5 sm:p-6 space-y-2">
-                  <p className="text-[10.5px] uppercase tracking-[0.14em] text-[#784453]">Total Pendaftar</p>
-                  <p className="type-stat text-[#300715] ">
-                    {stats.totalUsers}
-                  </p>
-                  <p className="text-xs text-emerald-700 font-medium">
-                    {users.filter((u) => u.status === 'aktif').length} akun aktif
-                  </p>
-                </div>
-
-                <div className="bg-white rounded-[1.5rem] border border-[#F5D9E5]/80 p-5 sm:p-6 space-y-2">
-                  <p className="text-[10.5px] uppercase tracking-[0.14em] text-[#784453]">Undangan Terbit</p>
-                  <p className="type-stat text-[#300715] ">
-                    {stats.publishedInvitations}
-                  </p>
-                  <p className="text-xs text-[#784453]">
-                    Dari total {invitations.length} undangan dibuat
-                  </p>
-                </div>
-
-                <div className="bg-white rounded-[1.5rem] border border-[#F5D9E5]/80 p-5 sm:p-6 space-y-2">
-                  <p className="text-[10.5px] uppercase tracking-[0.14em] text-[#784453]">Total Pendapatan (Lunas)</p>
-                  <p className="type-stat text-[#300715]">
-                    {formatRupiah(stats.totalRevenue)}
-                  </p>
-                  <p className="text-xs text-[#784453]">
-                    {stats.paidOrdersCount} transaksi selesai
-                  </p>
-                </div>
-
-                <div className="bg-white rounded-[1.5rem] border border-[#F5D9E5]/80 p-5 sm:p-6 space-y-2">
-                  <p className="text-[10.5px] uppercase tracking-[0.14em] text-[#784453]">Template Terpopuler</p>
-                  <p className="font-serif-elegant text-[1.15rem] leading-tight font-medium text-[#300715] truncate">
-                    {stats.topTemplate?.nama || '-'}
-                  </p>
-                  <p className="text-xs text-[#850F37] font-medium">
-                    Kategori {stats.topTemplate?.kategori} • Skor {stats.topTemplate?.populer}
-                  </p>
-                </div>
+            <div className="space-y-6">
+              {/* Angka utama: satu baris, bisa diklik ke tab terkait */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 rounded-[1.5rem] bg-white border border-[#F5D9E5]/80 divide-[#F5D9E5]/80 [&>*]:border-[#F5D9E5]/80 overflow-hidden">
+                {[
+                  {
+                    label: 'Pengguna',
+                    value: stats.totalUsers,
+                    note: `${stats.activeUsers} aktif`,
+                    tab: 'direktori' as AdminTab,
+                  },
+                  {
+                    label: 'Undangan Terbit',
+                    value: stats.publishedInvitations,
+                    note: `dari ${invitations.length} dibuat`,
+                    tab: 'direktori' as AdminTab,
+                  },
+                  {
+                    label: 'Pendapatan',
+                    value: formatRupiah(stats.totalRevenue),
+                    note: `${stats.paidOrdersCount} transaksi lunas`,
+                    tab: 'direktori' as AdminTab,
+                  },
+                  {
+                    label: 'Template Aktif',
+                    value: templates.filter((t) => t.aktif).length,
+                    note: `dari ${templates.length} template`,
+                    tab: 'template' as AdminTab,
+                  },
+                ].map((kpi, i) => (
+                  <button
+                    key={kpi.label}
+                    type="button"
+                    onClick={() => setActiveTab(kpi.tab)}
+                    className={`text-left p-4 sm:p-5 hover:bg-[#FFFDF9] transition-colors cursor-pointer ${
+                      i % 2 === 1 ? 'border-l' : ''
+                    } ${i >= 2 ? 'border-t lg:border-t-0' : ''} ${i === 2 ? 'lg:border-l' : ''}`}
+                  >
+                    <p className="text-[10.5px] uppercase tracking-[0.14em] text-[#784453]">{kpi.label}</p>
+                    <p className="type-stat text-[#300715] mt-1.5 truncate">{kpi.value}</p>
+                    <p className="text-[11.5px] text-[#784453] mt-1">{kpi.note}</p>
+                  </button>
+                ))}
               </div>
 
-              {/* Grafik Performa Template */}
-              <div className="bg-white rounded-2xl border border-[#F5D9E5] p-6 space-y-5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div>
-                    <h2 className="type-section text-[#300715]">
-                      Tingkat Popularitas &amp; Penggunaan Template
-                    </h2>
-                    <p className="text-xs text-stone-600">
-                      Perbandingan skor popularitas dan jumlah undangan aktif per tema
-                    </p>
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+                {/* Template teratas */}
+                <section className="lg:col-span-2 bg-white rounded-[1.5rem] border border-[#F5D9E5]/80 p-5 sm:p-6">
+                  <div className="flex items-center justify-between gap-3 mb-4">
+                    <h2 className="type-section text-[#300715]">Template Teratas</h2>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('template')}
+                      className="text-xs text-[#850F37] hover:underline cursor-pointer"
+                    >
+                      Lihat semua
+                    </button>
                   </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setActiveTab('template')}
-                  >
-                    Kelola Template
-                  </Button>
-                </div>
+                  <ol className="divide-y divide-[#F5D9E5]/60">
+                    {stats.topTemplates.map((tpl, idx) => {
+                      const count = stats.usageCount[tpl.id] || 0;
+                      const pct = Math.max(6, Math.round((tpl.populer / stats.maxPopuler) * 100));
+                      return (
+                        <li key={tpl.id} className="py-3 flex items-center gap-4">
+                          <span className="w-5 text-[13px] text-[#A87B8A] tabular-nums">{idx + 1}</span>
+                          <div className="flex-1 min-w-0 space-y-1.5">
+                            <div className="flex items-baseline justify-between gap-3">
+                              <p className="text-[13px] text-[#300715] truncate">
+                                {tpl.nama}
+                                <span className="ml-2 text-[11px] text-[#A87B8A]">{tpl.kategori}</span>
+                              </p>
+                              <p className="text-[11.5px] text-[#784453] tabular-nums shrink-0">
+                                {count} undangan
+                              </p>
+                            </div>
+                            <div className="h-1 bg-[#FFF5F0] rounded-full overflow-hidden">
+                              <div className="h-full bg-[#850F37] rounded-full" style={{ width: `${pct}%` }} />
+                            </div>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </section>
 
-                <div className="space-y-4">
-                  {templates.slice(0, 8).map((tpl) => {
-                    const count = stats.usageCount[tpl.id] || 0;
-                    const pct = Math.min(100, Math.max(15, tpl.populer));
-                    return (
-                      <div key={tpl.id} className="space-y-1.5">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="font-medium text-stone-800 flex items-center gap-2">
-                            {tpl.nama}
-                            <Badge tone="neutral">{tpl.kategori}</Badge>
-                            {tpl.punya3D && <Badge tone="gold">3D</Badge>}
-                          </span>
-                          <span className="text-stone-600 tabular-nums">
-                            {count} undangan • Skor {tpl.populer}/100
-                          </span>
-                        </div>
-                        <div className="w-full h-1.5 bg-[#FFF5F0] rounded-full overflow-hidden">
-                          <div
-                            className="h-full bg-[#850F37] rounded-full transition-all duration-500"
-                            style={{ width: `${pct}%` }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
+                <div className="space-y-6">
+                  {/* Perlu tindakan */}
+                  <section className="bg-white rounded-[1.5rem] border border-[#F5D9E5]/80 p-5 sm:p-6">
+                    <h2 className="type-section text-[#300715] mb-3">Perlu Tindakan</h2>
+                    <ul className="space-y-1">
+                      {[
+                        { label: 'Transaksi menunggu', count: stats.pendingOrders, tab: 'direktori' as AdminTab },
+                        { label: 'Laporan konten', count: stats.pendingReports, tab: 'moderasi' as AdminTab },
+                        { label: 'Akun ditangguhkan', count: stats.suspendedUsers, tab: 'direktori' as AdminTab },
+                      ].map((item) => (
+                        <li key={item.label}>
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab(item.tab)}
+                            className="w-full flex items-center justify-between gap-3 px-3 py-2.5 -mx-3 rounded-xl text-[13px] text-[#300715] hover:bg-[#FFF5F0] transition-colors cursor-pointer"
+                          >
+                            <span className="flex items-center gap-2.5">
+                              <span
+                                className={`w-1.5 h-1.5 rounded-full ${item.count > 0 ? 'bg-[#E7627D]' : 'bg-[#F5D9E5]'}`}
+                              />
+                              {item.label}
+                            </span>
+                            <span className={`tabular-nums ${item.count > 0 ? 'text-[#850F37]' : 'text-[#A87B8A]'}`}>
+                              {item.count}
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+
+                  {/* Transaksi terbaru */}
+                  <section className="bg-white rounded-[1.5rem] border border-[#F5D9E5]/80 p-5 sm:p-6">
+                    <h2 className="type-section text-[#300715] mb-3">Transaksi Terbaru</h2>
+                    {stats.recentOrders.length === 0 ? (
+                      <p className="text-xs text-[#784453]">Belum ada transaksi.</p>
+                    ) : (
+                      <ul className="divide-y divide-[#F5D9E5]/60">
+                        {stats.recentOrders.map((o) => (
+                          <li key={o.id} className="py-2.5 flex items-center justify-between gap-3">
+                            <div className="min-w-0">
+                              <p className="text-[13px] text-[#300715] truncate">
+                                {users.find((u) => u.id === o.userId)?.nama || o.userId}
+                              </p>
+                              <p className="text-[11px] text-[#A87B8A] uppercase tracking-[0.08em]">{o.planId}</p>
+                            </div>
+                            <div className="text-right shrink-0">
+                              <p className="text-[13px] text-[#300715] tabular-nums">{formatRupiah(o.jumlah)}</p>
+                              <p className={`text-[11px] ${o.status === 'lunas' ? 'text-[#1E7145]' : 'text-[#850F37]'}`}>
+                                {o.status === 'lunas' ? 'Lunas' : o.status === 'menunggu' ? 'Menunggu' : 'Gagal'}
+                              </p>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </section>
                 </div>
               </div>
             </div>
