@@ -326,7 +326,7 @@ export const LoginPage: React.FC = () => {
 
           <div className="space-y-1.5 text-center">
             <Ornament />
-            <h1 className="type-elegant text-[#300715]">Selamat Datang Kembali</h1>
+            <h1 className="type-elegant text-[#300715]">Masuk ke Akun Anda</h1>
           </div>
 
           <form onSubmit={handleEmailLogin} className="space-y-3.5" noValidate>
