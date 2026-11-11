@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { MotionConfig, motion } from 'motion/react';
 import { dataLayer } from '../lib/dataLayer';
+import { DEMO_ACCOUNTS } from '../data/users';
 import { Ornament } from '../legacy/components/Reveal';
 import { Button, Modal, SafeImage, useToast } from '../components/ui';
 
@@ -321,7 +322,7 @@ export const LoginPage: React.FC = () => {
   return (
     <AuthLayout mode="login">
       {screen === 'login' && (
-        <div className="space-y-4">
+        <div className="space-y-3">
           <AuthModeSwitch active="login" redirect={redirect} />
 
           <div className="space-y-1.5 text-center">
@@ -329,7 +330,7 @@ export const LoginPage: React.FC = () => {
             <h1 className="type-elegant text-[#300715]">Masuk ke Akun Anda</h1>
           </div>
 
-          <form onSubmit={handleEmailLogin} className="space-y-3.5" noValidate>
+          <form onSubmit={handleEmailLogin} className="space-y-3" noValidate>
             {errorMsg && (
               <div role="alert" className="px-4 py-2.5 rounded-2xl bg-red-50 border border-red-200 text-[13px] text-red-700 flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
@@ -398,25 +399,25 @@ export const LoginPage: React.FC = () => {
 
           <GoogleButton onClick={() => setGoogleModalOpen(true)} disabled={loading} />
 
-          {/* Akun demo: cukup satu baris tautan, tanpa kotak tambahan */}
-          <div className="pt-3.5 border-t border-[#F5D9E5] flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-xs text-[#A87B8A]">
-            <span>Demo:</span>
-            {[
-              { label: 'Pasangan', onClick: () => handleDemoOneClick('pasangan') },
-              { label: 'Admin WO', onClick: () => handleDemoOneClick('admin') },
-              { label: 'Simulasi OTP', onClick: () => setScreen('verify-email') },
-            ].map((d, i) => (
-              <React.Fragment key={d.label}>
-                {i > 0 && <span aria-hidden>·</span>}
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={d.onClick}
-                  className="font-medium text-[#784453] hover:text-[#850F37] underline-offset-2 hover:underline cursor-pointer disabled:opacity-60"
-                >
-                  {d.label}
-                </button>
-              </React.Fragment>
+          {/* Akun demo: email & kata sandi, klik untuk mengisi form */}
+          <div className="pt-2 border-t border-[#F5D9E5]">
+            {DEMO_ACCOUNTS.map((acc) => (
+              <button
+                key={acc.email}
+                type="button"
+                disabled={loading}
+                onClick={() => {
+                  setEmail(acc.email);
+                  setPassword(acc.password);
+                  setErrorMsg(null);
+                }}
+                title="Klik untuk mengisi email & kata sandi"
+                className="w-full flex items-center justify-between gap-3 px-3 py-1 rounded-full text-xs hover:bg-[#FFF5F0] transition-colors cursor-pointer disabled:opacity-60"
+              >
+                <span className="text-[#850F37] w-24 text-left shrink-0">Demo {acc.label}</span>
+                <span className="text-[#784453] truncate">{acc.email}</span>
+                <span className="font-mono text-[#300715] shrink-0">{acc.password}</span>
+              </button>
             ))}
           </div>
         </div>

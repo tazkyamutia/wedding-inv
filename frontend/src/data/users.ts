@@ -1,5 +1,11 @@
 import { User } from '../types';
 
+/** Akun demo untuk mencoba aplikasi. Hanya data uji di mode demo, bukan akun sungguhan. */
+export const DEMO_ACCOUNTS: Array<{ label: string; peran: 'pasangan' | 'admin'; email: string; password: string }> = [
+  { label: 'Pasangan', peran: 'pasangan', email: 'laras.bima@contoh.id', password: 'demo1234' },
+  { label: 'Admin', peran: 'admin', email: 'admin.utama@undangin.id', password: 'admin1234' },
+];
+
 export const mockUsers: User[] = [
   { id: 'usr-01', email: 'laras.bima@contoh.id', nama: 'Laras & Bima', peran: 'pasangan', status: 'aktif', dibuatPada: '2026-10-01' },
   { id: 'usr-02', email: 'adia.raka@contoh.id', nama: 'Adia & Raka', peran: 'pasangan', status: 'aktif', dibuatPada: '2026-10-03' },

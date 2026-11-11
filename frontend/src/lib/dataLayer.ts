@@ -17,6 +17,7 @@ import {
   mockRsvps,
   mockTemplates,
   mockUsers,
+  DEMO_ACCOUNTS,
   mockWishes,
   sampleInvitation,
 } from '../data';
@@ -224,11 +225,15 @@ export const dataLayer = {
     return user;
   },
 
-  async loginWithEmail(email: string, _password?: string): Promise<User> {
+  async loginWithEmail(email: string, password?: string): Promise<User> {
     ensureSeeded();
     await delay();
     const users = storage.get<User[]>('users', mockUsers);
     const normalized = email.trim().toLowerCase();
+    const demo = DEMO_ACCOUNTS.find((a) => a.email === normalized);
+    if (demo && password !== demo.password) {
+      throw new Error('Email atau kata sandi salah.');
+    }
     const found =
       users.find((u) => u.email.toLowerCase() === normalized) ||
       ({
