@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { PhoneMockup } from '../legacy/components/PhoneMockup';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Ornament } from '../legacy/components/Reveal';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -531,7 +532,7 @@ export const InvitationWorkspacePage: React.FC = () => {
       {/* ==================================================================== */}
       {/* TOP WORKSPACE HEADER                                                 */}
       {/* ==================================================================== */}
-      <div className="rounded-3xl bg-surface border border-border-warm p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-[var(--shadow-soft)]">
+      <div className="rounded-[1.75rem] bg-surface border border-border-warm p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-start sm:items-center gap-3.5">
           <Link
             to="/app"
@@ -540,7 +541,8 @@ export const InvitationWorkspacePage: React.FC = () => {
           >
             <ArrowLeft className="w-4 h-4" />
           </Link>
-          <div className="space-y-1">
+          <div className="space-y-2">
+            <Ornament align="left" />
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="type-title text-[#300715]">
                 Pernikahan {coupleNames}
@@ -672,7 +674,7 @@ export const InvitationWorkspacePage: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-7 space-y-6">
               {/* Custom SVG Bar Chart: RSVP per Hari */}
-              <div className="rounded-3xl bg-surface border border-border-warm p-6 space-y-4">
+              <div className="rounded-[1.75rem] bg-surface border border-border-warm p-6 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h2 className="type-section text-ink">
@@ -796,7 +798,7 @@ export const InvitationWorkspacePage: React.FC = () => {
               </div>
 
               {/* Kabar Terbaru dari Tamu */}
-              <div className="rounded-3xl bg-surface border border-border-warm p-6 space-y-4">
+              <div className="rounded-[1.75rem] bg-surface border border-border-warm p-6 space-y-4">
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="type-section text-ink">
                     Kabar Terbaru dari Tamu
@@ -837,7 +839,7 @@ export const InvitationWorkspacePage: React.FC = () => {
             </div>
 
             {/* Right: Mini Live Preview Card */}
-            <div className="lg:col-span-5 rounded-3xl bg-surface border border-border-warm p-5 space-y-4">
+            <div className="lg:col-span-5 rounded-[1.75rem] bg-surface border border-border-warm p-5 space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <h2 className="type-section text-ink">
@@ -907,7 +909,7 @@ export const InvitationWorkspacePage: React.FC = () => {
           </div>
 
           {/* Top Action Bar: Add Guest, Import Excel/CSV, Edit WA Template */}
-          <div className="rounded-3xl bg-surface border border-border-warm p-5 space-y-4">
+          <div className="rounded-[1.75rem] bg-surface border border-border-warm p-5 space-y-4">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div className="flex-1 relative">
                 <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -1024,7 +1026,7 @@ export const InvitationWorkspacePage: React.FC = () => {
 
           {/* Guest List: Desktop Table & Mobile Cards */}
           {filteredGuests.length === 0 ? (
-            <div className="rounded-3xl bg-surface border border-border-warm p-10 text-center space-y-3">
+            <div className="rounded-[1.75rem] bg-surface border border-border-warm p-10 text-center space-y-3">
               <Users className="w-8 h-8 text-ink-muted mx-auto" />
               <p className="text-sm font-medium text-ink">Tidak ada tamu yang cocok</p>
               <p className="text-xs text-ink-muted">
@@ -1034,7 +1036,7 @@ export const InvitationWorkspacePage: React.FC = () => {
           ) : (
             <>
               {/* Desktop High-Density Table */}
-              <div className="hidden md:block rounded-3xl bg-surface border border-border-warm overflow-hidden shadow-[var(--shadow-soft)]">
+              <div className="hidden md:block rounded-[1.75rem] bg-surface border border-border-warm overflow-hidden">
                 <table className="w-full text-left border-collapse text-xs sm:text-sm">
                   <thead className="bg-ivory border-b border-border-warm text-ink-muted">
                     <tr>
@@ -1106,7 +1108,7 @@ export const InvitationWorkspacePage: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => handleSendWhatsAppGuest(guest)}
-                                className="px-3 py-1.5 rounded-xl bg-[#25D366] text-white text-xs font-medium hover:opacity-95 inline-flex items-center gap-1.5 cursor-pointer"
+                                className="px-3 py-1.5 rounded-full bg-[#25D366] text-white text-xs font-medium hover:opacity-95 inline-flex items-center gap-1.5 cursor-pointer"
                               >
                                 <MessageCircle className="w-3.5 h-3.5" />
                                 <span>Kirim WA</span>
@@ -1181,7 +1183,7 @@ export const InvitationWorkspacePage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleSendWhatsAppGuest(guest)}
-                          className="flex-1 py-2 rounded-xl bg-[#25D366] text-white text-xs font-medium inline-flex items-center justify-center gap-1.5"
+                          className="flex-1 py-2 rounded-full bg-[#25D366] text-white text-xs font-medium inline-flex items-center justify-center gap-1.5"
                         >
                           <MessageCircle className="w-3.5 h-3.5" />
                           <span>Kirim WA</span>
@@ -1201,7 +1203,7 @@ export const InvitationWorkspacePage: React.FC = () => {
       {/* ==================================================================== */}
       {activeTab === 'rsvp' && (
         <div className="space-y-6">
-          <div className="rounded-3xl bg-surface border border-border-warm p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="rounded-[1.75rem] bg-surface border border-border-warm p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-2">
               {(
                 [
@@ -1255,7 +1257,7 @@ export const InvitationWorkspacePage: React.FC = () => {
             </div>
           </div>
 
-          <div className="rounded-3xl bg-surface border border-border-warm overflow-hidden shadow-[var(--shadow-soft)]">
+          <div className="rounded-[1.75rem] bg-surface border border-border-warm overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead className="bg-ivory border-b border-border-warm text-ink-muted">
@@ -1301,7 +1303,7 @@ export const InvitationWorkspacePage: React.FC = () => {
       {/* ==================================================================== */}
       {activeTab === 'ucapan' && (
         <div className="space-y-6">
-          <div className="rounded-3xl bg-surface border border-border-warm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="rounded-[1.75rem] bg-surface border border-border-warm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="type-section text-ink">
                 Moderasi Ucapan &amp; Doa Restu ({wishes.length})
@@ -1401,7 +1403,7 @@ export const InvitationWorkspacePage: React.FC = () => {
           {/* Left: Tautan, Kata Sandi, Kedaluwarsa, Ganti Template */}
           <form
             onSubmit={handleSaveSettings}
-            className="lg:col-span-7 rounded-3xl bg-surface border border-border-warm p-6 space-y-5 shadow-[var(--shadow-soft)]"
+            className="lg:col-span-7 rounded-[1.75rem] bg-surface border border-border-warm p-6 space-y-5"
           >
             <div>
               <h2 className="type-section text-ink">
@@ -1450,7 +1452,7 @@ export const InvitationWorkspacePage: React.FC = () => {
           </form>
 
           {/* Right: Danger Zone (Hapus Undangan & Hapus Akun) */}
-          <div className="lg:col-span-5 rounded-3xl bg-surface border border-danger/30 p-6 space-y-5">
+          <div className="lg:col-span-5 rounded-[1.75rem] bg-surface border border-danger/30 p-6 space-y-5">
             <div className="flex items-center gap-2 text-danger">
               <AlertTriangle className="w-5 h-5" />
               <h2 className="type-section">Zona Bahaya &amp; Privasi</h2>

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Ornament } from '../legacy/components/Reveal';
 import {
   Box,
   Calendar,
@@ -163,22 +164,13 @@ export const DashboardPage: React.FC = () => {
       {/* ==================================================================== */}
       {/* TOP ACCOUNT HEADER                                                   */}
       {/* ==================================================================== */}
-      <div className="rounded-3xl bg-surface border border-border-warm p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-[var(--shadow-soft)]">
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <Badge tone="rose">Dasbor Pasangan</Badge>
-            {user && (
-              <span className="text-xs text-ink-muted font-mono">
-                {user.email}
-              </span>
-            )}
-          </div>
+      <div className="pt-2 pb-6 border-b border-[#F5D9E5]/70 flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="space-y-2 text-center md:text-left">
+          <Ornament align="left" />
           <h1 className="type-title text-[#300715]">
             Halo, {user?.nama || 'Laras & Bima'}
           </h1>
-          <p className="type-lead text-[#784453]">
-            Kelola desain undangan, kirim tautan personal ke tamu via WhatsApp, serta pantau RSVP &amp; ucapan secara langsung.
-          </p>
+          {user && <p className="text-xs text-ink-muted">{user.email}</p>}
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -259,8 +251,8 @@ export const DashboardPage: React.FC = () => {
               ))}
             </div>
           ) : invitations.length === 0 ? (
-            <div className="rounded-3xl bg-surface border border-border-warm p-12 text-center space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-rose-clay/10 text-rose-clay flex items-center justify-center mx-auto">
+            <div className="rounded-[1.75rem] bg-surface border border-border-warm p-12 text-center space-y-4">
+              <div className="w-12 h-12 rounded-full bg-rose-clay/10 text-rose-clay flex items-center justify-center mx-auto">
                 <Sparkles className="w-6 h-6" />
               </div>
               <div className="space-y-1 max-w-md mx-auto">
@@ -307,7 +299,7 @@ export const DashboardPage: React.FC = () => {
                 return (
                   <div
                     key={inv.id}
-                    className="rounded-3xl bg-surface border border-border-warm overflow-hidden flex flex-col justify-between shadow-[var(--shadow-soft)] hover:border-rose-clay/50 transition-all"
+                    className="rounded-[1.75rem] bg-surface border border-border-warm overflow-hidden flex flex-col justify-between hover:border-rose-clay/50 transition-all"
                   >
                     <div>
                       {/* Mini-Render Thumbnail Header */}
@@ -342,7 +334,7 @@ export const DashboardPage: React.FC = () => {
                         <div className="z-10 flex items-center gap-3.5 my-auto">
                           <div
                             style={{ borderColor: inv.config.tampilan.warnaAksen || theme.colors.accent }}
-                            className="w-16 h-20 rounded-t-full rounded-b-2xl overflow-hidden border-2 shrink-0 shadow-xs"
+                            className="w-16 h-20 rounded-t-full rounded-b-2xl overflow-hidden border-2 shrink-0"
                           >
                             <SafeImage
                               src={coverPhoto}
@@ -535,7 +527,7 @@ export const DashboardPage: React.FC = () => {
             </Button>
           </div>
 
-          <div className="rounded-3xl bg-surface border border-border-warm overflow-hidden shadow-[var(--shadow-soft)]">
+          <div className="rounded-[1.75rem] bg-surface border border-border-warm overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead className="bg-ivory border-b border-border-warm text-ink-muted">

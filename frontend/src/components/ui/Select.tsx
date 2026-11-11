@@ -38,7 +38,7 @@ export const Select: React.FC<SelectProps> = ({
           id={selectId}
           aria-invalid={!!error}
           className={[
-            'w-full min-h-[44px] appearance-none rounded-2xl bg-surface pl-4 pr-10 py-2.5 text-sm text-ink',
+            'w-full min-h-[44px] appearance-none rounded-full bg-surface pl-4 pr-10 py-2.5 text-sm text-ink',
             'border border-border-warm hover:border-ink-subtle transition-colors duration-150 cursor-pointer',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-clay/30 focus-visible:border-rose-clay',
             className,

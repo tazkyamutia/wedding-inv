@@ -277,7 +277,7 @@ export const CheckoutPage: React.FC = () => {
           {/* Left Column (7 cols): Metode Pembayaran & Layar Menunggu */}
           <div className="lg:col-span-7 space-y-6">
             {/* Countdown Banner */}
-            <div className="rounded-3xl bg-surface border border-border-warm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-[var(--shadow-soft)]">
+            <div className="rounded-[1.75rem] bg-surface border border-border-warm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-2xl bg-warning/15 text-warning flex items-center justify-center shrink-0">
                   <Clock className="w-5 h-5" />
@@ -302,14 +302,10 @@ export const CheckoutPage: React.FC = () => {
             </div>
 
             {/* Pilih Metode Pembayaran */}
-            <div className="rounded-3xl bg-surface border border-border-warm p-6 space-y-5 shadow-[var(--shadow-soft)]">
+            <div className="rounded-[1.75rem] bg-surface border border-border-warm p-6 space-y-5">
               <div>
-                <h1 className="type-title text-[#300715]">
-                  Pilih Metode Pembayaran (Simulasi)
-                </h1>
-                <p className="type-lead text-[#784453] mt-0.5">
-                  Mendukung QRIS instan, Virtual Account Bank, dan Dompet Digital.
-                </p>
+                <h1 className="type-title text-[#300715]">Metode Pembayaran</h1>
+                <p className="type-lead text-[#784453] mt-0.5">QRIS, Virtual Account, atau dompet digital.</p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -359,7 +355,7 @@ export const CheckoutPage: React.FC = () => {
 
                 {activePaymentOption.kategori === 'qris' ? (
                   <div className="flex flex-col items-center justify-center py-2 space-y-2">
-                    <div className="p-3 bg-white rounded-2xl border border-border-warm shadow-2xs">
+                    <div className="p-3 bg-white rounded-2xl border border-border-warm">
                       <svg
                         viewBox={`0 0 ${qrMatrix.length} ${qrMatrix.length}`}
                         className="w-40 h-40"
@@ -434,7 +430,7 @@ export const CheckoutPage: React.FC = () => {
           </div>
 
           {/* Right Column (5 cols): Ringkasan Paket & Kode Promo */}
-          <div className="lg:col-span-5 rounded-3xl bg-surface border border-border-warm p-6 space-y-5 shadow-[var(--shadow-soft)]">
+          <div className="lg:col-span-5 rounded-[1.75rem] bg-surface border border-border-warm p-6 space-y-5">
             <div>
               <h2 className="type-section text-[#300715]">
                 Ringkasan Paket Undangan
@@ -546,7 +542,7 @@ export const CheckoutPage: React.FC = () => {
         /* ==================================================================== */
         <div className="space-y-6">
           {/* Action Banner (Hidden in Print) */}
-          <div className="print:hidden rounded-3xl bg-sage/10 border border-sage/30 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="print:hidden rounded-[1.75rem] bg-sage/10 border border-sage/30 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-2xl bg-sage text-white flex items-center justify-center shrink-0">
                 <CheckCircle2 className="w-5 h-5" />
@@ -585,7 +581,7 @@ export const CheckoutPage: React.FC = () => {
           </div>
 
           {/* Printable Invoice Card */}
-          <div className="rounded-3xl bg-surface border border-border-warm p-8 sm:p-10 space-y-8 shadow-[var(--shadow-soft)] print:shadow-none print:border print:border-black/20 print:p-6">
+          <div className="rounded-[1.75rem] bg-surface border border-border-warm p-8 sm:p-10 space-y-8 print:shadow-none print:border print:border-black/20 print:p-6">
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 border-b border-border-warm">
               <div>
                 <p className="font-display text-xl font-medium text-[#850F37]">Undangin</p>

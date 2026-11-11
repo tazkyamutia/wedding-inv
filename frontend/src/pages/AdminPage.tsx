@@ -446,16 +446,11 @@ export const AdminPage: React.FC = () => {
   const renderSidebarContent = () => (
     <div className="flex flex-col h-full justify-between">
       <div className="space-y-6">
-        <div className="flex items-center justify-between px-3">
+        <div className="px-3 space-y-1">
           <Link to="/" className="flex items-center gap-2.5">
             <BrandLogo size="sm" variant="light" withTagline={false} />
-            <div>
-              <span className="font-display font-medium text-lg text-[#300715] block leading-none">
-                Undangin
-              </span>
-              <span className="text-[11px] font-medium text-[#850F37]">Panel Admin</span>
-            </div>
           </Link>
+          <span className="block text-[10px] uppercase tracking-[0.14em] text-[#850F37]/70">Panel Admin</span>
         </div>
 
         <nav aria-label="Menu Admin" className="space-y-1">
@@ -469,10 +464,10 @@ export const AdminPage: React.FC = () => {
                   setActiveTab(item.id);
                   setMobileDrawerOpen(false);
                 }}
-                className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center justify-between transition-colors cursor-pointer ${
+                className={`w-full min-h-[42px] px-4 py-2.5 rounded-full text-[13px] flex items-center justify-between transition-colors cursor-pointer ${
                   isActive
-                    ? 'bg-[#850F37] text-[#FFF9E8] shadow-xs'
-                    : 'text-[#784453] hover:bg-[#FFF9E8]'
+                    ? 'bg-[#850F37] text-[#FFF9E8]'
+                    : 'text-[#784453] hover:bg-[#FFF5F0]'
                 }`}
               >
                 <span className="flex items-center gap-2.5">
@@ -497,7 +492,7 @@ export const AdminPage: React.FC = () => {
       <div className="pt-6 border-t border-[#F5D9E5] space-y-2">
         <Link
           to="/app"
-          className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-xs font-medium text-[#784453] hover:bg-[#FFF9E8] flex items-center justify-between"
+          className="w-full min-h-[42px] px-4 py-2.5 rounded-full text-xs font-medium text-[#784453] hover:bg-[#FFF9E8] flex items-center justify-between"
         >
           <span>Lihat Dasbor Pasangan</span>
           <ArrowUpRight className="w-4 h-4 text-[#850F37]" />
@@ -505,7 +500,7 @@ export const AdminPage: React.FC = () => {
         <button
           type="button"
           onClick={handleLogout}
-          className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-xs font-medium text-[#850F37] hover:bg-[#FFF5F0] flex items-center gap-2 cursor-pointer"
+          className="w-full min-h-[42px] px-4 py-2.5 rounded-full text-xs font-medium text-[#850F37] hover:bg-[#FFF5F0] flex items-center gap-2 cursor-pointer"
         >
           <LogOut className="w-4 h-4" />
           <span>Keluar Sesi Admin</span>
@@ -560,8 +555,8 @@ export const AdminPage: React.FC = () => {
           {activeTab === 'statistik' && (
             <div className="space-y-8">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-white rounded-2xl border border-[#F5D9E5] p-5 space-y-1 shadow-2xs">
-                  <p className="text-xs font-medium text-[#784453]">Total Pendaftar</p>
+                <div className="bg-white rounded-[1.5rem] border border-[#F5D9E5]/80 p-5 sm:p-6 space-y-2">
+                  <p className="text-[10.5px] uppercase tracking-[0.14em] text-[#784453]">Total Pendaftar</p>
                   <p className="type-stat text-[#300715] ">
                     {stats.totalUsers}
                   </p>
@@ -570,8 +565,8 @@ export const AdminPage: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="bg-white rounded-2xl border border-[#F5D9E5] p-5 space-y-1 shadow-2xs">
-                  <p className="text-xs font-medium text-[#784453]">Undangan Terbit</p>
+                <div className="bg-white rounded-[1.5rem] border border-[#F5D9E5]/80 p-5 sm:p-6 space-y-2">
+                  <p className="text-[10.5px] uppercase tracking-[0.14em] text-[#784453]">Undangan Terbit</p>
                   <p className="type-stat text-[#300715] ">
                     {stats.publishedInvitations}
                   </p>
@@ -580,9 +575,9 @@ export const AdminPage: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="bg-white rounded-2xl border border-[#F5D9E5] p-5 space-y-1 shadow-2xs">
-                  <p className="text-xs font-medium text-[#784453]">Total Pendapatan (Lunas)</p>
-                  <p className="type-stat text-[#850F37] ">
+                <div className="bg-white rounded-[1.5rem] border border-[#F5D9E5]/80 p-5 sm:p-6 space-y-2">
+                  <p className="text-[10.5px] uppercase tracking-[0.14em] text-[#784453]">Total Pendapatan (Lunas)</p>
+                  <p className="type-stat text-[#300715]">
                     {formatRupiah(stats.totalRevenue)}
                   </p>
                   <p className="text-xs text-[#784453]">
@@ -590,9 +585,9 @@ export const AdminPage: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="bg-white rounded-2xl border border-[#F5D9E5] p-5 space-y-1 shadow-2xs">
-                  <p className="text-xs font-medium text-[#784453]">Template Terpopuler</p>
-                  <p className="font-display text-xl font-medium text-[#300715] truncate">
+                <div className="bg-white rounded-[1.5rem] border border-[#F5D9E5]/80 p-5 sm:p-6 space-y-2">
+                  <p className="text-[10.5px] uppercase tracking-[0.14em] text-[#784453]">Template Terpopuler</p>
+                  <p className="font-serif-elegant text-[1.6rem] leading-tight font-medium text-[#300715] truncate">
                     {stats.topTemplate?.nama || '-'}
                   </p>
                   <p className="text-xs text-[#850F37] font-medium">
@@ -602,7 +597,7 @@ export const AdminPage: React.FC = () => {
               </div>
 
               {/* Grafik Performa Template */}
-              <div className="bg-white rounded-2xl border border-[#F5D9E5] p-6 space-y-5 shadow-2xs">
+              <div className="bg-white rounded-2xl border border-[#F5D9E5] p-6 space-y-5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
                     <h2 className="type-section text-[#300715]">
@@ -637,9 +632,9 @@ export const AdminPage: React.FC = () => {
                             {count} undangan • Skor {tpl.populer}/100
                           </span>
                         </div>
-                        <div className="w-full h-2.5 bg-stone-100 rounded-full overflow-hidden">
+                        <div className="w-full h-1.5 bg-[#FFF5F0] rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-amber-700 rounded-full transition-all duration-500"
+                            className="h-full bg-[#850F37] rounded-full transition-all duration-500"
                             style={{ width: `${pct}%` }}
                           />
                         </div>
@@ -911,7 +906,7 @@ export const AdminPage: React.FC = () => {
                             {formatRupiah(plan.hargaCoret)}
                           </p>
                         )}
-                        <p className="type-stat text-[#850F37] tracking-tight">
+                        <p className="type-stat text-[#300715] tracking-tight">
                           {formatRupiah(plan.harga)}
                         </p>
                       </div>

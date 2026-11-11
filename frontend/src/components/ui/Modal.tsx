@@ -82,7 +82,7 @@ export const Modal: React.FC<ModalProps> = ({
     >
       <div
         ref={modalRef}
-        className={`w-full ${effectiveMaxWidth} rounded-3xl bg-surface border border-border-warm shadow-[var(--shadow-modal)] overflow-hidden`}
+        className={`w-full ${effectiveMaxWidth} rounded-[1.75rem] bg-surface border border-border-warm shadow-[var(--shadow-modal)] overflow-hidden`}
       >
         <div className="flex items-start justify-between gap-4 px-6 pt-6 pb-4 border-b border-border-warm">
           <div>
@@ -97,7 +97,7 @@ export const Modal: React.FC<ModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Tutup dialog"
-            className="min-w-[44px] min-h-[44px] -mr-2 -mt-2 inline-flex items-center justify-center rounded-xl text-ink-muted hover:text-ink hover:bg-ivory-dark transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-clay"
+            className="min-w-[44px] min-h-[44px] -mr-2 -mt-2 inline-flex items-center justify-center rounded-full text-ink-muted hover:text-ink hover:bg-ivory-dark transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-clay"
           >
             <X className="w-5 h-5" />
           </button>

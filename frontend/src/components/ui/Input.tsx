@@ -38,7 +38,7 @@ export const Input: React.FC<InputProps> = ({
           aria-invalid={!!error}
           aria-describedby={error ? `${inputId}-err` : helperText ? `${inputId}-help` : undefined}
           className={[
-            'w-full min-h-[44px] rounded-2xl bg-surface px-4 py-2.5 text-sm text-ink placeholder:text-ink-subtle',
+            'w-full min-h-[44px] rounded-full bg-surface px-4 py-2.5 text-sm text-ink placeholder:text-ink-subtle',
             'border transition-colors duration-150',
             error
               ? 'border-red-600 focus-visible:ring-red-600'
