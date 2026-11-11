@@ -291,7 +291,7 @@ const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
   const bodySections = orderedSections.filter((s) => s.id !== 'cover');
 
   const coverPhoto =
-    config.galeri[0]?.url || config.mempelai.wanita.foto || config.mempelai.pria.foto;
+    config.fotoSampul || config.galeri[0]?.url || config.mempelai.wanita.foto || config.mempelai.pria.foto;
 
   // Show user 3D preference button whenever a 3D cover is configured & config.tampilan.efek3D is true
   const show3DToggleControl = !hide3DToggle && requestedVariant.is3D && config.tampilan.efek3D;

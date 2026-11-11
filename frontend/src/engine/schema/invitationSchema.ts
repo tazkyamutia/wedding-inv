@@ -384,6 +384,14 @@ export const invitationSchemaV1: InvitationSchema = {
     // 3. FOTO & GALERI
     // ========================================================================
     {
+      key: 'fotoSampul',
+      label: 'Foto Sampul Utama / Background Hero',
+      tipe: 'image',
+      grup: 'galeri',
+      bantuan:
+        'Foto utama pasangan berbusana adat / pre-wedding untuk latar belakang sampul undangan dan panel layar penuh desktop.',
+    },
+    {
       key: 'galeri',
       label: 'Album Foto Pre-Wedding & Galeri',
       tipe: 'imageList',

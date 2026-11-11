@@ -97,6 +97,7 @@ export interface InvitationConfig {
   schemaVersion: number;
   bahasa: 'id' | 'en';
   zonaWaktu: 'WIB' | 'WITA' | 'WIT';
+  fotoSampul?: string;
   mempelai: {
     pria: MempelaiProfile;
     wanita: MempelaiProfile;

@@ -30,6 +30,7 @@ import {
   Template,
 } from '../types';
 import { sampleInvitation } from '../data/sampleInvitation';
+import { getSampleCouple } from '../data/sampleCouples';
 import { dataLayer } from '../lib/dataLayer';
 import { getThemeBySlug } from '../themes';
 import {
@@ -157,6 +158,28 @@ export const InvitationEditorPage: React.FC = () => {
             efek3D: queryCover !== 'classic',
           },
         };
+      }
+
+      const queryFotoSampul = searchParams.get('fotoSampul');
+      if (queryFotoSampul) {
+        baseInv.config = {
+          ...baseInv.config,
+          fotoSampul: queryFotoSampul,
+        };
+      } else if (queryTemplateSlug && resolvedTemplate) {
+        const couple = getSampleCouple(resolvedTemplate.themeSlug || resolvedTemplate.slug);
+        if (couple.fotoSampul) {
+          baseInv.config.fotoSampul = couple.fotoSampul;
+        }
+        if (couple.fotoWanita && baseInv.config.mempelai.wanita.foto?.includes('photo-1583939003579')) {
+          baseInv.config.mempelai.wanita.foto = couple.fotoWanita;
+        }
+        if (couple.fotoPria && baseInv.config.mempelai.pria.foto?.includes('seed/warm-suit')) {
+          baseInv.config.mempelai.pria.foto = couple.fotoPria;
+        }
+        if (couple.galeri && couple.galeri.length > 0) {
+          baseInv.config.galeri = couple.galeri;
+        }
       }
 
       const paidOrder = ordList.find(

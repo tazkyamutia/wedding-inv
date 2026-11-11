@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { ArrowLeft, Maximize, Minimize, Sparkles, Wand2 } from 'lucide-react';
+import { ArrowLeft, Camera, Maximize, Minimize, Sparkles, Wand2 } from 'lucide-react';
 import { Invitation, SectionId, Template } from '../types';
 import { FloatingNav } from '../engine/FloatingNav';
 import { SEKAR_KENCANA_SLUG } from '../themes/sekar-kencana/theme';
@@ -39,12 +39,14 @@ export const TemplateDetailPage: React.FC = () => {
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [activeSection, setActiveSection] = useState<SectionId>('cover');
   const [scrollRequest, setScrollRequest] = useState<{ id: SectionId; nonce: number } | null>(null);
+  const [customHeroPhoto, setCustomHeroPhoto] = useState<string | null>(null);
 
   useEffect(() => {
     let mounted = true;
     setLoading(true);
     setScrollRequest(null);
     setActiveSection('cover');
+    setCustomHeroPhoto(null);
     Promise.all([
       dataLayer.getTemplateBySlug(slug || 'minimal-ivory'),
       dataLayer.getInvitation('laras-bima'),
@@ -94,20 +96,25 @@ export const TemplateDetailPage: React.FC = () => {
     if (!sampleInv || !template) return null;
     const activeCover = efek3DAktif ? selectedCoverId : 'classic';
     const amplop = sampleInv.config.amplopDigital;
+    const effectiveHeroPhoto = customHeroPhoto || couple.fotoSampul || sampleInv.config.fotoSampul;
     return {
       ...sampleInv.config,
+      fotoSampul: effectiveHeroPhoto,
       mempelai: {
         wanita: {
           ...sampleInv.config.mempelai.wanita,
           namaLengkap: couple.wanita,
           namaPanggilan: couple.wanita.split(' ').slice(-1)[0],
+          foto: couple.fotoWanita || sampleInv.config.mempelai.wanita.foto,
         },
         pria: {
           ...sampleInv.config.mempelai.pria,
           namaLengkap: couple.pria,
           namaPanggilan: couple.pria.split(' ').slice(-1)[0],
+          foto: couple.fotoPria || sampleInv.config.mempelai.pria.foto,
         },
       },
+      galeri: couple.galeri && couple.galeri.length > 0 ? couple.galeri : sampleInv.config.galeri,
       amplopDigital: amplop
         ? {
             ...amplop,
@@ -124,7 +131,18 @@ export const TemplateDetailPage: React.FC = () => {
         efek3D: template.punya3D ? efek3DAktif : false,
       },
     };
-  }, [sampleInv, template, couple, efek3DAktif, selectedCoverId]);
+  }, [sampleInv, template, couple, efek3DAktif, selectedCoverId, customHeroPhoto]);
+
+  const handleUploadHeroPhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const res = event.target?.result as string;
+      if (res) setCustomHeroPhoto(res);
+    };
+    reader.readAsDataURL(file);
+  };
 
   const handleUseTemplate = async () => {
     if (!template) return;
@@ -132,10 +150,11 @@ export const TemplateDetailPage: React.FC = () => {
     if (!session) {
       await dataLayer.loginDemoAccount('pasangan');
     }
+    const photoParam = customHeroPhoto ? `&fotoSampul=${encodeURIComponent(customHeroPhoto)}` : '';
     navigate(
       `/app/undangan/inv-laras-bima/editor?template=${encodeURIComponent(template.slug)}&sampul=${encodeURIComponent(
         selectedCoverId
-      )}`
+      )}${photoParam}`
     );
   };
 
@@ -165,7 +184,12 @@ export const TemplateDetailPage: React.FC = () => {
   }
 
   const heroPhoto =
-    previewConfig.mempelai.wanita.foto || previewConfig.galeri[0]?.url || previewConfig.mempelai.pria.foto;
+    customHeroPhoto ||
+    previewConfig.fotoSampul ||
+    couple.fotoSampul ||
+    previewConfig.mempelai.wanita.foto ||
+    previewConfig.galeri[0]?.url ||
+    previewConfig.mempelai.pria.foto;
   const firstDate = previewConfig.acara[0]?.tanggal;
   const namaWanita = previewConfig.mempelai.wanita.namaPanggilan;
   const namaPria = previewConfig.mempelai.pria.namaPanggilan;
@@ -231,6 +255,20 @@ export const TemplateDetailPage: React.FC = () => {
           <p className="mt-4 max-w-md text-sm leading-relaxed opacity-80">
             {template.nama} · {template.kategori}
           </p>
+          {couple.deskripsiAdat && (
+            <p className="mt-2 max-w-lg text-xs leading-relaxed opacity-85 italic">
+              ✨ {couple.deskripsiAdat}
+            </p>
+          )}
+          {customHeroPhoto && (
+            <button
+              type="button"
+              onClick={() => setCustomHeroPhoto(null)}
+              className="mt-3 text-[11px] font-medium text-amber-200 underline opacity-85 hover:opacity-100 cursor-pointer block"
+            >
+              ↺ Kembalikan ke Foto Adat Asli
+            </button>
+          )}
         </motion.div>
 
         {/* Menu section undangan — bagian dari hero, di tengah terhadap area foto */}
@@ -328,6 +366,15 @@ export const TemplateDetailPage: React.FC = () => {
               <span className="hidden sm:inline">3D {efek3DAktif ? 'Aktif' : 'Mati'}</span>
             </button>
           )}
+
+          <label
+            className={`hidden md:inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold cursor-pointer transition-colors hover:bg-white/90 ${glass}`}
+            title="Ganti foto latar belakang sampul"
+          >
+            <Camera className="h-4 w-4 text-rose-clay" />
+            <span className="hidden xl:inline">Ganti Foto Sampul</span>
+            <input type="file" accept="image/*" className="hidden" onChange={handleUploadHeroPhoto} />
+          </label>
 
           <button
             type="button"
