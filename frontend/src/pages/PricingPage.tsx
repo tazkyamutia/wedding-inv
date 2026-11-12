@@ -77,7 +77,7 @@ const PLAN_DETAILS: Record<
 function renderComparisonCell(val: string | boolean) {
   if (typeof val === 'boolean') {
     return val ? (
-      <span className="inline-flex items-center gap-1.5 text-[#850F37] font-medium text-xs">
+      <span className="inline-flex items-center gap-1.5 text-[#3B2418] font-medium text-xs">
         <Check className="w-4 h-4 shrink-0 stroke-[2.5]" aria-hidden="true" />
         <span>Termasuk</span>
       </span>
@@ -88,7 +88,7 @@ function renderComparisonCell(val: string | boolean) {
       </span>
     );
   }
-  return <span className="font-medium text-[#300715]">{val}</span>;
+  return <span className="font-medium text-[#2B1A11]">{val}</span>;
 }
 
 export const PricingPage: React.FC = () => {
@@ -191,21 +191,21 @@ export const PricingPage: React.FC = () => {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-16 sm:space-y-24">
       {/* Context Invitation Banner (for direct publishing flow) */}
       {contextInvitationId && (
-        <div className="rounded-2xl bg-[#FFF9E8] border border-[#F5D9E5] p-4 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xs">
+        <div className="rounded-2xl bg-[#FCF6EE] border border-[#EBE0D3] p-4 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xs">
           <div className="space-y-0.5 text-center sm:text-left">
-            <span className="text-[10px] uppercase tracking-wider font-medium text-[#850F37] block">
+            <span className="text-[10px] uppercase tracking-wider font-medium text-[#C4652A] block">
               Publikasi Undangan
             </span>
-            <p className="text-sm font-medium text-[#300715]">
+            <p className="text-sm font-medium text-[#2B1A11]">
               Pilih paket untuk mengaktifkan publikasi undangan{' '}
-              <span className="font-mono text-[#850F37] font-medium">
+              <span className="font-mono text-[#3B2418] font-medium">
                 {contextSlug || contextInvitationId}
               </span>
             </p>
           </div>
           <Link
             to={`/app/undangan/${encodeURIComponent(contextInvitationId)}/editor`}
-            className="px-4 py-2 rounded-xl bg-white border border-[#F5D9E5] text-xs font-medium text-[#850F37] hover:bg-[#FFF5F0] inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-white border border-[#EBE0D3] text-xs font-medium text-[#3B2418] hover:bg-[#FCEBDD] inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Kembali ke Editor</span>
@@ -218,18 +218,18 @@ export const PricingPage: React.FC = () => {
          ======================================================== */}
       <div className="text-center max-w-2xl mx-auto space-y-3">
         <Ornament />
-        <h1 className="type-elegant text-[#300715] text-balance">Paket &amp; Biaya</h1>
-        <p className="type-lead text-[#784453]">Sekali bayar, tanpa langganan.</p>
+        <h1 className="type-elegant text-[#2B1A11] text-balance">Paket &amp; Biaya</h1>
+        <p className="type-lead text-[#7A6455]">Sekali bayar, tanpa langganan.</p>
 
         {/* Sleek Minimalist Promo Code Pill Bar */}
         <div className="pt-4 flex flex-col items-center gap-2">
           {!appliedPromo ? (
             <form
               onSubmit={handleApplyPromo}
-              className="inline-flex items-center gap-2 p-1 rounded-full bg-white border border-[#F5D9E5] max-w-xs w-full transition-all focus-within:border-[#850F37]/60 focus-within:ring-2 focus-within:ring-[#850F37]/10"
+              className="inline-flex items-center gap-2 p-1 rounded-full bg-white border border-[#EBE0D3] max-w-xs w-full transition-all focus-within:border-[#3B2418]/60 focus-within:ring-2 focus-within:ring-[#3B2418]/10"
             >
               <div className="flex items-center gap-2 pl-3 flex-1">
-                <Tag className="w-3.5 h-3.5 text-[#850F37] shrink-0" aria-hidden="true" />
+                <Tag className="w-3.5 h-3.5 text-[#3B2418] shrink-0" aria-hidden="true" />
                 <input
                   type="text"
                   placeholder="Kode promo"
@@ -238,13 +238,13 @@ export const PricingPage: React.FC = () => {
                     setPromoInput(e.target.value);
                     if (promoError) setPromoError(undefined);
                   }}
-                  className="bg-transparent text-xs text-[#300715] placeholder:text-[#784453]/60 focus:outline-none w-full uppercase tracking-wider font-medium"
+                  className="bg-transparent text-xs text-[#2B1A11] placeholder:text-[#7A6455]/60 focus:outline-none w-full uppercase tracking-wider font-medium"
                   aria-label="Masukkan kode promo"
                 />
               </div>
               <button
                 type="submit"
-                className="px-4 py-1.5 rounded-full bg-[#850F37] hover:bg-[#700C2E] text-white text-xs font-medium transition-colors cursor-pointer shrink-0 min-h-[34px]"
+                className="px-4 py-1.5 rounded-full bg-[#3B2418] hover:bg-[#2E1C12] text-white text-xs font-medium transition-colors cursor-pointer shrink-0 min-h-[34px]"
               >
                 Terapkan
               </button>
@@ -258,7 +258,7 @@ export const PricingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleRemovePromo}
-                className="p-1 rounded-full hover:bg-black/5 text-[#784453] hover:text-[#300715] transition-colors cursor-pointer"
+                className="p-1 rounded-full hover:bg-black/5 text-[#7A6455] hover:text-[#2B1A11] transition-colors cursor-pointer"
                 title="Hapus promo"
                 aria-label="Hapus promo"
               >
@@ -285,9 +285,9 @@ export const PricingPage: React.FC = () => {
                   tipe: 'success',
                 });
               }}
-              className="text-[11px] text-[#784453] hover:text-[#850F37] transition-colors cursor-pointer"
+              className="text-[11px] text-[#7A6455] hover:text-[#3B2418] transition-colors cursor-pointer"
             >
-              Coba <span className="text-[#850F37] underline">HEMAT10</span>
+              Coba <span className="text-[#3B2418] underline">HEMAT10</span>
             </button>
           )}
         </div>
@@ -350,18 +350,18 @@ export const PricingPage: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-3 text-center sm:text-left">
             <Ornament align="left" />
-            <h2 className="type-elegant text-[#300715]">Perbandingan Paket</h2>
+            <h2 className="type-elegant text-[#2B1A11]">Perbandingan Paket</h2>
           </div>
 
           {/* Clean Segmented Filter Pill */}
-          <div className="flex items-center p-1 rounded-full bg-white border border-[#F5D9E5] self-center sm:self-auto">
+          <div className="flex items-center p-1 rounded-full bg-white border border-[#EBE0D3] self-center sm:self-auto">
             <button
               type="button"
               onClick={() => setShowAllFeatures(false)}
               className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
                 !showAllFeatures
-                  ? 'bg-[#850F37] text-[#FFF9E8]'
-                  : 'text-[#784453] hover:text-[#850F37]'
+                  ? 'bg-[#3B2418] text-[#FCF6EE]'
+                  : 'text-[#7A6455] hover:text-[#3B2418]'
               }`}
             >
               Fitur Utama
@@ -371,8 +371,8 @@ export const PricingPage: React.FC = () => {
               onClick={() => setShowAllFeatures(true)}
               className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
                 showAllFeatures
-                  ? 'bg-[#850F37] text-[#FFF9E8]'
-                  : 'text-[#784453] hover:text-[#850F37]'
+                  ? 'bg-[#3B2418] text-[#FCF6EE]'
+                  : 'text-[#7A6455] hover:text-[#3B2418]'
               }`}
             >
               Semua Fitur
@@ -381,24 +381,24 @@ export const PricingPage: React.FC = () => {
         </div>
 
         {/* Desktop Comparison Table */}
-        <div className="hidden md:block rounded-[1.75rem] bg-white border border-[#F5D9E5]/80 overflow-hidden">
+        <div className="hidden md:block rounded-[1.75rem] bg-white border border-[#EBE0D3]/80 overflow-hidden">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#F5D9E5]/80 text-[11px] uppercase tracking-[0.12em]">
-                <th className="py-4 px-6 font-medium text-[#784453] w-2/5">Fitur</th>
-                <th className="py-4 px-6 font-medium text-[#784453]">Basic</th>
-                <th className="py-4 px-6 font-medium text-[#850F37] bg-[#FFF5F0]/50">Premium</th>
-                <th className="py-4 px-6 font-medium text-[#784453]">Eksklusif</th>
+              <tr className="border-b border-[#EBE0D3]/80 text-[11px] uppercase tracking-[0.12em]">
+                <th className="py-4 px-6 font-medium text-[#7A6455] w-2/5">Fitur</th>
+                <th className="py-4 px-6 font-medium text-[#7A6455]">Basic</th>
+                <th className="py-4 px-6 font-medium text-[#3B2418] bg-[#FCEBDD]/50">Premium</th>
+                <th className="py-4 px-6 font-medium text-[#7A6455]">Eksklusif</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F5D9E5]/60 text-[13px]">
+            <tbody className="divide-y divide-[#EBE0D3]/60 text-[13px]">
               {visibleComparisonRows.map((row) => (
                 <tr key={row.id} className="hover:bg-[#FFFDF9] transition-colors">
                   <td className="py-3.5 px-6">
-                    <p className="text-[#300715]">{row.fitur}</p>
+                    <p className="text-[#2B1A11]">{row.fitur}</p>
                   </td>
                   <td className="py-3.5 px-6 tabular-nums">{renderComparisonCell(row.basic)}</td>
-                  <td className="py-3.5 px-6 tabular-nums bg-[#FFF5F0]/50">
+                  <td className="py-3.5 px-6 tabular-nums bg-[#FCEBDD]/50">
                     {renderComparisonCell(row.premium)}
                   </td>
                   <td className="py-3.5 px-6 tabular-nums">{renderComparisonCell(row.eksklusif)}</td>
@@ -411,21 +411,21 @@ export const PricingPage: React.FC = () => {
         {/* Mobile Stacked Comparison Cards */}
         <div className="md:hidden space-y-3">
           {visibleComparisonRows.map((row) => (
-            <div key={row.id} className="rounded-2xl bg-white border border-[#F5D9E5]/80 p-4 space-y-2.5">
+            <div key={row.id} className="rounded-2xl bg-white border border-[#EBE0D3]/80 p-4 space-y-2.5">
                 <div>
-                  <h3 className="font-sans text-xs sm:text-sm font-medium text-[#300715]">{row.fitur}</h3>
+                  <h3 className="font-sans text-xs sm:text-sm font-medium text-[#2B1A11]">{row.fitur}</h3>
                 </div>
-                <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#F5D9E5] text-xs">
+                <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#EBE0D3] text-xs">
                   <div>
-                    <span className="text-[#784453] block text-[10px] mb-1">Basic</span>
+                    <span className="text-[#7A6455] block text-[10px] mb-1">Basic</span>
                     {renderComparisonCell(row.basic)}
                   </div>
                   <div>
-                    <span className="text-[#850F37] font-medium block text-[10px] mb-1">Premium</span>
+                    <span className="text-[#3B2418] font-medium block text-[10px] mb-1">Premium</span>
                     {renderComparisonCell(row.premium)}
                   </div>
                   <div>
-                    <span className="text-[#784453] block text-[10px] mb-1">Eksklusif</span>
+                    <span className="text-[#7A6455] block text-[10px] mb-1">Eksklusif</span>
                     {renderComparisonCell(row.eksklusif)}
                   </div>
                 </div>
@@ -440,7 +440,7 @@ export const PricingPage: React.FC = () => {
       <section className="max-w-3xl mx-auto space-y-6 pt-4">
         <div className="text-center space-y-3">
           <Ornament />
-          <h2 className="type-elegant text-[#300715]">Pertanyaan Umum</h2>
+          <h2 className="type-elegant text-[#2B1A11]">Pertanyaan Umum</h2>
         </div>
 
         <div>

@@ -69,8 +69,8 @@ export const Ornament: React.FC<{ align?: 'center' | 'left'; className?: string;
   className = '',
   light = false,
 }) => {
-  const line = light ? 'bg-[#FDBEC0]/50' : 'bg-[#E7627D]/40';
-  const dot = light ? 'bg-[#FDBEC0]' : 'bg-[#E7627D]/70';
+  const line = light ? 'bg-[#F7C9A3]/50' : 'bg-[#D9773A]/40';
+  const dot = light ? 'bg-[#F7C9A3]' : 'bg-[#D9773A]/70';
   const justify = align === 'center' ? 'justify-center' : 'justify-center lg:justify-start';
   return (
     <div aria-hidden className={`flex items-center gap-2.5 ${justify} ${className}`}>
@@ -87,11 +87,11 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, description
   return (
     <Reveal className={`space-y-3 ${centered ? 'text-center max-w-xl mx-auto' : 'max-w-xl'} ${className}`}>
       <Ornament align={align} />
-      <h2 className="type-elegant text-[#300715]">
+      <h2 className="type-elegant text-[#2B1A11]">
         {title}
       </h2>
       {description && (
-        <p className={`type-lead text-[#784453] ${centered ? 'max-w-md mx-auto' : ''}`}>
+        <p className={`type-lead text-[#7A6455] ${centered ? 'max-w-md mx-auto' : ''}`}>
           {description}
         </p>
       )}

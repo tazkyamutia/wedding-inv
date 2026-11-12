@@ -14,7 +14,7 @@ export const AmoresaLockup: React.FC<AmoresaLockupProps> = ({
   scriptText = 'Amoresa',
   serifText = 'THE SEASONS',
   size = 'md',
-  textColor = 'text-[#850F37]',
+  textColor = 'text-[#3B2418]',
   serifColor,
   className = '',
   align = 'center',

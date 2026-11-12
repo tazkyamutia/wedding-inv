@@ -25,7 +25,7 @@ import { useReducedMotion } from '../hooks/useReducedMotion';
  */
 
 const glass =
-  'bg-white/70 backdrop-blur-md border border-white/60 shadow-[0_8px_24px_-12px_rgba(48,7,21,0.35)]';
+  'bg-white/70 backdrop-blur-md border border-white/60 shadow-[0_8px_24px_-12px_rgba(43, 26, 17,0.35)]';
 
 export const TemplateDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -390,7 +390,7 @@ export const TemplateDetailPage: React.FC = () => {
           <button
             type="button"
             onClick={handleUseTemplate}
-            className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-rose-clay px-4 text-xs font-medium text-ivory shadow-[0_10px_24px_-12px_rgba(133,15,55,0.8)] transition-transform hover:-translate-y-px hover:bg-rose-clay-hover active:translate-y-0"
+            className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-rose-clay px-4 text-xs font-medium text-ivory shadow-[0_10px_24px_-12px_rgba(59, 36, 24,0.8)] transition-transform hover:-translate-y-px hover:bg-rose-clay-hover active:translate-y-0"
           >
             <Wand2 className="h-4 w-4" />
             <span>

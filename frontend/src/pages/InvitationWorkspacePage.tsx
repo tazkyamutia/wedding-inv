@@ -544,7 +544,7 @@ export const InvitationWorkspacePage: React.FC = () => {
           <div className="space-y-2">
             <Ornament align="left" />
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="type-title text-[#300715]">
+              <h1 className="type-title text-[#2B1A11]">
                 Pernikahan {coupleNames}
               </h1>
               <Badge tone={invitation.status === 'terbit' ? 'sage' : 'gold'}>

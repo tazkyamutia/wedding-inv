@@ -61,7 +61,7 @@ export const Modal: React.FC<ModalProps> = ({
               </div>
             )}
             <div>
-              <h3 className="type-card text-[#300715]">
+              <h3 className="type-card text-[#2B1A11]">
                 {title}
               </h3>
               {subtitle && (

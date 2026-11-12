@@ -153,10 +153,10 @@ export const DashboardPage: React.FC = () => {
       {/* ==================================================================== */}
       {/* TOP ACCOUNT HEADER                                                   */}
       {/* ==================================================================== */}
-      <div className="pt-2 pb-6 border-b border-[#F5D9E5]/70 flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <div className="pt-2 pb-6 border-b border-[#EBE0D3]/70 flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="space-y-2 text-center md:text-left">
           <Ornament align="left" />
-          <h1 className="type-title text-[#300715]">
+          <h1 className="type-title text-[#2B1A11]">
             Halo, {user?.nama || 'Laras & Bima'}
           </h1>
           {user && <p className="text-xs text-ink-muted">{user.email}</p>}
@@ -184,8 +184,8 @@ export const DashboardPage: React.FC = () => {
             onClick={() => setActiveSection('invitations')}
             className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium inline-flex items-center gap-2 transition-colors cursor-pointer ${
               activeSection === 'invitations'
-                ? 'bg-[#850F37] text-[#FFF9E8] shadow-xs'
-                : 'bg-white border border-[#F5D9E5] text-[#784453] hover:text-[#850F37]'
+                ? 'bg-[#3B2418] text-[#FCF6EE] shadow-xs'
+                : 'bg-white border border-[#EBE0D3] text-[#7A6455] hover:text-[#3B2418]'
             }`}
           >
             <LayoutGrid className="w-4 h-4" />
@@ -197,8 +197,8 @@ export const DashboardPage: React.FC = () => {
             onClick={() => setActiveSection('orders')}
             className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium inline-flex items-center gap-2 transition-colors cursor-pointer ${
               activeSection === 'orders'
-                ? 'bg-[#850F37] text-[#FFF9E8] shadow-xs'
-                : 'bg-white border border-[#F5D9E5] text-[#784453] hover:text-[#850F37]'
+                ? 'bg-[#3B2418] text-[#FCF6EE] shadow-xs'
+                : 'bg-white border border-[#EBE0D3] text-[#7A6455] hover:text-[#3B2418]'
             }`}
           >
             <Receipt className="w-4 h-4" />
@@ -224,10 +224,10 @@ export const DashboardPage: React.FC = () => {
                 <Sparkles className="w-6 h-6" />
               </div>
               <div className="space-y-1 max-w-md mx-auto">
-                <h2 className="type-section text-[#300715]">
+                <h2 className="type-section text-[#2B1A11]">
                   Belum Ada Undangan
                 </h2>
-                <p className="text-xs sm:text-[13px] text-[#784453] leading-relaxed">
+                <p className="text-xs sm:text-[13px] text-[#7A6455] leading-relaxed">
                   Mulai buat undangan pernikahan digital pertama Anda dalam hitungan menit.
                 </p>
               </div>
@@ -335,7 +335,7 @@ export const DashboardPage: React.FC = () => {
                       <div className="p-4 space-y-3">
                         <div className="space-y-2">
                           <div className="min-w-0">
-                            <h2 className="font-serif-elegant text-[1.1rem] leading-tight font-medium text-[#300715]">
+                            <h2 className="font-serif-elegant text-[1.1rem] leading-tight font-medium text-[#2B1A11]">
                               {coupleNames}
                             </h2>
                             <p className="text-xs text-ink-muted flex items-center gap-1.5 mt-0.5 whitespace-nowrap">
@@ -456,10 +456,10 @@ export const DashboardPage: React.FC = () => {
         <section className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="type-section text-[#300715]">
+              <h2 className="type-section text-[#2B1A11]">
                 Riwayat Transaksi &amp; Pembayaran
               </h2>
-              <p className="text-xs sm:text-[13px] text-[#784453] leading-relaxed">
+              <p className="text-xs sm:text-[13px] text-[#7A6455] leading-relaxed">
                 Daftar pembelian paket undangan. Klik pada pesanan untuk melihat simulasi pembayaran atau mencetak invoice.
               </p>
             </div>
@@ -552,13 +552,13 @@ export const DashboardPage: React.FC = () => {
       {/* ==================================================================== */}
       <nav
         aria-label="Navigasi Bawah Dasbor"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#F5D9E5] px-3 py-2 flex items-center justify-around"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#EBE0D3] px-3 py-2 flex items-center justify-around"
       >
         <button
           type="button"
           onClick={() => setActiveSection('invitations')}
           className={`flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[11px] font-medium cursor-pointer ${
-            activeSection === 'invitations' ? 'text-[#850F37]' : 'text-[#784453]'
+            activeSection === 'invitations' ? 'text-[#3B2418]' : 'text-[#7A6455]'
           }`}
         >
           <LayoutGrid className="w-4 h-4" />
@@ -568,7 +568,7 @@ export const DashboardPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setCreateModalOpen(true)}
-          className="flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[11px] font-medium text-[#784453] hover:text-[#850F37] cursor-pointer"
+          className="flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[11px] font-medium text-[#7A6455] hover:text-[#3B2418] cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>Buat Baru</span>
@@ -579,7 +579,7 @@ export const DashboardPage: React.FC = () => {
           onClick={() => {
             if (invitations[0]) navigate(`/app/undangan/${invitations[0].id}`);
           }}
-          className="flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[11px] font-medium text-[#784453] hover:text-[#850F37] cursor-pointer"
+          className="flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[11px] font-medium text-[#7A6455] hover:text-[#3B2418] cursor-pointer"
         >
           <Users className="w-4 h-4" />
           <span>Tamu &amp; RSVP</span>
@@ -589,7 +589,7 @@ export const DashboardPage: React.FC = () => {
           type="button"
           onClick={() => setActiveSection('orders')}
           className={`flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[11px] font-medium cursor-pointer ${
-            activeSection === 'orders' ? 'text-[#850F37]' : 'text-[#784453]'
+            activeSection === 'orders' ? 'text-[#3B2418]' : 'text-[#7A6455]'
           }`}
         >
           <Receipt className="w-4 h-4" />

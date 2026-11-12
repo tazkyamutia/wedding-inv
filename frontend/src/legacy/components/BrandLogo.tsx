@@ -47,19 +47,19 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         >
           <defs>
             <linearGradient id="wineGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#A51846" />
-              <stop offset="100%" stopColor="#850F37" />
+              <stop offset="0%" stopColor="#5A3826" />
+              <stop offset="100%" stopColor="#3B2418" />
             </linearGradient>
             <linearGradient id="roseGradient" x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#E7627D" />
-              <stop offset="100%" stopColor="#FDBEC0" />
+              <stop offset="0%" stopColor="#D9773A" />
+              <stop offset="100%" stopColor="#F7C9A3" />
             </linearGradient>
             <linearGradient id="ivoryGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#FFF9E8" />
-              <stop offset="100%" stopColor="#F5D9E5" />
+              <stop offset="0%" stopColor="#FCF6EE" />
+              <stop offset="100%" stopColor="#EBE0D3" />
             </linearGradient>
             <filter id="glowSubtle" x="-10%" y="-10%" width="120%" height="120%">
-              <feDropShadow dx="0" dy="1" stdDeviation="1.5" floodColor="#850F37" floodOpacity="0.3" />
+              <feDropShadow dx="0" dy="1" stdDeviation="1.5" floodColor="#3B2418" floodOpacity="0.3" />
             </filter>
           </defs>
 
@@ -70,21 +70,21 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
             width="92"
             height="92"
             rx="28"
-            fill={isOnWine ? '#5E0824' : isDark ? '#2B0512' : '#FFF9E8'}
-            stroke={isOnWine ? '#FDBEC0' : isDark ? '#850F37' : '#F5D9E5'}
+            fill={isOnWine ? '#24150D' : isDark ? '#1A0F09' : '#FCF6EE'}
+            stroke={isOnWine ? '#F7C9A3' : isDark ? '#3B2418' : '#EBE0D3'}
             strokeWidth="2.5"
           />
 
           {/* Wine Atelier Ribbon Loop (forming the majestic 'U' silhouette) */}
           <path
             d="M26 30 C 26 66, 42 78, 50 78 C 58 78, 74 66, 74 30"
-            stroke={isOnWine ? '#FFF9E8' : isDark ? '#FFF9E8' : 'url(#wineGradient)'}
+            stroke={isOnWine ? '#FCF6EE' : isDark ? '#FCF6EE' : 'url(#wineGradient)'}
             strokeWidth="8"
             strokeLinecap="round"
             filter="url(#glowSubtle)"
           />
 
-          {/* Coral Rose Cross Blossom Ribbon */}
+          {/* Apricot Cross Blossom Ribbon */}
           <path
             d="M34 24 C 34 50, 66 50, 66 24"
             stroke="url(#roseGradient)"
@@ -95,18 +95,18 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
           {/* Central Petal Heart Embrace Silhouette */}
           <path
             d="M50 42 C 45 35, 38 38, 38 46 C 38 56, 50 64, 50 64 C 50 64, 62 56, 62 46 C 62 38, 55 35, 50 42 Z"
-            fill={isOnWine ? '#FDBEC0' : '#850F37'}
+            fill={isOnWine ? '#F7C9A3' : '#3B2418'}
             opacity="0.95"
           />
 
           {/* Radiant Solitaire Starlet ✦ (Symbolizing the Wedding Gem) */}
           <path
             d="M50 14 L52.5 20 L58.5 22.5 L52.5 25 L50 31 L47.5 25 L41.5 22.5 L47.5 20 Z"
-            fill={isOnWine ? '#FFF9E8' : isDark ? '#FDBEC0' : '#850F37'}
+            fill={isOnWine ? '#FCF6EE' : isDark ? '#F7C9A3' : '#3B2418'}
           />
 
           {/* Micro Pearl Accent */}
-          <circle cx="50" cy="51" r="2.5" fill="#FFF9E8" />
+          <circle cx="50" cy="51" r="2.5" fill="#FCF6EE" />
         </svg>
       </div>
 
@@ -115,18 +115,18 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         <div className="flex items-center gap-1.5 leading-none">
           <span
             className={`font-display text-xl sm:text-[1.375rem] font-medium tracking-tight ${
-              isOnWine ? 'text-[#FFF9E8]' : isDark ? 'text-white' : 'text-[#850F37]'
+              isOnWine ? 'text-[#FCF6EE]' : isDark ? 'text-white' : 'text-[#3B2418]'
             }`}
           >
             {brandText}
           </span>
-          <span className="w-1.5 h-1.5 rounded-full bg-[#E7627D] inline-block shadow-2xs mb-0.5" />
+          <span className="w-1.5 h-1.5 rounded-full bg-[#D9773A] inline-block shadow-2xs mb-0.5" />
         </div>
 
         {withTagline && (
           <span
             className={`font-sans ${serifSizes} font-medium uppercase mt-0.5 ${
-              isOnWine ? 'text-[#FDBEC0]' : isDark ? 'text-[#FDBEC0]' : 'text-[#850F37]/80'
+              isOnWine ? 'text-[#F7C9A3]' : isDark ? 'text-[#F7C9A3]' : 'text-[#3B2418]/80'
             }`}
           >
             {subtitleText}

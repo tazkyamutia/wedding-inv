@@ -139,11 +139,11 @@ export const PublicInvitationPage: React.FC = () => {
   if (!invitation || !effectiveConfig) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-[#FFFDF9] p-6 text-center space-y-3">
-        <h1 className="type-title text-[#300715]">Undangan Tidak Ditemukan</h1>
-        <p className="type-lead text-[#784453] max-w-sm">
+        <h1 className="type-title text-[#2B1A11]">Undangan Tidak Ditemukan</h1>
+        <p className="type-lead text-[#7A6455] max-w-sm">
           Tautan undangan yang Anda tuju tidak ditemukan atau belum dipublikasikan.
         </p>
-        <Link to="/" className="text-xs font-medium text-[#850F37] hover:underline pt-1">
+        <Link to="/" className="text-xs font-medium text-[#3B2418] hover:underline pt-1">
           Kembali ke Beranda Undangin →
         </Link>
       </div>
@@ -311,7 +311,7 @@ export const PublicInvitationPage: React.FC = () => {
     <div className="relative min-h-screen w-full overflow-x-hidden">
       {/* Draft Status Banner if status === 'draf' */}
       {effectiveStatus === 'draf' && (
-        <div className="sticky top-0 z-40 bg-[#C9A66B] text-[#2B2320] px-4 py-2 text-center text-xs font-medium flex items-center justify-center gap-2">
+        <div className="sticky top-0 z-40 bg-[#D9773A] text-[#2B2320] px-4 py-2 text-center text-xs font-medium flex items-center justify-center gap-2">
           <Eye className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>Mode Pratinjau Draf — Undangan ini belum diterbitkan untuk umum</span>
         </div>
@@ -324,7 +324,7 @@ export const PublicInvitationPage: React.FC = () => {
           onClick={() => setDesktopDeviceView('phone')}
           className={`px-3 py-1 rounded-full font-medium transition-colors flex items-center gap-1.5 cursor-pointer ${
             desktopDeviceView === 'phone'
-              ? 'bg-[#850F37] text-white shadow-xs font-medium'
+              ? 'bg-[#3B2418] text-white shadow-xs font-medium'
               : 'text-white/60 hover:text-white'
           }`}
         >
@@ -336,7 +336,7 @@ export const PublicInvitationPage: React.FC = () => {
           onClick={() => setDesktopDeviceView('desktop')}
           className={`px-3 py-1 rounded-full font-medium transition-colors flex items-center gap-1.5 cursor-pointer ${
             desktopDeviceView === 'desktop'
-              ? 'bg-[#850F37] text-white shadow-xs font-medium'
+              ? 'bg-[#3B2418] text-white shadow-xs font-medium'
               : 'text-white/60 hover:text-white'
           }`}
         >

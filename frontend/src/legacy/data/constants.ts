@@ -1,41 +1,41 @@
 /**
  * Central configuration and brand constants
  * Color Palette: Deva Studio Wedding Romance
- * 1. Deep Wine (#850F37)
- * 2. Coral Rose (#E7627D)
- * 3. Peach Blossom (#FDBEC0)
- * 4. Lilac Blush (#F5D9E5)
- * 5. Ivory Cream (#FFF9E8)
+ * 1. Deep Cocoa (#3B2418)
+ * 2. Apricot (#D9773A)
+ * 3. Light Apricot (#F7C9A3)
+ * 4. Almond (#EBE0D3)
+ * 5. Ivory Cream (#FCF6EE)
  */
 export const APP_CONFIG = {
   BRAND_NAME: 'Undangin',
   BRAND_TAG: 'Wedding Atelier',
   TAGLINE: 'Atelier Undangan Pernikahan Digital Eksklusif',
-  SUBTITLE: 'Desain undangan digital berestetika editorial haute couture dengan palet Deep Wine (#850F37), Coral Rose, dan Ivory Cream. Elegan, bebas iklan, dan siap dibagikan ke ribuan tamu.',
+  SUBTITLE: 'Desain undangan digital berestetika editorial haute couture dengan palet Deep Cocoa (#3B2418), Apricot, dan Ivory Cream. Elegan, bebas iklan, dan siap dibagikan ke ribuan tamu.',
   THEME_TOKENS: {
     // Official Palette from user attachment:
-    wine: '#850F37',          // Deep Burgundy / Wine
-    wineDark: '#5E0824',
-    wineHover: '#700C2E',
-    rose: '#E7627D',          // Coral Rose / Raspberry
-    roseLight: '#FDBEC0',     // Peach Blossom
-    lilacBlush: '#F5D9E5',    // Pale Lilac-Pink / Rosewater
-    ivory: '#FFF9E8',         // Vanilla / Ivory Silk Cream
+    wine: '#3B2418',          // Deep Burgundy / Wine
+    wineDark: '#24150D',
+    wineHover: '#2E1C12',
+    rose: '#D9773A',          // Apricot / Raspberry
+    roseLight: '#F7C9A3',     // Light Apricot
+    lilacBlush: '#EBE0D3',    // Pale Lilac-Pink / Rosewater
+    ivory: '#FCF6EE',         // Vanilla / Ivory Silk Cream
     
     // Core semantic mappings
-    primary: '#850F37',
-    primaryHover: '#700C2E',
-    primaryLight: '#F5D9E5',
-    accent: '#E7627D',
-    accentSoft: '#FDBEC0',
+    primary: '#3B2418',
+    primaryHover: '#2E1C12',
+    primaryLight: '#EBE0D3',
+    accent: '#D9773A',
+    accentSoft: '#F7C9A3',
     bg: '#FFFDF9',
-    bgWarm: '#FFF9E8',
+    bgWarm: '#FCF6EE',
     surface: '#FFFFFF',
-    surfaceSubtle: '#FFF5F0',
-    text: '#300715',
-    textMuted: '#784453',
-    border: '#F5D9E5',
-    borderStrong: '#EAA4B8',
+    surfaceSubtle: '#FCEBDD',
+    text: '#2B1A11',
+    textMuted: '#7A6455',
+    border: '#EBE0D3',
+    borderStrong: '#D4BFAA',
   },
   CONTACT: {
     email: 'halo@undangin.id',

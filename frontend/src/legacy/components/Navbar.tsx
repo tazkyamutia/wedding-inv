@@ -99,7 +99,7 @@ export const Navbar: React.FC = () => {
     <header
       className={`sticky top-0 z-40 transition-all duration-500 ${
         scrolled || isMobileMenuOpen
-          ? 'bg-[#FFFDF9]/90 backdrop-blur-xl border-b border-[#F5D9E5] shadow-[0_8px_24px_-18px_rgba(48,7,21,0.25)]'
+          ? 'bg-[#FFFDF9]/90 backdrop-blur-xl border-b border-[#EBE0D3] shadow-[0_8px_24px_-18px_rgba(43, 26, 17,0.25)]'
           : 'bg-[#FFFDF9]/0 border-b border-transparent'
       }`}
     >
@@ -110,7 +110,7 @@ export const Navbar: React.FC = () => {
         </Link>
 
         {/* Desktop Navigation: pill terpusat dengan indikator yang bergeser */}
-        <nav className="hidden md:flex items-center gap-1 p-1 rounded-full bg-white/80 border border-[#F5D9E5] text-[13px] font-medium">
+        <nav className="hidden md:flex items-center gap-1 p-1 rounded-full bg-white/80 border border-[#EBE0D3] text-[13px] font-medium">
           {navLinks.map((link) => {
             const active = isLinkActive(link.path);
             return (
@@ -118,14 +118,14 @@ export const Navbar: React.FC = () => {
                 key={link.path}
                 to={link.path}
                 onClick={(e) => handleNavClick(link.path, e)}
-                className={`relative px-4 py-2 rounded-full transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#850F37] ${
-                  active ? 'text-[#850F37]' : 'text-[#784453] hover:text-[#850F37]'
+                className={`relative px-4 py-2 rounded-full transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B2418] ${
+                  active ? 'text-[#3B2418]' : 'text-[#7A6455] hover:text-[#3B2418]'
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="navActivePill"
-                    className="absolute inset-0 rounded-full bg-[#FFF5F0] border border-[#F5D9E5]"
+                    className="absolute inset-0 rounded-full bg-[#FCEBDD] border border-[#EBE0D3]"
                     transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                   />
                 )}
@@ -142,10 +142,10 @@ export const Navbar: React.FC = () => {
           ) : (
           <Link
             to="/masuk"
-            className="group inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#850F37] hover:bg-[#700C2E] text-[#FFF9E8] text-[13px] font-medium transition-all duration-300 min-h-[38px]"
+            className="group inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#3B2418] hover:bg-[#2E1C12] text-[#FCF6EE] text-[13px] font-medium transition-all duration-300 min-h-[38px]"
           >
             <span>Masuk</span>
-            <ArrowRight className="w-3.5 h-3.5 text-[#FDBEC0] transition-transform duration-300 group-hover:translate-x-0.5" />
+            <ArrowRight className="w-3.5 h-3.5 text-[#F7C9A3] transition-transform duration-300 group-hover:translate-x-0.5" />
           </Link>
           )}
         </div>
@@ -154,7 +154,7 @@ export const Navbar: React.FC = () => {
         <button
           type="button"
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          className="md:hidden min-w-[44px] min-h-[44px] p-2.5 rounded-full text-[#850F37] hover:bg-[#FFF5F0] transition-colors cursor-pointer flex items-center justify-center"
+          className="md:hidden min-w-[44px] min-h-[44px] p-2.5 rounded-full text-[#3B2418] hover:bg-[#FCEBDD] transition-colors cursor-pointer flex items-center justify-center"
           aria-label={isMobileMenuOpen ? 'Tutup navigasi' : 'Buka navigasi'}
           aria-expanded={isMobileMenuOpen}
         >
@@ -203,7 +203,7 @@ export const Navbar: React.FC = () => {
                         setIsMobileMenuOpen(false);
                       }}
                       className={`px-4 py-3 rounded-2xl text-sm font-medium transition-colors min-h-[48px] flex items-center ${
-                        active ? 'bg-[#FFF5F0] text-[#850F37] font-medium' : 'text-[#784453] hover:bg-[#FFF9E8]'
+                        active ? 'bg-[#FCEBDD] text-[#3B2418] font-medium' : 'text-[#7A6455] hover:bg-[#FCF6EE]'
                       }`}
                     >
                       {link.label}
@@ -214,17 +214,17 @@ export const Navbar: React.FC = () => {
 
               <motion.div
                 variants={{ hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0 } }}
-                className="pt-3 mt-2 border-t border-[#F5D9E5]"
+                className="pt-3 mt-2 border-t border-[#EBE0D3]"
               >
                 {user ? (
                   <div className="space-y-1">
                     <div className="flex items-center gap-3 px-4 py-2">
-                      <span className="w-9 h-9 rounded-full bg-[#850F37] text-[#FFF9E8] text-xs uppercase flex items-center justify-center shrink-0">
+                      <span className="w-9 h-9 rounded-full bg-[#3B2418] text-[#FCF6EE] text-xs uppercase flex items-center justify-center shrink-0">
                         {initials(user.nama)}
                       </span>
                       <div className="min-w-0">
-                        <p className="text-sm text-[#300715] truncate">{user.nama}</p>
-                        <p className="text-xs text-[#784453] truncate">{user.email}</p>
+                        <p className="text-sm text-[#2B1A11] truncate">{user.nama}</p>
+                        <p className="text-xs text-[#7A6455] truncate">{user.email}</p>
                       </div>
                     </div>
                     <Link
@@ -232,7 +232,7 @@ export const Navbar: React.FC = () => {
                       onClick={() => setIsMobileMenuOpen(false)}
                       className={`${MENU_ITEM} min-h-[48px] !px-4 !text-sm`}
                     >
-                      <LayoutDashboard className="w-4 h-4 text-[#850F37]" />
+                      <LayoutDashboard className="w-4 h-4 text-[#3B2418]" />
                       {user.peran === 'admin' ? 'Panel Admin' : 'Dasbor Saya'}
                     </Link>
                     <button
@@ -241,7 +241,7 @@ export const Navbar: React.FC = () => {
                         setIsMobileMenuOpen(false);
                         logout();
                       }}
-                      className={`${MENU_ITEM} min-h-[48px] !px-4 !text-sm !text-[#850F37]`}
+                      className={`${MENU_ITEM} min-h-[48px] !px-4 !text-sm !text-[#3B2418]`}
                     >
                       <LogOut className="w-4 h-4" />
                       Keluar
@@ -251,10 +251,10 @@ export const Navbar: React.FC = () => {
                 <Link
                   to="/masuk"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="w-full py-3 px-4 rounded-full text-sm font-medium text-[#FFF9E8] bg-[#850F37] hover:bg-[#700C2E] transition-all min-h-[48px] flex items-center justify-center gap-2"
+                  className="w-full py-3 px-4 rounded-full text-sm font-medium text-[#FCF6EE] bg-[#3B2418] hover:bg-[#2E1C12] transition-all min-h-[48px] flex items-center justify-center gap-2"
                 >
                   <span>Masuk</span>
-                  <ArrowRight className="w-4 h-4 text-[#FDBEC0]" />
+                  <ArrowRight className="w-4 h-4 text-[#F7C9A3]" />
                 </Link>
                 )}
               </motion.div>

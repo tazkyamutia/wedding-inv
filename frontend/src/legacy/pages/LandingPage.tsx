@@ -25,7 +25,7 @@ type PreviewTab = 'sampul' | 'mempelai';
 /* Kelas bersama agar setiap section memakai ritme jarak & lebar yang sama. */
 const SECTION = 'relative py-20 sm:py-24 lg:py-28 overflow-hidden';
 const CONTAINER = 'relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8';
-const CARD = 'rounded-3xl bg-white/80 border border-[#F5D9E5]/70 shadow-[0_20px_50px_-30px_rgba(133,15,55,0.25)]';
+const CARD = 'rounded-3xl bg-white/80 border border-[#EBE0D3]/70 shadow-[0_20px_50px_-30px_rgba(59, 36, 24,0.25)]';
 
 const heroContainer = {
   hidden: {},
@@ -129,12 +129,12 @@ export const LandingPage: React.FC = () => {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#FFFDF9] text-[#300715] flex flex-col font-sans overflow-x-clip">
+      <div className="min-h-screen bg-[#FFFDF9] text-[#2B1A11] flex flex-col font-sans overflow-x-clip">
         <Navbar />
 
         {/* ================= HERO ================= */}
         <section className="relative pt-10 pb-20 sm:pt-14 sm:pb-24 lg:pt-16 lg:pb-28 overflow-hidden">
-          <div aria-hidden className="absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_60%_60%_at_50%_0%,#F5D9E5_0%,transparent_70%)] opacity-50 pointer-events-none" />
+          <div aria-hidden className="absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_60%_60%_at_50%_0%,#EBE0D3_0%,transparent_70%)] opacity-50 pointer-events-none" />
 
           <div className={CONTAINER}>
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
@@ -150,16 +150,16 @@ export const LandingPage: React.FC = () => {
                 </motion.div>
                 <motion.h1
                   variants={heroItem}
-                  className="font-serif-elegant text-[1.75rem] leading-[1.15] sm:text-[2rem] lg:text-[2.25rem] font-medium tracking-[-0.01em] text-[#300715] text-balance"
+                  className="font-serif-elegant text-[1.75rem] leading-[1.15] sm:text-[2rem] lg:text-[2.25rem] font-medium tracking-[-0.01em] text-[#2B1A11] text-balance"
                 >
                   Undangan pernikahan digital yang{' '}
-                  <span className="italic text-[#850F37]">anggun</span>{' '}
+                  <span className="italic text-[#D9773A]">anggun</span>{' '}
                   dan personal.
                 </motion.h1>
 
                 <motion.p
                   variants={heroItem}
-                  className="text-[13px] sm:text-sm text-[#784453] max-w-md mx-auto lg:mx-0 leading-relaxed tracking-[0.01em]"
+                  className="text-[13px] sm:text-sm text-[#7A6455] max-w-md mx-auto lg:mx-0 leading-relaxed tracking-[0.01em]"
                 >
                   Tanpa iklan, amplop utuh, dan link personal untuk setiap tamu.
                 </motion.p>
@@ -170,14 +170,14 @@ export const LandingPage: React.FC = () => {
                 >
                   <Link
                     to="/template"
-                    className="group px-6 py-2.5 rounded-full bg-[#850F37] hover:bg-[#700C2E] text-[#FFF9E8] font-medium text-[13px] flex items-center justify-center gap-2 transition-colors min-h-[44px]"
+                    className="group px-6 py-2.5 rounded-full bg-[#3B2418] hover:bg-[#2E1C12] text-[#FCF6EE] font-medium text-[13px] flex items-center justify-center gap-2 transition-colors min-h-[44px]"
                   >
                     <span>Lihat Katalog</span>
                     <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
                   </Link>
                   <Link
                     to="/u/laras-bima?tema=jawa-watercolor"
-                    className="px-6 py-2.5 rounded-full bg-white hover:bg-[#FFF5F0] text-[#850F37] border border-[#F5D9E5] font-medium text-[13px] flex items-center justify-center gap-2 transition-colors min-h-[44px]"
+                    className="px-6 py-2.5 rounded-full bg-white hover:bg-[#FCEBDD] text-[#3B2418] border border-[#EBE0D3] font-medium text-[13px] flex items-center justify-center gap-2 transition-colors min-h-[44px]"
                   >
                     <Eye className="w-4 h-4" />
                     <span>Lihat Contoh</span>
@@ -192,7 +192,7 @@ export const LandingPage: React.FC = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 0.25, ease: SMOOTH_EASE }}
               >
-                <div className="mb-3 inline-flex items-center p-1 rounded-full bg-white border border-[#F5D9E5]">
+                <div className="mb-3 inline-flex items-center p-1 rounded-full bg-white border border-[#EBE0D3]">
                   {PREVIEW_TABS.map((tab) => {
                     const active = activePreviewTab === tab.id;
                     return (
@@ -202,13 +202,13 @@ export const LandingPage: React.FC = () => {
                         onClick={() => setActivePreviewTab(tab.id)}
                         aria-pressed={active}
                         className={`relative px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-2 transition-colors duration-300 cursor-pointer ${
-                          active ? 'text-[#FFF9E8]' : 'text-[#784453] hover:text-[#850F37]'
+                          active ? 'text-[#FCF6EE]' : 'text-[#7A6455] hover:text-[#3B2418]'
                         }`}
                       >
                         {active && (
                           <motion.span
                             layoutId="heroPreviewPill"
-                            className="absolute inset-0 bg-[#850F37] rounded-full"
+                            className="absolute inset-0 bg-[#3B2418] rounded-full"
                             transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                           />
                         )}
@@ -245,15 +245,15 @@ export const LandingPage: React.FC = () => {
               title="Kenapa Undangin"
             />
 
-            <Stagger className="mt-14 grid grid-cols-1 md:grid-cols-3 md:divide-x divide-[#E7627D]/20 gap-y-12" stagger={0.12}>
+            <Stagger className="mt-14 grid grid-cols-1 md:grid-cols-3 md:divide-x divide-[#D9773A]/20 gap-y-12" stagger={0.12}>
               {pillars.map(({ icon: Icon, title, desc, proof }) => (
                 <StaggerItem key={title} className="h-full">
                   <div className="h-full px-2 md:px-10 flex flex-col items-center text-center">
-                    <div className="w-12 h-12 rounded-full border border-[#E7627D]/30 text-[#850F37] flex items-center justify-center">
+                    <div className="w-12 h-12 rounded-full border border-[#D9773A]/30 text-[#3B2418] flex items-center justify-center">
                       <Icon className="w-[18px] h-[18px] stroke-[1.5]" />
                     </div>
-                    <h3 className="font-serif-elegant text-[1.2rem] leading-tight font-medium mt-5 text-[#300715]">{title}</h3>
-                    <p className="mt-2 text-[13px] text-[#784453] leading-relaxed max-w-[240px]">{desc}</p>
+                    <h3 className="font-serif-elegant text-[1.2rem] leading-tight font-medium mt-5 text-[#2B1A11]">{title}</h3>
+                    <p className="mt-2 text-[13px] text-[#7A6455] leading-relaxed max-w-[240px]">{desc}</p>
                     <div className="mt-auto pt-6 w-full max-w-[240px] space-y-2">{proof}</div>
                   </div>
                 </StaggerItem>
@@ -281,7 +281,7 @@ export const LandingPage: React.FC = () => {
                       value={demoGuestName}
                       onChange={(e) => setDemoGuestName(e.target.value)}
                       placeholder="Contoh: Bpk. Prof. Hendra & Istri"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#F5D9E5] bg-[#FFFDF9] text-[13px] text-[#300715] focus:outline-none focus:border-[#850F37] transition-colors"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#EBE0D3] bg-[#FFFDF9] text-[13px] text-[#2B1A11] focus:outline-none focus:border-[#3B2418] transition-colors"
                     />
                   </Field>
                   <Field label="Nomor WhatsApp (opsional)">
@@ -290,14 +290,14 @@ export const LandingPage: React.FC = () => {
                       value={simulatedWaNumber}
                       onChange={(e) => setSimulatedWaNumber(e.target.value)}
                       placeholder="081234567890"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#F5D9E5] bg-[#FFFDF9] text-[13px] text-[#300715] focus:outline-none focus:border-[#850F37] transition-colors"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#EBE0D3] bg-[#FFFDF9] text-[13px] text-[#2B1A11] focus:outline-none focus:border-[#3B2418] transition-colors"
                     />
                   </Field>
                   <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
                     <button
                       type="button"
                       onClick={handleCopyWaText}
-                      className="flex-1 px-4 py-2.5 rounded-full bg-[#850F37] hover:bg-[#700C2E] text-[#FFF9E8] text-[13px] font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer min-h-[44px]"
+                      className="flex-1 px-4 py-2.5 rounded-full bg-[#3B2418] hover:bg-[#2E1C12] text-[#FCF6EE] text-[13px] font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer min-h-[44px]"
                     >
                       {copiedWaMessage ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                       <span>{copiedWaMessage ? 'Tersalin' : 'Salin Pesan'}</span>
@@ -318,13 +318,13 @@ export const LandingPage: React.FC = () => {
               {/* Gelembung chat */}
               <Reveal delay={0.15}>
                 <TiltCard3D maxTiltDeg={1.5} className="w-full">
-                  <div className="relative rounded-2xl bg-[#F8F5EE] border border-[#F5D9E5] p-4 sm:p-5">
+                  <div className="relative rounded-2xl bg-[#F8F5EE] border border-[#EBE0D3] p-4 sm:p-5">
                     <div className="flex items-center gap-3 pb-4 border-b border-stone-200/80">
-                      <div className="w-9 h-9 rounded-full bg-[#850F37] text-[#FFF9E8] flex items-center justify-center">
+                      <div className="w-9 h-9 rounded-full bg-[#3B2418] text-[#FCF6EE] flex items-center justify-center">
                         <Heart className="w-4 h-4" />
                       </div>
                       <div>
-                        <p className="text-sm font-medium text-[#300715] leading-tight">Laras &amp; Bima</p>
+                        <p className="text-sm font-medium text-[#2B1A11] leading-tight">Laras &amp; Bima</p>
                         <p className="text-[11px] text-[#1E7145]">online</p>
                       </div>
                     </div>
@@ -337,14 +337,14 @@ export const LandingPage: React.FC = () => {
                       className="mt-4 max-w-[92%] bg-white p-4 rounded-xl rounded-tl-sm shadow-[0_1px_1px_rgba(0,0,0,0.05)] text-[12.5px] text-stone-800 space-y-1.5 leading-relaxed"
                     >
                       <p>
-                        Kepada Yth. <strong className="text-[#850F37]">{demoGuestName || 'Nama Tamu'}</strong>,
+                        Kepada Yth. <strong className="text-[#3B2418]">{demoGuestName || 'Nama Tamu'}</strong>,
                       </p>
                       <p>Tanpa mengurangi rasa hormat, kami mengundang Anda ke perayaan pernikahan kami:</p>
-                      <p className="font-display text-sm font-medium text-[#850F37]">Laras &amp; Bima</p>
-                      <p className="text-xs text-[#784453] flex items-center gap-1.5">
+                      <p className="font-display text-sm font-medium text-[#3B2418]">Laras &amp; Bima</p>
+                      <p className="text-xs text-[#7A6455] flex items-center gap-1.5">
                         <CalendarHeart className="w-3.5 h-3.5" /> Sabtu, 20 Desember 2026 • Bandung
                       </p>
-                      <div className="p-2.5 rounded-xl bg-[#FFF9E8] border border-[#F5D9E5] text-[11px] text-[#850F37] font-mono break-all flex items-start gap-1.5">
+                      <div className="p-2.5 rounded-xl bg-[#FCF6EE] border border-[#EBE0D3] text-[11px] text-[#3B2418] font-mono break-all flex items-start gap-1.5">
                         <ExternalLink className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                         <span>{guestLink}</span>
                       </div>
@@ -370,7 +370,7 @@ export const LandingPage: React.FC = () => {
               <Reveal delay={0.2} className="flex justify-center md:justify-end shrink-0">
                 <Link
                   to="/template"
-                  className="group inline-flex items-center gap-1.5 text-[13px] font-medium text-[#850F37] hover:text-[#700C2E] transition-colors"
+                  className="group inline-flex items-center gap-1.5 text-[13px] font-medium text-[#3B2418] hover:text-[#2E1C12] transition-colors"
                 >
                   <span>Lihat semua</span>
                   <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
@@ -392,7 +392,7 @@ export const LandingPage: React.FC = () => {
         <section id="harga" className={`${SECTION} bg-[#FFFDF9] scroll-mt-20`}>
           <div
             aria-hidden
-            className="absolute inset-0 bg-[radial-gradient(ellipse_60%_45%_at_50%_55%,#F5D9E5_0%,transparent_75%)] opacity-40 pointer-events-none"
+            className="absolute inset-0 bg-[radial-gradient(ellipse_60%_45%_at_50%_55%,#EBE0D3_0%,transparent_75%)] opacity-40 pointer-events-none"
           />
           <div className={CONTAINER}>
             <SectionHeader
@@ -427,23 +427,23 @@ export const LandingPage: React.FC = () => {
 
         {/* ================= CTA PENUTUP ================= */}
         <section className="relative px-4 sm:px-6 lg:px-8 py-20 sm:py-24 bg-[#FFFDF9]">
-          <Reveal className="relative max-w-6xl mx-auto overflow-hidden rounded-[2rem] bg-[#850F37] px-6 py-14 sm:px-12 sm:py-16 text-center">
+          <Reveal className="relative max-w-6xl mx-auto overflow-hidden rounded-[2rem] bg-[#3B2418] px-6 py-14 sm:px-12 sm:py-16 text-center">
             <div className="relative space-y-5 max-w-xl mx-auto">
               <Ornament light />
-              <h2 className="type-elegant text-[#FFF9E8]">
+              <h2 className="type-elegant text-[#FCF6EE]">
                 Siap berbagi kabar bahagia?
               </h2>
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-2">
                 <Link
                   to="/template"
-                  className="group px-6 py-2.5 rounded-full bg-[#FFF9E8] hover:bg-white text-[#850F37] font-medium text-[13px] flex items-center justify-center gap-2 transition-colors min-h-[44px]"
+                  className="group px-6 py-2.5 rounded-full bg-[#FCF6EE] hover:bg-white text-[#3B2418] font-medium text-[13px] flex items-center justify-center gap-2 transition-colors min-h-[44px]"
                 >
                   <span>Lihat Katalog</span>
                   <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </Link>
                 <Link
                   to="/u/laras-bima?tema=jawa-watercolor"
-                  className="px-6 py-2.5 rounded-full border border-[#FDBEC0]/40 hover:bg-white/10 text-[#FFF9E8] font-medium text-[13px] flex items-center justify-center gap-2 transition-colors min-h-[44px]"
+                  className="px-6 py-2.5 rounded-full border border-[#F7C9A3]/40 hover:bg-white/10 text-[#FCF6EE] font-medium text-[13px] flex items-center justify-center gap-2 transition-colors min-h-[44px]"
                 >
                   <Eye className="w-4 h-4" />
                   <span>Lihat Contoh</span>
@@ -463,15 +463,15 @@ export const LandingPage: React.FC = () => {
 
 const ProofRow: React.FC<{ label: string; value: React.ReactNode; accent?: boolean }> = ({ label, value, accent }) => (
   <div className="flex items-baseline justify-between gap-3 text-xs">
-    <span className="text-[#784453]">{label}</span>
-    <span className={`font-medium tabular-nums text-right whitespace-nowrap ${accent ? 'text-[#850F37]' : 'text-[#300715]'}`}>{value}</span>
+    <span className="text-[#7A6455]">{label}</span>
+    <span className={`font-medium tabular-nums text-right whitespace-nowrap ${accent ? 'text-[#3B2418]' : 'text-[#2B1A11]'}`}>{value}</span>
   </div>
 );
 
 
 const Field: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
   <label className="block">
-    <span className="block text-[11.5px] font-medium text-[#300715] mb-1">{label}</span>
+    <span className="block text-[11.5px] font-medium text-[#2B1A11] mb-1">{label}</span>
     {children}
   </label>
 );

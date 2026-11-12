@@ -52,7 +52,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                   ? 'bg-[#FFFFFF]/95 border-[#9CAF88]/50 text-[#37352F]'
                   : isError
                   ? 'bg-[#FDF2F2]/95 border-rose-300 text-rose-900'
-                  : 'bg-[#FBF6F2]/95 border-[#E8C4C4] text-[#37352F]'
+                  : 'bg-[#FBF5EE]/95 border-[#E8D8C8] text-[#37352F]'
               }`}
             >
               <div className="flex items-center gap-2.5">

@@ -525,7 +525,7 @@ export const AdminPage: React.FC = () => {
           <Link to="/" className="flex items-center gap-2.5">
             <BrandLogo size="sm" variant="light" withTagline={false} />
           </Link>
-          <span className="block text-[10px] uppercase tracking-[0.14em] text-[#850F37]/70">Panel Admin</span>
+          <span className="block text-[10px] uppercase tracking-[0.14em] text-[#C4652A]">Panel Admin</span>
         </div>
 
         <nav aria-label="Menu Admin" className="space-y-1">
@@ -541,8 +541,8 @@ export const AdminPage: React.FC = () => {
                 }}
                 className={`w-full min-h-[42px] px-4 py-2.5 rounded-full text-[13px] flex items-center justify-between transition-colors cursor-pointer ${
                   isActive
-                    ? 'bg-[#850F37] text-[#FFF9E8]'
-                    : 'text-[#784453] hover:bg-[#FFF5F0]'
+                    ? 'bg-[#3B2418] text-[#FCF6EE]'
+                    : 'text-[#7A6455] hover:bg-[#FCEBDD]'
                 }`}
               >
                 <span className="flex items-center gap-2.5">
@@ -552,7 +552,7 @@ export const AdminPage: React.FC = () => {
                 {item.badge !== undefined && item.badge > 0 && (
                   <span
                     className={`px-2 py-0.5 text-xs rounded-full font-medium ${
-                      isActive ? 'bg-white text-[#850F37]' : 'bg-[#F5D9E5] text-[#850F37]'
+                      isActive ? 'bg-white text-[#3B2418]' : 'bg-[#EBE0D3] text-[#3B2418]'
                     }`}
                   >
                     {item.badge}
@@ -564,18 +564,18 @@ export const AdminPage: React.FC = () => {
         </nav>
       </div>
 
-      <div className="pt-6 border-t border-[#F5D9E5] space-y-2">
+      <div className="pt-6 border-t border-[#EBE0D3] space-y-2">
         <Link
           to="/app"
-          className="w-full min-h-[42px] px-4 py-2.5 rounded-full text-xs font-medium text-[#784453] hover:bg-[#FFF9E8] flex items-center justify-between"
+          className="w-full min-h-[42px] px-4 py-2.5 rounded-full text-xs font-medium text-[#7A6455] hover:bg-[#FCF6EE] flex items-center justify-between"
         >
           <span>Lihat Dasbor Pasangan</span>
-          <ArrowUpRight className="w-4 h-4 text-[#850F37]" />
+          <ArrowUpRight className="w-4 h-4 text-[#3B2418]" />
         </Link>
         <button
           type="button"
           onClick={handleLogout}
-          className="w-full min-h-[42px] px-4 py-2.5 rounded-full text-xs font-medium text-[#850F37] hover:bg-[#FFF5F0] flex items-center gap-2 cursor-pointer"
+          className="w-full min-h-[42px] px-4 py-2.5 rounded-full text-xs font-medium text-[#3B2418] hover:bg-[#FCEBDD] flex items-center gap-2 cursor-pointer"
         >
           <LogOut className="w-4 h-4" />
           <span>Keluar Sesi Admin</span>
@@ -585,9 +585,9 @@ export const AdminPage: React.FC = () => {
   );
 
   return (
-    <div className="admin-compact min-h-screen bg-[#FFFDF9] text-[#300715] flex">
+    <div className="admin-compact min-h-screen bg-[#FFFDF9] text-[#2B1A11] flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col border-r border-[#F5D9E5] bg-white p-5 sticky top-0 h-screen">
+      <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col border-r border-[#EBE0D3] bg-white p-5 sticky top-0 h-screen">
         {renderSidebarContent()}
       </aside>
 
@@ -603,18 +603,18 @@ export const AdminPage: React.FC = () => {
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Header */}
-        <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-[#F5D9E5] px-4 sm:px-8 h-16 flex items-center justify-between">
+        <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-[#EBE0D3] px-4 sm:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileDrawerOpen(true)}
               aria-label="Buka menu navigasi admin"
-              className="lg:hidden min-h-[44px] min-w-[44px] rounded-xl border border-[#F5D9E5] flex items-center justify-center text-[#784453] hover:bg-[#FFF9E8] cursor-pointer"
+              className="lg:hidden min-h-[44px] min-w-[44px] rounded-xl border border-[#EBE0D3] flex items-center justify-center text-[#7A6455] hover:bg-[#FCF6EE] cursor-pointer"
             >
-              <Menu className="w-5 h-5 text-[#850F37]" />
+              <Menu className="w-5 h-5 text-[#3B2418]" />
             </button>
             <div>
-              <h1 className="type-title text-[#300715]">
+              <h1 className="type-title text-[#2B1A11]">
                 {navItems.find((n) => n.id === activeTab)?.label}
               </h1>
             </div>
@@ -623,12 +623,12 @@ export const AdminPage: React.FC = () => {
           <div className="flex items-center gap-3">
             {/* Penanda sumber data: backend (API) atau data lokal browser */}
             <span
-              className="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-[#784453]"
+              className="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-[#7A6455]"
               title={dataSource === 'api' ? `Tersambung ke ${API_URL}` : `Backend ${API_URL} tidak terjangkau — perubahan hanya tersimpan di browser ini`}
             >
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
-                  dataSource === 'api' ? 'bg-[#1E7145]' : dataSource === 'lokal' ? 'bg-[#C9A66B]' : 'bg-[#D9C3CB] animate-pulse'
+                  dataSource === 'api' ? 'bg-[#1E7145]' : dataSource === 'lokal' ? 'bg-[#D9773A]' : 'bg-[#DCCFC2] animate-pulse'
                 }`}
                 aria-hidden="true"
               />
@@ -643,7 +643,7 @@ export const AdminPage: React.FC = () => {
           {activeTab === 'statistik' && (
             <div className="space-y-6">
               {/* Angka utama: satu baris, bisa diklik ke tab terkait */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 rounded-[1.5rem] bg-white border border-[#F5D9E5]/80 divide-[#F5D9E5]/80 [&>*]:border-[#F5D9E5]/80 overflow-hidden">
+              <div className="grid grid-cols-2 lg:grid-cols-4 rounded-[1.5rem] bg-white border border-[#EBE0D3]/80 divide-[#EBE0D3]/80 [&>*]:border-[#EBE0D3]/80 overflow-hidden">
                 {[
                   {
                     label: 'Pengguna',
@@ -678,45 +678,45 @@ export const AdminPage: React.FC = () => {
                       i % 2 === 1 ? 'border-l' : ''
                     } ${i >= 2 ? 'border-t lg:border-t-0' : ''} ${i === 2 ? 'lg:border-l' : ''}`}
                   >
-                    <p className="text-[10.5px] uppercase tracking-[0.14em] text-[#784453]">{kpi.label}</p>
-                    <p className="type-stat text-[#300715] mt-1.5 truncate">{kpi.value}</p>
-                    <p className="text-[11.5px] text-[#784453] mt-1">{kpi.note}</p>
+                    <p className="text-[10.5px] uppercase tracking-[0.14em] text-[#7A6455]">{kpi.label}</p>
+                    <p className="type-stat text-[#2B1A11] mt-1.5 truncate">{kpi.value}</p>
+                    <p className="text-[11.5px] text-[#7A6455] mt-1">{kpi.note}</p>
                   </button>
                 ))}
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
                 {/* Template teratas */}
-                <section className="lg:col-span-2 bg-white rounded-[1.5rem] border border-[#F5D9E5]/80 p-5 sm:p-6">
+                <section className="lg:col-span-2 bg-white rounded-[1.5rem] border border-[#EBE0D3]/80 p-5 sm:p-6">
                   <div className="flex items-center justify-between gap-3 mb-4">
-                    <h2 className="type-section text-[#300715]">Template Teratas</h2>
+                    <h2 className="type-section text-[#2B1A11]">Template Teratas</h2>
                     <button
                       type="button"
                       onClick={() => setActiveTab('template')}
-                      className="text-xs text-[#850F37] hover:underline cursor-pointer"
+                      className="text-xs text-[#3B2418] hover:underline cursor-pointer"
                     >
                       Lihat semua
                     </button>
                   </div>
-                  <ol className="divide-y divide-[#F5D9E5]/60">
+                  <ol className="divide-y divide-[#EBE0D3]/60">
                     {stats.topTemplates.map((tpl, idx) => {
                       const count = stats.usageCount[tpl.id] || 0;
                       const pct = Math.max(6, Math.round((tpl.populer / stats.maxPopuler) * 100));
                       return (
                         <li key={tpl.id} className="py-3 flex items-center gap-4">
-                          <span className="w-5 text-[13px] text-[#A87B8A] tabular-nums">{idx + 1}</span>
+                          <span className="w-5 text-[13px] text-[#A8968A] tabular-nums">{idx + 1}</span>
                           <div className="flex-1 min-w-0 space-y-1.5">
                             <div className="flex items-baseline justify-between gap-3">
-                              <p className="text-[13px] text-[#300715] truncate">
+                              <p className="text-[13px] text-[#2B1A11] truncate">
                                 {tpl.nama}
-                                <span className="ml-2 text-[11px] text-[#A87B8A]">{tpl.kategori}</span>
+                                <span className="ml-2 text-[11px] text-[#A8968A]">{tpl.kategori}</span>
                               </p>
-                              <p className="text-[11.5px] text-[#784453] tabular-nums shrink-0">
+                              <p className="text-[11.5px] text-[#7A6455] tabular-nums shrink-0">
                                 {count} undangan
                               </p>
                             </div>
-                            <div className="h-1 bg-[#FFF5F0] rounded-full overflow-hidden">
-                              <div className="h-full bg-[#850F37] rounded-full" style={{ width: `${pct}%` }} />
+                            <div className="h-1 bg-[#FCEBDD] rounded-full overflow-hidden">
+                              <div className="h-full bg-[#3B2418] rounded-full" style={{ width: `${pct}%` }} />
                             </div>
                           </div>
                         </li>
@@ -727,8 +727,8 @@ export const AdminPage: React.FC = () => {
 
                 <div className="space-y-6">
                   {/* Perlu tindakan */}
-                  <section className="bg-white rounded-[1.5rem] border border-[#F5D9E5]/80 p-5 sm:p-6">
-                    <h2 className="type-section text-[#300715] mb-3">Perlu Tindakan</h2>
+                  <section className="bg-white rounded-[1.5rem] border border-[#EBE0D3]/80 p-5 sm:p-6">
+                    <h2 className="type-section text-[#2B1A11] mb-3">Perlu Tindakan</h2>
                     <ul className="space-y-1">
                       {[
                         { label: 'Transaksi menunggu', count: stats.pendingOrders, go: () => openDirectory('transaksi', 'menunggu') },
@@ -739,15 +739,15 @@ export const AdminPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={item.go}
-                            className="w-full flex items-center justify-between gap-3 px-3 py-2.5 -mx-3 rounded-xl text-[13px] text-[#300715] hover:bg-[#FFF5F0] transition-colors cursor-pointer"
+                            className="w-full flex items-center justify-between gap-3 px-3 py-2.5 -mx-3 rounded-xl text-[13px] text-[#2B1A11] hover:bg-[#FCEBDD] transition-colors cursor-pointer"
                           >
                             <span className="flex items-center gap-2.5">
                               <span
-                                className={`w-1.5 h-1.5 rounded-full ${item.count > 0 ? 'bg-[#E7627D]' : 'bg-[#F5D9E5]'}`}
+                                className={`w-1.5 h-1.5 rounded-full ${item.count > 0 ? 'bg-[#D9773A]' : 'bg-[#EBE0D3]'}`}
                               />
                               {item.label}
                             </span>
-                            <span className={`tabular-nums ${item.count > 0 ? 'text-[#850F37]' : 'text-[#A87B8A]'}`}>
+                            <span className={`tabular-nums ${item.count > 0 ? 'text-[#3B2418]' : 'text-[#A8968A]'}`}>
                               {item.count}
                             </span>
                           </button>
@@ -757,23 +757,23 @@ export const AdminPage: React.FC = () => {
                   </section>
 
                   {/* Transaksi terbaru */}
-                  <section className="bg-white rounded-[1.5rem] border border-[#F5D9E5]/80 p-5 sm:p-6">
-                    <h2 className="type-section text-[#300715] mb-3">Transaksi Terbaru</h2>
+                  <section className="bg-white rounded-[1.5rem] border border-[#EBE0D3]/80 p-5 sm:p-6">
+                    <h2 className="type-section text-[#2B1A11] mb-3">Transaksi Terbaru</h2>
                     {stats.recentOrders.length === 0 ? (
-                      <p className="text-xs text-[#784453]">Belum ada transaksi.</p>
+                      <p className="text-xs text-[#7A6455]">Belum ada transaksi.</p>
                     ) : (
-                      <ul className="divide-y divide-[#F5D9E5]/60">
+                      <ul className="divide-y divide-[#EBE0D3]/60">
                         {stats.recentOrders.map((o) => (
                           <li key={o.id} className="py-2.5 flex items-center justify-between gap-3">
                             <div className="min-w-0">
-                              <p className="text-[13px] text-[#300715] truncate">
+                              <p className="text-[13px] text-[#2B1A11] truncate">
                                 {users.find((u) => u.id === o.userId)?.nama || o.userId}
                               </p>
-                              <p className="text-[11px] text-[#A87B8A] uppercase tracking-[0.08em]">{o.planId}</p>
+                              <p className="text-[11px] text-[#A8968A] uppercase tracking-[0.08em]">{o.planId}</p>
                             </div>
                             <div className="text-right shrink-0">
-                              <p className="text-[13px] text-[#300715] tabular-nums">{formatRupiah(o.jumlah)}</p>
-                              <p className={`text-[11px] ${o.status === 'lunas' ? 'text-[#1E7145]' : 'text-[#850F37]'}`}>
+                              <p className="text-[13px] text-[#2B1A11] tabular-nums">{formatRupiah(o.jumlah)}</p>
+                              <p className={`text-[11px] ${o.status === 'lunas' ? 'text-[#1E7145]' : 'text-[#3B2418]'}`}>
                                 {o.status === 'lunas' ? 'Lunas' : o.status === 'menunggu' ? 'Menunggu' : 'Gagal'}
                               </p>
                             </div>
@@ -793,18 +793,18 @@ export const AdminPage: React.FC = () => {
               {/* Toolbar: cari, filter status, aksi */}
               <div className="flex flex-col lg:flex-row lg:items-center gap-3">
                 <div className="relative flex-1">
-                  <Search className="w-4 h-4 text-[#A87B8A] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-4 h-4 text-[#A8968A] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="search"
                     value={templateQuery}
                     onChange={(e) => setTemplateQuery(e.target.value)}
                     placeholder="Cari nama, slug, atau kategori"
                     aria-label="Cari template"
-                    className="w-full h-10 pl-10 pr-4 rounded-full bg-white border border-[#F5D9E5] text-[13px] text-[#300715] placeholder:text-[#A87B8A] focus:outline-none focus:border-[#850F37]/50"
+                    className="w-full h-10 pl-10 pr-4 rounded-full bg-white border border-[#EBE0D3] text-[13px] text-[#2B1A11] placeholder:text-[#A8968A] focus:outline-none focus:border-[#3B2418]/50"
                   />
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <div className="flex items-center p-1 rounded-full bg-white border border-[#F5D9E5] text-xs" role="tablist">
+                  <div className="flex items-center p-1 rounded-full bg-white border border-[#EBE0D3] text-xs" role="tablist">
                     {([
                       ['semua', `Semua ${templates.length}`],
                       ['aktif', `Aktif ${templates.filter((t) => t.aktif).length}`],
@@ -817,7 +817,7 @@ export const AdminPage: React.FC = () => {
                         aria-selected={templateStatusFilter === key}
                         onClick={() => setTemplateStatusFilter(key)}
                         className={`px-3 h-8 rounded-full transition-colors cursor-pointer tabular-nums ${
-                          templateStatusFilter === key ? 'bg-[#850F37] text-[#FFF9E8]' : 'text-[#784453] hover:text-[#850F37]'
+                          templateStatusFilter === key ? 'bg-[#3B2418] text-[#FCF6EE]' : 'text-[#7A6455] hover:text-[#3B2418]'
                         }`}
                       >
                         {label}
@@ -841,22 +841,22 @@ export const AdminPage: React.FC = () => {
 
               {/* Validator paket tema: dilipat sampai dibutuhkan */}
               {showPackageUpload && (
-                <section className="bg-white rounded-[1.5rem] border border-[#F5D9E5]/80 p-5 sm:p-6 space-y-4">
+                <section className="bg-white rounded-[1.5rem] border border-[#EBE0D3]/80 p-5 sm:p-6 space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <h2 className="type-section text-[#300715]">Unggah Paket Tema</h2>
+                    <h2 className="type-section text-[#2B1A11]">Unggah Paket Tema</h2>
                     <div className="flex items-center gap-3 text-xs whitespace-nowrap">
-                      <span className="text-[#A87B8A]">Coba:</span>
+                      <span className="text-[#A8968A]">Coba:</span>
                       <button
                         type="button"
                         onClick={() => setUploadedFileNames(['theme.ts', 'assets.ts', 'preview.webp'])}
-                        className="text-[#850F37] hover:underline cursor-pointer"
+                        className="text-[#3B2418] hover:underline cursor-pointer"
                       >
                         paket valid
                       </button>
                       <button
                         type="button"
                         onClick={() => setUploadedFileNames(['theme.ts', 'README.md'])}
-                        className="text-[#850F37] hover:underline cursor-pointer"
+                        className="text-[#3B2418] hover:underline cursor-pointer"
                       >
                         paket kurang
                       </button>
@@ -875,17 +875,17 @@ export const AdminPage: React.FC = () => {
                       handlePackageFilesSelected(e.dataTransfer.files);
                     }}
                     className={`border border-dashed rounded-[1.25rem] px-5 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 transition-colors ${
-                      isDraggingPackage ? 'border-[#850F37] bg-[#FFF5F0]' : 'border-[#E7627D]/40 bg-[#FFFDF9]'
+                      isDraggingPackage ? 'border-[#3B2418] bg-[#FCEBDD]' : 'border-[#D9773A]/40 bg-[#FFFDF9]'
                     }`}
                   >
                     <div className="flex items-center gap-3 text-center sm:text-left">
-                      <Upload className="w-5 h-5 text-[#850F37] shrink-0 hidden sm:block" />
-                      <p className="text-[13px] text-[#300715]">
-                        Tarik berkas ke sini. Wajib <code className="font-mono text-[#850F37]">theme.ts</code> &amp;{' '}
-                        <code className="font-mono text-[#850F37]">assets.ts</code>
+                      <Upload className="w-5 h-5 text-[#3B2418] shrink-0 hidden sm:block" />
+                      <p className="text-[13px] text-[#2B1A11]">
+                        Tarik berkas ke sini. Wajib <code className="font-mono text-[#3B2418]">theme.ts</code> &amp;{' '}
+                        <code className="font-mono text-[#3B2418]">assets.ts</code>
                       </p>
                     </div>
-                    <label className="inline-flex items-center justify-center h-9 px-4 rounded-full bg-white border border-[#850F37]/25 text-xs text-[#850F37] hover:bg-[#FFF5F0] cursor-pointer shrink-0">
+                    <label className="inline-flex items-center justify-center h-9 px-4 rounded-full bg-white border border-[#3B2418]/25 text-xs text-[#3B2418] hover:bg-[#FCEBDD] cursor-pointer shrink-0">
                       Pilih Berkas
                       <input
                         type="file"
@@ -898,7 +898,7 @@ export const AdminPage: React.FC = () => {
 
                   {packageValidation && (
                     <div role="status" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px]">
-                      <span className={`flex items-center gap-1.5 ${packageValidation.valid ? 'text-[#1E7145]' : 'text-[#850F37]'}`}>
+                      <span className={`flex items-center gap-1.5 ${packageValidation.valid ? 'text-[#1E7145]' : 'text-[#3B2418]'}`}>
                         {packageValidation.valid ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
                         {packageValidation.valid ? 'Paket valid' : 'Paket belum lengkap'}
                       </span>
@@ -906,16 +906,16 @@ export const AdminPage: React.FC = () => {
                         ['theme.ts', packageValidation.hasThemeTs],
                         ['assets.ts', packageValidation.hasAssetsTs],
                       ] as const).map(([file, ok]) => (
-                        <span key={file} className="flex items-center gap-1.5 text-[#784453]">
-                          <span className={`w-1.5 h-1.5 rounded-full ${ok ? 'bg-[#1E7145]' : 'bg-[#E7627D]'}`} />
+                        <span key={file} className="flex items-center gap-1.5 text-[#7A6455]">
+                          <span className={`w-1.5 h-1.5 rounded-full ${ok ? 'bg-[#1E7145]' : 'bg-[#D9773A]'}`} />
                           <code className="font-mono">{file}</code>
                         </span>
                       ))}
-                      <span className="text-xs text-[#A87B8A] truncate">{uploadedFileNames.length} berkas</span>
+                      <span className="text-xs text-[#A8968A] truncate">{uploadedFileNames.length} berkas</span>
                       <button
                         type="button"
                         onClick={() => setUploadedFileNames([])}
-                        className="ml-auto text-xs text-[#784453] hover:text-[#850F37] cursor-pointer"
+                        className="ml-auto text-xs text-[#7A6455] hover:text-[#3B2418] cursor-pointer"
                       >
                         Bersihkan
                       </button>
@@ -925,15 +925,15 @@ export const AdminPage: React.FC = () => {
               )}
 
               {/* Daftar template */}
-              <section className="bg-white rounded-[1.5rem] border border-[#F5D9E5]/80 overflow-hidden">
+              <section className="bg-white rounded-[1.5rem] border border-[#EBE0D3]/80 overflow-hidden">
                 {filteredTemplates.length === 0 ? (
-                  <p className="p-8 text-center text-[13px] text-[#784453]">Tidak ada template yang cocok.</p>
+                  <p className="p-8 text-center text-[13px] text-[#7A6455]">Tidak ada template yang cocok.</p>
                 ) : (
                   <>
                     {/* Desktop: tabel ringkas */}
                     <table className="hidden md:table w-full text-left text-[13px]">
                       <thead>
-                        <tr className="border-b border-[#F5D9E5]/80 text-[10.5px] uppercase tracking-[0.14em] text-[#784453]">
+                        <tr className="border-b border-[#EBE0D3]/80 text-[10.5px] uppercase tracking-[0.14em] text-[#7A6455]">
                           <th className="py-3.5 px-5 font-medium">Template</th>
                           <th className="py-3.5 px-3 font-medium">Paket</th>
                           <th className="py-3.5 px-3 font-medium">Sampul</th>
@@ -941,26 +941,26 @@ export const AdminPage: React.FC = () => {
                           <th className="py-3.5 px-5 font-medium text-right">Aksi</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#F5D9E5]/60">
+                      <tbody className="divide-y divide-[#EBE0D3]/60">
                         {filteredTemplates.map((tpl) => (
                           <tr key={tpl.id} className={`hover:bg-[#FFFDF9] ${tpl.aktif ? '' : 'opacity-60'}`}>
                             <td className="py-2.5 px-5">
                               <div className="flex items-center gap-3">
                                 <TemplateThumb template={tpl} className="w-[26px]" />
                                 <div className="min-w-0">
-                                  <p className="text-[#300715] truncate">{tpl.nama}</p>
-                                  <p className="text-[11px] text-[#A87B8A] truncate">
+                                  <p className="text-[#2B1A11] truncate">{tpl.nama}</p>
+                                  <p className="text-[11px] text-[#A8968A] truncate">
                                     {tpl.kategori} · v{tpl.schemaVersion}
                                   </p>
                                 </div>
                               </div>
                             </td>
-                            <td className="py-2.5 px-3 text-[11px] uppercase tracking-[0.1em] text-[#784453]">
+                            <td className="py-2.5 px-3 text-[11px] uppercase tracking-[0.1em] text-[#7A6455]">
                               {tpl.paketMinimal}
                             </td>
-                            <td className="py-2.5 px-3 text-[#784453]" title={tpl.varianSampul.join(', ')}>
+                            <td className="py-2.5 px-3 text-[#7A6455]" title={tpl.varianSampul.join(', ')}>
                               {tpl.varianSampul.length} varian
-                              {tpl.punya3D && <span className="ml-1.5 text-[11px] text-[#850F37]">· 3D</span>}
+                              {tpl.punya3D && <span className="ml-1.5 text-[11px] text-[#3B2418]">· 3D</span>}
                             </td>
                             <td className="py-2.5 px-3">
                               <button
@@ -970,7 +970,7 @@ export const AdminPage: React.FC = () => {
                                 aria-label={`${tpl.aktif ? 'Nonaktifkan' : 'Aktifkan'} ${tpl.nama}`}
                                 onClick={() => handleToggleTemplateActive(tpl)}
                                 className={`relative w-9 h-5 rounded-full transition-colors cursor-pointer ${
-                                  tpl.aktif ? 'bg-[#850F37]' : 'bg-[#F5D9E5]'
+                                  tpl.aktif ? 'bg-[#3B2418]' : 'bg-[#EBE0D3]'
                                 }`}
                               >
                                 <span
@@ -984,7 +984,7 @@ export const AdminPage: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => openEditTemplateModal(tpl)}
-                                className="text-xs text-[#850F37] hover:underline cursor-pointer"
+                                className="text-xs text-[#3B2418] hover:underline cursor-pointer"
                               >
                                 Edit
                               </button>
@@ -995,7 +995,7 @@ export const AdminPage: React.FC = () => {
                     </table>
 
                     {/* HP: daftar ringkas */}
-                    <ul className="md:hidden divide-y divide-[#F5D9E5]/60">
+                    <ul className="md:hidden divide-y divide-[#EBE0D3]/60">
                       {filteredTemplates.map((tpl) => (
                         <li key={tpl.id} className={`flex items-center gap-3 px-4 py-3 ${tpl.aktif ? '' : 'opacity-60'}`}>
                           <TemplateThumb template={tpl} className="w-7" />
@@ -1004,8 +1004,8 @@ export const AdminPage: React.FC = () => {
                             onClick={() => openEditTemplateModal(tpl)}
                             className="flex-1 min-w-0 text-left cursor-pointer"
                           >
-                            <p className="text-[13px] text-[#300715] truncate">{tpl.nama}</p>
-                            <p className="text-[11px] text-[#A87B8A] truncate">
+                            <p className="text-[13px] text-[#2B1A11] truncate">{tpl.nama}</p>
+                            <p className="text-[11px] text-[#A8968A] truncate">
                               {tpl.kategori} · {tpl.paketMinimal}
                               {tpl.punya3D ? ' · 3D' : ''}
                             </p>
@@ -1017,7 +1017,7 @@ export const AdminPage: React.FC = () => {
                             aria-label={`${tpl.aktif ? 'Nonaktifkan' : 'Aktifkan'} ${tpl.nama}`}
                             onClick={() => handleToggleTemplateActive(tpl)}
                             className={`relative w-9 h-5 rounded-full transition-colors cursor-pointer shrink-0 ${
-                              tpl.aktif ? 'bg-[#850F37]' : 'bg-[#F5D9E5]'
+                              tpl.aktif ? 'bg-[#3B2418]' : 'bg-[#EBE0D3]'
                             }`}
                           >
                             <span
@@ -1039,13 +1039,13 @@ export const AdminPage: React.FC = () => {
           {activeTab === 'paket' && (
             <div className="space-y-6">
               {/* Paket harga: satu tabel ringkas */}
-              <section className="bg-white rounded-[1.5rem] border border-[#F5D9E5]/80 overflow-hidden">
+              <section className="bg-white rounded-[1.5rem] border border-[#EBE0D3]/80 overflow-hidden">
                 <div className="px-5 sm:px-6 pt-5 pb-3">
-                  <h2 className="type-section text-[#300715]">Paket Harga</h2>
+                  <h2 className="type-section text-[#2B1A11]">Paket Harga</h2>
                 </div>
                 <table className="hidden md:table w-full text-left text-[13px]">
                   <thead>
-                    <tr className="border-y border-[#F5D9E5]/80 text-[10.5px] uppercase tracking-[0.14em] text-[#784453]">
+                    <tr className="border-y border-[#EBE0D3]/80 text-[10.5px] uppercase tracking-[0.14em] text-[#7A6455]">
                       <th className="py-3 px-6 font-medium">Paket</th>
                       <th className="py-3 px-3 font-medium">Harga</th>
                       <th className="py-3 px-3 font-medium">Foto</th>
@@ -1055,32 +1055,32 @@ export const AdminPage: React.FC = () => {
                       <th className="py-3 px-6 font-medium text-right">Aksi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#F5D9E5]/60">
+                  <tbody className="divide-y divide-[#EBE0D3]/60">
                     {plans.map((plan) => (
                       <tr key={plan.id} className="hover:bg-[#FFFDF9]">
                         <td className="py-3 px-6">
-                          <span className="text-[#300715]">{plan.nama}</span>
+                          <span className="text-[#2B1A11]">{plan.nama}</span>
                           {plan.populer && (
-                            <span className="ml-2 text-[10px] uppercase tracking-[0.12em] text-[#850F37]/70">Rekomendasi</span>
+                            <span className="ml-2 text-[10px] uppercase tracking-[0.12em] text-[#C4652A]">Rekomendasi</span>
                           )}
                         </td>
                         <td className="py-3 px-3 tabular-nums">
-                          <span className="text-[#300715]">{formatRupiah(plan.harga)}</span>
+                          <span className="text-[#2B1A11]">{formatRupiah(plan.harga)}</span>
                           {plan.hargaCoret > plan.harga && (
-                            <span className="ml-2 text-[11px] text-[#A87B8A] line-through">{formatRupiah(plan.hargaCoret)}</span>
+                            <span className="ml-2 text-[11px] text-[#A8968A] line-through">{formatRupiah(plan.hargaCoret)}</span>
                           )}
                         </td>
-                        <td className="py-3 px-3 text-[#784453] tabular-nums">{plan.batas.foto}</td>
-                        <td className="py-3 px-3 text-[#784453] tabular-nums">{plan.batas.tamu}</td>
-                        <td className="py-3 px-3 text-[#784453]">{plan.batas.masaAktif}</td>
-                        <td className="py-3 px-3 text-[#784453] tabular-nums">
+                        <td className="py-3 px-3 text-[#7A6455] tabular-nums">{plan.batas.foto}</td>
+                        <td className="py-3 px-3 text-[#7A6455] tabular-nums">{plan.batas.tamu}</td>
+                        <td className="py-3 px-3 text-[#7A6455]">{plan.batas.masaAktif}</td>
+                        <td className="py-3 px-3 text-[#7A6455] tabular-nums">
                           {orders.filter((o) => o.planId === plan.id && o.status === 'lunas').length}
                         </td>
                         <td className="py-3 px-6 text-right">
                           <button
                             type="button"
                             onClick={() => openEditPlan(plan)}
-                            className="text-xs text-[#850F37] hover:underline cursor-pointer"
+                            className="text-xs text-[#3B2418] hover:underline cursor-pointer"
                           >
                             Edit
                           </button>
@@ -1089,7 +1089,7 @@ export const AdminPage: React.FC = () => {
                     ))}
                   </tbody>
                 </table>
-                <ul className="md:hidden divide-y divide-[#F5D9E5]/60 border-t border-[#F5D9E5]/80">
+                <ul className="md:hidden divide-y divide-[#EBE0D3]/60 border-t border-[#EBE0D3]/80">
                   {plans.map((plan) => (
                     <li key={plan.id}>
                       <button
@@ -1098,15 +1098,15 @@ export const AdminPage: React.FC = () => {
                         className="w-full flex items-center justify-between gap-3 px-5 py-3 text-left hover:bg-[#FFFDF9] cursor-pointer"
                       >
                         <div className="min-w-0">
-                          <p className="text-[13px] text-[#300715]">
+                          <p className="text-[13px] text-[#2B1A11]">
                             {plan.nama}
-                            {plan.populer && <span className="ml-2 text-[10px] uppercase tracking-[0.12em] text-[#850F37]/70">Rekomendasi</span>}
+                            {plan.populer && <span className="ml-2 text-[10px] uppercase tracking-[0.12em] text-[#C4652A]">Rekomendasi</span>}
                           </p>
-                          <p className="text-[11px] text-[#A87B8A] truncate">
+                          <p className="text-[11px] text-[#A8968A] truncate">
                             {plan.batas.foto} foto · {plan.batas.tamu} tamu · {plan.batas.masaAktif}
                           </p>
                         </div>
-                        <span className="text-[13px] text-[#300715] tabular-nums shrink-0">{formatRupiah(plan.harga)}</span>
+                        <span className="text-[13px] text-[#2B1A11] tabular-nums shrink-0">{formatRupiah(plan.harga)}</span>
                       </button>
                     </li>
                   ))}
@@ -1114,11 +1114,11 @@ export const AdminPage: React.FC = () => {
               </section>
 
               {/* Kode promo */}
-              <section className="bg-white rounded-[1.5rem] border border-[#F5D9E5]/80 overflow-hidden">
+              <section className="bg-white rounded-[1.5rem] border border-[#EBE0D3]/80 overflow-hidden">
                 <div className="px-5 sm:px-6 pt-5 pb-4 space-y-4">
                   <div className="flex items-baseline justify-between gap-3">
-                    <h2 className="type-section text-[#300715]">Kode Promo</h2>
-                    <span className="text-xs text-[#784453] tabular-nums">
+                    <h2 className="type-section text-[#2B1A11]">Kode Promo</h2>
+                    <span className="text-xs text-[#7A6455] tabular-nums">
                       {promos.filter((p) => p.aktif).length} aktif dari {promos.length}
                     </span>
                   </div>
@@ -1130,7 +1130,7 @@ export const AdminPage: React.FC = () => {
                       placeholder="KODE"
                       value={newPromoKode}
                       onChange={(e) => setNewPromoKode(e.target.value.toUpperCase())}
-                      className="h-10 px-4 rounded-full bg-white border border-[#F5D9E5] text-[13px] text-[#300715] placeholder:text-[#A87B8A] focus:outline-none focus:border-[#850F37]/50 font-mono uppercase"
+                      className="h-10 px-4 rounded-full bg-white border border-[#EBE0D3] text-[13px] text-[#2B1A11] placeholder:text-[#A8968A] focus:outline-none focus:border-[#3B2418]/50 font-mono uppercase"
                     />
                     <div className="relative">
                       <input
@@ -1140,16 +1140,16 @@ export const AdminPage: React.FC = () => {
                         max={90}
                         value={String(newPromoPersen)}
                         onChange={(e) => setNewPromoPersen(Number(e.target.value))}
-                        className="h-10 px-4 rounded-full bg-white border border-[#F5D9E5] text-[13px] text-[#300715] placeholder:text-[#A87B8A] focus:outline-none focus:border-[#850F37]/50 w-full pr-8 tabular-nums"
+                        className="h-10 px-4 rounded-full bg-white border border-[#EBE0D3] text-[13px] text-[#2B1A11] placeholder:text-[#A8968A] focus:outline-none focus:border-[#3B2418]/50 w-full pr-8 tabular-nums"
                       />
-                      <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[13px] text-[#A87B8A] pointer-events-none">%</span>
+                      <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[13px] text-[#A8968A] pointer-events-none">%</span>
                     </div>
                     <input
                       aria-label="Keterangan"
                       placeholder="Keterangan (opsional)"
                       value={newPromoKet}
                       onChange={(e) => setNewPromoKet(e.target.value)}
-                      className="h-10 px-4 rounded-full bg-white border border-[#F5D9E5] text-[13px] text-[#300715] placeholder:text-[#A87B8A] focus:outline-none focus:border-[#850F37]/50 col-span-2 sm:col-span-1"
+                      className="h-10 px-4 rounded-full bg-white border border-[#EBE0D3] text-[13px] text-[#2B1A11] placeholder:text-[#A8968A] focus:outline-none focus:border-[#3B2418]/50 col-span-2 sm:col-span-1"
                     />
                     <Button type="submit" variant="primary" size="sm" className="col-span-2 sm:col-span-1 !min-h-[40px]" leftIcon={<Plus className="w-4 h-4" />}>
                       Buat
@@ -1158,14 +1158,14 @@ export const AdminPage: React.FC = () => {
                 </div>
 
                 {promos.length === 0 ? (
-                  <p className="px-6 pb-6 text-[13px] text-[#784453]">Belum ada kode promo.</p>
+                  <p className="px-6 pb-6 text-[13px] text-[#7A6455]">Belum ada kode promo.</p>
                 ) : (
-                  <ul className="divide-y divide-[#F5D9E5]/60 border-t border-[#F5D9E5]/80">
+                  <ul className="divide-y divide-[#EBE0D3]/60 border-t border-[#EBE0D3]/80">
                     {promos.map((p) => (
                       <li key={p.kode} className={`flex items-center gap-4 px-5 sm:px-6 py-3 ${p.aktif ? '' : 'opacity-60'}`}>
-                        <span className="font-mono text-[13px] text-[#300715] w-28 sm:w-36 truncate">{p.kode}</span>
-                        <span className="text-[13px] text-[#850F37] tabular-nums w-12 shrink-0">{p.diskonPersen}%</span>
-                        <span className="flex-1 min-w-0 text-xs text-[#784453] truncate hidden sm:block">{p.deskripsi}</span>
+                        <span className="font-mono text-[13px] text-[#2B1A11] w-28 sm:w-36 truncate">{p.kode}</span>
+                        <span className="text-[13px] text-[#3B2418] tabular-nums w-12 shrink-0">{p.diskonPersen}%</span>
+                        <span className="flex-1 min-w-0 text-xs text-[#7A6455] truncate hidden sm:block">{p.deskripsi}</span>
                         <span className="flex-1 sm:hidden" />
                         <button
                                 type="button"
@@ -1174,7 +1174,7 @@ export const AdminPage: React.FC = () => {
                                 aria-label={`${p.aktif ? 'Nonaktifkan' : 'Aktifkan'} kode ${p.kode}`}
                                 onClick={() => handleTogglePromo(p)}
                                 className={`relative w-9 h-5 rounded-full transition-colors cursor-pointer shrink-0 ${
-                                  p.aktif ? 'bg-[#850F37]' : 'bg-[#F5D9E5]'
+                                  p.aktif ? 'bg-[#3B2418]' : 'bg-[#EBE0D3]'
                                 }`}
                               >
                                 <span
@@ -1213,7 +1213,7 @@ export const AdminPage: React.FC = () => {
               ],
             };
             const statusDot = (tone: 'ok' | 'wait' | 'bad') =>
-              tone === 'ok' ? 'bg-[#1E7145]' : tone === 'wait' ? 'bg-[#E7627D]' : 'bg-[#A87B8A]';
+              tone === 'ok' ? 'bg-[#1E7145]' : tone === 'wait' ? 'bg-[#D9773A]' : 'bg-[#A8968A]';
             const ownerOf = (userId: string) => users.find((u) => u.id === userId);
             const invCount = (userId: string) => invitations.filter((i) => i.ownerId === userId).length;
             const tplName = (id: string) => templates.find((t) => t.id === id || t.slug === id)?.nama || id;
@@ -1223,15 +1223,15 @@ export const AdminPage: React.FC = () => {
               await loadAllAdminData();
               showToast({ judul: `${u.nama} ${nextStatus === 'aktif' ? 'diaktifkan' : 'ditangguhkan'}.`, tipe: 'info' });
             });
-            const empty = <p className="p-8 text-center text-[13px] text-[#784453]">Tidak ada data yang cocok.</p>;
+            const empty = <p className="p-8 text-center text-[13px] text-[#7A6455]">Tidak ada data yang cocok.</p>;
             const TH = 'py-3 px-3 font-medium';
             const TD = 'py-3 px-3';
-            const LINK = 'text-xs text-[#850F37] hover:underline cursor-pointer';
+            const LINK = 'text-xs text-[#3B2418] hover:underline cursor-pointer';
 
             return (
               <div className="space-y-5">
                 {/* Sub-tab */}
-                <div className="flex items-center p-1 rounded-full bg-white border border-[#F5D9E5] text-[13px] w-full sm:w-fit" role="tablist">
+                <div className="flex items-center p-1 rounded-full bg-white border border-[#EBE0D3] text-[13px] w-full sm:w-fit" role="tablist">
                   {([
                     ['pengguna', 'Pengguna', users.length],
                     ['undangan', 'Undangan', invitations.length],
@@ -1247,7 +1247,7 @@ export const AdminPage: React.FC = () => {
                         setDirFilterStatus('semua');
                       }}
                       className={`flex-1 sm:flex-none px-4 h-9 rounded-full transition-colors cursor-pointer whitespace-nowrap ${
-                        dirSubTab === id ? 'bg-[#850F37] text-[#FFF9E8]' : 'text-[#784453] hover:text-[#850F37]'
+                        dirSubTab === id ? 'bg-[#3B2418] text-[#FCF6EE]' : 'text-[#7A6455] hover:text-[#3B2418]'
                       }`}
                     >
                       {label} <span className="opacity-70 tabular-nums">{count}</span>
@@ -1258,7 +1258,7 @@ export const AdminPage: React.FC = () => {
                 {/* Cari + filter status */}
                 <div className="flex flex-col lg:flex-row lg:items-center gap-3">
                   <div className="relative flex-1">
-                    <Search className="w-4 h-4 text-[#A87B8A] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Search className="w-4 h-4 text-[#A8968A] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="search"
                       aria-label="Cari data"
@@ -1271,7 +1271,7 @@ export const AdminPage: React.FC = () => {
                       }
                       value={dirSearch}
                       onChange={(e) => setDirSearch(e.target.value)}
-                      className="w-full h-10 pl-10 pr-4 rounded-full bg-white border border-[#F5D9E5] text-[13px] text-[#300715] placeholder:text-[#A87B8A] focus:outline-none focus:border-[#850F37]/50"
+                      className="w-full h-10 pl-10 pr-4 rounded-full bg-white border border-[#EBE0D3] text-[13px] text-[#2B1A11] placeholder:text-[#A8968A] focus:outline-none focus:border-[#3B2418]/50"
                     />
                   </div>
                   <div className="flex items-center gap-1.5 flex-wrap">
@@ -1282,8 +1282,8 @@ export const AdminPage: React.FC = () => {
                         onClick={() => setDirFilterStatus(value)}
                         className={`h-8 px-3 rounded-full text-xs border transition-colors cursor-pointer tabular-nums ${
                           dirFilterStatus === value
-                            ? 'border-[#850F37] bg-[#FFF5F0] text-[#850F37]'
-                            : 'border-[#F5D9E5] bg-white text-[#784453] hover:text-[#850F37]'
+                            ? 'border-[#3B2418] bg-[#FCEBDD] text-[#3B2418]'
+                            : 'border-[#EBE0D3] bg-white text-[#7A6455] hover:text-[#3B2418]'
                         }`}
                       >
                         {label} {count}
@@ -1294,24 +1294,24 @@ export const AdminPage: React.FC = () => {
 
                 {/* Ringkasan transaksi */}
                 {dirSubTab === 'transaksi' && (
-                  <p className="text-xs text-[#784453]">
-                    Lunas <span className="text-[#300715] tabular-nums">{formatRupiah(stats.totalRevenue)}</span>
-                    <span className="mx-2 text-[#F5D9E5]">·</span>
+                  <p className="text-xs text-[#7A6455]">
+                    Lunas <span className="text-[#2B1A11] tabular-nums">{formatRupiah(stats.totalRevenue)}</span>
+                    <span className="mx-2 text-[#EBE0D3]">·</span>
                     Menunggu{' '}
-                    <span className="text-[#300715] tabular-nums">
+                    <span className="text-[#2B1A11] tabular-nums">
                       {formatRupiah(orders.filter((o) => o.status === 'menunggu').reduce((a, o) => a + o.jumlah, 0))}
                     </span>
                   </p>
                 )}
 
-                <section className="bg-white rounded-[1.5rem] border border-[#F5D9E5]/80 overflow-hidden">
+                <section className="bg-white rounded-[1.5rem] border border-[#EBE0D3]/80 overflow-hidden">
                   {/* ---------- Pengguna ---------- */}
                   {dirSubTab === 'pengguna' &&
                     (filteredUsers.length === 0 ? empty : (
                       <>
                         <table className="hidden md:table w-full text-left text-[13px]">
                           <thead>
-                            <tr className="border-b border-[#F5D9E5]/80 text-[10.5px] uppercase tracking-[0.14em] text-[#784453]">
+                            <tr className="border-b border-[#EBE0D3]/80 text-[10.5px] uppercase tracking-[0.14em] text-[#7A6455]">
                               <th className={`${TH} pl-6`}>Pengguna</th>
                               <th className={TH}>Peran</th>
                               <th className={TH}>Undangan</th>
@@ -1320,18 +1320,18 @@ export const AdminPage: React.FC = () => {
                               <th className={`${TH} pr-6 text-right`}>Aksi</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-[#F5D9E5]/60">
+                          <tbody className="divide-y divide-[#EBE0D3]/60">
                             {filteredUsers.map((u) => (
                               <tr key={u.id} className="hover:bg-[#FFFDF9]">
                                 <td className={`${TD} pl-6`}>
-                                  <p className="text-[#300715]">{u.nama}</p>
-                                  <p className="text-[11px] text-[#A87B8A]">{u.email}</p>
+                                  <p className="text-[#2B1A11]">{u.nama}</p>
+                                  <p className="text-[11px] text-[#A8968A]">{u.email}</p>
                                 </td>
-                                <td className={`${TD} text-[11px] uppercase tracking-[0.1em] text-[#784453]`}>{u.peran}</td>
-                                <td className={`${TD} text-[#784453] tabular-nums`}>{invCount(u.id)}</td>
-                                <td className={`${TD} text-[#784453]`}>{u.dibuatPada ? formatTanggalSingkat(u.dibuatPada) : '-'}</td>
+                                <td className={`${TD} text-[11px] uppercase tracking-[0.1em] text-[#7A6455]`}>{u.peran}</td>
+                                <td className={`${TD} text-[#7A6455] tabular-nums`}>{invCount(u.id)}</td>
+                                <td className={`${TD} text-[#7A6455]`}>{u.dibuatPada ? formatTanggalSingkat(u.dibuatPada) : '-'}</td>
                                 <td className={TD}>
-                                  <span className="inline-flex items-center gap-1.5 text-[#784453]">
+                                  <span className="inline-flex items-center gap-1.5 text-[#7A6455]">
                                     <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${statusDot(u.status === 'aktif' ? 'ok' : 'wait')}`} />
                                     {u.status === 'aktif' ? 'Aktif' : 'Ditangguhkan'}
                                   </span>
@@ -1347,20 +1347,20 @@ export const AdminPage: React.FC = () => {
                             ))}
                           </tbody>
                         </table>
-                        <ul className="md:hidden divide-y divide-[#F5D9E5]/60">
+                        <ul className="md:hidden divide-y divide-[#EBE0D3]/60">
                           {filteredUsers.map((u) => (
                             <li key={u.id} className="flex items-center gap-3 px-4 py-3">
                               <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${statusDot(u.status === 'aktif' ? 'ok' : 'wait')}`} />
                               <div className="flex-1 min-w-0">
-                                <p className="text-[13px] text-[#300715] truncate">{u.nama}</p>
-                                <p className="text-[11px] text-[#A87B8A] truncate">{u.email}</p>
+                                <p className="text-[13px] text-[#2B1A11] truncate">{u.nama}</p>
+                                <p className="text-[11px] text-[#A8968A] truncate">{u.email}</p>
                               </div>
                               {u.peran !== 'admin' ? (
                                 <button type="button" onClick={() => toggleUser(u)} className={`${LINK} shrink-0`}>
                                   {u.status === 'aktif' ? 'Tangguhkan' : 'Aktifkan'}
                                 </button>
                               ) : (
-                                <span className="text-[10px] uppercase tracking-[0.1em] text-[#A87B8A]">Admin</span>
+                                <span className="text-[10px] uppercase tracking-[0.1em] text-[#A8968A]">Admin</span>
                               )}
                             </li>
                           ))}
@@ -1374,7 +1374,7 @@ export const AdminPage: React.FC = () => {
                       <>
                         <table className="hidden md:table w-full text-left text-[13px]">
                           <thead>
-                            <tr className="border-b border-[#F5D9E5]/80 text-[10.5px] uppercase tracking-[0.14em] text-[#784453]">
+                            <tr className="border-b border-[#EBE0D3]/80 text-[10.5px] uppercase tracking-[0.14em] text-[#7A6455]">
                               <th className={`${TH} pl-6`}>Mempelai</th>
                               <th className={TH}>Template</th>
                               <th className={TH}>Acara</th>
@@ -1382,19 +1382,19 @@ export const AdminPage: React.FC = () => {
                               <th className={`${TH} pr-6 text-right`}>Aksi</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-[#F5D9E5]/60">
+                          <tbody className="divide-y divide-[#EBE0D3]/60">
                             {filteredInvitations.map((inv) => {
                               const coupleTitle = `${inv.config.mempelai.wanita.namaPanggilan} & ${inv.config.mempelai.pria.namaPanggilan}`;
                               return (
                                 <tr key={inv.id} className="hover:bg-[#FFFDF9]">
                                   <td className={`${TD} pl-6`}>
-                                    <p className="text-[#300715]">{coupleTitle}</p>
-                                    <p className="text-[11px] text-[#A87B8A] font-mono">/u/{inv.slug}</p>
+                                    <p className="text-[#2B1A11]">{coupleTitle}</p>
+                                    <p className="text-[11px] text-[#A8968A] font-mono">/u/{inv.slug}</p>
                                   </td>
-                                  <td className={`${TD} text-[#784453]`}>{tplName(inv.templateId)}</td>
-                                  <td className={`${TD} text-[#784453]`}>{formatTanggalSingkat(inv.tanggalAcara)}</td>
+                                  <td className={`${TD} text-[#7A6455]`}>{tplName(inv.templateId)}</td>
+                                  <td className={`${TD} text-[#7A6455]`}>{formatTanggalSingkat(inv.tanggalAcara)}</td>
                                   <td className={TD}>
-                                    <span className="inline-flex items-center gap-1.5 text-[#784453] capitalize">
+                                    <span className="inline-flex items-center gap-1.5 text-[#7A6455] capitalize">
                                       <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${statusDot(inv.status === 'terbit' ? 'ok' : inv.status === 'draf' ? 'wait' : 'bad')}`} />
                                       {inv.status === 'kedaluwarsa' ? 'Takedown' : inv.status}
                                     </span>
@@ -1405,7 +1405,7 @@ export const AdminPage: React.FC = () => {
                                       <button
                                         type="button"
                                         onClick={() => setTakedownTarget({ invitationId: inv.id, invitationTitle: coupleTitle })}
-                                        className="ml-4 text-xs text-[#784453] hover:text-[#850F37] hover:underline cursor-pointer"
+                                        className="ml-4 text-xs text-[#7A6455] hover:text-[#3B2418] hover:underline cursor-pointer"
                                       >
                                         Takedown
                                       </button>
@@ -1416,15 +1416,15 @@ export const AdminPage: React.FC = () => {
                             })}
                           </tbody>
                         </table>
-                        <ul className="md:hidden divide-y divide-[#F5D9E5]/60">
+                        <ul className="md:hidden divide-y divide-[#EBE0D3]/60">
                           {filteredInvitations.map((inv) => {
                             const coupleTitle = `${inv.config.mempelai.wanita.namaPanggilan} & ${inv.config.mempelai.pria.namaPanggilan}`;
                             return (
                               <li key={inv.id} className="flex items-center gap-3 px-4 py-3">
                                 <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${statusDot(inv.status === 'terbit' ? 'ok' : inv.status === 'draf' ? 'wait' : 'bad')}`} />
                                 <div className="flex-1 min-w-0">
-                                  <p className="text-[13px] text-[#300715] truncate">{coupleTitle}</p>
-                                  <p className="text-[11px] text-[#A87B8A] truncate">
+                                  <p className="text-[13px] text-[#2B1A11] truncate">{coupleTitle}</p>
+                                  <p className="text-[11px] text-[#A8968A] truncate">
                                     {tplName(inv.templateId)} · {formatTanggalSingkat(inv.tanggalAcara)}
                                   </p>
                                 </div>
@@ -1442,7 +1442,7 @@ export const AdminPage: React.FC = () => {
                       <>
                         <table className="hidden md:table w-full text-left text-[13px]">
                           <thead>
-                            <tr className="border-b border-[#F5D9E5]/80 text-[10.5px] uppercase tracking-[0.14em] text-[#784453]">
+                            <tr className="border-b border-[#EBE0D3]/80 text-[10.5px] uppercase tracking-[0.14em] text-[#7A6455]">
                               <th className={`${TH} pl-6`}>Pengguna</th>
                               <th className={TH}>Paket</th>
                               <th className={TH}>Metode</th>
@@ -1451,19 +1451,19 @@ export const AdminPage: React.FC = () => {
                               <th className={`${TH} pr-6`}>Status</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-[#F5D9E5]/60">
+                          <tbody className="divide-y divide-[#EBE0D3]/60">
                             {filteredOrders.map((ord) => (
                               <tr key={ord.id} className="hover:bg-[#FFFDF9]">
                                 <td className={`${TD} pl-6`}>
-                                  <p className="text-[#300715]">{ownerOf(ord.userId)?.nama || ord.userId}</p>
-                                  <p className="text-[11px] text-[#A87B8A] font-mono">{ord.id}</p>
+                                  <p className="text-[#2B1A11]">{ownerOf(ord.userId)?.nama || ord.userId}</p>
+                                  <p className="text-[11px] text-[#A8968A] font-mono">{ord.id}</p>
                                 </td>
-                                <td className={`${TD} text-[11px] uppercase tracking-[0.1em] text-[#784453]`}>{ord.planId}</td>
-                                <td className={`${TD} text-[#784453]`}>{ord.metode}</td>
-                                <td className={`${TD} text-[#784453]`}>{formatTanggalSingkat(ord.waktu)}</td>
-                                <td className={`${TD} text-right text-[#300715] tabular-nums`}>{formatRupiah(ord.jumlah)}</td>
+                                <td className={`${TD} text-[11px] uppercase tracking-[0.1em] text-[#7A6455]`}>{ord.planId}</td>
+                                <td className={`${TD} text-[#7A6455]`}>{ord.metode}</td>
+                                <td className={`${TD} text-[#7A6455]`}>{formatTanggalSingkat(ord.waktu)}</td>
+                                <td className={`${TD} text-right text-[#2B1A11] tabular-nums`}>{formatRupiah(ord.jumlah)}</td>
                                 <td className={`${TD} pr-6`}>
-                                  <span className="inline-flex items-center gap-1.5 text-[#784453]">
+                                  <span className="inline-flex items-center gap-1.5 text-[#7A6455]">
                                     <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${statusDot(ord.status === 'lunas' ? 'ok' : ord.status === 'menunggu' ? 'wait' : 'bad')}`} />
                                     {ord.status === 'lunas' ? 'Lunas' : ord.status === 'menunggu' ? 'Menunggu' : 'Gagal'}
                                   </span>
@@ -1472,17 +1472,17 @@ export const AdminPage: React.FC = () => {
                             ))}
                           </tbody>
                         </table>
-                        <ul className="md:hidden divide-y divide-[#F5D9E5]/60">
+                        <ul className="md:hidden divide-y divide-[#EBE0D3]/60">
                           {filteredOrders.map((ord) => (
                             <li key={ord.id} className="flex items-center gap-3 px-4 py-3">
                               <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${statusDot(ord.status === 'lunas' ? 'ok' : ord.status === 'menunggu' ? 'wait' : 'bad')}`} />
                               <div className="flex-1 min-w-0">
-                                <p className="text-[13px] text-[#300715] truncate">{ownerOf(ord.userId)?.nama || ord.userId}</p>
-                                <p className="text-[11px] text-[#A87B8A] truncate uppercase tracking-[0.06em]">
+                                <p className="text-[13px] text-[#2B1A11] truncate">{ownerOf(ord.userId)?.nama || ord.userId}</p>
+                                <p className="text-[11px] text-[#A8968A] truncate uppercase tracking-[0.06em]">
                                   {ord.planId} · {ord.metode}
                                 </p>
                               </div>
-                              <span className="text-[13px] text-[#300715] tabular-nums shrink-0">{formatRupiah(ord.jumlah)}</span>
+                              <span className="text-[13px] text-[#2B1A11] tabular-nums shrink-0">{formatRupiah(ord.jumlah)}</span>
                             </li>
                           ))}
                         </ul>
@@ -1507,18 +1507,18 @@ export const AdminPage: React.FC = () => {
             const pill = (active: boolean) =>
               `h-8 px-3 rounded-full text-xs border transition-colors cursor-pointer tabular-nums ${
                 active
-                  ? 'border-[#850F37] bg-[#FFF5F0] text-[#850F37]'
-                  : 'border-[#F5D9E5] bg-white text-[#784453] hover:text-[#850F37]'
+                  ? 'border-[#3B2418] bg-[#FCEBDD] text-[#3B2418]'
+                  : 'border-[#EBE0D3] bg-white text-[#7A6455] hover:text-[#3B2418]'
               }`;
-            const LINK = 'text-xs text-[#850F37] hover:underline cursor-pointer';
-            const MUTED_LINK = 'text-xs text-[#784453] hover:text-[#850F37] hover:underline cursor-pointer';
+            const LINK = 'text-xs text-[#3B2418] hover:underline cursor-pointer';
+            const MUTED_LINK = 'text-xs text-[#7A6455] hover:text-[#3B2418] hover:underline cursor-pointer';
 
             return (
               <div className="space-y-6">
                 {/* ---------- Antrean laporan ---------- */}
-                <section className="bg-white rounded-[1.5rem] border border-[#F5D9E5]/80 overflow-hidden">
+                <section className="bg-white rounded-[1.5rem] border border-[#EBE0D3]/80 overflow-hidden">
                   <div className="px-5 sm:px-6 pt-5 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <h2 className="type-section text-[#300715]">Laporan</h2>
+                    <h2 className="type-section text-[#2B1A11]">Laporan</h2>
                     <div className="flex flex-wrap gap-1.5">
                       {([
                         ['menunggu', 'Menunggu'],
@@ -1534,11 +1534,11 @@ export const AdminPage: React.FC = () => {
                   </div>
 
                   {filteredReports.length === 0 ? (
-                    <p className="px-6 pb-8 pt-2 text-center text-[13px] text-[#784453]">
+                    <p className="px-6 pb-8 pt-2 text-center text-[13px] text-[#7A6455]">
                       {modFilter === 'menunggu' ? 'Semua laporan sudah ditinjau.' : 'Tidak ada laporan.'}
                     </p>
                   ) : (
-                    <ul className="divide-y divide-[#F5D9E5]/60 border-t border-[#F5D9E5]/80">
+                    <ul className="divide-y divide-[#EBE0D3]/60 border-t border-[#EBE0D3]/80">
                       {filteredReports.map((rep) => (
                         <li key={rep.id} className="px-5 sm:px-6 py-4 flex flex-col md:flex-row md:items-start gap-3 md:gap-6">
                           <div className="flex-1 min-w-0 space-y-1">
@@ -1546,21 +1546,21 @@ export const AdminPage: React.FC = () => {
                               <span
                                 className={`w-1.5 h-1.5 rounded-full ${
                                   rep.status === 'menunggu'
-                                    ? 'bg-[#E7627D]'
+                                    ? 'bg-[#D9773A]'
                                     : rep.status === 'ditindak'
                                     ? 'bg-[#1E7145]'
-                                    : 'bg-[#A87B8A]'
+                                    : 'bg-[#A8968A]'
                                 }`}
                               />
-                              <span className="text-[#850F37]/80">{rep.tipe}</span>
-                              <span className="text-[#A87B8A] normal-case tracking-normal text-[11px]">
+                              <span className="text-[#3B2418]/80">{rep.tipe}</span>
+                              <span className="text-[#A8968A] normal-case tracking-normal text-[11px]">
                                 {rep.pelapor} · {formatTanggalSingkat(rep.waktu)}
                               </span>
                             </div>
-                            <p className="text-[13px] text-[#300715]">{rep.targetRingkasan}</p>
-                            <p className="text-xs text-[#784453]">{rep.alasan}</p>
+                            <p className="text-[13px] text-[#2B1A11]">{rep.targetRingkasan}</p>
+                            <p className="text-xs text-[#7A6455]">{rep.alasan}</p>
                             {rep.catatanTindakan && (
-                              <p className="text-xs text-[#A87B8A] italic">Catatan: {rep.catatanTindakan}</p>
+                              <p className="text-xs text-[#A8968A] italic">Catatan: {rep.catatanTindakan}</p>
                             )}
                           </div>
 
@@ -1596,9 +1596,9 @@ export const AdminPage: React.FC = () => {
                 </section>
 
                 {/* ---------- Ucapan tamu ---------- */}
-                <section className="bg-white rounded-[1.5rem] border border-[#F5D9E5]/80 overflow-hidden">
+                <section className="bg-white rounded-[1.5rem] border border-[#EBE0D3]/80 overflow-hidden">
                   <div className="px-5 sm:px-6 pt-5 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <h2 className="type-section text-[#300715]">Ucapan Tamu</h2>
+                    <h2 className="type-section text-[#2B1A11]">Ucapan Tamu</h2>
                     <div className="flex flex-wrap gap-1.5">
                       {([
                         ['semua', 'Semua', allWishes.length],
@@ -1613,19 +1613,19 @@ export const AdminPage: React.FC = () => {
                   </div>
 
                   {visibleWishes.length === 0 ? (
-                    <p className="px-6 pb-8 pt-2 text-center text-[13px] text-[#784453]">Tidak ada ucapan.</p>
+                    <p className="px-6 pb-8 pt-2 text-center text-[13px] text-[#7A6455]">Tidak ada ucapan.</p>
                   ) : (
-                    <ul className="divide-y divide-[#F5D9E5]/60 border-t border-[#F5D9E5]/80">
+                    <ul className="divide-y divide-[#EBE0D3]/60 border-t border-[#EBE0D3]/80">
                       {shownWishes.map((w) => (
                         <li key={w.id} className={`px-5 sm:px-6 py-3 flex items-center gap-4 ${w.tampil ? '' : 'opacity-60'}`}>
                           <div className="flex-1 min-w-0">
-                            <p className="text-[13px] text-[#300715] truncate">
+                            <p className="text-[13px] text-[#2B1A11] truncate">
                               {w.nama}
                               {w.invitationSlug && (
-                                <span className="ml-2 text-[11px] text-[#A87B8A] font-mono">/u/{w.invitationSlug}</span>
+                                <span className="ml-2 text-[11px] text-[#A8968A] font-mono">/u/{w.invitationSlug}</span>
                               )}
                             </p>
-                            <p className="text-xs text-[#784453] line-clamp-1">{w.isi}</p>
+                            <p className="text-xs text-[#7A6455] line-clamp-1">{w.isi}</p>
                           </div>
                           <button
                             type="button"
@@ -1635,7 +1635,7 @@ export const AdminPage: React.FC = () => {
                             title={w.tampil ? 'Tampil' : 'Disembunyikan'}
                             onClick={() => toggleWish(w)}
                             className={`relative w-9 h-5 rounded-full transition-colors cursor-pointer shrink-0 ${
-                              w.tampil ? 'bg-[#850F37]' : 'bg-[#F5D9E5]'
+                              w.tampil ? 'bg-[#3B2418]' : 'bg-[#EBE0D3]'
                             }`}
                           >
                             <span
@@ -1649,7 +1649,7 @@ export const AdminPage: React.FC = () => {
                     </ul>
                   )}
                   {visibleWishes.length > 8 && (
-                    <div className="border-t border-[#F5D9E5]/80 px-6 py-3 text-center">
+                    <div className="border-t border-[#EBE0D3]/80 px-6 py-3 text-center">
                       <button type="button" onClick={() => setShowAllWishes((v) => !v)} className={LINK}>
                         {showAllWishes ? 'Tampilkan lebih sedikit' : `Lihat semua (${visibleWishes.length})`}
                       </button>

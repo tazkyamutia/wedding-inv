@@ -71,8 +71,8 @@ const pill = (active: boolean) =>
   [
     'inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[13px] transition-colors',
     active
-      ? 'border-[#850F37] bg-[#850F37] font-medium text-white'
-      : 'border-[#EADFE3] bg-white text-[#3D1A26] hover:border-[#850F37]/45 hover:text-[#850F37]',
+      ? 'border-[#3B2418] bg-[#3B2418] font-medium text-white'
+      : 'border-[#EDE3D8] bg-white text-[#3A2A20] hover:border-[#3B2418]/45 hover:text-[#3B2418]',
   ].join(' ');
 
 /** Dropdown ringkas bergaya pil (paket & urutan). */
@@ -89,8 +89,8 @@ const PillSelect: React.FC<{
       value={value}
       onChange={(e) => onChange(e.target.value)}
       className={[
-        'h-9 w-full cursor-pointer appearance-none rounded-full border bg-white pl-3.5 pr-8 text-[13px] outline-none transition-colors focus-visible:border-[#850F37]',
-        highlight ? 'border-[#B08A4E] bg-[#FBF3E3] font-medium text-[#5E0824]' : 'border-[#EADFE3] text-[#3D1A26] hover:border-[#850F37]/45',
+        'h-9 w-full cursor-pointer appearance-none rounded-full border bg-white pl-3.5 pr-8 text-[13px] outline-none transition-colors focus-visible:border-[#3B2418]',
+        highlight ? 'border-[#C4652A] bg-[#FDEBDD] font-medium text-[#24150D]' : 'border-[#EDE3D8] text-[#3A2A20] hover:border-[#3B2418]/45',
       ].join(' ')}
     >
       {options.map((o) => (
@@ -99,7 +99,7 @@ const PillSelect: React.FC<{
         </option>
       ))}
     </select>
-    <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#784453]" aria-hidden="true" />
+    <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#7A6455]" aria-hidden="true" />
   </label>
 );
 
@@ -126,7 +126,7 @@ function matchesColorGroup(warnaDominan: string[], groupId: string): boolean {
     case 'sage':
       return joined.includes('#7C8F7A') || joined.includes('#EDF1EC') || joined.includes('#E8F0E6');
     case 'gold':
-      return joined.includes('#C9A66B') || joined.includes('#8C6239');
+      return joined.includes('#D9773A') || joined.includes('#8C6239');
     case 'dark':
       return joined.includes('#1E1B18') || joined.includes('#5C1D24') || warnaDominan[0] === '#2B2320';
     default:
@@ -240,7 +240,7 @@ export const CatalogPage: React.FC = () => {
       {/* ================= Bar filter (sticky mulai layar sm) =================
           Satu baris di desktop: chip gaya (bisa digeser) | paket · urutan · cari.
           Di HP: cari + dropdown di atas, chip gaya di bawah. */}
-      <div className="relative z-30 border-y border-[#F5D9E5] bg-[#FFFDF9]/95 backdrop-blur-md sm:sticky sm:top-[72px]">
+      <div className="relative z-30 border-y border-[#EBE0D3] bg-[#FFFDF9]/95 backdrop-blur-md sm:sticky sm:top-[72px]">
         <div className="mx-auto flex max-w-7xl flex-col gap-2.5 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:gap-3 lg:px-8">
           {/* Chip gaya. Ujung kanan memudar agar terlihat bisa digeser. */}
           <div className="relative -mx-4 min-w-0 sm:-mx-6 lg:mx-0 lg:flex-1 order-2 lg:order-1">
@@ -264,20 +264,20 @@ export const CatalogPage: React.FC = () => {
           {/* Paket · urutan · cari */}
           <div className="order-1 flex flex-wrap items-center gap-2 sm:flex-nowrap lg:order-2 lg:shrink-0">
             <label className="relative min-w-0 basis-full sm:basis-auto sm:flex-1 lg:w-44 lg:flex-none xl:w-48">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#850F37]" aria-hidden="true" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#3B2418]" aria-hidden="true" />
               <input
                 type="search"
                 value={qParam}
                 onChange={(e) => updateFilter('q', e.target.value)}
                 placeholder={`Cari ${templates.length || ''} desain…`}
                 aria-label="Cari desain berdasarkan nama, adat, atau warna"
-                className="h-9 w-full rounded-full border border-[#EADFE3] bg-white pl-9 pr-8 text-[13px] text-[#300715] outline-none placeholder:text-[#B39AA3] focus:border-[#850F37] [&::-webkit-search-cancel-button]:hidden"
+                className="h-9 w-full rounded-full border border-[#EDE3D8] bg-white pl-9 pr-8 text-[13px] text-[#2B1A11] outline-none placeholder:text-[#B2A091] focus:border-[#3B2418] [&::-webkit-search-cancel-button]:hidden"
               />
               {qParam && (
                 <button
                   type="button"
                   onClick={() => updateFilter('q', '')}
-                  className="absolute right-2 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-[#784453] hover:bg-[#FFF5F0]"
+                  className="absolute right-2 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-[#7A6455] hover:bg-[#FCEBDD]"
                   aria-label="Hapus pencarian"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -299,7 +299,7 @@ export const CatalogPage: React.FC = () => {
       {/* ================= Konten ================= */}
       <div className="mt-8">
         {error ? (
-          <div className="mx-auto max-w-xl space-y-4 rounded-3xl border border-[#F5D9E5] bg-white p-12 text-center">
+          <div className="mx-auto max-w-xl space-y-4 rounded-3xl border border-[#EBE0D3] bg-white p-12 text-center">
             <p className="text-sm text-red-700">{error}</p>
             <Button variant="outline" onClick={loadTemplates}>
               Coba Lagi
@@ -317,21 +317,21 @@ export const CatalogPage: React.FC = () => {
         ) : hasActiveFilter ? (
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mb-4 flex items-center justify-between gap-3">
-              <p className="text-sm text-[#784453]">
-                <strong className="text-[#300715]">{filteredTemplates.length}</strong> desain ditemukan
+              <p className="text-sm text-[#7A6455]">
+                <strong className="text-[#2B1A11]">{filteredTemplates.length}</strong> desain ditemukan
               </p>
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#850F37] hover:underline"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#3B2418] hover:underline"
               >
                 <RotateCcw className="h-3.5 w-3.5" /> Reset filter
               </button>
             </div>
             {filteredTemplates.length === 0 ? (
-              <div className="space-y-3 rounded-3xl border border-[#F5D9E5] bg-white p-12 text-center">
-                <h2 className="text-xl font-medium text-[#300715]">Belum ada desain yang cocok</h2>
-                <p className="mx-auto max-w-md text-sm text-[#784453]">Coba kata kunci lain atau longgarkan filter.</p>
+              <div className="space-y-3 rounded-3xl border border-[#EBE0D3] bg-white p-12 text-center">
+                <h2 className="text-xl font-medium text-[#2B1A11]">Belum ada desain yang cocok</h2>
+                <p className="mx-auto max-w-md text-sm text-[#7A6455]">Coba kata kunci lain atau longgarkan filter.</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 gap-x-4 gap-y-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -366,13 +366,13 @@ export const CatalogPage: React.FC = () => {
             <div className="relative aspect-[3/2] w-full overflow-hidden rounded-2xl" style={{ background: `linear-gradient(160deg, ${info.warnaDominan[0]} 0%, #E9E3DE 100%)` }}>
               <PhoneTrio template={info} />
             </div>
-            <p className="text-sm text-[#784453]">
+            <p className="text-sm text-[#7A6455]">
               {info.kategori} · Paket {PAKET_LABEL[info.paketMinimal]} · {info.populer} pasangan
             </p>
-            {info.deskripsi && <p className="text-sm leading-relaxed text-[#300715]">{info.deskripsi}</p>}
+            {info.deskripsi && <p className="text-sm leading-relaxed text-[#2B1A11]">{info.deskripsi}</p>}
             <ul className="flex flex-wrap gap-2">
               {info.fitur.map((f) => (
-                <li key={f} className="rounded-full bg-[#FBEFF2] px-3 py-1 text-xs font-medium text-[#850F37]">
+                <li key={f} className="rounded-full bg-[#FBEFF2] px-3 py-1 text-xs font-medium text-[#3B2418]">
                   {f}
                 </li>
               ))}

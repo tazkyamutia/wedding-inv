@@ -26,7 +26,7 @@ export function initials(nama: string): string {
 }
 
 export const MENU_ITEM =
-  'w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] text-[#300715] hover:bg-[#FFF5F0] transition-colors cursor-pointer';
+  'w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] text-[#2B1A11] hover:bg-[#FCEBDD] transition-colors cursor-pointer';
 
 /** Keluar lalu kembali ke beranda. */
 export function useLogout() {
@@ -70,13 +70,13 @@ export const AccountMenu: React.FC<{ user: User }> = ({ user }) => {
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-white border border-[#F5D9E5] hover:border-[#850F37]/30 transition-colors cursor-pointer min-h-[40px]"
+        className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-white border border-[#EBE0D3] hover:border-[#3B2418]/30 transition-colors cursor-pointer min-h-[40px]"
       >
-        <span className="w-8 h-8 rounded-full bg-[#850F37] text-[#FFF9E8] text-[11px] uppercase flex items-center justify-center">
+        <span className="w-8 h-8 rounded-full bg-[#3B2418] text-[#FCF6EE] text-[11px] uppercase flex items-center justify-center">
           {initials(user.nama)}
         </span>
-        <span className="text-[13px] text-[#300715] max-w-[120px] truncate">{user.nama}</span>
-        <ChevronDown className={`w-3.5 h-3.5 text-[#784453] transition-transform ${open ? 'rotate-180' : ''}`} />
+        <span className="text-[13px] text-[#2B1A11] max-w-[120px] truncate">{user.nama}</span>
+        <ChevronDown className={`w-3.5 h-3.5 text-[#7A6455] transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
       <AnimatePresence>
@@ -87,15 +87,15 @@ export const AccountMenu: React.FC<{ user: User }> = ({ user }) => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.18 }}
-            className="absolute right-0 mt-2 w-60 rounded-[1.25rem] bg-white border border-[#F5D9E5] shadow-[0_24px_50px_-24px_rgba(48,7,21,0.35)] p-2 z-50"
+            className="absolute right-0 mt-2 w-60 rounded-[1.25rem] bg-white border border-[#EBE0D3] shadow-[0_24px_50px_-24px_rgba(43, 26, 17,0.35)] p-2 z-50"
           >
             <div className="px-3 py-2.5">
-              <p className="text-[13px] text-[#300715] truncate">{user.nama}</p>
-              <p className="text-[11.5px] text-[#784453] truncate">{user.email}</p>
+              <p className="text-[13px] text-[#2B1A11] truncate">{user.nama}</p>
+              <p className="text-[11.5px] text-[#7A6455] truncate">{user.email}</p>
             </div>
-            <div className="h-px bg-[#F5D9E5]/70 my-1" />
+            <div className="h-px bg-[#EBE0D3]/70 my-1" />
             <Link role="menuitem" to={isAdmin ? '/admin' : '/app'} onClick={() => setOpen(false)} className={MENU_ITEM}>
-              <LayoutDashboard className="w-4 h-4 text-[#850F37]" />
+              <LayoutDashboard className="w-4 h-4 text-[#3B2418]" />
               {isAdmin ? 'Panel Admin' : 'Dasbor Saya'}
             </Link>
             {!isAdmin && (
@@ -109,11 +109,11 @@ export const AccountMenu: React.FC<{ user: User }> = ({ user }) => {
                 }}
                 className={MENU_ITEM}
               >
-                <ShieldCheck className="w-4 h-4 text-[#850F37]" />
+                <ShieldCheck className="w-4 h-4 text-[#3B2418]" />
                 Coba Mode Admin
               </button>
             )}
-            <div className="h-px bg-[#F5D9E5]/70 my-1" />
+            <div className="h-px bg-[#EBE0D3]/70 my-1" />
             <button
               role="menuitem"
               type="button"
@@ -121,7 +121,7 @@ export const AccountMenu: React.FC<{ user: User }> = ({ user }) => {
                 setOpen(false);
                 logout();
               }}
-              className={`${MENU_ITEM} !text-[#850F37]`}
+              className={`${MENU_ITEM} !text-[#3B2418]`}
             >
               <LogOut className="w-4 h-4" />
               Keluar

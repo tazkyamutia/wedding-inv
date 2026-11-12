@@ -63,7 +63,7 @@ export const DEFAULT_INVITATION_DATA: InvitationData = {
   accountNumber: '1234567890',
   accountHolder: 'Laras Wulandari',
   guestName: 'Tamu Undangan',
-  themeColor: '#850F37',
+  themeColor: '#3B2418',
   fontFamily: 'Amoresa & The Seasons',
   musicTitle: 'Canon in D - Romantic Acoustic Atelier',
 };
@@ -71,19 +71,19 @@ export const DEFAULT_INVITATION_DATA: InvitationData = {
 /** Potret mempelai berbingkai lengkung (arch) dengan garis emas tipis, gaya atelier. */
 const CouplePortrait: React.FC<{ src: string; alt: string; label: string }> = ({ src, alt, label }) => (
   <figure className="space-y-3">
-    <div className="relative mx-auto w-[86%] aspect-[4/5] rounded-t-[999px] rounded-b-2xl overflow-hidden bg-[#F6EEE9] shadow-[0_14px_30px_-18px_rgba(48,7,21,0.55)]">
+    <div className="relative mx-auto w-[86%] aspect-[4/5] rounded-t-[999px] rounded-b-2xl overflow-hidden bg-[#F6EEE9] shadow-[0_14px_30px_-18px_rgba(43, 26, 17,0.55)]">
       <img src={src} alt={alt} loading="lazy" className="w-full h-full object-cover" />
       {/* rona hangat agar foto stok senada dengan palet wine */}
-      <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#300715]/25 via-transparent to-transparent" aria-hidden="true" />
+      <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#2B1A11]/25 via-transparent to-transparent" aria-hidden="true" />
       <span
-        className="pointer-events-none absolute inset-2 rounded-t-[999px] rounded-b-xl border border-[#F3D9A4]/80"
+        className="pointer-events-none absolute inset-2 rounded-t-[999px] rounded-b-xl border border-[#F7C9A3]/80"
         aria-hidden="true"
       />
     </div>
-    <figcaption className="flex items-center justify-center gap-2 whitespace-nowrap text-[9.5px] uppercase tracking-[0.22em] text-[#B08A4E]">
-      <span className="h-px w-4 shrink-0 bg-[#C9A66B]" aria-hidden="true" />
+    <figcaption className="flex items-center justify-center gap-2 whitespace-nowrap text-[9.5px] uppercase tracking-[0.22em] text-[#C4652A]">
+      <span className="h-px w-4 shrink-0 bg-[#D9773A]" aria-hidden="true" />
       {label}
-      <span className="h-px w-4 shrink-0 bg-[#C9A66B]" aria-hidden="true" />
+      <span className="h-px w-4 shrink-0 bg-[#D9773A]" aria-hidden="true" />
     </figcaption>
   </figure>
 );
@@ -162,7 +162,7 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
         particleCount: 65,
         spread: 70,
         origin: { y: 0.7 },
-        colors: ['#850F37', '#E7627D', '#FDBEC0', '#F5D9E5', '#FFF9E8'],
+        colors: ['#3B2418', '#D9773A', '#F7C9A3', '#EBE0D3', '#FCF6EE'],
       });
     } catch {
       // ignore
@@ -199,7 +199,7 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
         particleCount: 50,
         spread: 60,
         origin: { y: 0.8 },
-        colors: ['#850F37', '#E7627D', '#FDBEC0'],
+        colors: ['#3B2418', '#D9773A', '#F7C9A3'],
       });
     } catch {
       // ignore
@@ -232,68 +232,68 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
   ];
 
   return (
-    <div className="w-full h-full min-h-full select-none text-left relative overflow-x-hidden bg-[#FFFDF9] text-[#300715] font-sans flex flex-col">
+    <div className="w-full h-full min-h-full select-none text-left relative overflow-x-hidden bg-[#FFFDF9] text-[#2B1A11] font-sans flex flex-col">
       {/* ========================================================
           1. COVER SCREEN: HAUTE COUTURE EDITORIAL POSTER
-          (Palette: Deep Wine #850F37, Coral Rose #E7627D, Ivory #FFF9E8)
+          (Palette: Deep Cocoa #3B2418, Apricot #D9773A, Ivory #FCF6EE)
          ======================================================== */}
       {!isOpen && (
-        <div className="relative h-full flex-1 flex flex-col justify-between p-4 sm:p-5 bg-[#2B0512] text-[#FFFFFF] overflow-hidden">
-          {/* Background Photography with Deep Wine gradient vignette */}
+        <div className="relative h-full flex-1 flex flex-col justify-between p-4 sm:p-5 bg-[#1A0F09] text-[#FFFFFF] overflow-hidden">
+          {/* Background Photography with Deep Cocoa gradient vignette */}
           <div 
             className="absolute inset-0 bg-cover bg-center transition-transform duration-1000 scale-105"
             style={{ backgroundImage: `url(${merged.coverImage})` }}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#2B0512] via-[#850F37]/80 to-[#2B0512]/65" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#1A0F09] via-[#3B2418]/80 to-[#1A0F09]/65" />
 
           {/* Floating Subtle Ambient Ivory Particles */}
-          <div className="absolute inset-0 bg-[radial-gradient(#FDBEC0_1px,transparent_1px)] [background-size:24px_24px] opacity-25 pointer-events-none" />
+          <div className="absolute inset-0 bg-[radial-gradient(#F7C9A3_1px,transparent_1px)] [background-size:24px_24px] opacity-25 pointer-events-none" />
 
           {/* Top Header Badge */}
-          <div className="relative z-10 flex items-center justify-between border-b border-[#F5D9E5]/25 pb-2">
+          <div className="relative z-10 flex items-center justify-between border-b border-[#EBE0D3]/25 pb-2">
             <div className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#E7627D]" />
-              <span className="text-[9.5px] tracking-[0.2em] font-mono uppercase text-[#FDBEC0]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#D9773A]" />
+              <span className="text-[9.5px] tracking-[0.2em] font-mono uppercase text-[#F7C9A3]">
                 UNDANGAN PERNIKAHAN
               </span>
             </div>
-            <span className="text-[9.5px] font-mono tracking-wider text-[#FFF9E8]/90">
+            <span className="text-[9.5px] font-mono tracking-wider text-[#FCF6EE]/90">
               20 • 12 • 2026
             </span>
           </div>
 
           {/* Center Typography: Wedding Title */}
           <div className="relative z-10 my-auto text-center py-2 space-y-1">
-            <p className="font-['Playfair_Display'] text-[9.5px] uppercase tracking-[0.25em] text-[#FDBEC0] font-medium">
+            <p className="font-['Playfair_Display'] text-[9.5px] uppercase tracking-[0.25em] text-[#F7C9A3] font-medium">
               The Wedding of
             </p>
             <div className="space-y-0.5">
-              <h2 className="font-['Playfair_Display'] text-xl sm:text-2xl font-medium text-[#FFF9E8] tracking-tight">
+              <h2 className="font-['Playfair_Display'] text-xl sm:text-2xl font-medium text-[#FCF6EE] tracking-tight">
                 {merged.brideNickname}
               </h2>
-              <span className="font-serif italic text-base text-[#E7627D] block leading-none">
+              <span className="font-serif italic text-base text-[#D9773A] block leading-none">
                 &amp;
               </span>
-              <h2 className="font-['Playfair_Display'] text-xl sm:text-2xl font-medium text-[#FFF9E8] tracking-tight">
+              <h2 className="font-['Playfair_Display'] text-xl sm:text-2xl font-medium text-[#FCF6EE] tracking-tight">
                 {merged.groomNickname}
               </h2>
             </div>
 
-            <p className="text-[9px] font-mono tracking-wider text-[#FFF9E8]/80 uppercase pt-0.5">
+            <p className="text-[9px] font-mono tracking-wider text-[#FCF6EE]/80 uppercase pt-0.5">
               BANDUNG • 20 DESEMBER 2026
             </p>
           </div>
 
           {/* Guest Invitation Pass */}
           <div className="relative z-10 space-y-2">
-            <div className="backdrop-blur-md bg-[#2B0512]/90 border border-[#FDBEC0]/35 rounded-xl p-2.5 shadow-md text-center space-y-0.5">
-              <div className="flex items-center justify-center gap-1 text-[9px] tracking-widest uppercase font-mono text-[#FDBEC0]">
+            <div className="backdrop-blur-md bg-[#1A0F09]/90 border border-[#F7C9A3]/35 rounded-xl p-2.5 shadow-md text-center space-y-0.5">
+              <div className="flex items-center justify-center gap-1 text-[9px] tracking-widest uppercase font-mono text-[#F7C9A3]">
                 <span>KEPADA YTH.</span>
               </div>
               <p className="font-['Playfair_Display'] text-base font-medium text-white tracking-wide truncate px-1">
                 {merged.guestName}
               </p>
-              <p className="text-[9px] text-[#F5D9E5]/90 italic leading-snug">
+              <p className="text-[9px] text-[#EBE0D3]/90 italic leading-snug">
                 Tanpa mengurangi rasa hormat, kami mengundang Anda untuk hadir berbagi kebahagiaan.
               </p>
             </div>
@@ -302,12 +302,12 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
             <button
               type="button"
               onClick={handleOpenInvitation}
-              className="w-full py-2.5 px-4 rounded-xl bg-[#850F37] hover:bg-[#700C2E] text-[#FFFFFF] font-medium text-xs shadow-md shadow-[#850F37]/40 border border-[#FDBEC0]/60 flex items-center justify-center gap-1.5 transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer group"
+              className="w-full py-2.5 px-4 rounded-xl bg-[#3B2418] hover:bg-[#2E1C12] text-[#FFFFFF] font-medium text-xs shadow-md shadow-[#3B2418]/40 border border-[#F7C9A3]/60 flex items-center justify-center gap-1.5 transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer group"
             >
-              <span className="tracking-wider uppercase font-medium text-[11px] text-[#FFF9E8]">
+              <span className="tracking-wider uppercase font-medium text-[11px] text-[#FCF6EE]">
                 Buka Undangan
               </span>
-              <ChevronRight className="w-3.5 h-3.5 text-[#FDBEC0] group-hover:translate-x-0.5 transition-transform" />
+              <ChevronRight className="w-3.5 h-3.5 text-[#F7C9A3] group-hover:translate-x-0.5 transition-transform" />
             </button>
           </div>
         </div>
@@ -323,29 +323,29 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
             <button
               type="button"
               onClick={() => setIsPlayingMusic(!isPlayingMusic)}
-              className="p-3.5 rounded-full bg-[#850F37] text-[#FFF9E8] border-2 border-[#FDBEC0] shadow-2xl shadow-[#850F37]/50 flex items-center gap-2 cursor-pointer transition-transform hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#FDBEC0]"
+              className="p-3.5 rounded-full bg-[#3B2418] text-[#FCF6EE] border-2 border-[#F7C9A3] shadow-2xl shadow-[#3B2418]/50 flex items-center gap-2 cursor-pointer transition-transform hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#F7C9A3]"
               title={isPlayingMusic ? 'Hentikan Musik' : 'Putar Musik'}
             >
               <Disc3 className={`w-5 h-5 ${isPlayingMusic ? 'animate-spin-slow' : ''}`} />
               <div className="flex items-end gap-0.5 h-3">
-                <span className={`w-1 bg-[#FDBEC0] rounded-full ${isPlayingMusic ? 'h-3 animate-pulse' : 'h-1'}`} />
-                <span className={`w-1 bg-[#FFF9E8] rounded-full ${isPlayingMusic ? 'h-2 animate-pulse' : 'h-1'}`} />
-                <span className={`w-1 bg-[#E7627D] rounded-full ${isPlayingMusic ? 'h-3.5 animate-pulse' : 'h-1'}`} />
+                <span className={`w-1 bg-[#F7C9A3] rounded-full ${isPlayingMusic ? 'h-3 animate-pulse' : 'h-1'}`} />
+                <span className={`w-1 bg-[#FCF6EE] rounded-full ${isPlayingMusic ? 'h-2 animate-pulse' : 'h-1'}`} />
+                <span className={`w-1 bg-[#D9773A] rounded-full ${isPlayingMusic ? 'h-3.5 animate-pulse' : 'h-1'}`} />
               </div>
             </button>
           </div>
 
           {/* HERO BANNER SECTION */}
-          <div className="relative h-[340px] sm:h-[370px] bg-[#2B0512] text-white flex flex-col justify-end p-5 overflow-hidden shrink-0">
+          <div className="relative h-[340px] sm:h-[370px] bg-[#1A0F09] text-white flex flex-col justify-end p-5 overflow-hidden shrink-0">
             {/* Quick Return to Cover Button inside phone */}
             <div className="absolute top-4 left-4 z-40">
               <button
                 type="button"
                 onClick={handleCloseInvitation}
-                className="py-1 px-2.5 rounded-full bg-[#2B0512]/85 hover:bg-[#850F37] text-[#FFF9E8] text-[10.5px] font-medium backdrop-blur-md border border-[#FDBEC0]/40 flex items-center gap-1 transition-all shadow-md cursor-pointer hover:scale-105 active:scale-95"
+                className="py-1 px-2.5 rounded-full bg-[#1A0F09]/85 hover:bg-[#3B2418] text-[#FCF6EE] text-[10.5px] font-medium backdrop-blur-md border border-[#F7C9A3]/40 flex items-center gap-1 transition-all shadow-md cursor-pointer hover:scale-105 active:scale-95"
                 title="Kembali ke Sampul"
               >
-                <ChevronLeft className="w-3 h-3 text-[#FDBEC0]" />
+                <ChevronLeft className="w-3 h-3 text-[#F7C9A3]" />
                 <span>Lihat Sampul</span>
               </button>
             </div>
@@ -354,69 +354,69 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
               className="absolute inset-0 bg-cover bg-center"
               style={{ backgroundImage: `url(${merged.heroImage})` }}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#2B0512] via-[#850F37]/70 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#1A0F09] via-[#3B2418]/70 to-transparent" />
 
             <div className="relative z-10 space-y-1">
               <AmoresaLockup
                 scriptText={`${merged.brideNickname} & ${merged.groomNickname}`}
                 serifText="WALIMATUL 'URS"
                 size="lg"
-                textColor="text-[#FDBEC0]"
-                serifColor="text-[#FFF9E8]"
+                textColor="text-[#F7C9A3]"
+                serifColor="text-[#FCF6EE]"
                 align="left"
               />
-              <p className="text-xs text-[#FFF9E8]/90 font-mono tracking-wider pt-1">
+              <p className="text-xs text-[#FCF6EE]/90 font-mono tracking-wider pt-1">
                 {merged.akadDate} • KOTA BANDUNG
               </p>
             </div>
           </div>
 
           {/* SALAM & AYAT SUCI */}
-          <div className="p-6 sm:p-8 text-center space-y-4 border-b border-[#F5D9E5] bg-[#FFFFFF]">
-            <div className="w-10 h-10 rounded-full bg-[#FFF9E8] border border-[#FDBEC0] mx-auto flex items-center justify-center text-[#850F37]">
-              <Heart className="w-4 h-4 fill-[#E7627D] text-[#850F37]" />
+          <div className="p-6 sm:p-8 text-center space-y-4 border-b border-[#EBE0D3] bg-[#FFFFFF]">
+            <div className="w-10 h-10 rounded-full bg-[#FCF6EE] border border-[#F7C9A3] mx-auto flex items-center justify-center text-[#3B2418]">
+              <Heart className="w-4 h-4 fill-[#D9773A] text-[#3B2418]" />
             </div>
 
-            <p className="font-['Playfair_Display'] text-base italic text-[#850F37]">
+            <p className="font-['Playfair_Display'] text-base italic text-[#3B2418]">
               Assalamu’alaikum Warahmatullahi Wabarakatuh
             </p>
 
-            <div className="relative max-w-md mx-auto p-5 rounded-2xl bg-[#FFF9E8] border border-[#F5D9E5] space-y-2">
-              <p className="text-xs text-[#784453] leading-relaxed italic">
+            <div className="relative max-w-md mx-auto p-5 rounded-2xl bg-[#FCF6EE] border border-[#EBE0D3] space-y-2">
+              <p className="text-xs text-[#7A6455] leading-relaxed italic">
                 "Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang."
               </p>
-              <span className="text-[10px] font-mono tracking-widest text-[#850F37] font-medium uppercase block">
+              <span className="text-[10px] font-mono tracking-widest text-[#3B2418] font-medium uppercase block">
                 — QS. AR-RUM: 21
               </span>
             </div>
           </div>
 
           {/* MEMPELAI (THE COUPLE) - HAUTE COUTURE STAGGERED LAYOUT */}
-          <div className="p-6 sm:p-8 space-y-8 bg-[#FFFDF9] border-b border-[#F5D9E5]">
+          <div className="p-6 sm:p-8 space-y-8 bg-[#FFFDF9] border-b border-[#EBE0D3]">
             <div className="text-center space-y-1">
-              <span className="text-[10px] font-mono tracking-widest uppercase text-[#850F37] font-medium">
+              <span className="text-[10px] font-mono tracking-widest uppercase text-[#3B2418] font-medium">
                 PASANGAN MEMPELAI
               </span>
-              <h3 className="font-['Playfair_Display'] text-2xl font-medium text-[#300715]">
+              <h3 className="font-['Playfair_Display'] text-2xl font-medium text-[#2B1A11]">
                 Dua Jiwa, Satu Ikatan
               </h3>
             </div>
 
             {/* Bride Card (Offset Left) */}
-            <div className="bg-[#FFFFFF] rounded-3xl p-5 border border-[#F5D9E5] shadow-sm space-y-4">
+            <div className="bg-[#FFFFFF] rounded-3xl p-5 border border-[#EBE0D3] shadow-sm space-y-4">
               <CouplePortrait src={merged.bridePhoto} alt={merged.brideFullName} label="Mempelai Wanita" />
               <div className="text-center space-y-1">
-                <h4 className="font-['Playfair_Display'] text-xl font-medium text-[#850F37]">
+                <h4 className="font-['Playfair_Display'] text-xl font-medium text-[#3B2418]">
                   {merged.brideFullName}
                 </h4>
-                <p className="text-xs text-[#784453]">
+                <p className="text-xs text-[#7A6455]">
                   {merged.brideParents}
                 </p>
                 <a
                   href="https://instagram.com"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-[11px] text-[#850F37] font-medium hover:underline pt-1"
+                  className="inline-flex items-center gap-1.5 text-[11px] text-[#3B2418] font-medium hover:underline pt-1"
                 >
                   <span>@laras.wulandari</span>
                 </a>
@@ -425,28 +425,28 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
 
             {/* Atelier Amour Knot Divider */}
             <div className="flex items-center justify-center gap-3">
-              <div className="h-px w-16 bg-[#F5D9E5]" />
-              <div className="w-9 h-9 rounded-full bg-[#850F37] text-[#FFF9E8] flex items-center justify-center font-serif italic text-sm shadow-md border-2 border-[#FDBEC0]">
+              <div className="h-px w-16 bg-[#EBE0D3]" />
+              <div className="w-9 h-9 rounded-full bg-[#3B2418] text-[#FCF6EE] flex items-center justify-center font-serif italic text-sm shadow-md border-2 border-[#F7C9A3]">
                 &amp;
               </div>
-              <div className="h-px w-16 bg-[#F5D9E5]" />
+              <div className="h-px w-16 bg-[#EBE0D3]" />
             </div>
 
             {/* Groom Card (Offset Right) */}
-            <div className="bg-[#FFFFFF] rounded-3xl p-5 border border-[#F5D9E5] shadow-sm space-y-4">
+            <div className="bg-[#FFFFFF] rounded-3xl p-5 border border-[#EBE0D3] shadow-sm space-y-4">
               <CouplePortrait src={merged.groomPhoto} alt={merged.groomFullName} label="Mempelai Pria" />
               <div className="text-center space-y-1">
-                <h4 className="font-['Playfair_Display'] text-xl font-medium text-[#850F37]">
+                <h4 className="font-['Playfair_Display'] text-xl font-medium text-[#3B2418]">
                   {merged.groomFullName}
                 </h4>
-                <p className="text-xs text-[#784453]">
+                <p className="text-xs text-[#7A6455]">
                   {merged.groomParents}
                 </p>
                 <a
                   href="https://instagram.com"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-[11px] text-[#850F37] font-medium hover:underline pt-1"
+                  className="inline-flex items-center gap-1.5 text-[11px] text-[#3B2418] font-medium hover:underline pt-1"
                 >
                   <span>@bima.pratama</span>
                 </a>
@@ -455,11 +455,11 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
           </div>
 
           {/* COUNTDOWN & SAVE THE DATE */}
-          <div className="p-6 sm:p-8 bg-[#FFFFFF] border-b border-[#F5D9E5] text-center space-y-5">
-            <span className="text-[10px] font-mono tracking-widest uppercase text-[#850F37] font-medium">
+          <div className="p-6 sm:p-8 bg-[#FFFFFF] border-b border-[#EBE0D3] text-center space-y-5">
+            <span className="text-[10px] font-mono tracking-widest uppercase text-[#3B2418] font-medium">
               COUNTDOWN TO THE BIG DAY
             </span>
-            <h3 className="font-['Playfair_Display'] text-2xl font-medium text-[#300715]">
+            <h3 className="font-['Playfair_Display'] text-2xl font-medium text-[#2B1A11]">
               Menghitung Detik Bahagia
             </h3>
 
@@ -473,12 +473,12 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
               ].map(item => (
                 <div 
                   key={item.label}
-                  className="p-3 rounded-2xl bg-[#FFF9E8] border border-[#F5D9E5] flex flex-col items-center justify-center shadow-2xs"
+                  className="p-3 rounded-2xl bg-[#FCF6EE] border border-[#EBE0D3] flex flex-col items-center justify-center shadow-2xs"
                 >
-                  <span className="font-['Playfair_Display'] text-2xl font-medium text-[#850F37]">
+                  <span className="font-['Playfair_Display'] text-2xl font-medium text-[#3B2418]">
                     {item.val}
                   </span>
-                  <span className="text-[9px] font-mono text-[#784453] tracking-wider mt-0.5">
+                  <span className="text-[9px] font-mono text-[#7A6455] tracking-wider mt-0.5">
                     {item.label}
                   </span>
                 </div>
@@ -490,47 +490,47 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
                 href={`https://calendar.google.com/calendar/render?action=TEMPLATE&text=Pernikahan+${encodeURIComponent(merged.brideNickname)}+%26+${encodeURIComponent(merged.groomNickname)}&dates=20261220T010000Z/20261220T070000Z&details=Undangan+Pernikahan+Laras+%26+Bima&location=${encodeURIComponent(merged.resepsiVenue)}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#850F37] text-[#FFF9E8] text-xs font-medium shadow-md shadow-[#850F37]/20 hover:bg-[#700C2E] transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#3B2418] text-[#FCF6EE] text-xs font-medium shadow-md shadow-[#3B2418]/20 hover:bg-[#2E1C12] transition-colors"
               >
-                <Calendar className="w-3.5 h-3.5 text-[#FDBEC0]" />
+                <Calendar className="w-3.5 h-3.5 text-[#F7C9A3]" />
                 <span>Simpan Tanggal ke Google Calendar</span>
               </a>
             </div>
           </div>
 
           {/* RUNDOWN ACARA: VIP WEDDING PASS TICKETS */}
-          <div className="p-6 sm:p-8 bg-[#FFFDF9] border-b border-[#F5D9E5] space-y-6">
+          <div className="p-6 sm:p-8 bg-[#FFFDF9] border-b border-[#EBE0D3] space-y-6">
             <div className="text-center space-y-1">
-              <span className="text-[10px] font-mono tracking-widest uppercase text-[#850F37] font-medium">
+              <span className="text-[10px] font-mono tracking-widest uppercase text-[#3B2418] font-medium">
                 JADWAL &amp; TEMPAT
               </span>
-              <h3 className="font-['Playfair_Display'] text-2xl font-medium text-[#300715]">
+              <h3 className="font-['Playfair_Display'] text-2xl font-medium text-[#2B1A11]">
                 Agenda Akad &amp; Resepsi
               </h3>
             </div>
 
             {/* Ticket 1: Akad Nikah */}
-            <div className="relative bg-[#FFFFFF] rounded-3xl border border-[#F5D9E5] shadow-sm overflow-hidden">
-              <div className="bg-[#850F37] text-[#FFFFFF] px-5 py-3 flex items-center justify-between">
-                <span className="text-xs font-mono font-medium tracking-widest uppercase text-[#FFF9E8]">
+            <div className="relative bg-[#FFFFFF] rounded-3xl border border-[#EBE0D3] shadow-sm overflow-hidden">
+              <div className="bg-[#3B2418] text-[#FFFFFF] px-5 py-3 flex items-center justify-between">
+                <span className="text-xs font-mono font-medium tracking-widest uppercase text-[#FCF6EE]">
                   TIKET 01 • AKAD NIKAH
                 </span>
-                <span className="w-2 h-2 rounded-full bg-[#E7627D]" />
+                <span className="w-2 h-2 rounded-full bg-[#D9773A]" />
               </div>
               <div className="p-5 space-y-3">
-                <div className="flex items-center gap-2 text-xs font-medium text-[#850F37]">
-                  <Calendar className="w-4 h-4 text-[#850F37]" />
+                <div className="flex items-center gap-2 text-xs font-medium text-[#3B2418]">
+                  <Calendar className="w-4 h-4 text-[#3B2418]" />
                   <span>{merged.akadDate}</span>
                 </div>
-                <div className="flex items-center gap-2 text-xs font-medium text-[#784453]">
-                  <Clock className="w-4 h-4 text-[#850F37]" />
+                <div className="flex items-center gap-2 text-xs font-medium text-[#7A6455]">
+                  <Clock className="w-4 h-4 text-[#3B2418]" />
                   <span>{merged.akadTime}</span>
                 </div>
                 <div className="space-y-1 pt-1">
-                  <p className="font-['Playfair_Display'] font-medium text-base text-[#300715]">
+                  <p className="font-['Playfair_Display'] font-medium text-base text-[#2B1A11]">
                     {merged.akadVenue}
                   </p>
-                  <p className="text-xs text-[#784453] leading-relaxed">
+                  <p className="text-xs text-[#7A6455] leading-relaxed">
                     {merged.akadAddress}
                   </p>
                 </div>
@@ -538,36 +538,36 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
                   href="https://maps.google.com"
                   target="_blank"
                   rel="noreferrer"
-                  className="w-full py-2.5 px-4 rounded-xl bg-[#FFF9E8] hover:bg-[#F5D9E5]/50 border border-[#F5D9E5] text-[#850F37] text-xs font-medium flex items-center justify-center gap-2 transition-colors mt-2"
+                  className="w-full py-2.5 px-4 rounded-xl bg-[#FCF6EE] hover:bg-[#EBE0D3]/50 border border-[#EBE0D3] text-[#3B2418] text-xs font-medium flex items-center justify-center gap-2 transition-colors mt-2"
                 >
-                  <MapPin className="w-3.5 h-3.5 text-[#850F37]" />
+                  <MapPin className="w-3.5 h-3.5 text-[#3B2418]" />
                   <span>Petunjuk Arah Google Maps</span>
                 </a>
               </div>
             </div>
 
             {/* Ticket 2: Resepsi Pernikahan */}
-            <div className="relative bg-[#FFFFFF] rounded-3xl border border-[#F5D9E5] shadow-sm overflow-hidden">
-              <div className="bg-[#2B0512] text-[#FFFFFF] px-5 py-3 flex items-center justify-between">
-                <span className="text-xs font-mono font-medium tracking-widest uppercase text-[#FDBEC0]">
+            <div className="relative bg-[#FFFFFF] rounded-3xl border border-[#EBE0D3] shadow-sm overflow-hidden">
+              <div className="bg-[#1A0F09] text-[#FFFFFF] px-5 py-3 flex items-center justify-between">
+                <span className="text-xs font-mono font-medium tracking-widest uppercase text-[#F7C9A3]">
                   TIKET 02 • RESEPSI PERNIKAHAN
                 </span>
-                <span className="w-2 h-2 rounded-full bg-[#E7627D]" />
+                <span className="w-2 h-2 rounded-full bg-[#D9773A]" />
               </div>
               <div className="p-5 space-y-3">
-                <div className="flex items-center gap-2 text-xs font-medium text-[#850F37]">
-                  <Calendar className="w-4 h-4 text-[#850F37]" />
+                <div className="flex items-center gap-2 text-xs font-medium text-[#3B2418]">
+                  <Calendar className="w-4 h-4 text-[#3B2418]" />
                   <span>{merged.resepsiDate}</span>
                 </div>
-                <div className="flex items-center gap-2 text-xs font-medium text-[#784453]">
-                  <Clock className="w-4 h-4 text-[#850F37]" />
+                <div className="flex items-center gap-2 text-xs font-medium text-[#7A6455]">
+                  <Clock className="w-4 h-4 text-[#3B2418]" />
                   <span>{merged.resepsiTime}</span>
                 </div>
                 <div className="space-y-1 pt-1">
-                  <p className="font-['Playfair_Display'] font-medium text-base text-[#300715]">
+                  <p className="font-['Playfair_Display'] font-medium text-base text-[#2B1A11]">
                     {merged.resepsiVenue}
                   </p>
-                  <p className="text-xs text-[#784453] leading-relaxed">
+                  <p className="text-xs text-[#7A6455] leading-relaxed">
                     {merged.resepsiAddress}
                   </p>
                 </div>
@@ -575,9 +575,9 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
                   href="https://maps.google.com"
                   target="_blank"
                   rel="noreferrer"
-                  className="w-full py-2.5 px-4 rounded-xl bg-[#850F37] text-[#FFF9E8] text-xs font-medium flex items-center justify-center gap-2 transition-colors mt-2 shadow-sm"
+                  className="w-full py-2.5 px-4 rounded-xl bg-[#3B2418] text-[#FCF6EE] text-xs font-medium flex items-center justify-center gap-2 transition-colors mt-2 shadow-sm"
                 >
-                  <MapPin className="w-3.5 h-3.5 text-[#FDBEC0]" />
+                  <MapPin className="w-3.5 h-3.5 text-[#F7C9A3]" />
                   <span>Buka Lokasi Resepsi di Maps</span>
                 </a>
               </div>
@@ -585,12 +585,12 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
           </div>
 
           {/* LOVE STORY */}
-          <div className="p-6 sm:p-8 bg-[#FFFFFF] border-b border-[#F5D9E5] space-y-6">
+          <div className="p-6 sm:p-8 bg-[#FFFFFF] border-b border-[#EBE0D3] space-y-6">
             <div className="text-center space-y-1">
-              <span className="text-[10px] font-mono tracking-widest uppercase text-[#850F37] font-medium">
+              <span className="text-[10px] font-mono tracking-widest uppercase text-[#3B2418] font-medium">
                 LOVE STORY
               </span>
-              <h3 className="font-['Playfair_Display'] text-2xl font-medium text-[#300715]">
+              <h3 className="font-['Playfair_Display'] text-2xl font-medium text-[#2B1A11]">
                 Untaian Kisah Kami
               </h3>
             </div>
@@ -603,19 +603,19 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
               ].map((milestone, idx) => (
                 <div key={milestone.year} className="flex gap-4">
                   <div className="flex flex-col items-center">
-                    <div className="w-8 h-8 rounded-full bg-[#850F37] text-[#FFF9E8] text-xs font-mono font-medium flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-[#3B2418] text-[#FCF6EE] text-xs font-mono font-medium flex items-center justify-center shrink-0">
                       0{idx + 1}
                     </div>
-                    {idx < 2 && <div className="w-0.5 flex-1 bg-[#F5D9E5] my-1" />}
+                    {idx < 2 && <div className="w-0.5 flex-1 bg-[#EBE0D3] my-1" />}
                   </div>
                   <div className="pb-4 space-y-1">
-                    <span className="text-[10px] font-mono font-medium text-[#850F37]">
+                    <span className="text-[10px] font-mono font-medium text-[#3B2418]">
                       {milestone.year}
                     </span>
-                    <h5 className="font-['Playfair_Display'] font-medium text-sm text-[#300715]">
+                    <h5 className="font-['Playfair_Display'] font-medium text-sm text-[#2B1A11]">
                       {milestone.title}
                     </h5>
-                    <p className="text-xs text-[#784453] leading-relaxed">
+                    <p className="text-xs text-[#7A6455] leading-relaxed">
                       {milestone.text}
                     </p>
                   </div>
@@ -625,12 +625,12 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
           </div>
 
           {/* GALERI FOTO */}
-          <div className="p-6 sm:p-8 bg-[#FFFDF9] border-b border-[#F5D9E5] space-y-6">
+          <div className="p-6 sm:p-8 bg-[#FFFDF9] border-b border-[#EBE0D3] space-y-6">
             <div className="text-center space-y-1">
-              <span className="text-[10px] font-mono tracking-widest uppercase text-[#850F37] font-medium">
+              <span className="text-[10px] font-mono tracking-widest uppercase text-[#3B2418] font-medium">
                 GALERI KENANGAN
               </span>
-              <h3 className="font-['Playfair_Display'] text-2xl font-medium text-[#300715]">
+              <h3 className="font-['Playfair_Display'] text-2xl font-medium text-[#2B1A11]">
                 Momen Abadi Bersama
               </h3>
             </div>
@@ -640,7 +640,7 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
                 <div 
                   key={idx}
                   onClick={() => setSelectedGalleryImg(src)}
-                  className={`relative rounded-2xl overflow-hidden cursor-pointer group border border-[#F5D9E5] ${
+                  className={`relative rounded-2xl overflow-hidden cursor-pointer group border border-[#EBE0D3] ${
                     idx === 0 || idx === 3 ? 'aspect-[4/5]' : 'aspect-square'
                   }`}
                 >
@@ -649,7 +649,7 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
                     alt={`Galeri ${idx + 1}`}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" 
                   />
-                  <div className="absolute inset-0 bg-[#850F37]/0 group-hover:bg-[#850F37]/30 transition-colors flex items-center justify-center">
+                  <div className="absolute inset-0 bg-[#3B2418]/0 group-hover:bg-[#3B2418]/30 transition-colors flex items-center justify-center">
                     <Maximize2 className="w-5 h-5 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
                   </div>
                 </div>
@@ -679,31 +679,31 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
           )}
 
           {/* RSVP FORM SECTION */}
-          <div className="p-6 sm:p-8 bg-[#FFFFFF] border-b border-[#F5D9E5] space-y-6">
+          <div className="p-6 sm:p-8 bg-[#FFFFFF] border-b border-[#EBE0D3] space-y-6">
             <div className="text-center space-y-1">
-              <span className="text-[10px] font-mono tracking-widest uppercase text-[#850F37] font-medium">
+              <span className="text-[10px] font-mono tracking-widest uppercase text-[#3B2418] font-medium">
                 KONFIRMASI KEHADIRAN
               </span>
-              <h3 className="font-['Playfair_Display'] text-2xl font-medium text-[#300715]">
+              <h3 className="font-['Playfair_Display'] text-2xl font-medium text-[#2B1A11]">
                 RSVP Tamu Terhormat
               </h3>
             </div>
 
             {rsvpSubmitted ? (
-              <div className="p-6 rounded-2xl bg-[#FFF9E8] border border-[#F5D9E5] text-center space-y-3">
-                <div className="w-12 h-12 rounded-full bg-[#850F37] text-[#FFF9E8] mx-auto flex items-center justify-center">
+              <div className="p-6 rounded-2xl bg-[#FCF6EE] border border-[#EBE0D3] text-center space-y-3">
+                <div className="w-12 h-12 rounded-full bg-[#3B2418] text-[#FCF6EE] mx-auto flex items-center justify-center">
                   <CheckCircle2 className="w-6 h-6" />
                 </div>
-                <h4 className="font-['Playfair_Display'] text-lg font-medium text-[#850F37]">
+                <h4 className="font-['Playfair_Display'] text-lg font-medium text-[#3B2418]">
                   Kehadiran Berhasil Dikonfirmasi!
                 </h4>
-                <p className="text-xs text-[#784453]">
+                <p className="text-xs text-[#7A6455]">
                   Terima kasih banyak atas konfirmasinya. Doa restu Anda sangat berarti bagi kami.
                 </p>
                 <button
                   type="button"
                   onClick={() => setRsvpSubmitted(false)}
-                  className="text-xs text-[#850F37] font-medium underline"
+                  className="text-xs text-[#3B2418] font-medium underline"
                 >
                   Ubah data RSVP
                 </button>
@@ -711,7 +711,7 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
             ) : (
               <form onSubmit={handleRsvpSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#300715] mb-1.5">
+                  <label className="block text-xs font-medium text-[#2B1A11] mb-1.5">
                     Nama Lengkap Tamu
                   </label>
                   <input
@@ -719,13 +719,13 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
                     required
                     value={rsvpName}
                     onChange={e => setRsvpName(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border border-[#F5D9E5] bg-[#FFF9E8] text-xs text-[#300715] focus:outline-none focus:border-[#850F37]"
+                    className="w-full px-4 py-3 rounded-xl border border-[#EBE0D3] bg-[#FCF6EE] text-xs text-[#2B1A11] focus:outline-none focus:border-[#3B2418]"
                     placeholder="Contoh: Bpk. Ahmad Dahlan & Istri"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#300715] mb-1.5">
+                  <label className="block text-xs font-medium text-[#2B1A11] mb-1.5">
                     Status Konfirmasi
                   </label>
                   <div className="grid grid-cols-3 gap-2">
@@ -736,8 +736,8 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
                         onClick={() => setRsvpStatus(status)}
                         className={`py-2.5 rounded-xl text-xs font-medium border transition-all cursor-pointer ${
                           rsvpStatus === status
-                            ? 'bg-[#850F37] text-[#FFF9E8] border-[#850F37] shadow-sm'
-                            : 'bg-[#FFF9E8] text-[#784453] border-[#F5D9E5] hover:bg-[#F5D9E5]/40'
+                            ? 'bg-[#3B2418] text-[#FCF6EE] border-[#3B2418] shadow-sm'
+                            : 'bg-[#FCF6EE] text-[#7A6455] border-[#EBE0D3] hover:bg-[#EBE0D3]/40'
                         }`}
                       >
                         {status === 'Hadir' ? 'Pasti Hadir' : status === 'Ragu' ? 'Belum Pasti' : 'Berhalangan'}
@@ -748,13 +748,13 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
 
                 {rsvpStatus === 'Hadir' && (
                   <div>
-                    <label className="block text-xs font-medium text-[#300715] mb-1.5">
+                    <label className="block text-xs font-medium text-[#2B1A11] mb-1.5">
                       Jumlah Tamu Hadir
                     </label>
                     <select
                       value={guestCount}
                       onChange={e => setGuestCount(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl border border-[#F5D9E5] bg-[#FFF9E8] text-xs text-[#300715] focus:outline-none focus:border-[#850F37]"
+                      className="w-full px-4 py-3 rounded-xl border border-[#EBE0D3] bg-[#FCF6EE] text-xs text-[#2B1A11] focus:outline-none focus:border-[#3B2418]"
                     >
                       <option value="1">1 Orang (Sendiri)</option>
                       <option value="2">2 Orang (Bersama Pasangan)</option>
@@ -764,7 +764,7 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
                 )}
 
                 <div>
-                  <label className="block text-xs font-medium text-[#300715] mb-1.5">
+                  <label className="block text-xs font-medium text-[#2B1A11] mb-1.5">
                     Pesan / Catatan Tambahan (Opsional)
                   </label>
                   <textarea
@@ -772,13 +772,13 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
                     value={rsvpNote}
                     onChange={e => setRsvpNote(e.target.value)}
                     placeholder="Tuliskan catatan khusus bila ada..."
-                    className="w-full px-4 py-2.5 rounded-xl border border-[#F5D9E5] bg-[#FFF9E8] text-xs text-[#300715] focus:outline-none focus:border-[#850F37]"
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#EBE0D3] bg-[#FCF6EE] text-xs text-[#2B1A11] focus:outline-none focus:border-[#3B2418]"
                   />
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full py-3.5 rounded-xl bg-[#850F37] hover:bg-[#700C2E] text-[#FFFFFF] text-xs font-medium tracking-wider uppercase transition-colors shadow-md shadow-[#850F37]/30"
+                  className="w-full py-3.5 rounded-xl bg-[#3B2418] hover:bg-[#2E1C12] text-[#FFFFFF] text-xs font-medium tracking-wider uppercase transition-colors shadow-md shadow-[#3B2418]/30"
                 >
                   Kirim Konfirmasi Kehadiran
                 </button>
@@ -787,33 +787,33 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
           </div>
 
           {/* AMPLOP DIGITAL & TANDA KASIH */}
-          <div className="p-6 sm:p-8 bg-[#FFFDF9] border-b border-[#F5D9E5] space-y-6">
+          <div className="p-6 sm:p-8 bg-[#FFFDF9] border-b border-[#EBE0D3] space-y-6">
             <div className="text-center space-y-1">
-              <span className="text-[10px] font-mono tracking-widest uppercase text-[#850F37] font-medium">
+              <span className="text-[10px] font-mono tracking-widest uppercase text-[#3B2418] font-medium">
                 TANDA KASIH &amp; AMPLOP DIGITAL
               </span>
-              <h3 className="font-['Playfair_Display'] text-2xl font-medium text-[#300715]">
+              <h3 className="font-['Playfair_Display'] text-2xl font-medium text-[#2B1A11]">
                 Amplop Digital &amp; Kado
               </h3>
-              <p className="text-xs text-[#784453] max-w-xs mx-auto">
+              <p className="text-xs text-[#7A6455] max-w-xs mx-auto">
                 Doa restu Anda adalah anugerah terindah bagi kami. Bagi keluarga dan sahabat yang ingin memberikan tanda kasih:
               </p>
             </div>
 
-            {/* Virtual Satin ATM Card in Deep Wine Gradient */}
-            <div className="relative rounded-3xl bg-gradient-to-br from-[#850F37] via-[#A51846] to-[#2B0512] text-white p-6 shadow-xl border border-[#FDBEC0]/35 space-y-4">
+            {/* Virtual Satin ATM Card in Deep Cocoa Gradient */}
+            <div className="relative rounded-3xl bg-gradient-to-br from-[#3B2418] via-[#5A3826] to-[#1A0F09] text-white p-6 shadow-xl border border-[#F7C9A3]/35 space-y-4">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-mono font-medium tracking-widest text-[#FFF9E8]">
+                <span className="text-xs font-mono font-medium tracking-widest text-[#FCF6EE]">
                   {merged.bankName}
                 </span>
                 {/* Microchip Graphic */}
-                <div className="w-8 h-6 rounded bg-[#FFF9E8]/40 border border-[#FFF9E8] flex items-center justify-center">
-                  <div className="w-5 h-4 border border-[#850F37]/60 rounded-xs" />
+                <div className="w-8 h-6 rounded bg-[#FCF6EE]/40 border border-[#FCF6EE] flex items-center justify-center">
+                  <div className="w-5 h-4 border border-[#3B2418]/60 rounded-xs" />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <span className="text-[10px] font-mono text-[#FDBEC0] uppercase tracking-widest">
+                <span className="text-[10px] font-mono text-[#F7C9A3] uppercase tracking-widest">
                   Nomor Rekening
                 </span>
                 <p className="font-mono text-xl sm:text-2xl font-medium tracking-wider text-white">
@@ -821,9 +821,9 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
                 </p>
               </div>
 
-              <div className="flex items-center justify-between pt-2 border-t border-[#FDBEC0]/20">
+              <div className="flex items-center justify-between pt-2 border-t border-[#F7C9A3]/20">
                 <div>
-                  <span className="text-[9px] font-mono text-[#FDBEC0]/80 uppercase">
+                  <span className="text-[9px] font-mono text-[#F7C9A3]/80 uppercase">
                     Atas Nama
                   </span>
                   <p className="font-medium text-xs text-white">
@@ -834,7 +834,7 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
                 <button
                   type="button"
                   onClick={handleCopyAccount}
-                  className="px-4 py-2 rounded-xl bg-[#FFF9E8] text-[#850F37] text-xs font-medium flex items-center gap-1.5 shadow-sm hover:bg-white transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-[#FCF6EE] text-[#3B2418] text-xs font-medium flex items-center gap-1.5 shadow-sm hover:bg-white transition-colors cursor-pointer"
                 >
                   {copiedAccount ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copiedAccount ? 'Tersalin' : 'Salin No. Rek'}</span>
@@ -847,18 +847,18 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
               <button
                 type="button"
                 onClick={() => setShowQrisModal(true)}
-                className="py-3 px-4 rounded-2xl bg-[#FFFFFF] border border-[#F5D9E5] text-[#850F37] text-xs font-medium flex items-center justify-center gap-2 shadow-2xs hover:bg-[#FFF9E8] transition-colors"
+                className="py-3 px-4 rounded-2xl bg-[#FFFFFF] border border-[#EBE0D3] text-[#3B2418] text-xs font-medium flex items-center justify-center gap-2 shadow-2xs hover:bg-[#FCF6EE] transition-colors"
               >
-                <QrCode className="w-4 h-4 text-[#850F37]" />
+                <QrCode className="w-4 h-4 text-[#3B2418]" />
                 <span>Buka QRIS Resmi</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleCopyAddress}
-                className="py-3 px-4 rounded-2xl bg-[#FFFFFF] border border-[#F5D9E5] text-[#850F37] text-xs font-medium flex items-center justify-center gap-2 shadow-2xs hover:bg-[#FFF9E8] transition-colors"
+                className="py-3 px-4 rounded-2xl bg-[#FFFFFF] border border-[#EBE0D3] text-[#3B2418] text-xs font-medium flex items-center justify-center gap-2 shadow-2xs hover:bg-[#FCF6EE] transition-colors"
               >
-                <Gift className="w-4 h-4 text-[#850F37]" />
+                <Gift className="w-4 h-4 text-[#3B2418]" />
                 <span>{copiedAddress ? 'Alamat Tersalin' : 'Kirim Kado Fisik'}</span>
               </button>
             </div>
@@ -871,11 +871,11 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
               onClick={() => setShowQrisModal(false)}
             >
               <div 
-                className="bg-white rounded-3xl p-6 max-w-xs w-full text-center space-y-4 shadow-2xl border-2 border-[#E7627D]"
+                className="bg-white rounded-3xl p-6 max-w-xs w-full text-center space-y-4 shadow-2xl border-2 border-[#D9773A]"
                 onClick={e => e.stopPropagation()}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-mono font-medium text-[#850F37]">QRIS STANDAR INDONESIA</span>
+                  <span className="text-xs font-mono font-medium text-[#3B2418]">QRIS STANDAR INDONESIA</span>
                   <button 
                     type="button" 
                     onClick={() => setShowQrisModal(false)}
@@ -885,18 +885,18 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
                   </button>
                 </div>
 
-                <div className="p-4 bg-[#FFF9E8] rounded-2xl border border-[#F5D9E5] flex justify-center">
+                <div className="p-4 bg-[#FCF6EE] rounded-2xl border border-[#EBE0D3] flex justify-center">
                   <div className="w-44 h-44 bg-white p-2 rounded-xl shadow-inner border border-stone-200 flex flex-col items-center justify-center space-y-2">
-                    <QrCode className="w-32 h-32 text-[#300715]" />
+                    <QrCode className="w-32 h-32 text-[#2B1A11]" />
                     <span className="text-[10px] font-mono font-medium text-stone-600">NMID: ID1029384756</span>
                   </div>
                 </div>
 
                 <div className="space-y-1">
-                  <p className="font-['Playfair_Display'] font-medium text-sm text-[#300715]">
+                  <p className="font-['Playfair_Display'] font-medium text-sm text-[#2B1A11]">
                     Laras &amp; Bima Wedding Gift
                   </p>
-                  <p className="text-[11px] text-[#784453]">
+                  <p className="text-[11px] text-[#7A6455]">
                     Dapat dipindai melalui BCA, Mandiri, GoPay, OVO, ShopeePay, dan seluruh aplikasi m-banking.
                   </p>
                 </div>
@@ -905,12 +905,12 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
           )}
 
           {/* UCAPAN & DOA (GUESTBOOK) */}
-          <div className="p-6 sm:p-8 bg-[#FFFFFF] border-b border-[#F5D9E5] space-y-6">
+          <div className="p-6 sm:p-8 bg-[#FFFFFF] border-b border-[#EBE0D3] space-y-6">
             <div className="text-center space-y-1">
-              <span className="text-[10px] font-mono tracking-widest uppercase text-[#850F37] font-medium">
+              <span className="text-[10px] font-mono tracking-widest uppercase text-[#3B2418] font-medium">
                 BUKU TAMU &amp; DOA RESTU
               </span>
-              <h3 className="font-['Playfair_Display'] text-2xl font-medium text-[#300715]">
+              <h3 className="font-['Playfair_Display'] text-2xl font-medium text-[#2B1A11]">
                 Ucapan dari Kerabat
               </h3>
             </div>
@@ -922,7 +922,7 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
                 value={newWishSender}
                 onChange={e => setNewWishSender(e.target.value)}
                 placeholder="Nama Anda..."
-                className="w-full px-4 py-2.5 rounded-xl border border-[#F5D9E5] bg-[#FFF9E8] text-xs text-[#300715] focus:outline-none focus:border-[#850F37]"
+                className="w-full px-4 py-2.5 rounded-xl border border-[#EBE0D3] bg-[#FCF6EE] text-xs text-[#2B1A11] focus:outline-none focus:border-[#3B2418]"
               />
               <textarea
                 rows={3}
@@ -930,13 +930,13 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
                 value={newWishText}
                 onChange={e => setNewWishText(e.target.value)}
                 placeholder="Tuliskan doa restu untuk kedua mempelai..."
-                className="w-full px-4 py-2.5 rounded-xl border border-[#F5D9E5] bg-[#FFF9E8] text-xs text-[#300715] focus:outline-none focus:border-[#850F37]"
+                className="w-full px-4 py-2.5 rounded-xl border border-[#EBE0D3] bg-[#FCF6EE] text-xs text-[#2B1A11] focus:outline-none focus:border-[#3B2418]"
               />
               <button
                 type="submit"
-                className="w-full py-3 rounded-xl bg-[#850F37] hover:bg-[#700C2E] text-[#FFFFFF] text-xs font-medium flex items-center justify-center gap-2 transition-colors shadow-sm"
+                className="w-full py-3 rounded-xl bg-[#3B2418] hover:bg-[#2E1C12] text-[#FFFFFF] text-xs font-medium flex items-center justify-center gap-2 transition-colors shadow-sm"
               >
-                <Send className="w-3.5 h-3.5 text-[#FDBEC0]" />
+                <Send className="w-3.5 h-3.5 text-[#F7C9A3]" />
                 <span>Kirim Doa Restu</span>
               </button>
             </form>
@@ -944,20 +944,20 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
             {/* List of Wishes */}
             <div className="space-y-3 pt-2">
               {wishes.map(item => (
-                <div key={item.id} className="p-4 rounded-2xl bg-[#FFFDF9] border border-[#F5D9E5] space-y-1.5">
+                <div key={item.id} className="p-4 rounded-2xl bg-[#FFFDF9] border border-[#EBE0D3] space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <span className="font-['Playfair_Display'] font-medium text-xs text-[#850F37]">
+                    <span className="font-['Playfair_Display'] font-medium text-xs text-[#3B2418]">
                       {item.name}
                     </span>
-                    <span className="text-[10px] font-mono text-[#784453]">
+                    <span className="text-[10px] font-mono text-[#7A6455]">
                       {item.time}
                     </span>
                   </div>
-                  <p className="text-xs text-[#300715] leading-relaxed">
+                  <p className="text-xs text-[#2B1A11] leading-relaxed">
                     {item.message}
                   </p>
-                  <div className="flex items-center gap-1 text-[11px] text-[#850F37] pt-1">
-                    <Heart className="w-3 h-3 fill-[#E7627D] text-[#850F37]" />
+                  <div className="flex items-center gap-1 text-[11px] text-[#3B2418] pt-1">
+                    <Heart className="w-3 h-3 fill-[#D9773A] text-[#3B2418]" />
                     <span className="font-mono text-[10px]">{item.likes} menyukai</span>
                   </div>
                 </div>
@@ -966,18 +966,18 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
           </div>
 
           {/* CLOSING / KATA PENUTUP */}
-          <div className="p-8 sm:p-10 bg-[#2B0512] text-white text-center space-y-4">
-            <div className="w-8 h-8 rounded-full bg-[#850F37] text-[#FFF9E8] mx-auto flex items-center justify-center text-xs font-serif italic border border-[#FDBEC0]/40">
+          <div className="p-8 sm:p-10 bg-[#1A0F09] text-white text-center space-y-4">
+            <div className="w-8 h-8 rounded-full bg-[#3B2418] text-[#FCF6EE] mx-auto flex items-center justify-center text-xs font-serif italic border border-[#F7C9A3]/40">
               ✦
             </div>
-            <p className="text-xs text-[#F5D9E5]/90 leading-relaxed max-w-xs mx-auto">
+            <p className="text-xs text-[#EBE0D3]/90 leading-relaxed max-w-xs mx-auto">
               Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.
             </p>
             <div className="pt-2">
               <p className="font-['Playfair_Display'] text-xl font-medium text-white">
                 {merged.brideNickname} &amp; {merged.groomNickname}
               </p>
-              <p className="text-[10px] font-mono text-[#FDBEC0]/80 uppercase tracking-widest mt-1">
+              <p className="text-[10px] font-mono text-[#F7C9A3]/80 uppercase tracking-widest mt-1">
                 Keluarga Besar Bpk. Hartono &amp; Bpk. Dedi Suryadi
               </p>
             </div>

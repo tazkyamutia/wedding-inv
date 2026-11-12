@@ -47,8 +47,8 @@ export const PlanCardView: React.FC<PlanCardViewProps> = ({
 }) => {
   const btnClass = `group/btn w-full min-h-[44px] px-5 py-2.5 rounded-full text-[13px] font-medium flex items-center justify-center gap-2 transition-colors duration-300 ${
     featured
-      ? 'bg-[#FFF9E8] text-[#850F37] hover:bg-white'
-      : 'border border-[#850F37]/30 text-[#850F37] hover:bg-[#850F37] hover:text-[#FFF9E8] hover:border-[#850F37]'
+      ? 'bg-[#FCF6EE] text-[#3B2418] hover:bg-white'
+      : 'border border-[#3B2418]/30 text-[#3B2418] hover:bg-[#3B2418] hover:text-[#FCF6EE] hover:border-[#3B2418]'
   }`;
   const btnInner = (
     <>
@@ -66,16 +66,16 @@ export const PlanCardView: React.FC<PlanCardViewProps> = ({
       onClick={onSelect}
       className={`relative h-full rounded-[1.75rem] p-7 sm:p-8 flex flex-col cursor-pointer transition-[box-shadow,border-color,transform] duration-500 hover:-translate-y-1 ${
         featured
-          ? 'bg-[#850F37] text-[#FFF9E8] shadow-[0_30px_60px_-30px_rgba(133,15,55,0.6)]'
-          : `bg-white text-[#300715] border ${
-              isSelected ? 'border-[#850F37]/50' : 'border-[#F5D9E5]/80'
-            } hover:shadow-[0_24px_50px_-30px_rgba(133,15,55,0.3)]`
-      } ${isSelected && featured ? 'ring-2 ring-offset-4 ring-offset-[#FFFDF9] ring-[#850F37]/40' : ''}`}
+          ? 'bg-[#3B2418] text-[#FCF6EE] shadow-[0_30px_60px_-30px_rgba(59, 36, 24,0.6)]'
+          : `bg-white text-[#2B1A11] border ${
+              isSelected ? 'border-[#3B2418]/50' : 'border-[#EBE0D3]/80'
+            } hover:shadow-[0_24px_50px_-30px_rgba(59, 36, 24,0.3)]`
+      } ${isSelected && featured ? 'ring-2 ring-offset-4 ring-offset-[#FFFDF9] ring-[#3B2418]/40' : ''}`}
     >
       {badge && (
         <span
           className={`absolute top-6 right-6 text-[10px] uppercase tracking-[0.14em] ${
-            featured ? 'text-[#FDBEC0]' : 'text-[#850F37]/70'
+            featured ? 'text-[#F7C9A3]' : 'text-[#3B2418]/70'
           }`}
         >
           {badge}
@@ -83,15 +83,15 @@ export const PlanCardView: React.FC<PlanCardViewProps> = ({
       )}
 
       <h3 className="font-serif-elegant text-[1.3rem] leading-tight font-medium">{name}</h3>
-      <p className={`mt-1 text-xs ${featured ? 'text-[#FDBEC0]' : 'text-[#784453]'}`}>{tagline}</p>
+      <p className={`mt-1 text-xs ${featured ? 'text-[#F7C9A3]' : 'text-[#7A6455]'}`}>{tagline}</p>
 
-      <div className={`mt-6 pb-6 border-b ${featured ? 'border-white/15' : 'border-[#F5D9E5]/80'}`}>
+      <div className={`mt-6 pb-6 border-b ${featured ? 'border-white/15' : 'border-[#EBE0D3]/80'}`}>
         <div className="flex items-baseline gap-1.5">
           <span className="font-serif-elegant text-[1.6rem] leading-none font-medium tabular-nums">{price}</span>
-          <span className={`text-[11px] ${featured ? 'text-[#FDBEC0]' : 'text-[#784453]'}`}>/ {period}</span>
+          <span className={`text-[11px] ${featured ? 'text-[#F7C9A3]' : 'text-[#7A6455]'}`}>/ {period}</span>
         </div>
         {(originalPrice || saving) && (
-          <div className={`mt-2 flex items-center gap-2 text-[11px] ${featured ? 'text-[#FDBEC0]/80' : 'text-[#784453]/70'}`}>
+          <div className={`mt-2 flex items-center gap-2 text-[11px] ${featured ? 'text-[#F7C9A3]/80' : 'text-[#7A6455]/70'}`}>
             {originalPrice && <span className="line-through tabular-nums">{originalPrice}</span>}
             {saving && <span>· {saving}</span>}
           </div>
@@ -103,10 +103,10 @@ export const PlanCardView: React.FC<PlanCardViewProps> = ({
           <li key={f.text} className="flex items-start gap-2.5 text-[12.5px] leading-snug">
             <Check
               className={`w-3.5 h-3.5 mt-0.5 shrink-0 stroke-[1.75] ${
-                featured ? 'text-[#FDBEC0]' : 'text-[#850F37]'
+                featured ? 'text-[#F7C9A3]' : 'text-[#3B2418]'
               }`}
             />
-            <span className={featured ? 'text-[#FFF9E8]/90' : 'text-[#4A1525]'}>{f.text}</span>
+            <span className={featured ? 'text-[#FCF6EE]/90' : 'text-[#4A3427]'}>{f.text}</span>
           </li>
         ))}
       </ul>

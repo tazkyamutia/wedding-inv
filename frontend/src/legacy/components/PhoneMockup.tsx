@@ -29,25 +29,25 @@ export const PhoneMockup: React.FC<PhoneMockupProps> = ({
 }) => {
   if (deviceMode === 'desktop') {
     return (
-      <div className={`w-full max-w-4xl mx-auto rounded-3xl border border-[#F5D9E5] bg-[#2B0512] shadow-2xl overflow-hidden ${className}`}>
+      <div className={`w-full max-w-4xl mx-auto rounded-3xl border border-[#EBE0D3] bg-[#1A0F09] shadow-2xl overflow-hidden ${className}`}>
         {/* Browser Top Bar */}
-        <div className="bg-[#2B0512] px-4 py-3 flex items-center justify-between text-xs text-stone-300 border-b border-[#5E0824]">
+        <div className="bg-[#1A0F09] px-4 py-3 flex items-center justify-between text-xs text-stone-300 border-b border-[#24150D]">
           <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-[#E7627D]" />
-            <div className="w-3 h-3 rounded-full bg-[#FDBEC0]" />
+            <div className="w-3 h-3 rounded-full bg-[#D9773A]" />
+            <div className="w-3 h-3 rounded-full bg-[#F7C9A3]" />
             <div className="w-3 h-3 rounded-full bg-emerald-400" />
           </div>
-          <div className="bg-[#5E0824]/90 px-6 py-1.5 rounded-full text-[#FFF9E8] text-[11px] font-mono tracking-tight flex items-center gap-2 border border-[#850F37]/50">
-            <span className="text-[#FDBEC0]">🔒</span>
+          <div className="bg-[#24150D]/90 px-6 py-1.5 rounded-full text-[#FCF6EE] text-[11px] font-mono tracking-tight flex items-center gap-2 border border-[#3B2418]/50">
+            <span className="text-[#F7C9A3]">🔒</span>
             <span>https://{urlBarText}</span>
           </div>
           <div className="w-12 text-right">
-            <span className="text-[10px] text-[#FDBEC0]/80 font-mono">LIVE PREVIEW</span>
+            <span className="text-[10px] text-[#F7C9A3]/80 font-mono">LIVE PREVIEW</span>
           </div>
         </div>
 
         {/* Browser Content */}
-        <div className="h-[640px] overflow-y-auto bg-[#FFFDF9] text-[#300715] scrollbar-thin">
+        <div className="h-[640px] overflow-y-auto bg-[#FFFDF9] text-[#2B1A11] scrollbar-thin">
           {children}
         </div>
       </div>
@@ -77,7 +77,7 @@ export const PhoneMockup: React.FC<PhoneMockupProps> = ({
             {/* Layar */}
             <div
               style={screenStyle}
-              className="phone-screen relative w-full h-full rounded-[36px] overflow-hidden bg-[#FFFDF9] text-[#300715] flex flex-col"
+              className="phone-screen relative w-full h-full rounded-[36px] overflow-hidden bg-[#FFFDF9] text-[#2B1A11] flex flex-col"
             >
               {/* Status bar di kiri-kanan notch */}
               <div className="shrink-0 h-[28px] px-6 flex items-center justify-between text-[11px] font-medium select-none">

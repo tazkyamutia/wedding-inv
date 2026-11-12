@@ -9,7 +9,7 @@ export const Footer: React.FC = () => {
   const [activeModal, setActiveModal] = useState<'terms' | 'privacy' | null>(null);
 
   return (
-    <footer className="bg-[#1C020B] text-[#FFF9E8] py-8 sm:py-9 border-t border-[#380616]">
+    <footer className="bg-[#1C020B] text-[#FCF6EE] py-8 sm:py-9 border-t border-[#380616]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Main Row: Minimalist Atelier Branding & Quick Contacts */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-5 text-center sm:text-left">
@@ -18,14 +18,14 @@ export const Footer: React.FC = () => {
             <Link to="/" className="inline-block">
               <BrandLogo size="md" variant="on-wine" withTagline={false} />
             </Link>
-            <span className="hidden sm:inline text-[#4A0A1F]">•</span>
-            <p className="text-xs text-[#F5D9E5]/80 font-normal">
+            <span className="hidden sm:inline text-[#24150D]">•</span>
+            <p className="text-xs text-[#EBE0D3]/80 font-normal">
               Atelier undangan pernikahan digital editorial • 100% Bebas Iklan
             </p>
           </div>
 
           {/* Social Channels */}
-          <div className="flex items-center gap-3 text-[#FDBEC0]">
+          <div className="flex items-center gap-3 text-[#F7C9A3]">
             <a
               href="https://instagram.com"
               target="_blank"
@@ -55,7 +55,7 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Quiet Sub-bar: Copyright & Policies */}
-        <div className="mt-6 pt-5 border-t border-[#2B0512] flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#F5D9E5]/65">
+        <div className="mt-6 pt-5 border-t border-[#1A0F09] flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#EBE0D3]/65">
           <p>
             &copy; {new Date().getFullYear()} {APP_CONFIG.BRAND_NAME} Atelier. Hak Cipta Dilindungi Undang-Undang.
           </p>
@@ -63,15 +63,15 @@ export const Footer: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveModal('terms')}
-              className="hover:text-[#FFF9E8] transition-colors cursor-pointer"
+              className="hover:text-[#FCF6EE] transition-colors cursor-pointer"
             >
               Syarat &amp; Ketentuan
             </button>
-            <span className="text-[#4A0A1F]">•</span>
+            <span className="text-[#24150D]">•</span>
             <button
               type="button"
               onClick={() => setActiveModal('privacy')}
-              className="hover:text-[#FFF9E8] transition-colors cursor-pointer"
+              className="hover:text-[#FCF6EE] transition-colors cursor-pointer"
             >
               Kebijakan Privasi
             </button>

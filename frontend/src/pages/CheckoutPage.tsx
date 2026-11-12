@@ -304,8 +304,8 @@ export const CheckoutPage: React.FC = () => {
             {/* Pilih Metode Pembayaran */}
             <div className="rounded-[1.75rem] bg-surface border border-border-warm p-6 space-y-5">
               <div>
-                <h1 className="type-title text-[#300715]">Metode Pembayaran</h1>
-                <p className="type-lead text-[#784453] mt-0.5">QRIS, Virtual Account, atau dompet digital.</p>
+                <h1 className="type-title text-[#2B1A11]">Metode Pembayaran</h1>
+                <p className="type-lead text-[#7A6455] mt-0.5">QRIS, Virtual Account, atau dompet digital.</p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -432,10 +432,10 @@ export const CheckoutPage: React.FC = () => {
           {/* Right Column (5 cols): Ringkasan Paket & Kode Promo */}
           <div className="lg:col-span-5 rounded-[1.75rem] bg-surface border border-border-warm p-6 space-y-5">
             <div>
-              <h2 className="type-section text-[#300715]">
+              <h2 className="type-section text-[#2B1A11]">
                 Ringkasan Paket Undangan
               </h2>
-              <p className="text-xs sm:text-[13px] text-[#784453] mt-0.5">
+              <p className="text-xs sm:text-[13px] text-[#7A6455] mt-0.5">
                 Undangan: <strong>{coupleNames}</strong>
               </p>
             </div>
@@ -584,8 +584,8 @@ export const CheckoutPage: React.FC = () => {
           <div className="rounded-[1.75rem] bg-surface border border-border-warm p-8 sm:p-10 space-y-8 print:shadow-none print:border print:border-black/20 print:p-6">
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 border-b border-border-warm">
               <div>
-                <p className="font-display text-xl font-medium text-[#850F37]">Undangin</p>
-                <p className="text-xs text-[#784453] mt-0.5">
+                <p className="font-display text-xl font-medium text-[#3B2418]">Undangin</p>
+                <p className="text-xs text-[#7A6455] mt-0.5">
                   Platform Undangan Pernikahan Digital Indonesia
                 </p>
               </div>

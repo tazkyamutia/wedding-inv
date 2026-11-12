@@ -2,28 +2,28 @@
 
 @theme {
   --color-ivory: #FFFDF9;
-  --color-ivory-dark: #FFF9E8;
+  --color-ivory-dark: #FCF6EE;
   --color-surface: #FFFFFF;
-  --color-ink: #300715;
-  --color-ink-muted: #784453;
-  --color-ink-subtle: #A87B8A;
-  --color-rose-clay: #850F37;
-  --color-rose-clay-hover: #700C2E;
-  --color-rose-clay-light: #FFF5F0;
+  --color-ink: #2B1A11;
+  --color-ink-muted: #7A6455;
+  --color-ink-subtle: #A8968A;
+  --color-rose-clay: #3B2418;
+  --color-rose-clay-hover: #2E1C12;
+  --color-rose-clay-light: #FCEBDD;
   --color-sage: #7C8F7A;
   --color-sage-light: #EDF1EC;
-  --color-gold-soft: #C9A66B;
-  --color-gold-light: #FFF9E8;
-  --color-border-warm: #F5D9E5;
+  --color-gold-soft: #D9773A;
+  --color-gold-light: #FCF6EE;
+  --color-border-warm: #EBE0D3;
 
   /* Official Brand Palette: Deva Studio Wedding Romance */
-  --color-wine: #850F37;
-  --color-wine-dark: #5E0824;
-  --color-wine-hover: #700C2E;
-  --color-rose: #E7627D;
-  --color-rose-light: #FDBEC0;
-  --color-lilac-blush: #F5D9E5;
-  --color-ivory-cream: #FFF9E8;
+  --color-wine: #3B2418;
+  --color-wine-dark: #24150D;
+  --color-wine-hover: #2E1C12;
+  --color-rose: #D9773A;
+  --color-rose-light: #F7C9A3;
+  --color-lilac-blush: #EBE0D3;
+  --color-ivory-cream: #FCF6EE;
 
   --font-sans: "Poppins", "Plus Jakarta Sans", system-ui, sans-serif;
   --font-display: "Poppins", "Plus Jakarta Sans", system-ui, sans-serif;
@@ -39,35 +39,35 @@
 :root {
   --bg-ivory: #FFFDF9;
   --bg-surface: #FFFFFF;
-  --text-ink: #300715;
-  --text-muted: #784453;
-  --accent-primary: #850F37;
-  --accent-secondary: #E7627D;
-  --accent-gold: #C9A66B;
-  --border-warm: #F5D9E5;
+  --text-ink: #2B1A11;
+  --text-muted: #7A6455;
+  --accent-primary: #3B2418;
+  --accent-secondary: #D9773A;
+  --accent-gold: #D9773A;
+  --border-warm: #EBE0D3;
 
   /* Official Brand Palette Semantic Mappings */
-  --brand-wine: #850F37;
-  --brand-wine-dark: #5E0824;
-  --brand-wine-hover: #700C2E;
-  --brand-rose: #E7627D;
-  --brand-peach: #FDBEC0;
-  --brand-lilac: #F5D9E5;
-  --brand-ivory: #FFF9E8;
+  --brand-wine: #3B2418;
+  --brand-wine-dark: #24150D;
+  --brand-wine-hover: #2E1C12;
+  --brand-rose: #D9773A;
+  --brand-peach: #F7C9A3;
+  --brand-lilac: #EBE0D3;
+  --brand-ivory: #FCF6EE;
 }
 
 @layer base {
   ::selection {
-    background-color: #F5D9E5;
-    color: #850F37;
+    background-color: #EBE0D3;
+    color: #3B2418;
   }
 
   input, textarea, [contenteditable="true"] {
-    caret-color: #850F37;
+    caret-color: #3B2418;
   }
 
   :focus-visible {
-    outline: 2px solid #850F37;
+    outline: 2px solid #3B2418;
     outline-offset: 2px;
   }
 
@@ -221,7 +221,7 @@
   --font-script: "Pinyon Script", "Alex Brush", "Great Vibes", cursive;
   font-family: var(--font-sans);
   background-color: #FFFDF9;
-  color: #300715;
+  color: #2B1A11;
   line-height: 1.5;
 }
 
@@ -242,11 +242,11 @@
 }
 
 .legacy-theme .bg-palette-gradient {
-  background: linear-gradient(135deg, #FFF9E8 0%, #F5D9E5 30%, #E7627D 70%, #850F37 100%);
+  background: linear-gradient(135deg, #FCF6EE 0%, #EBE0D3 30%, #D9773A 70%, #3B2418 100%);
 }
 
 .legacy-theme .bg-palette-gradient-h {
-  background: linear-gradient(90deg, #850F37 0%, #E7627D 35%, #FDBEC0 65%, #F5D9E5 85%, #FFF9E8 100%);
+  background: linear-gradient(90deg, #3B2418 0%, #D9773A 35%, #F7C9A3 65%, #EBE0D3 85%, #FCF6EE 100%);
 }
 
 @keyframes legacySpinSlow {
@@ -306,11 +306,11 @@ html:has(.legacy-theme) ::-webkit-scrollbar-track {
 }
 
 html:has(.legacy-theme) ::-webkit-scrollbar-thumb {
-  background: #F5D9E5;
+  background: #EBE0D3;
   border-radius: 9999px;
 }
 
 html:has(.legacy-theme) ::-webkit-scrollbar-thumb:hover {
-  background: #EAA4B8;
+  background: #D4BFAA;
 }
 
