@@ -314,7 +314,7 @@ export const DesignRow: React.FC<{
 /* Hero — kolase "surat cinta": judul serif berulang + polaroid, buku   */
 /* undangan linen, pena & bunga; desain unggulan berganti otomatis.      */
 /* ------------------------------------------------------------------ */
-const SLIDE_MS = 6500;
+const SLIDE_MS = 3000;
 const PLAYFAIR = '"Playfair Display", Georgia, serif';
 const VIBES = '"Great Vibes", cursive';
 const BROWN = '#5A3A2E';
@@ -429,28 +429,24 @@ const LoveCollage: React.FC<{ template: Template }> = ({ template }) => {
 export const HeroShowcase: React.FC<{ templates: Template[]; onInfo: (t: Template) => void }> = ({ templates, onInfo }) => {
   const reduced = useReducedMotion();
   const [idx, setIdx] = useState(0);
-  const [paused, setPaused] = useState(false);
   const n = templates.length;
 
   useEffect(() => {
-    if (n < 2 || paused || reduced) return;
-    const id = window.setTimeout(() => setIdx((i) => (i + 1) % n), SLIDE_MS);
-    return () => window.clearTimeout(id);
-  }, [idx, n, paused, reduced]);
+    if (n < 2 || reduced) return;
+    const id = window.setInterval(() => setIdx((i) => (i + 1) % n), SLIDE_MS);
+    return () => window.clearInterval(id);
+  }, [n, reduced]);
 
   if (n === 0) return null;
   const t = templates[Math.min(idx, n - 1)];
-  const go = (d: number) => setIdx((i) => (i + d + n) % n);
 
   return (
     <section
       className="relative overflow-hidden bg-[#FFFBF5]"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
       aria-roledescription="carousel"
       aria-label="Desain unggulan"
     >
-      <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pb-16 pt-10 sm:px-6 md:grid-cols-[1.2fr_1fr] md:pb-20 md:pt-14 lg:px-8 lg:pb-44">
+      <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pb-14 pt-10 sm:px-6 md:grid-cols-[1.2fr_1fr] md:pb-16 md:pt-14 lg:px-8 lg:pb-16">
         {/* ---------- kiri: judul berulang ---------- */}
         <div className="relative order-2 md:order-1">
           <h1 className="leading-[0.95] tracking-[-0.045em]" style={{ fontFamily: PLAYFAIR, color: BROWN }}>
@@ -513,17 +509,6 @@ export const HeroShowcase: React.FC<{ templates: Template[]; onInfo: (t: Templat
             >
               <Info className="h-3.5 w-3.5" /> Detail desain
             </button>
-            {n > 1 && (
-              <span className="ml-auto inline-flex items-center gap-1 text-[13px] tabular-nums" style={{ color: BROWN }}>
-                <button type="button" onClick={() => go(-1)} aria-label="Desain sebelumnya" className="grid h-9 w-9 place-items-center rounded-full hover:bg-[#FCEFF3]">
-                  <ChevronLeft className="h-4 w-4" />
-                </button>
-                {String(idx + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}
-                <button type="button" onClick={() => go(1)} aria-label="Desain berikutnya" className="grid h-9 w-9 place-items-center rounded-full hover:bg-[#FCEFF3]">
-                  <ChevronRight className="h-4 w-4" />
-                </button>
-              </span>
-            )}
           </div>
         </div>
 
@@ -540,15 +525,6 @@ export const HeroShowcase: React.FC<{ templates: Template[]; onInfo: (t: Templat
               <LoveCollage template={t} />
             </motion.div>
           </AnimatePresence>
-        </div>
-      </div>
-
-      {/* HP mengintip di bawah kiri (desktop) */}
-      <div className="pointer-events-none absolute -bottom-28 left-[max(1rem,calc((100vw-80rem)/2+2rem))] hidden w-[150px] rotate-[-4deg] overflow-hidden rounded-[22px] border-[5px] border-[#2B2320] bg-white shadow-[0_18px_30px_-14px_rgba(43,35,32,0.55)] lg:block" aria-hidden="true">
-        <div className="relative aspect-[9/16]">
-          <Scaled>
-            <ThemeMiniRender template={t} />
-          </Scaled>
         </div>
       </div>
     </section>
