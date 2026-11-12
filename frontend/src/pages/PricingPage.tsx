@@ -150,9 +150,30 @@ export const PricingPage: React.FC = () => {
     return Math.round(basePrice * (1 - appliedPromo.diskonPersen / 100));
   };
 
-  const handleChoosePlan = (planId: string) => {
+  const handleChoosePlan = async (planId: string) => {
     if (contextInvitationId) {
       navigate(`/app/undangan/${encodeURIComponent(contextInvitationId)}/editor?plan=${planId}`);
+      return;
+    }
+
+    const user = dataLayer.getSessionSync();
+    if (user) {
+      // Sudah masuk: jangan arahkan ke pendaftaran lagi.
+      // Punya undangan → langsung checkout; belum → pilih desain dulu.
+      const plan = plans.find((p) => p.id === planId);
+      const [latest] = await dataLayer.listInvitations(user.id);
+      if (!plan || !latest) {
+        navigate(`/template?paket=${planId}`);
+        return;
+      }
+      const order = await dataLayer.createOrder({
+        userId: user.id,
+        invitationId: latest.id,
+        planId: plan.id,
+        jumlah: getDiscountedPrice(plan.harga),
+        metode: 'QRIS',
+      });
+      navigate(`/app/checkout/${order.id}`);
     } else {
       navigate(
         `/daftar?plan=${planId}${
