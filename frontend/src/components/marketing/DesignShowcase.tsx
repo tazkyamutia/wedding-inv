@@ -371,22 +371,14 @@ export const HeroShowcase: React.FC<{ templates: Template[]; onInfo: (t: Templat
                 {rest.length > 0 && <span className="block italic text-[#850F37]">{rest.join(' ')}</span>}
               </h1>
 
-              <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-[12.5px] text-[#784453]">
-                <span className="rounded-md border border-[#C9A66B]/60 bg-[#FBF3E3] px-2 py-0.5 text-[11px] font-medium text-[#5E0824]">
-                  Paket {PAKET_LABEL[t.paketMinimal]}
-                </span>
-                <span className="inline-flex items-center gap-3 whitespace-nowrap">
-                  {t.kategori}
-                  <span className="h-1 w-1 rounded-full bg-[#C9A66B]" aria-hidden="true" />
-                  <span className="inline-flex items-center gap-1">
-                    <Heart className="h-3 w-3 fill-[#E7627D] text-[#E7627D]" aria-hidden="true" /> {t.populer} pasangan
-                  </span>
-                </span>
-              </div>
+              {/* Cukup kategori & paket; deskripsi lengkap ada di "Info desain". */}
+              <p className="mt-4 flex items-center gap-2.5 text-[13px] text-[#784453]">
+                {t.kategori}
+                <span className="h-1 w-1 rounded-full bg-[#C9A66B]" aria-hidden="true" />
+                Paket {PAKET_LABEL[t.paketMinimal]}
+              </p>
 
-              {t.deskripsi && <p className="mt-5 max-w-md text-[15px] leading-relaxed text-[#5E3A47]">{t.deskripsi}</p>}
-
-              <div className="mt-7 flex flex-wrap items-center gap-3">
+              <div className="mt-8 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={() => openInNewTab(`/template/${t.slug}`)}
@@ -432,7 +424,7 @@ export const HeroShowcase: React.FC<{ templates: Template[]; onInfo: (t: Templat
                   </button>
                 ))}
               </div>
-              <div className="ml-auto hidden gap-1.5 md:flex">
+              <div className="hidden gap-1.5 md:flex">
                 <button type="button" onClick={() => go(-1)} className={arrow} aria-label="Desain unggulan sebelumnya">
                   <ChevronLeft className="h-4 w-4" />
                 </button>
