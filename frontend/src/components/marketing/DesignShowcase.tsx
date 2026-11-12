@@ -3,7 +3,7 @@
  * - PhoneTrio   : tiga layar HP berjajar (foto · sampul · detail acara)
  * - DesignCard  : kartu berbingkai emas berisi PhoneTrio + kategori, nama, paket
  * - DesignRow   : baris koleksi bergulir dengan judul editorial (opsional berperingkat)
- * - HeroShowcase: carousel desain unggulan di bagian atas katalog
+ * - HeroShowcase: kolase "surat cinta" — judul serif berulang, stiker hati, polaroid, buku undangan linen
  */
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, Heart, Info } from 'lucide-react';
@@ -162,6 +162,7 @@ export const PhoneTrio: React.FC<{ template: Template; size?: 'card' | 'hero' }>
 /* ------------------------------------------------------------------ */
 /* Kartu desain — bingkai "passe-partout" ala galeri, bukan kotak polos */
 /* ------------------------------------------------------------------ */
+const SERIF = '"Playfair Display", Georgia, serif';
 
 export const DesignCard: React.FC<{ template: Template; className?: string; rank?: number }> = ({ template, className = '', rank }) => {
   const tint = template.warnaDominan[0] || '#F5EFEA';
@@ -186,7 +187,7 @@ export const DesignCard: React.FC<{ template: Template; className?: string; rank
         {rank !== undefined && (
           <span className="absolute left-0 top-5 z-30 flex items-baseline gap-1 rounded-r-full bg-[#300715] py-1 pl-3 pr-3.5 text-[#F3D9A4] shadow-md">
             <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3D9A4]/80">No.</span>
-            <span className="text-lg font-semibold leading-none">
+            <span className="text-lg italic leading-none" style={{ fontFamily: SERIF }}>
               {String(rank).padStart(2, '0')}
             </span>
           </span>
@@ -209,7 +210,7 @@ export const DesignCard: React.FC<{ template: Template; className?: string; rank
       <div className="mt-3 flex items-start justify-between gap-3 px-1">
         <div className="min-w-0">
           <p className="truncate text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#B08A4E]">{template.kategori}</p>
-          <h3 className="truncate text-[16px] font-semibold leading-snug text-[#300715]">
+          <h3 className="truncate text-[17px] leading-snug text-[#300715]" style={{ fontFamily: SERIF }}>
             {template.nama}
           </h3>
           <p className="mt-0.5 flex items-center gap-1.5 text-[12px] text-[#8A6573]">
@@ -269,7 +270,7 @@ export const DesignRow: React.FC<{
             <span className="h-px w-6 bg-[#C9A66B]" aria-hidden="true" />
             {eyebrow}
           </p>
-          <h2 id={id} className="mt-1 text-[24px] font-semibold leading-tight text-[#300715] sm:text-[28px]">
+          <h2 id={id} className="mt-1 text-[26px] leading-tight text-[#300715] sm:text-[30px]" style={{ fontFamily: SERIF }}>
             {title}
             <span className="ml-2 align-middle text-sm text-[#B39AA3]" style={{ fontFamily: 'var(--font-sans)' }}>
               ({templates.length})
@@ -310,9 +311,120 @@ export const DesignRow: React.FC<{
 };
 
 /* ------------------------------------------------------------------ */
-/* Hero carousel                                                       */
+/* Hero — kolase "surat cinta": judul serif berulang + polaroid, buku   */
+/* undangan linen, pena & bunga; desain unggulan berganti otomatis.      */
 /* ------------------------------------------------------------------ */
 const SLIDE_MS = 6500;
+const PLAYFAIR = '"Playfair Display", Georgia, serif';
+const VIBES = '"Great Vibes", cursive';
+const BROWN = '#5A3A2E';
+const ROSE = '#D9708A';
+
+/** Bunga lima kelopak putih-merah muda. */
+const Blossom: React.FC<{ x: number; y: number; s?: number; r?: number }> = ({ x, y, s = 1, r = 0 }) => (
+  <g transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}>
+    {[0, 72, 144, 216, 288].map((a) => (
+      <path key={a} transform={`rotate(${a})`} d="M0 0 C 9 -6 12 -20 0 -26 C -12 -20 -9 -6 0 0Z" fill="#FBE9EE" stroke="#EBC3CD" strokeWidth=".8" />
+    ))}
+    <circle r="4" fill="#F3C9D3" />
+    {[0, 60, 120, 180, 240, 300].map((a) => (
+      <circle key={a} cx={Math.cos((a * Math.PI) / 180) * 6} cy={Math.sin((a * Math.PI) / 180) * 6} r="1.1" fill="#D9A06E" />
+    ))}
+  </g>
+);
+
+/** Stiker hati berenda dengan tulisan kaligrafi. */
+const HeartSticker: React.FC<{ label: string; name: string; className?: string }> = ({ label, name, className = '' }) => (
+  <div className={`relative ${className}`}>
+    <svg viewBox="0 0 120 108" className="h-full w-full drop-shadow-[0_8px_14px_rgba(217,112,138,0.25)]" aria-hidden="true">
+      <path
+        d="M60 104 C 20 78 2 56 4 32 C 6 12 22 2 38 4 C 48 5 56 12 60 22 C 64 12 72 5 82 4 C 98 2 114 12 116 32 C 118 56 100 78 60 104Z"
+        fill="#F8D7E0"
+        stroke="#FFFFFF"
+        strokeWidth="5"
+        strokeDasharray="1 6"
+        strokeLinecap="round"
+      />
+      <path
+        d="M60 96 C 26 74 12 55 13 34 C 14 19 26 11 38 12 C 48 13 55 20 60 30 C 65 20 72 13 82 12 C 94 11 106 19 107 34 C 108 55 94 74 60 96Z"
+        fill="none"
+        stroke="#E7A9B9"
+        strokeWidth="1"
+        strokeDasharray="3 3"
+      />
+    </svg>
+    <div className="absolute inset-0 flex flex-col items-center justify-center pb-3 text-center" style={{ color: BROWN }}>
+      <span className="text-[1.05rem] leading-none" style={{ fontFamily: VIBES }}>
+        {label}
+      </span>
+      <span className="mt-0.5 max-w-[72%] text-[1.3rem] leading-[1]" style={{ fontFamily: VIBES }}>
+        {name}
+      </span>
+    </div>
+  </div>
+);
+
+/** Kolase kanan: polaroid berenda, buku undangan linen, pena, dan bunga. */
+const LoveCollage: React.FC<{ template: Template }> = ({ template }) => {
+  const couple = getSampleCouple(template.themeSlug);
+  const foto = couple.fotoSampul || couple.fotoWanita;
+  return (
+    <div className="relative mx-auto aspect-[5/4] w-full max-w-[540px]">
+      {/* polaroid */}
+      <div className="absolute right-[6%] top-[2%] w-[50%] rotate-[4deg] bg-white p-2.5 pb-8 shadow-[0_18px_34px_-18px_rgba(90,58,46,0.55)]">
+        <div className="relative aspect-[4/5] overflow-hidden bg-[#F3E7E2]">
+          {foto && <img src={foto} alt={`Foto contoh desain ${template.nama}`} loading="lazy" className="h-full w-full object-cover" />}
+          {/* renda di sisi kanan */}
+          <div
+            className="absolute inset-y-0 right-0 w-[22%] opacity-90"
+            style={{
+              backgroundImage:
+                'radial-gradient(circle at 0 50%, transparent 5px, rgba(255,255,255,0.85) 5.5px), radial-gradient(circle, rgba(255,255,255,0.9) 1.6px, transparent 2px)',
+              backgroundSize: '14px 14px, 7px 7px',
+            }}
+            aria-hidden="true"
+          />
+        </div>
+        <p className="mt-2 text-center text-[1.05rem] leading-none" style={{ fontFamily: VIBES, color: BROWN }}>
+          {couple.wanita} &amp; {couple.pria}
+        </p>
+      </div>
+
+      {/* buku undangan linen */}
+      <div
+        className="absolute bottom-[4%] left-[8%] flex aspect-[3/4] w-[42%] -rotate-[7deg] flex-col items-center justify-center rounded-r-[6px] rounded-l-[3px] text-center shadow-[0_22px_36px_-18px_rgba(90,58,46,0.6)]"
+        style={{
+          backgroundColor: '#F2C6D2',
+          backgroundImage:
+            'repeating-linear-gradient(0deg, rgba(255,255,255,0.18) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(160,80,100,0.08) 0 1px, transparent 1px 3px), linear-gradient(90deg, rgba(0,0,0,0.08) 0, transparent 8%)',
+        }}
+      >
+        <span className="text-[9px] font-semibold uppercase tracking-[0.3em] text-[#8E5566]">The wedding of</span>
+        <span className="mt-2 px-3 text-[1.7rem] leading-[1.05] sm:text-[2rem]" style={{ fontFamily: VIBES, color: '#7A4152' }}>
+          {couple.wanita}
+          <br />&amp; {couple.pria}
+        </span>
+        <span className="mt-3 h-px w-10 bg-[#B97A8B]/50" />
+        <span className="mt-2 text-[9px] uppercase tracking-[0.24em] text-[#8E5566]">{template.nama}</span>
+      </div>
+
+      {/* pena & bunga */}
+      <svg viewBox="0 0 540 432" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
+        <g transform="translate(470 120) rotate(32)">
+          <rect x="-7" y="0" width="14" height="250" rx="7" fill="#FFFFFF" stroke="#E6DCD6" />
+          <rect x="-7" y="0" width="14" height="60" rx="7" fill="#F4EEEA" stroke="#E6DCD6" />
+          <path d="M-7 250 L0 274 L7 250Z" fill="#E6DCD6" />
+          <rect x="5" y="14" width="3" height="56" rx="1.5" fill="#DCCFC8" />
+        </g>
+        <Blossom x={455} y={380} s={1.25} r={10} />
+        <Blossom x={505} y={340} s={0.95} r={-20} />
+        <Blossom x={420} y={410} s={0.8} r={40} />
+        <Blossom x={510} y={405} s={0.7} r={65} />
+        <path d="M440 400 C 470 380 490 360 520 350" stroke="#A9B48E" strokeWidth="2" fill="none" />
+      </svg>
+    </div>
+  );
+};
 
 export const HeroShowcase: React.FC<{ templates: Template[]; onInfo: (t: Template) => void }> = ({ templates, onInfo }) => {
   const reduced = useReducedMotion();
@@ -322,84 +434,121 @@ export const HeroShowcase: React.FC<{ templates: Template[]; onInfo: (t: Templat
 
   useEffect(() => {
     if (n < 2 || paused || reduced) return;
-    const id = window.setTimeout(() => setIdx(i => (i + 1) % n), SLIDE_MS);
+    const id = window.setTimeout(() => setIdx((i) => (i + 1) % n), SLIDE_MS);
     return () => window.clearTimeout(id);
   }, [idx, n, paused, reduced]);
 
   if (n === 0) return null;
   const t = templates[Math.min(idx, n - 1)];
-  const [first, ...rest] = t.nama.split(' ');
-  const tint = t.warnaDominan[0] || '#FFF5F0';
+  const go = (d: number) => setIdx((i) => (i + d + n) % n);
 
   return (
     <section
-      className="relative overflow-hidden"
+      className="relative overflow-hidden bg-[#FFFBF5]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       aria-roledescription="carousel"
       aria-label="Desain unggulan"
     >
-      <div
-        className="pointer-events-none absolute inset-0 transition-colors duration-700"
-        style={{ background: `radial-gradient(ellipse at 78% 40%, ${tint} 0%, transparent 60%), linear-gradient(180deg, #FFF5F7 0%, #FFFDF9 100%)` }}
-        aria-hidden="true"
-      />
-      <div className="relative mx-auto grid max-w-7xl items-center gap-6 px-4 pb-8 pt-8 sm:px-6 md:grid-cols-2 md:pt-12 lg:px-8">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={t.id}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="order-2 md:order-1"
-          >
-            <h1 className="leading-none text-[#300715]">
-              <span className="font-healing block text-6xl sm:text-7xl">
-                {first}
-              </span>
-              {rest.length > 0 && (
-                <span className="font-healing block pl-8 text-6xl text-[#E7365B] sm:pl-12 sm:text-7xl">
-                  {rest.join(' ')}
-                </span>
-              )}
-            </h1>
-            {t.deskripsi && <p className="mt-5 max-w-md text-[15px] leading-relaxed text-[#5E3A47]">{t.deskripsi}</p>}
-            <div className="mt-6 flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={() => openInNewTab(`/template/${t.slug}`)}
-                className="inline-flex items-center gap-3 rounded-full bg-[#E7365B] py-2 pl-5 pr-2 text-sm font-semibold text-white shadow-[0_12px_24px_-10px_rgba(231,54,91,0.7)] transition hover:bg-[#D42A4E]"
-              >
-                Coba langsung
-                <span className="grid h-8 w-8 place-items-center rounded-full border border-white/60">
-                  <ArrowRight className="h-4 w-4" />
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onInfo(t)}
-                className="inline-flex items-center gap-2 rounded-full border border-[#E9D8DE] bg-white px-5 py-2.5 text-sm font-semibold text-[#300715] transition hover:border-[#850F37]"
-              >
-                <Info className="h-4 w-4" /> Info desain
-              </button>
-            </div>
-          </motion.div>
-        </AnimatePresence>
+      <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pb-16 pt-10 sm:px-6 md:grid-cols-[1.2fr_1fr] md:pb-20 md:pt-14 lg:px-8 lg:pb-44">
+        {/* ---------- kiri: judul berulang ---------- */}
+        <div className="relative order-2 md:order-1">
+          <h1 className="leading-[0.95] tracking-[-0.045em]" style={{ fontFamily: PLAYFAIR, color: BROWN }}>
+            <span className="block whitespace-nowrap text-[clamp(1.9rem,8.6vw,3rem)] font-medium md:text-[clamp(2rem,4.3vw,3.9rem)]">
+              Dirangkai{' '}
+              <em className="font-normal" style={{ color: ROSE }}>
+                dengan cinta,
+              </em>
+            </span>
+            <span className="block whitespace-nowrap text-[clamp(1.9rem,8.6vw,3rem)] font-medium md:text-[clamp(2rem,4.3vw,3.9rem)]">
+              Dikirim{' '}
+              <em className="font-normal" style={{ color: ROSE }}>
+                untuk cinta
+              </em>
+            </span>
+          </h1>
 
-        <div className="relative order-1 mx-auto aspect-[4/3] w-full max-w-[460px] md:order-2">
+          <div className="mt-7 flex items-start gap-5">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={t.id}
+                initial={{ opacity: 0, rotate: -12, scale: 0.85 }}
+                animate={{ opacity: 1, rotate: -8, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                transition={{ duration: 0.45 }}
+                className="hidden shrink-0 sm:block"
+              >
+                <HeartSticker label="Pilihan," name={t.nama} className="h-[8.4rem] w-[9.3rem]" />
+              </motion.div>
+            </AnimatePresence>
+            <AnimatePresence mode="wait">
+              <motion.p
+                key={t.id}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.4 }}
+                className="line-clamp-4 max-w-md text-[1.08rem] leading-[1.45] sm:text-[1.2rem]"
+                style={{ fontFamily: PLAYFAIR, color: BROWN }}
+              >
+                Undangan lembut untuk dua hati yang siap berbagi bahagia —{' '}
+                <em style={{ color: ROSE }}>{t.nama}</em>, {t.deskripsi ? t.deskripsi.charAt(0).toLowerCase() + t.deskripsi.slice(1) : 'siap kamu coba.'}
+              </motion.p>
+            </AnimatePresence>
+          </div>
+
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => openInNewTab(`/template/${t.slug}`)}
+              className="inline-flex h-11 items-center gap-2 rounded-full border-[1.5px] border-[#E79AAE] bg-white px-6 text-[12px] font-semibold uppercase tracking-[0.18em] text-[#C25674] transition-colors hover:bg-[#FCEFF3]"
+            >
+              Lihat pratinjau <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onInfo(t)}
+              className="inline-flex h-11 items-center gap-2 rounded-full px-4 text-[12px] font-semibold uppercase tracking-[0.18em] transition-colors hover:text-[#C25674]"
+              style={{ color: BROWN }}
+            >
+              <Info className="h-3.5 w-3.5" /> Detail desain
+            </button>
+            {n > 1 && (
+              <span className="ml-auto inline-flex items-center gap-1 text-[13px] tabular-nums" style={{ color: BROWN }}>
+                <button type="button" onClick={() => go(-1)} aria-label="Desain sebelumnya" className="grid h-9 w-9 place-items-center rounded-full hover:bg-[#FCEFF3]">
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                {String(idx + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}
+                <button type="button" onClick={() => go(1)} aria-label="Desain berikutnya" className="grid h-9 w-9 place-items-center rounded-full hover:bg-[#FCEFF3]">
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* ---------- kanan: kolase ---------- */}
+        <div className="relative order-1 md:order-2">
           <AnimatePresence mode="wait">
             <motion.div
               key={t.id}
-              className="absolute inset-0"
-              initial={{ opacity: 0, scale: 0.94 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.97 }}
-              transition={{ duration: 0.5 }}
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             >
-              <PhoneTrio template={t} size="hero" />
+              <LoveCollage template={t} />
             </motion.div>
           </AnimatePresence>
+        </div>
+      </div>
+
+      {/* HP mengintip di bawah kiri (desktop) */}
+      <div className="pointer-events-none absolute -bottom-28 left-[max(1rem,calc((100vw-80rem)/2+2rem))] hidden w-[150px] rotate-[-4deg] overflow-hidden rounded-[22px] border-[5px] border-[#2B2320] bg-white shadow-[0_18px_30px_-14px_rgba(43,35,32,0.55)] lg:block" aria-hidden="true">
+        <div className="relative aspect-[9/16]">
+          <Scaled>
+            <ThemeMiniRender template={t} />
+          </Scaled>
         </div>
       </div>
     </section>

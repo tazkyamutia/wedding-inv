@@ -211,26 +211,8 @@ export const CatalogPage: React.FC = () => {
       <div className="relative z-30 border-y border-[#F5D9E5] bg-[#FFFDF9]/95 backdrop-blur-md sm:sticky sm:top-[72px]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-3 pt-4 sm:flex-row sm:items-center sm:justify-end">
-            <div className="flex w-full items-center justify-between gap-5 sm:w-auto">
-              <div className="hidden items-center gap-1.5 text-[13px] sm:flex" role="group" aria-label="Urutkan desain">
-                {[
-                  ['populer', 'Terpopuler'],
-                  ['terbaru', 'Terbaru'],
-                ].map(([v, l], i) => (
-                  <React.Fragment key={v}>
-                    {i > 0 && <span className="text-[#D9C3CB]">/</span>}
-                    <button
-                      type="button"
-                      aria-pressed={urutParam === v}
-                      onClick={() => updateFilter('urut', v)}
-                      className={urutParam === v ? 'font-semibold text-[#850F37]' : 'text-[#9C7A86] hover:text-[#300715]'}
-                    >
-                      {l}
-                    </button>
-                  </React.Fragment>
-                ))}
-              </div>
-              <label className="relative block w-full sm:w-64">
+            <div className="flex w-full items-center justify-end gap-5 sm:w-auto">
+              <label className="relative block w-full sm:w-72">
                 <Search className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-[#850F37]" aria-hidden="true" />
                 <input
                   type="search"
@@ -254,13 +236,13 @@ export const CatalogPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Chip gaya + pemisah + chip paket. Ujung kanan memudar agar terlihat bisa digeser. */}
+          {/* Chip gaya. Ujung kanan memudar agar terlihat bisa digeser. */}
           <div className="relative -mx-4 mt-3 pb-4 sm:-mx-6 lg:-mx-8">
             <div
               className="flex items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:px-6 lg:px-8 [&::-webkit-scrollbar]:hidden"
               style={{ maskImage: 'linear-gradient(90deg, #000 calc(100% - 48px), transparent)', WebkitMaskImage: 'linear-gradient(90deg, #000 calc(100% - 48px), transparent)' }}
               role="group"
-              aria-label="Saring gaya dan paket"
+              aria-label="Saring gaya"
             >
               {visibleFacets.map((f) => {
                 const active = gayaParam === f.id;
@@ -269,21 +251,6 @@ export const CatalogPage: React.FC = () => {
                   <button key={f.id} type="button" onClick={() => updateFilter('gaya', f.id)} aria-pressed={active} className={pill(active)}>
                     {Icon && <Icon className={`h-3.5 w-3.5 ${active ? 'text-[#F3D9A4]' : 'text-[#B08A4E]'}`} aria-hidden="true" />}
                     {f.label}
-                  </button>
-                );
-              })}
-              <span className="mx-1 h-7 w-px shrink-0 bg-[#E5CFD7]" aria-hidden="true" />
-              {PAKET_OPTIONS.filter((o) => o.value !== 'all').map((o) => {
-                const active = paketParam === o.value;
-                return (
-                  <button
-                    key={o.value}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => updateFilter('paket', active ? 'all' : o.value)}
-                    className={pill(active, true)}
-                  >
-                    {o.label}
                   </button>
                 );
               })}
