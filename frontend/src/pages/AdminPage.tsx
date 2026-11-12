@@ -43,6 +43,7 @@ import {
 } from '../types';
 import { formatRupiah, formatTanggalSingkat } from '../lib/date';
 import { BrandLogo } from '../legacy/components/BrandLogo';
+import { TemplateThumb } from '../components/marketing/DesignShowcase';
 
 type AdminTab = 'statistik' | 'template' | 'paket' | 'direktori' | 'moderasi';
 type DirectorySubTab = 'pengguna' | 'undangan' | 'transaksi';
@@ -903,12 +904,7 @@ export const AdminPage: React.FC = () => {
                           <tr key={tpl.id} className={`hover:bg-[#FFFDF9] ${tpl.aktif ? '' : 'opacity-60'}`}>
                             <td className="py-2.5 px-5">
                               <div className="flex items-center gap-3">
-                                <img
-                                  src={tpl.thumbnail}
-                                  alt=""
-                                  loading="lazy"
-                                  className="w-8 h-10 rounded-md object-cover border border-[#F5D9E5] shrink-0"
-                                />
+                                <TemplateThumb template={tpl} className="w-[26px]" />
                                 <div className="min-w-0">
                                   <p className="text-[#300715] truncate">{tpl.nama}</p>
                                   <p className="text-[11px] text-[#A87B8A] truncate">
@@ -960,12 +956,7 @@ export const AdminPage: React.FC = () => {
                     <ul className="md:hidden divide-y divide-[#F5D9E5]/60">
                       {filteredTemplates.map((tpl) => (
                         <li key={tpl.id} className={`flex items-center gap-3 px-4 py-3 ${tpl.aktif ? '' : 'opacity-60'}`}>
-                          <img
-                            src={tpl.thumbnail}
-                            alt=""
-                            loading="lazy"
-                            className="w-9 h-11 rounded-md object-cover border border-[#F5D9E5] shrink-0"
-                          />
+                          <TemplateThumb template={tpl} className="w-7" />
                           <button
                             type="button"
                             onClick={() => openEditTemplateModal(tpl)}

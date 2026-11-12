@@ -51,6 +51,22 @@ const Scaled: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   );
 };
 
+/**
+ * Thumbnail mini sampul undangan (rasio layar HP) yang dirender dari tema
+ * template itu sendiri — dipakai di daftar ringkas seperti tabel admin,
+ * agar konsisten dengan kartu katalog dan tidak bergantung pada foto stok.
+ */
+export const TemplateThumb: React.FC<{ template: Template; className?: string }> = ({ template, className = '' }) => (
+  <div
+    className={`relative aspect-[9/16] shrink-0 overflow-hidden rounded-[5px] border border-[#F5D9E5] bg-white ${className}`}
+    aria-hidden="true"
+  >
+    <Scaled>
+      <ThemeMiniRender template={template} />
+    </Scaled>
+  </div>
+);
+
 const PhotoScreen: React.FC<{ template: Template }> = ({ template }) => {
   const theme = getThemeBySlug(template.themeSlug || 'minimal-ivory');
   const couple = getSampleCouple(template.themeSlug);
