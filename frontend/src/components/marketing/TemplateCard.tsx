@@ -7,6 +7,12 @@ import { DepthLayer3D, TiltCard } from '../three-d';
 import { ThemeMiniRender } from './ThemeMiniRender';
 import { dataLayer } from '../../lib/dataLayer';
 
+// Buat base URL absolut agar window.open bisa buka tab baru dengan HashRouter
+const makeAbsoluteUrl = (path: string) => {
+  const cleanPath = path.startsWith('/') ? path : `/${path}`;
+  return `${window.location.origin}/#${cleanPath}`;
+};
+
 export interface TemplateCardProps {
   template: Template;
   mode?: 'landing' | 'catalog';
@@ -31,7 +37,11 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
     if (!session) {
       await dataLayer.loginDemoAccount('pasangan');
     }
-    navigate(`/app/undangan/inv-laras-bima/editor?template=${encodeURIComponent(template.slug)}`);
+    window.open(
+      makeAbsoluteUrl(`/app/undangan/inv-laras-bima/editor?template=${encodeURIComponent(template.slug)}`),
+      '_blank',
+      'noopener,noreferrer'
+    );
   };
 
   return (
@@ -70,7 +80,11 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
                 leftIcon={<Eye className="w-3.5 h-3.5 text-[#850F37]" />}
                 onClick={(e) => {
                   e.stopPropagation();
-                  navigate(`/template/${template.slug}`);
+                  window.open(
+                    makeAbsoluteUrl(`/template/${template.slug}`),
+                    '_blank',
+                    'noopener,noreferrer'
+                  );
                 }}
               >
                 {mode === 'landing' ? 'Coba langsung' : 'Preview'}
@@ -114,6 +128,8 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
 
             <Link
               to={`/template/${template.slug}`}
+              target="_blank"
+              rel="noopener noreferrer"
               className="font-serif-elegant text-[1.1rem] sm:text-[1.15rem] leading-snug font-medium text-[#300715] group-hover:text-[#850F37] transition-colors block truncate"
             >
               {template.nama}
@@ -127,6 +143,8 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
             </span>
             <Link
               to={`/template/${template.slug}`}
+              target="_blank"
+              rel="noopener noreferrer"
               className="font-medium text-[#850F37] hover:underline whitespace-nowrap shrink-0 inline-flex items-center gap-0.5"
             >
               <span>{mode === 'landing' ? 'Coba' : 'Preview'}</span>

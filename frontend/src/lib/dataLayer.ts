@@ -155,6 +155,16 @@ function ensureSeeded(): void {
     storage.set('seeded_v4', true);
   }
 
+  // Tambahkan template katalog baru (mis. Sekar Kencana) ke data yang sudah
+  // ter-seed sebelumnya tanpa menimpa perubahan admin pada template lama.
+  if (!storage.get<boolean>('templates_merge_sekar_v1', false)) {
+    const stored = storage.get<Template[]>('templates', mockTemplates);
+    const ids = new Set(stored.map((t) => t.id));
+    const missing = mockTemplates.filter((t) => !ids.has(t.id));
+    if (missing.length) storage.set('templates', [...missing, ...stored]);
+    storage.set('templates_merge_sekar_v1', true);
+  }
+
   // Pastikan musik bawaan di localStorage tidak menyala otomatis terus-menerus
   if (!storage.get<boolean>('music_autoplay_off_v1', false)) {
     const existingInvs = storage.get<Invitation[]>('invitations', []);

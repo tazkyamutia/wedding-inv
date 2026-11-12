@@ -48,6 +48,12 @@ const AdminPage = React.lazy(() =>
 const Dev3DPage = React.lazy(() =>
   import('../pages/Dev3DPage').then((m) => ({ default: m.Dev3DPage }))
 );
+const SekarKencanaPage = React.lazy(() =>
+  import('../pages/SekarKencanaPage').then((m) => ({ default: m.SekarKencanaPage }))
+);
+const DesaBahagiaPage = React.lazy(() =>
+  import('../pages/DesaBahagiaPage').then((m) => ({ default: m.DesaBahagiaPage }))
+);
 const NotFoundPage = React.lazy(() =>
   import('../pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
 );
@@ -100,6 +106,12 @@ export const AppRouter: React.FC = () => {
 
           {/* Rute undangan publik, editor layar penuh, & panel admin dengan sidebar khusus */}
           <Route path="/u/:slug" element={<PublicInvitationPage />} />
+          {/* Pratinjau template layar penuh — sengaja di luar PlatformLayout (tanpa Navbar/Footer) */}
+          <Route path="/template/:slug" element={<TemplateDetailPage />} />
+          {/* Template premium beranimasi 2D (pratinjau mandiri, nama tamu via ?to=) */}
+          <Route path="/premium/sekar-kencana" element={<SekarKencanaPage />} />
+          {/* Template premium desa isometrik 3D yang bisa dijelajahi */}
+          <Route path="/premium/desa-bahagia" element={<DesaBahagiaPage />} />
           <Route
             path="/app/undangan/:id/editor"
             element={
@@ -120,7 +132,6 @@ export const AppRouter: React.FC = () => {
           {/* Rute platform dengan Navbar & Footer */}
           <Route element={<PlatformLayout />}>
             <Route path="/template" element={<CatalogPage />} />
-            <Route path="/template/:slug" element={<TemplateDetailPage />} />
             <Route path="/harga" element={<PricingPage />} />
             <Route path="/masuk" element={<LoginPage />} />
             <Route path="/daftar" element={<RegisterPage />} />

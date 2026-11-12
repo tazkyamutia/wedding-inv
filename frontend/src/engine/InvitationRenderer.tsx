@@ -13,6 +13,8 @@ import { Particles } from './Particles';
 import { SafeImage, Skeleton } from '../components/ui';
 import { Cover3DErrorBoundary } from '../components/system/ErrorBoundary';
 import { useInkAccent } from './contrastInk';
+import { SEKAR_KENCANA_SLUG } from '../themes/sekar-kencana/theme';
+import { DESA_BAHAGIA_SLUG } from '../themes/desa-bahagia-3d/theme';
 
 // Code-split sections for fast initial render
 const CoupleSection = React.lazy(() => import('./sections/CoupleSection'));
@@ -39,9 +41,20 @@ export interface InvitationRendererProps {
   /** Bagian awal yang ditampilkan saat pratinjau dimuat atau tab berganti */
   initialSection?: SectionId;
   onEdit?: () => void;
+  /** Sembunyikan tombol 3D bawaan bila halaman induk menyediakan kontrolnya sendiri. */
+  hide3DToggle?: boolean;
+  /**
+   * Navigasi section dikendalikan halaman induk (mis. menu di panel hero
+   * pratinjau template): FloatingNav bawaan disembunyikan, section aktif
+   * dilaporkan lewat `onActiveSectionChange`, dan gulir diminta lewat
+   * `scrollRequest` (nonce baru = gulir lagi walau id sama).
+   */
+  externalNav?: boolean;
+  onActiveSectionChange?: (id: SectionId) => void;
+  scrollRequest?: { id: SectionId; nonce: number } | null;
 }
 
-export const InvitationRenderer: React.FC<InvitationRendererProps> = ({
+const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
   config,
   theme: propTheme,
   themeSlug = 'minimal-ivory',
@@ -53,6 +66,10 @@ export const InvitationRenderer: React.FC<InvitationRendererProps> = ({
   autoScroll = false,
   initialSection,
   onEdit,
+  hide3DToggle = false,
+  externalNav = false,
+  onActiveSectionChange,
+  scrollRequest,
 }) => {
   const reducedMotion = useReducedMotion();
   const theme = propTheme || getThemeBySlug(themeSlug);
@@ -164,6 +181,17 @@ export const InvitationRenderer: React.FC<InvitationRendererProps> = ({
     };
   }, [autoScroll, reducedMotion, embedded, opened]);
 
+  // Navigasi eksternal: laporkan section aktif & layani permintaan gulir.
+  useEffect(() => {
+    onActiveSectionChange?.(activeSection);
+  }, [activeSection, onActiveSectionChange]);
+
+  useEffect(() => {
+    if (!scrollRequest || !opened) return;
+    scrollToSection(scrollRequest.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scrollRequest?.nonce, opened]);
+
   // Track active section on scroll
   useEffect(() => {
     if (!opened) return;
@@ -265,11 +293,13 @@ export const InvitationRenderer: React.FC<InvitationRendererProps> = ({
   const bodySections = orderedSections.filter((s) => s.id !== 'cover');
 
   const coverPhoto =
-    config.galeri[0]?.url || config.mempelai.wanita.foto || config.mempelai.pria.foto;
+    config.fotoSampul || config.galeri[0]?.url || config.mempelai.wanita.foto || config.mempelai.pria.foto;
 
   // Show user 3D preference button ONLY on standalone cover screen (!embedded && !opened)
-  // Inside embedded phone preview or after opening, the parent toolbar controls 3D to avoid overlapping section headers
-  const show3DToggleControl = !embedded && !opened && requestedVariant.is3D && config.tampilan.efek3D;
+  // Inside embedded phone preview or after opening, the parent toolbar controls 3D to avoid overlapping section headers.
+  // hide3DToggle: halaman induk menyediakan kontrol 3D sendiri.
+  const show3DToggleControl =
+    !hide3DToggle && !embedded && !opened && requestedVariant.is3D && config.tampilan.efek3D;
 
   // Tampilan Embedded (Pratinjau Editor / Kartu Workspace)
   if (embedded) {
@@ -306,8 +336,8 @@ export const InvitationRenderer: React.FC<InvitationRendererProps> = ({
                   {canUse3D
                     ? 'Matikan efek 3D'
                     : report.userDisabled3D
-                    ? 'Aktifkan efek 3D'
-                    : 'Mode 2D (Otomatis)'}
+                      ? 'Aktifkan efek 3D'
+                      : 'Mode 2D (Otomatis)'}
                 </span>
               </button>
             </div>
@@ -336,9 +366,12 @@ export const InvitationRenderer: React.FC<InvitationRendererProps> = ({
 
         {/* Pinned Floating Controls Overlay (Strictly contained inside the preview container) */}
         {opened && (
-          <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden flex flex-col justify-end p-4 sm:p-6 pb-4 sm:pb-6">
-            {/* Floating Music Button (Bottom Right, spaced inward nicely from border) */}
-            <div className="pointer-events-auto ml-auto mr-3 sm:mr-6 mb-3 sm:mb-4">
+          <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden">
+            {/* Floating Music Button — absolute bottom-right */}
+            <div
+              className={`absolute right-3 sm:right-5 pointer-events-auto ${externalNav ? 'bottom-4' : 'bottom-16'
+                }`}
+            >
               <MusicButton
                 config={config}
                 theme={theme}
@@ -349,16 +382,18 @@ export const InvitationRenderer: React.FC<InvitationRendererProps> = ({
               />
             </div>
 
-            {/* Floating Bottom Nav (Bottom Center) */}
-            <div className="pointer-events-auto mx-auto max-w-full">
-              <FloatingNav
-                config={config}
-                theme={theme}
-                activeSection={activeSection}
-                onSelectSection={scrollToSection}
-                embedded={true}
-              />
-            </div>
+            {/* Floating Bottom Nav — absolute bottom-center (kecuali dikendalikan induk) */}
+            {!externalNav && (
+              <div className="absolute bottom-4 left-0 right-0 flex justify-center px-2 pointer-events-auto">
+                <FloatingNav
+                  config={config}
+                  theme={theme}
+                  activeSection={activeSection}
+                  onSelectSection={scrollToSection}
+                  embedded={true}
+                />
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -401,8 +436,8 @@ export const InvitationRenderer: React.FC<InvitationRendererProps> = ({
               {canUse3D
                 ? 'Matikan efek 3D'
                 : report.userDisabled3D
-                ? 'Aktifkan efek 3D'
-                : 'Mode 2D (Otomatis)'}
+                  ? 'Aktifkan efek 3D'
+                  : 'Mode 2D (Otomatis)'}
             </span>
           </button>
         </div>
@@ -496,4 +531,45 @@ export const InvitationRenderer: React.FC<InvitationRendererProps> = ({
       )}
     </div>
   );
+};
+
+// Template berilustrasi khusus yang punya renderer sendiri (bukan section engine).
+const SekarKencanaHost = React.lazy(() => import('../templates/sekar-kencana/Host'));
+const DesaBahagiaHost = React.lazy(() => import('../templates/desa-bahagia/Host'));
+
+/**
+ * Titik masuk renderer undangan. Tema dengan template khusus (Sekar Kencana)
+ * dialihkan ke renderernya sendiri; tema lain memakai section engine.
+ * Dipisah sebagai pembungkus supaya urutan hook tiap renderer tetap stabil
+ * ketika tema diganti di editor.
+ */
+export const InvitationRenderer: React.FC<InvitationRendererProps> = (props) => {
+  const theme = props.theme || getThemeBySlug(props.themeSlug || 'minimal-ivory');
+  if (theme.slug === SEKAR_KENCANA_SLUG) {
+    return (
+      <Suspense fallback={<div className="h-full min-h-[60vh] w-full" style={{ background: theme.colors.background }} aria-busy="true" />}>
+        <SekarKencanaHost
+          config={props.config}
+          mode={props.mode}
+          embedded={props.embedded}
+          guestName={props.guestName}
+          invitationId={props.invitationId}
+        />
+      </Suspense>
+    );
+  }
+  if (theme.slug === DESA_BAHAGIA_SLUG) {
+    return (
+      <Suspense fallback={<div className="h-full min-h-[60vh] w-full" style={{ background: '#7FD0E6' }} aria-busy="true" />}>
+        <DesaBahagiaHost
+          config={props.config}
+          mode={props.mode}
+          embedded={props.embedded}
+          guestName={props.guestName}
+          invitationId={props.invitationId}
+        />
+      </Suspense>
+    );
+  }
+  return <EngineInvitationRenderer {...props} />;
 };

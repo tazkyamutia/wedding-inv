@@ -7,6 +7,8 @@ import { rosewoodGardenTheme } from './rosewood-garden/theme';
 import { vintageParchmentTheme } from './vintage-parchment/theme';
 import { storybookMeadowTheme } from './storybook-meadow/theme';
 import { ADAT_THEMES } from './adat';
+import { sekarKencanaTheme } from './sekar-kencana/theme';
+import { desaBahagia3DTheme } from './desa-bahagia-3d/theme';
 
 export * from './types';
 
@@ -19,6 +21,10 @@ export const themesRegistry: Record<string, ThemeDefinition> = {
   'rosewood-garden': rosewoodGardenTheme,
   'vintage-parchment': vintageParchmentTheme,
   'storybook-meadow': storybookMeadowTheme,
+  // Template premium beranimasi 2D (dirender oleh src/templates/sekar-kencana)
+  'sekar-kencana': sekarKencanaTheme,
+  // Template desa isometrik 3D (dirender oleh src/templates/desa-bahagia)
+  'desa-bahagia-3d': desaBahagia3DTheme,
   // Keluarga tema Adat Nusantara (lihat ./adat)
   ...Object.fromEntries(ADAT_THEMES.map(t => [t.slug, t])),
   // Legacy/alias mappings for other catalog templates
@@ -34,6 +40,8 @@ export const AVAILABLE_THEME_LIST: ThemeDefinition[] = [
   rosewoodGardenTheme,
   vintageParchmentTheme,
   storybookMeadowTheme,
+  sekarKencanaTheme,
+  desaBahagia3DTheme,
   ...ADAT_THEMES,
 ];
 

@@ -20,6 +20,8 @@ export interface FloatingNavProps {
   onSelectSection: (id: SectionId) => void;
   embedded?: boolean;
   className?: string;
+  /** 'glass': pil putih semi-transparan untuk diletakkan di atas foto (panel hero pratinjau). */
+  variant?: 'solid' | 'glass';
 }
 
 export const FloatingNav: React.FC<FloatingNavProps> = ({
@@ -29,7 +31,9 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
   onSelectSection,
   embedded = false,
   className = '',
+  variant = 'solid',
 }) => {
+  const glass = variant === 'glass';
   const dict = engineDictionaries[config.bahasa || 'id'];
   const accentColor = config.tampilan.warnaAksen || theme.colors.accent;
 
@@ -64,11 +68,19 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
   return (
     <nav aria-label="Navigasi Seksi Undangan" className={navPositionClass}>
       <div
-        style={{
-          backgroundColor: theme.colors.surfaceElevated,
-          borderColor: theme.colors.border,
-          boxShadow: theme.shadow.floating,
-        }}
+        style={
+          glass
+            ? {
+                backgroundColor: 'rgba(255, 255, 255, 0.78)',
+                borderColor: 'rgba(255, 255, 255, 0.7)',
+                boxShadow: '0 12px 32px -14px rgba(20, 12, 10, 0.45)',
+              }
+            : {
+                backgroundColor: theme.colors.surfaceElevated,
+                borderColor: theme.colors.border,
+                boxShadow: theme.shadow.floating,
+              }
+        }
         className={`flex items-center justify-center flex-nowrap ${
           embedded ? 'gap-1 p-1' : 'gap-1 p-1 sm:p-1.5'
         } rounded-full border backdrop-blur-md no-scrollbar scrollbar-none`}
@@ -85,7 +97,11 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
               aria-current={isCurrent ? 'true' : undefined}
               style={{
                 backgroundColor: isCurrent ? accentColor : 'transparent',
-                color: isCurrent ? theme.colors.accentContrast : theme.colors.textMuted,
+                color: isCurrent
+                  ? theme.colors.accentContrast
+                  : glass
+                  ? '#4A3B36'
+                  : theme.colors.textMuted,
               }}
               className={`${
                 embedded ? 'w-7 h-7' : 'w-8 h-8 sm:w-8.5 sm:h-8.5'

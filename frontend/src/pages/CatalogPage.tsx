@@ -1,33 +1,86 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { RotateCcw, Search, Sparkles } from 'lucide-react';
+import { Brush, RotateCcw, Search, Sparkles, X } from 'lucide-react';
 import { PlanTier, Template, TemplateCategory } from '../types';
-import { FILTER_COLOR_SWATCHES } from '../data/marketingContent';
 import { dataLayer } from '../lib/dataLayer';
-import { Button, Input, Select, Skeleton } from '../components/ui';
-import { TemplateCard } from '../components/marketing/TemplateCard';
-import { Ornament } from '../legacy/components/Reveal';
+import { Button, Modal, Skeleton } from '../components/ui';
+import { DesignCard, DesignRow, HeroShowcase, PAKET_LABEL, PhoneTrio, openInNewTab } from '../components/marketing/DesignShowcase';
 
 const KATEGORI_LIST: Array<'Semua' | TemplateCategory> = [
   'Semua',
+  'Adat Nusantara',
   'Minimalis',
   'Floral & Elegan',
-  'Vintage',
-  'Adat Nusantara',
   'Luxury',
+  'Vintage',
   'Animasi & Game',
 ];
 
-const PAKET_OPTIONS = [
-  { label: 'Semua Paket', value: 'all' },
-  { label: 'Paket Basic', value: 'basic' },
-  { label: 'Paket Premium', value: 'premium' },
-  { label: 'Paket Eksklusif', value: 'eksklusif' },
+/** Judul baris per kategori pada mode jelajah. */
+const ROW_TITLE: Record<TemplateCategory, string> = {
+  'Adat Nusantara': 'Adat & tradisional',
+  Minimalis: 'Minimalis',
+  'Floral & Elegan': 'Floral & elegan',
+  Luxury: 'Mewah & luxury',
+  Vintage: 'Vintage & klasik',
+  'Animasi & Game': 'Animasi, 3D & game',
+};
+
+/** Luminansi kasar warna hex (0 gelap – 1 terang). */
+const lum = (hex = '#FFFFFF') => {
+  const h = hex.replace('#', '');
+  const n = parseInt(h.length === 3 ? h.split('').map((c) => c + c).join('') : h.slice(0, 6), 16);
+  return ((n >> 16) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114) / 255;
+};
+const ISLAMI = /islam|syar|muslim|masjid|assalamu|bismillah|walimah|ar-rum/i;
+
+interface Facet {
+  id: string;
+  label: string;
+  icon?: React.ComponentType<{ className?: string }>;
+  test: (t: Template) => boolean;
+}
+
+/** Chip gaya. Sebagian dipetakan dari kategori, sebagian diturunkan dari data template. */
+const FACETS: Facet[] = [
+  { id: 'semua', label: 'Semua', test: () => true },
+  { id: 'fleksibel', label: 'Desain fleksibel', icon: Brush, test: (t) => t.varianSampul.length >= 3 },
+  { id: 'adat', label: 'Adat', test: (t) => t.kategori === 'Adat Nusantara' },
+  { id: 'minimalis', label: 'Minimalis', test: (t) => t.kategori === 'Minimalis' },
+  { id: 'floral', label: 'Floral', test: (t) => t.kategori === 'Floral & Elegan' },
+  { id: 'elegan', label: 'Elegan', test: (t) => t.kategori === 'Luxury' || t.kategori === 'Floral & Elegan' },
+  { id: 'islami', label: 'Islami', test: (t) => ISLAMI.test(`${t.nama} ${t.deskripsi || ''} ${t.fitur.join(' ')}`) },
+  { id: 'vintage', label: 'Vintage', test: (t) => t.kategori === 'Vintage' },
+  { id: 'animasi-3d', label: 'Animasi & 3D', icon: Sparkles, test: (t) => t.punya3D },
+  { id: 'game', label: 'Game', test: (t) => t.kategori === 'Animasi & Game' },
+  { id: 'dark', label: 'Dark & moody', test: (t) => lum(t.warnaDominan[0]) < 0.35 },
 ];
 
-const URUTAN_OPTIONS = [
-  { label: 'Terpopuler', value: 'populer' },
-  { label: 'Terbaru', value: 'terbaru' },
+/** Kategori → chip gaya, untuk tombol "Lihat semua" di tiap baris. */
+const KATEGORI_TO_FACET: Record<TemplateCategory, string> = {
+  'Adat Nusantara': 'adat',
+  Minimalis: 'minimalis',
+  'Floral & Elegan': 'floral',
+  Luxury: 'elegan',
+  Vintage: 'vintage',
+  'Animasi & Game': 'game',
+};
+
+const pill = (active: boolean, paket = false) =>
+  [
+    'inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-4 text-[13.5px] transition-colors',
+    active
+      ? paket
+        ? 'border-[#B08A4E] bg-[#FBF3E3] font-medium text-[#5E0824]'
+        : 'border-[#850F37] bg-[#850F37] font-medium text-white shadow-[0_6px_14px_-8px_rgba(133,15,55,0.8)]'
+      : 'border-[#EADFE3] bg-white text-[#3D1A26] hover:border-[#850F37]/45 hover:text-[#850F37]',
+  ].join(' ');
+
+const PAKET_OPTIONS = [
+  { label: 'Semua paket', value: 'all' },
+  { label: 'Basic', value: 'basic' },
+  { label: 'Premium', value: 'premium' },
+  { label: 'Eksklusif', value: 'eksklusif' },
 ];
 
 function matchesColorGroup(warnaDominan: string[], groupId: string): boolean {
@@ -54,6 +107,7 @@ export const CatalogPage: React.FC = () => {
 
   const qParam = searchParams.get('q') || '';
   const kategoriParam = searchParams.get('kategori') || 'Semua';
+  const gayaParam = searchParams.get('gaya') || 'semua';
   const paketParam = searchParams.get('paket') || 'all';
   const warnaParam = searchParams.get('warna') || 'all';
   const tigaDParam = searchParams.get('tigaD') === '1';
@@ -62,6 +116,7 @@ export const CatalogPage: React.FC = () => {
   const [templates, setTemplates] = useState<Template[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<Template | null>(null);
 
   const loadTemplates = async () => {
     setLoading(true);
@@ -82,13 +137,7 @@ export const CatalogPage: React.FC = () => {
 
   const updateFilter = (key: string, value: string | boolean) => {
     const next = new URLSearchParams(searchParams);
-    if (
-      value === '' ||
-      value === 'all' ||
-      value === 'Semua' ||
-      value === false ||
-      (key === 'urut' && value === 'populer')
-    ) {
+    if (value === '' || value === 'all' || value === 'Semua' || value === 'semua' || value === false || (key === 'urut' && value === 'populer')) {
       next.delete(key);
     } else {
       next.set(key, typeof value === 'boolean' ? '1' : value);
@@ -96,212 +145,259 @@ export const CatalogPage: React.FC = () => {
     setSearchParams(next, { replace: true });
   };
 
-  const handleResetFilters = () => {
-    setSearchParams(new URLSearchParams(), { replace: true });
-  };
+  const handleResetFilters = () => setSearchParams(new URLSearchParams(), { replace: true });
+
+  const byPopular = useMemo(() => [...templates].sort((a, b) => b.populer - a.populer), [templates]);
 
   const filteredTemplates = useMemo(() => {
     const query = qParam.trim().toLowerCase();
-
     const filtered = templates.filter((t) => {
       if (query) {
         const hay = `${t.nama} ${t.kategori} ${t.deskripsi || ''} ${t.fitur.join(' ')}`.toLowerCase();
         if (!hay.includes(query)) return false;
       }
       if (kategoriParam !== 'Semua' && t.kategori !== kategoriParam) return false;
+      const facet = FACETS.find((f) => f.id === gayaParam);
+      if (facet && !facet.test(t)) return false;
       if (paketParam !== 'all' && t.paketMinimal !== (paketParam as PlanTier)) return false;
       if (tigaDParam && !t.punya3D) return false;
       if (!matchesColorGroup(t.warnaDominan, warnaParam)) return false;
       return true;
     });
+    return [...filtered].sort((a, b) =>
+      urutParam === 'terbaru' ? new Date(b.dibuatPada).getTime() - new Date(a.dibuatPada).getTime() : b.populer - a.populer
+    );
+  }, [templates, qParam, kategoriParam, gayaParam, paketParam, warnaParam, tigaDParam, urutParam]);
 
-    return [...filtered].sort((a, b) => {
-      if (urutParam === 'terbaru') {
-        return new Date(b.dibuatPada).getTime() - new Date(a.dibuatPada).getTime();
-      }
-      return b.populer - a.populer;
-    });
-  }, [templates, qParam, kategoriParam, paketParam, warnaParam, tigaDParam, urutParam]);
+  // Chip tanpa desain sama sekali disembunyikan (mis. Islami bila belum ada tema islami).
+  const visibleFacets = useMemo(() => FACETS.filter((f) => f.id === 'semua' || templates.some(f.test)), [templates]);
 
+  // Urutan sengaja tidak dihitung sebagai filter: mode jelajah tetap tampil.
   const hasActiveFilter =
-    qParam !== '' ||
-    kategoriParam !== 'Semua' ||
-    paketParam !== 'all' ||
-    warnaParam !== 'all' ||
-    tigaDParam ||
-    urutParam !== 'populer';
+    qParam !== '' || kategoriParam !== 'Semua' || gayaParam !== 'semua' || paketParam !== 'all' || warnaParam !== 'all' || tigaDParam;
+
+  // Unggulan carousel: 3D / eksklusif paling populer dulu.
+  const featured = useMemo(
+    () =>
+      [...templates]
+        .sort((a, b) => Number(b.punya3D) - Number(a.punya3D) || b.populer - a.populer)
+        .filter((t) => t.paketMinimal !== 'basic')
+        .slice(0, 4),
+    [templates]
+  );
+  const terbaru = useMemo(
+    () => [...templates].sort((a, b) => new Date(b.dibuatPada).getTime() - new Date(a.dibuatPada).getTime()).slice(0, 10),
+    [templates]
+  );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-10 relative">
-      {/* Judul */}
-      <div className="text-center space-y-3 pt-2">
-        <Ornament />
-        <h1 className="type-elegant text-[#300715]">Katalog Desain</h1>
-        <p className="type-lead text-[#784453]">Pratinjau langsung sebelum memilih.</p>
-      </div>
-
-      {/* Filter & Search Panel */}
-      <div className="space-y-5">
-        {/* Top Row: Responsive Search, Paket, Sort, 3D Toggle */}
-        <div className="grid grid-cols-2 md:grid-cols-12 gap-3 sm:gap-4 items-center">
-          <div className="col-span-2 md:col-span-5">
-            <Input
-              aria-label="Cari nama atau kategori tema"
-              placeholder="Cari tema..."
-              value={qParam}
-              onChange={(e) => updateFilter('q', e.target.value)}
-              leftAddon={<Search className="w-4 h-4 text-[#850F37]" />}
-            />
+    <div className="relative pb-16">
+      {loading ? (
+        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-10 sm:px-6 md:grid-cols-2 lg:px-8">
+          <div className="space-y-4">
+            <Skeleton className="h-6 w-48" />
+            <Skeleton className="h-16 w-64" />
+            <Skeleton className="h-12 w-full" />
           </div>
-
-          <div className="col-span-1 md:col-span-3">
-            <Select
-              aria-label="Filter berdasarkan paket"
-              options={PAKET_OPTIONS}
-              value={paketParam}
-              onChange={(e) => updateFilter('paket', e.target.value)}
-            />
-          </div>
-
-          <div className="col-span-1 md:col-span-2">
-            <Select
-              aria-label="Urutkan template"
-              options={URUTAN_OPTIONS}
-              value={urutParam}
-              onChange={(e) => updateFilter('urut', e.target.value)}
-            />
-          </div>
-
-          <div className="col-span-2 md:col-span-2 flex items-center">
-            <button
-              type="button"
-              aria-pressed={tigaDParam}
-              onClick={() => updateFilter('tigaD', !tigaDParam)}
-              className={[
-                'w-full min-h-[44px] px-3.5 py-2 rounded-full text-xs font-medium border flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0',
-                tigaDParam
-                  ? 'bg-[#850F37] border-[#850F37] text-[#FFF9E8]'
-                  : 'bg-[#FFFDF9] border-[#F5D9E5] text-[#784453] hover:text-[#850F37] hover:border-[#850F37]/40',
-              ].join(' ')}
-            >
-              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Efek 3D</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Category Horizontal Scroll Filter Bar */}
-        <div className="flex items-center md:justify-center gap-6 overflow-x-auto -mx-1 px-1 border-b border-[#F5D9E5]/80 scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none]">
-          {KATEGORI_LIST.map((kat) => {
-            const active = kategoriParam === kat;
-            return (
-              <button
-                key={kat}
-                type="button"
-                onClick={() => updateFilter('kategori', kat)}
-                className={[
-                  'min-h-[40px] -mb-px py-2 text-[13px] border-b transition-colors whitespace-nowrap shrink-0 cursor-pointer',
-                  active
-                    ? 'border-[#850F37] text-[#850F37]'
-                    : 'border-transparent text-[#784453] hover:text-[#850F37]',
-                ].join(' ')}
-              >
-                {kat}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Bottom Row: Dominant Color Swatches + Result Count + Reset */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs text-[#784453] mr-1">Palet</span>
-            {FILTER_COLOR_SWATCHES.map((swatch) => {
-              const active = warnaParam === swatch.id;
-              return (
-                <button
-                  key={swatch.id}
-                  type="button"
-                  onClick={() => updateFilter('warna', swatch.id)}
-                  className={[
-                    'min-h-[32px] px-3 py-1 rounded-full text-xs flex items-center gap-1.5 border transition-colors cursor-pointer whitespace-nowrap shrink-0',
-                    active
-                      ? 'border-[#850F37] bg-[#FFF5F0] text-[#850F37]'
-                      : 'border-[#F5D9E5] bg-[#FFFDF9] text-[#784453] hover:text-[#300715]',
-                  ].join(' ')}
-                >
-                  {swatch.id !== 'all' && (
-                    <span
-                      style={{ backgroundColor: swatch.hex }}
-                      className="w-2.5 h-2.5 rounded-full border border-black/15 shrink-0"
-                    />
-                  )}
-                  <span>{swatch.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex items-center justify-between sm:justify-end gap-3 pt-1 sm:pt-0">
-            <span className="text-xs text-[#784453] tabular-nums">
-              {filteredTemplates.length} tema
-            </span>
-            {hasActiveFilter && (
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={handleResetFilters}
-                className="text-[#850F37] hover:bg-[#FFF5F0] text-xs py-1"
-                leftIcon={<RotateCcw className="w-3.5 h-3.5 text-[#850F37]" />}
-              >
-                Reset Filter
-              </Button>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Results Grid (2 columns mobile, 3-4 desktop) */}
-      {error ? (
-        <div className="rounded-3xl bg-[#FFFFFF] border border-[#F5D9E5] p-12 text-center space-y-4 shadow-xs">
-          <p className="text-sm text-red-700">{error}</p>
-          <Button variant="outline" onClick={loadTemplates}>
-            Coba Lagi
-          </Button>
-        </div>
-      ) : loading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-7">
-          {Array.from({ length: 8 }).map((_, idx) => (
-            <div
-              key={idx}
-              className="rounded-2xl bg-[#FFFFFF] border border-[#F5D9E5] p-3 space-y-3 shadow-xs"
-            >
-              <Skeleton className="aspect-[3/4] w-full rounded-xl" />
-              <Skeleton className="h-4 w-2/3" />
-              <Skeleton className="h-5 w-1/2" />
-            </div>
-          ))}
-        </div>
-      ) : filteredTemplates.length === 0 ? (
-        <div className="rounded-3xl bg-[#FFFFFF] border border-[#F5D9E5] p-12 text-center space-y-3 shadow-xs">
-          <h2 className="type-section text-[#300715]">
-            Tidak ada tema yang cocok
-          </h2>
-          <Button
-            variant="outline"
-            onClick={handleResetFilters}
-            leftIcon={<RotateCcw className="w-4 h-4" />}
-          >
-            Reset Filter
-          </Button>
+          <Skeleton className="aspect-[4/3] w-full rounded-3xl" />
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-7">
-          {filteredTemplates.map((tpl) => (
-            <TemplateCard key={tpl.id} template={tpl} mode="catalog" />
-          ))}
-        </div>
+        <HeroShowcase templates={featured} onInfo={setInfo} />
       )}
+
+      {/* ================= Indeks koleksi (sticky mulai layar sm) =================
+          Pita selebar layar di bawah navbar, gaya editorial: tab teks bergaris
+          bawah + jumlah, pencarian bergaris, sakelar 3D, swatch warna bulat. */}
+      <div className="relative z-30 border-y border-[#F5D9E5] bg-[#FFFDF9]/95 backdrop-blur-md sm:sticky sm:top-[72px]">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-3 pt-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-[10px] font-medium uppercase tracking-[0.28em] text-[#B08A4E]">Indeks Koleksi</p>
+              <p className="text-2xl italic leading-tight text-[#300715]" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
+                {hasActiveFilter ? filteredTemplates.length : templates.length} desain{' '}
+                <span className="text-sm not-italic text-[#784453]" style={{ fontFamily: 'var(--font-sans)' }}>
+                  {hasActiveFilter ? 'sesuai pilihanmu' : 'siap dipakai'}
+                </span>
+              </p>
+            </div>
+            <div className="flex items-center gap-5">
+              <div className="hidden items-center gap-1.5 text-[13px] sm:flex" role="group" aria-label="Urutkan desain">
+                {[
+                  ['populer', 'Terpopuler'],
+                  ['terbaru', 'Terbaru'],
+                ].map(([v, l], i) => (
+                  <React.Fragment key={v}>
+                    {i > 0 && <span className="text-[#D9C3CB]">/</span>}
+                    <button
+                      type="button"
+                      aria-pressed={urutParam === v}
+                      onClick={() => updateFilter('urut', v)}
+                      className={urutParam === v ? 'font-medium text-[#850F37]' : 'text-[#9C7A86] hover:text-[#300715]'}
+                    >
+                      {l}
+                    </button>
+                  </React.Fragment>
+                ))}
+              </div>
+              <label className="relative block w-full sm:w-64">
+                <Search className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-[#850F37]" aria-hidden="true" />
+                <input
+                  type="search"
+                  value={qParam}
+                  onChange={(e) => updateFilter('q', e.target.value)}
+                  placeholder="Cari tema, adat, atau warna…"
+                  aria-label="Cari desain"
+                  className="h-10 w-full border-0 border-b border-[#E5CFD7] bg-transparent pl-6 pr-7 text-sm text-[#300715] outline-none placeholder:text-[#B39AA3] focus:border-[#850F37]"
+                />
+                {qParam && (
+                  <button
+                    type="button"
+                    onClick={() => updateFilter('q', '')}
+                    className="absolute right-0 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center text-[#784453]"
+                    aria-label="Hapus pencarian"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </label>
+            </div>
+          </div>
+
+          {/* Chip gaya + pemisah + chip paket. Ujung kanan memudar agar terlihat bisa digeser. */}
+          <div className="relative -mx-4 mt-3 pb-4 sm:-mx-6 lg:-mx-8">
+            <div
+              className="flex items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:px-6 lg:px-8 [&::-webkit-scrollbar]:hidden"
+              style={{ maskImage: 'linear-gradient(90deg, #000 calc(100% - 48px), transparent)', WebkitMaskImage: 'linear-gradient(90deg, #000 calc(100% - 48px), transparent)' }}
+              role="group"
+              aria-label="Saring gaya dan paket"
+            >
+              {visibleFacets.map((f) => {
+                const active = gayaParam === f.id;
+                const Icon = f.icon;
+                return (
+                  <button key={f.id} type="button" onClick={() => updateFilter('gaya', f.id)} aria-pressed={active} className={pill(active)}>
+                    {Icon && <Icon className={`h-3.5 w-3.5 ${active ? 'text-[#F3D9A4]' : 'text-[#B08A4E]'}`} aria-hidden="true" />}
+                    {f.label}
+                  </button>
+                );
+              })}
+              <span className="mx-1 h-7 w-px shrink-0 bg-[#E5CFD7]" aria-hidden="true" />
+              {PAKET_OPTIONS.filter((o) => o.value !== 'all').map((o) => {
+                const active = paketParam === o.value;
+                return (
+                  <button
+                    key={o.value}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => updateFilter('paket', active ? 'all' : o.value)}
+                    className={pill(active, true)}
+                  >
+                    {o.label}
+                  </button>
+                );
+              })}
+              <span className="w-8 shrink-0" aria-hidden="true" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ================= Konten ================= */}
+      <div className="mt-8">
+        {error ? (
+          <div className="mx-auto max-w-xl space-y-4 rounded-3xl border border-[#F5D9E5] bg-white p-12 text-center">
+            <p className="text-sm text-red-700">{error}</p>
+            <Button variant="outline" onClick={loadTemplates}>
+              Coba Lagi
+            </Button>
+          </div>
+        ) : loading ? (
+          <div className="flex gap-4 overflow-hidden px-4 sm:px-6 lg:px-8">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="w-[290px] shrink-0 space-y-2">
+                <Skeleton className="aspect-[3/2] w-full rounded-2xl" />
+                <Skeleton className="h-4 w-2/3" />
+              </div>
+            ))}
+          </div>
+        ) : hasActiveFilter ? (
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <p className="text-sm text-[#784453]">
+                <strong className="text-[#300715]">{filteredTemplates.length}</strong> desain ditemukan
+              </p>
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#850F37] hover:underline"
+              >
+                <RotateCcw className="h-3.5 w-3.5" /> Reset filter
+              </button>
+            </div>
+            {filteredTemplates.length === 0 ? (
+              <div className="space-y-3 rounded-3xl border border-[#F5D9E5] bg-white p-12 text-center">
+                <h2 className="text-xl font-medium text-[#300715]">Belum ada desain yang cocok</h2>
+                <p className="mx-auto max-w-md text-sm text-[#784453]">Coba kata kunci lain atau longgarkan filter.</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-x-4 gap-y-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {filteredTemplates.map((t) => (
+                  <DesignCard key={t.id} template={t} />
+                ))}
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="space-y-14">
+            <DesignRow id="row-top" eyebrow="Peringkat pekan ini" title="Paling dipilih pasangan" templates={byPopular.slice(0, 10)} ranked />
+            <DesignRow id="row-baru" eyebrow="Baru dari atelier" title="Rilisan terbaru" templates={terbaru} onSeeAll={() => updateFilter('urut', 'terbaru')} />
+            {(KATEGORI_LIST.filter((k) => k !== 'Semua') as TemplateCategory[]).map((k, i) => (
+              <DesignRow
+                key={k}
+                id={`row-${i}`}
+                eyebrow={`Koleksi ${String(i + 1).padStart(2, '0')}`}
+                title={ROW_TITLE[k]}
+                templates={byPopular.filter((t) => t.kategori === k)}
+                onSeeAll={() => updateFilter('gaya', KATEGORI_TO_FACET[k])}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* ================= Info desain ================= */}
+      <Modal open={!!info} onClose={() => setInfo(null)} judul={info?.nama} ukuran="md">
+        {info && (
+          <div className="space-y-4">
+            <div className="relative aspect-[3/2] w-full overflow-hidden rounded-2xl" style={{ background: `linear-gradient(160deg, ${info.warnaDominan[0]} 0%, #E9E3DE 100%)` }}>
+              <PhoneTrio template={info} />
+            </div>
+            <p className="text-sm text-[#784453]">
+              {info.kategori} · Paket {PAKET_LABEL[info.paketMinimal]} · {info.populer} pasangan
+            </p>
+            {info.deskripsi && <p className="text-sm leading-relaxed text-[#300715]">{info.deskripsi}</p>}
+            <ul className="flex flex-wrap gap-2">
+              {info.fitur.map((f) => (
+                <li key={f} className="rounded-full bg-[#FBEFF2] px-3 py-1 text-xs font-medium text-[#850F37]">
+                  {f}
+                </li>
+              ))}
+            </ul>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <Button onClick={() => openInNewTab(`/template/${info.slug}`)}>Coba langsung</Button>
+              <Button
+                variant="outline"
+                onClick={async () => {
+                  if (!dataLayer.getSessionSync()) await dataLayer.loginDemoAccount('pasangan');
+                  openInNewTab(`/app/undangan/inv-laras-bima/editor?template=${encodeURIComponent(info.slug)}`);
+                }}
+              >
+                Pakai template
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 };

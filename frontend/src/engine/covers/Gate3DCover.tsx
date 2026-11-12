@@ -28,7 +28,7 @@ export const Gate3DCover: React.FC<CoverProps> = ({
   const inkAccent = useInkAccent(accentColor, theme.colors.background);
   const headingFont = config.tampilan.fontJudul || theme.fonts.heading;
   const coverPhoto =
-    config.galeri[0]?.url || config.mempelai.wanita.foto || config.mempelai.pria.foto;
+    config.fotoSampul || config.galeri[0]?.url || config.mempelai.wanita.foto || config.mempelai.pria.foto;
 
   const isGateOpen = opened || gateSwinging;
 

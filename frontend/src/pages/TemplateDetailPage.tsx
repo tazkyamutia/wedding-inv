@@ -1,52 +1,63 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Check, Lock, Maximize2, Sparkles, X } from 'lucide-react';
-import { Invitation, PlanTier, Template } from '../types';
-import { COVER_VARIANT_MIN_PLAN, canAccessCoverVariant } from '../data/plans';
+import { motion } from 'motion/react';
+import { ArrowLeft, Camera, Maximize, Minimize, Sparkles, Wand2 } from 'lucide-react';
+import { Invitation, SectionId, Template } from '../types';
+import { FloatingNav } from '../engine/FloatingNav';
+import { SEKAR_KENCANA_SLUG } from '../themes/sekar-kencana/theme';
+import { DESA_BAHAGIA_SLUG } from '../themes/desa-bahagia-3d/theme';
 import { dataLayer } from '../lib/dataLayer';
+import { formatTanggalLengkap } from '../lib/date';
 import { getSampleCouple } from '../data/sampleCouples';
-import { storage } from '../lib/storage';
 import { getCoverVariant } from '../engine/covers/registry';
-import { Badge, Button, Skeleton } from '../components/ui';
-import { TemplateCard } from '../components/marketing/TemplateCard';
+import { getThemeBySlug } from '../themes';
 import { InvitationRenderer } from '../engine/InvitationRenderer';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 
-const paketLabelMap: Record<PlanTier, string> = {
-  basic: 'Paket Basic',
-  premium: 'Paket Premium',
-  eksklusif: 'Paket Eksklusif',
-};
+/**
+ * Pratinjau template layar penuh (100dvh), tanpa Navbar/Footer/katalog.
+ *
+ * - Desktop: split-screen — panel hero foto pasangan di kiri, undangan
+ *   (kolom seukuran ponsel, gulir sendiri) di kanan.
+ * - Mobile: undangan memenuhi seluruh layar.
+ * Semua kontrol (kembali, sampul, 3D, layar penuh, pakai template)
+ * mengambang di atas tampilan, bukan section tambahan.
+ */
+
+const glass =
+  'bg-white/70 backdrop-blur-md border border-white/60 shadow-[0_8px_24px_-12px_rgba(48,7,21,0.35)]';
 
 export const TemplateDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
+  const reducedMotion = useReducedMotion();
 
   const [template, setTemplate] = useState<Template | null>(null);
-  const [allTemplates, setAllTemplates] = useState<Template[]>([]);
   const [sampleInv, setSampleInv] = useState<Invitation | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
-
   const [efek3DAktif, setEfek3DAktif] = useState<boolean>(true);
   const [selectedCoverId, setSelectedCoverId] = useState<string>('classic');
-  const [simulatedPlan, setSimulatedPlan] = useState<PlanTier>('eksklusif');
-  const [fullScreenOpen, setFullScreenOpen] = useState<boolean>(false);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  const [activeSection, setActiveSection] = useState<SectionId>('cover');
+  const [scrollRequest, setScrollRequest] = useState<{ id: SectionId; nonce: number } | null>(null);
+  const [customHeroPhoto, setCustomHeroPhoto] = useState<string | null>(null);
 
   useEffect(() => {
     let mounted = true;
     setLoading(true);
+    setScrollRequest(null);
+    setActiveSection('cover');
+    setCustomHeroPhoto(null);
     Promise.all([
       dataLayer.getTemplateBySlug(slug || 'minimal-ivory'),
-      dataLayer.getTemplates(),
       dataLayer.getInvitation('laras-bima'),
-    ]).then(([tpl, list, inv]) => {
+    ]).then(([tpl, inv]) => {
       if (!mounted) return;
       setTemplate(tpl);
-      setAllTemplates(list.filter((t) => t.aktif));
       setSampleInv(inv);
       if (tpl) {
         setEfek3DAktif(tpl.punya3D);
         setSelectedCoverId(tpl.varianSampul[0] || 'classic');
-        setSimulatedPlan(tpl.paketMinimal === 'basic' ? 'premium' : 'eksklusif');
       }
       setLoading(false);
     });
@@ -55,30 +66,56 @@ export const TemplateDetailPage: React.FC = () => {
     };
   }, [slug]);
 
-  const previewCouple = useMemo(
-    () => getSampleCouple(template?.themeSlug),
-    [template]
-  );
+  // Halaman ini memenuhi viewport; gulir hanya terjadi di dalam undangan.
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, []);
+
+  useEffect(() => {
+    const sync = () => setIsFullscreen(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', sync);
+    return () => document.removeEventListener('fullscreenchange', sync);
+  }, []);
+
+  useEffect(() => {
+    if (!template) return;
+    const prev = document.title;
+    document.title = `Pratinjau ${template.nama} — Undangin`;
+    return () => {
+      document.title = prev;
+    };
+  }, [template]);
+
+  const theme = useMemo(() => getThemeBySlug(template?.themeSlug || template?.slug), [template]);
+  const couple = useMemo(() => getSampleCouple(template?.themeSlug), [template]);
 
   const previewConfig = useMemo(() => {
     if (!sampleInv || !template) return null;
     const activeCover = efek3DAktif ? selectedCoverId : 'classic';
-    const couple = getSampleCouple(template.themeSlug);
     const amplop = sampleInv.config.amplopDigital;
+    const effectiveHeroPhoto = customHeroPhoto || couple.fotoSampul || sampleInv.config.fotoSampul;
     return {
       ...sampleInv.config,
+      fotoSampul: effectiveHeroPhoto,
       mempelai: {
         wanita: {
           ...sampleInv.config.mempelai.wanita,
           namaLengkap: couple.wanita,
           namaPanggilan: couple.wanita.split(' ').slice(-1)[0],
+          foto: couple.fotoWanita || sampleInv.config.mempelai.wanita.foto,
         },
         pria: {
           ...sampleInv.config.mempelai.pria,
           namaLengkap: couple.pria,
           namaPanggilan: couple.pria.split(' ').slice(-1)[0],
+          foto: couple.fotoPria || sampleInv.config.mempelai.pria.foto,
         },
       },
+      galeri: couple.galeri && couple.galeri.length > 0 ? couple.galeri : sampleInv.config.galeri,
       amplopDigital: amplop
         ? {
             ...amplop,
@@ -95,18 +132,18 @@ export const TemplateDetailPage: React.FC = () => {
         efek3D: template.punya3D ? efek3DAktif : false,
       },
     };
-  }, [sampleInv, template, efek3DAktif, selectedCoverId]);
+  }, [sampleInv, template, couple, efek3DAktif, selectedCoverId, customHeroPhoto]);
 
-  const similarTemplates = useMemo(() => {
-    if (!template) return [];
-    const sameCategory = allTemplates.filter(
-      (t) => t.id !== template.id && t.kategori === template.kategori
-    );
-    const others = allTemplates.filter(
-      (t) => t.id !== template.id && t.kategori !== template.kategori
-    );
-    return [...sameCategory, ...others].slice(0, 4);
-  }, [template, allTemplates]);
+  const handleUploadHeroPhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const res = event.target?.result as string;
+      if (res) setCustomHeroPhoto(res);
+    };
+    reader.readAsDataURL(file);
+  };
 
   const handleUseTemplate = async () => {
     if (!template) return;
@@ -114,322 +151,254 @@ export const TemplateDetailPage: React.FC = () => {
     if (!session) {
       await dataLayer.loginDemoAccount('pasangan');
     }
-    const target = `/app/undangan/inv-laras-bima/editor?template=${encodeURIComponent(
-      template.slug
-    )}&sampul=${encodeURIComponent(selectedCoverId)}`;
-    navigate(target);
+    const photoParam = customHeroPhoto ? `&fotoSampul=${encodeURIComponent(customHeroPhoto)}` : '';
+    navigate(
+      `/app/undangan/inv-laras-bima/editor?template=${encodeURIComponent(template.slug)}&sampul=${encodeURIComponent(
+        selectedCoverId
+      )}${photoParam}`
+    );
   };
+
+  const toggleFullscreen = useCallback(() => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void document.documentElement.requestFullscreen?.().catch(() => undefined);
+  }, []);
 
   if (loading) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
-        <Skeleton className="h-8 w-48" />
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-          <div className="lg:col-span-7">
-            <Skeleton className="h-[600px] w-full" />
-          </div>
-          <div className="lg:col-span-5 space-y-4">
-            <Skeleton className="h-10 w-3/4" />
-            <Skeleton className="h-24 w-full" />
-            <Skeleton className="h-48 w-full" />
-          </div>
-        </div>
+      <div className="fixed inset-0 flex items-center justify-center bg-ivory" aria-busy="true" aria-label="Memuat pratinjau">
+        <div className="h-10 w-10 animate-spin rounded-full border-2 border-rose-clay/20 border-t-rose-clay" />
       </div>
     );
   }
 
   if (!template || !previewConfig) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-20 text-center space-y-3">
-        <h1 className="type-title text-[#300715]">Template Tidak Ditemukan</h1>
-        <p className="type-lead text-[#784453]">
-          Maaf, tema yang Anda cari tidak tersedia di katalog kami.
-        </p>
-        <Button variant="outline" onClick={() => navigate('/template')}>
+      <div className="fixed inset-0 flex flex-col items-center justify-center gap-4 bg-ivory px-6 text-center">
+        <h1 className="font-display text-3xl font-medium text-ink">Template Tidak Ditemukan</h1>
+        <p className="text-sm text-ink-muted">Maaf, tema yang Anda cari tidak tersedia di katalog kami.</p>
+        <Link to="/template" className="text-sm font-medium text-rose-clay hover:underline">
           Kembali ke Katalog Template
-        </Button>
+        </Link>
       </div>
     );
   }
 
-  return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-10">
-      {/* Top Controls Bar with Breadcrumbs & Action Button */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface p-4 rounded-2xl border border-[#F5D9E5] shadow-xs">
-        <div className="flex items-center gap-3">
-          <Link
-            to="/template"
-            className="inline-flex items-center gap-2 text-sm font-medium text-[#784453] hover:text-[#850F37] transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Katalog</span>
-          </Link>
-          <span className="text-[#F5D9E5]">|</span>
-          <div className="flex items-center gap-2">
-            <span className="font-medium text-sm text-[#300715]">{template.nama}</span>
-            <Badge tone="neutral">{template.kategori}</Badge>
-            <Badge tone="rose">{paketLabelMap[template.paketMinimal]}</Badge>
-          </div>
-        </div>
+  const heroPhoto =
+    customHeroPhoto ||
+    previewConfig.fotoSampul ||
+    couple.fotoSampul ||
+    previewConfig.mempelai.wanita.foto ||
+    previewConfig.galeri[0]?.url ||
+    previewConfig.mempelai.pria.foto;
+  const firstDate = previewConfig.acara[0]?.tanggal;
+  const namaWanita = previewConfig.mempelai.wanita.namaPanggilan;
+  const namaPria = previewConfig.mempelai.pria.namaPanggilan;
 
-        <div className="flex items-center gap-2.5">
-          {template.punya3D && (
+  // Sekar Kencana punya navigasi sendiri di dalam iframe-nya; tema engine
+  // memakai satu menu yang diletakkan di hero (desktop) / bawah layar (mobile).
+  const usesEngineNav = theme.slug !== SEKAR_KENCANA_SLUG && theme.slug !== DESA_BAHAGIA_SLUG;
+  const heroNav = usesEngineNav ? (
+    <FloatingNav
+      config={previewConfig}
+      theme={theme}
+      activeSection={activeSection}
+      onSelectSection={(id) => setScrollRequest({ id, nonce: Date.now() })}
+      variant="glass"
+      className="relative w-fit max-w-full"
+    />
+  ) : null;
+
+  return (
+    <div
+      className="fixed inset-0 flex h-[100dvh] w-screen overflow-hidden"
+      style={{ backgroundColor: theme.colors.background, color: theme.colors.text }}
+    >
+      {/* ================= Panel hero (desktop) ================= */}
+      <section className="relative hidden min-w-0 flex-1 overflow-hidden lg:block" aria-label={`Sampul ${template.nama}`}>
+        <motion.img
+          src={heroPhoto}
+          alt={`Foto ${namaWanita} & ${namaPria}`}
+          className="absolute inset-0 h-full w-full object-cover"
+          initial={{ scale: 1.08, opacity: 0 }}
+          animate={{ scale: reducedMotion ? 1.02 : [1.08, 1.02], opacity: 1 }}
+          transition={{ duration: reducedMotion ? 0.4 : 14, ease: 'easeOut', opacity: { duration: 1.2 } }}
+        />
+        {/* tirai warna tema agar teks terbaca di atas foto */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background: 'linear-gradient(to top, rgba(24,14,12,.82) 0%, rgba(24,14,12,.38) 40%, transparent 72%)',
+          }}
+          aria-hidden="true"
+        />
+        <div className="absolute inset-x-0 bottom-0 pb-10">
+        <motion.div
+          className="px-12 xl:px-16"
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1.4, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
+          style={{ color: '#FFFDF7', textShadow: '0 2px 18px rgba(0,0,0,.25)' }}
+        >
+          <p className="text-xs font-medium uppercase tracking-[0.35em] opacity-85">{couple.salam}</p>
+          <h1
+            className="mt-3 text-6xl leading-[1.05] xl:text-7xl"
+            style={{ fontFamily: theme.fonts.script }}
+          >
+            {namaWanita} <span className="opacity-80">&amp;</span> {namaPria}
+          </h1>
+          {firstDate && (
+            <p className="mt-4 text-lg tracking-wide opacity-90" style={{ fontFamily: theme.fonts.heading }}>
+              {formatTanggalLengkap(firstDate)}
+            </p>
+          )}
+          <div className="mt-6 h-px w-24 bg-current opacity-50" />
+          <p className="mt-4 max-w-md text-sm leading-relaxed opacity-80">
+            {template.nama} · {template.kategori}
+          </p>
+          {couple.deskripsiAdat && (
+            <p className="mt-2 max-w-lg text-xs leading-relaxed opacity-85 italic">
+              ✨ {couple.deskripsiAdat}
+            </p>
+          )}
+          {customHeroPhoto && (
             <button
               type="button"
-              role="switch"
-              aria-checked={efek3DAktif}
-              onClick={() => setEfek3DAktif((prev) => !prev)}
-              className={[
-                'min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-medium border inline-flex items-center gap-1.5 transition-colors cursor-pointer',
-                efek3DAktif
-                  ? 'bg-[#FFF5F0] border-2 border-[#850F37] text-[#850F37] font-medium shadow-2xs'
-                  : 'bg-white border-[#F5D9E5] text-[#784453] hover:text-[#850F37]',
-              ].join(' ')}
+              onClick={() => setCustomHeroPhoto(null)}
+              className="mt-3 text-[11px] font-medium text-amber-200 underline opacity-85 hover:opacity-100 cursor-pointer block"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#850F37]" />
-              <span>Sampul 3D: {efek3DAktif ? 'Aktif' : 'Mati'}</span>
+              ↺ Kembalikan ke Foto Adat Asli
             </button>
           )}
+        </motion.div>
 
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => setFullScreenOpen(true)}
-            leftIcon={<Maximize2 className="w-3.5 h-3.5" />}
+        {/* Menu section undangan — bagian dari hero, di tengah terhadap area foto */}
+        {heroNav && (
+          <motion.div
+            className="mt-8 flex justify-center px-6"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1.2, delay: 0.9, ease: [0.22, 1, 0.36, 1] }}
           >
-            Layar Penuh
-          </Button>
-
-          <Button size="md" onClick={handleUseTemplate} className="shadow-xs">
-            Pakai Template Ini
-          </Button>
+            {heroNav}
+          </motion.div>
+        )}
         </div>
-      </div>
+      </section>
 
-      {/* Main Full-Fidelity Dual-Column Preview Stage */}
-      <div className="w-full min-h-[85vh] lg:h-[90vh] rounded-3xl overflow-hidden border border-[#F5D9E5] shadow-2xl bg-[#FFFDF9] relative flex flex-col">
+      {/* ================= Undangan (kolom ponsel di desktop, penuh di mobile) ================= */}
+      <section
+        className="relative flex h-full w-full flex-col overflow-hidden lg:w-[440px] lg:shrink-0 xl:w-[470px]"
+        style={{ boxShadow: '-24px 0 48px -24px rgba(0,0,0,0.25)' }}
+        aria-label={`Pratinjau undangan ${template.nama}`}
+      >
         <InvitationRenderer
           key={`${template.slug}-${selectedCoverId}-${efek3DAktif}`}
           config={previewConfig}
           themeSlug={template.themeSlug || 'minimal-ivory'}
           mode="preview"
           guestName="Bapak Ir. Budi Santoso & Ibu"
-          embedded={false}
+          embedded={true}
           disableWebGL={!efek3DAktif}
-          onEdit={handleUseTemplate}
+          hide3DToggle
+          externalNav={usesEngineNav}
+          onActiveSectionChange={setActiveSection}
+          scrollRequest={scrollRequest}
         />
-      </div>
 
-      {/* Bottom Template Specs: Cover Variants, Color Palette, and Features */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Column: Template Information & Cover Selector */}
-        <div className="lg:col-span-7 rounded-3xl bg-surface border border-[#F5D9E5] p-6 sm:p-8 space-y-6 shadow-[var(--shadow-soft)]">
-          <div className="space-y-2">
-            <h2 className="type-section text-[#300715]">
-              Tentang Desain {template.nama}
-            </h2>
-            <p className="text-sm text-[#784453] leading-relaxed">{template.deskripsi}</p>
+        {/* Mobile: panel hero tidak tampil, jadi menu yang sama mengambang di bawah undangan */}
+        {heroNav && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-4 z-40 flex justify-center pl-2 pr-[4.25rem] lg:hidden">
+            <div className="pointer-events-auto min-w-0 max-w-full">{heroNav}</div>
           </div>
-
-          {/* Interactive Cover Variants & Plan Tier Gate */}
-          <div className="pt-4 border-t border-[#F5D9E5] space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="font-sans text-xs font-medium uppercase tracking-wider text-[#784453]">
-                Pilihan Varian Sampul ({template.varianSampul.length})
-              </h2>
-              <div className="flex items-center gap-1 text-[11px] text-[#784453]">
-                <span>Simulasi Paket:</span>
-                {(['basic', 'premium', 'eksklusif'] as PlanTier[]).map((tier) => (
-                  <button
-                    key={tier}
-                    type="button"
-                    onClick={() => setSimulatedPlan(tier)}
-                    className={`px-2 py-0.5 rounded-md font-medium capitalize cursor-pointer transition-colors ${
-                      simulatedPlan === tier
-                        ? 'bg-[#850F37] text-[#FFF9E8]'
-                        : 'bg-[#FFFDF9] text-[#784453] hover:text-[#850F37] border border-[#F5D9E5]'
-                    }`}
-                  >
-                    {tier}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-2">
-              {template.varianSampul.map((varId) => {
-                const variantInfo = getCoverVariant(varId, true);
-                const minTier = COVER_VARIANT_MIN_PLAN[varId] || 'basic';
-                const allowedByPlan = canAccessCoverVariant(simulatedPlan, varId);
-                const isSelected = selectedCoverId === varId;
-
-                return (
-                  <button
-                    key={varId}
-                    type="button"
-                    onClick={() => {
-                      if (!allowedByPlan) return;
-                      setSelectedCoverId(varId);
-                      if (variantInfo.is3D) setEfek3DAktif(true);
-                    }}
-                    className={[
-                      'w-full min-h-[44px] px-4 py-2.5 rounded-2xl border text-left flex items-center justify-between gap-3 transition-colors',
-                      !allowedByPlan
-                        ? 'opacity-60 bg-[#FFFDF9]/60 border-[#F5D9E5] cursor-not-allowed'
-                        : isSelected
-                        ? 'border-2 border-[#850F37] bg-[#FFF5F0] text-[#300715] cursor-pointer shadow-2xs'
-                        : 'border-[#F5D9E5] bg-[#FFFDF9] hover:bg-[#FFF5F0]/50 text-[#300715] cursor-pointer',
-                    ].join(' ')}
-                  >
-                    <div className="min-w-0">
-                      <p className="text-xs sm:text-sm font-medium flex items-center gap-1.5 text-[#300715]">
-                        <span>{variantInfo.nama}</span>
-                        {variantInfo.is3D && (
-                          <Sparkles className="w-3.5 h-3.5 text-[#850F37] shrink-0" />
-                        )}
-                      </p>
-                      <p className="text-[11px] text-[#784453]">
-                        Minimal {paketLabelMap[minTier]}
-                      </p>
-                    </div>
-
-                    {!allowedByPlan ? (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#850F37] shrink-0">
-                        <Lock className="w-3.5 h-3.5 text-[#850F37]" />
-                        <span>Perlu {minTier}</span>
-                      </span>
-                    ) : (
-                      <span className="text-xs font-medium text-[#850F37] shrink-0">
-                        {isSelected ? 'Aktif' : 'Pilih'}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        {/* Right Column: Dominant Colors, Features & Primary Actions */}
-        <div className="lg:col-span-5 rounded-3xl bg-surface border border-border-warm p-6 sm:p-8 space-y-6 shadow-[var(--shadow-soft)]">
-          {/* Dominant Colors */}
-          <div className="space-y-2.5">
-            <h2 className="font-sans text-xs font-medium uppercase tracking-wider text-[#784453]">
-              Palet Warna Dominan
-            </h2>
-            <div className="flex items-center gap-2.5 flex-wrap">
-              {template.warnaDominan.map((hex) => (
-                <div
-                  key={hex}
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#FFFDF9] border border-[#F5D9E5] text-xs"
-                >
-                  <span
-                    style={{ backgroundColor: hex }}
-                    className="w-4 h-4 rounded-full border border-black/15 shrink-0"
-                  />
-                  <span className="font-mono text-[#784453]">{hex}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Included Features */}
-          <div className="pt-4 border-t border-[#F5D9E5] space-y-3">
-            <h2 className="font-sans text-xs font-medium uppercase tracking-wider text-[#784453]">
-              Fitur Unggulan Template Ini
-            </h2>
-            <ul className="space-y-2.5 text-xs sm:text-sm text-[#300715]">
-              {template.fitur.map((f) => (
-                <li key={f} className="flex items-center gap-2.5">
-                  <Check className="w-4 h-4 text-[#5F7A61] shrink-0" aria-hidden="true" />
-                  <span>{f}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Primary Actions */}
-          <div className="pt-5 border-t border-[#F5D9E5] space-y-3">
-            <Button size="lg" fullWidth onClick={handleUseTemplate}>
-              Pakai Template Ini
-            </Button>
-            <Button
-              size="md"
-              variant="outline"
-              fullWidth
-              onClick={() => setFullScreenOpen(true)}
-              leftIcon={<Maximize2 className="w-4 h-4" />}
-            >
-              Buka Pratinjau Layar Penuh
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      {/* Similar Templates (4 Kartu <TiltCard>) */}
-      <section className="pt-10 border-t border-[#F5D9E5] space-y-6">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <h2 className="type-section text-[#300715]">
-              Template Serupa
-            </h2>
-            <p className="text-xs sm:text-[13px] text-[#784453] mt-0.5 leading-relaxed">
-              Rekomendasi 4 tema lain dengan nuansa yang berdekatan.
-            </p>
-          </div>
-          <Link to="/template" className="text-xs font-medium text-[#850F37] hover:underline">
-            Lihat Semua →
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-          {similarTemplates.map((item) => (
-            <TemplateCard key={item.id} template={item} mode="catalog" />
-          ))}
-        </div>
+        )}
       </section>
 
-      {/* Fullscreen Preview Overlay Modal */}
-      {fullScreenOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-[#300715]/80 backdrop-blur-xs flex flex-col"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Pratinjau penuh ${template.nama}`}
+      {/* ================= Kontrol mengambang ================= */}
+      {/* Di desktop kontrol duduk di atas panel foto, sehingga kolom undangan tetap bersih. */}
+      <div className="pointer-events-none fixed left-0 right-0 top-0 z-[80] flex items-start justify-between gap-2 p-3 sm:p-4 lg:right-[440px] lg:p-6 xl:right-[470px]">
+        <Link
+          to="/template"
+          className={`pointer-events-auto inline-flex h-10 min-w-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3 text-sm font-medium text-ink transition-colors hover:bg-white/90 ${glass}`}
+          aria-label="Kembali ke katalog template"
         >
-          <div className="flex items-center justify-between px-4 sm:px-6 py-3 bg-[#FFFFFF] border-b border-[#F5D9E5]">
-            <div className="flex items-center gap-3">
-              <span className="font-display text-base sm:text-lg font-medium text-[#300715] tracking-tight">{template.nama}</span>
-              <Badge tone="rose">{paketLabelMap[template.paketMinimal]}</Badge>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button size="sm" onClick={handleUseTemplate}>
-                Pakai Template
-              </Button>
-              <button
-                type="button"
-                onClick={() => setFullScreenOpen(false)}
-                aria-label="Tutup pratinjau layar penuh"
-                className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-xl text-[#300715] hover:bg-[#FFF5F0] cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-          </div>
+          <ArrowLeft className="h-4 w-4 shrink-0" />
+          <span className="hidden max-w-[12rem] truncate sm:inline lg:hidden xl:inline">{template.nama}</span>
+        </Link>
 
-          <div className="flex-1 overflow-y-auto flex justify-center bg-[#FFFDF9]/40 p-0 sm:p-6">
-            <div className="w-full max-w-lg bg-[#FFFDF9] shadow-2xl sm:rounded-3xl overflow-hidden border border-[#F5D9E5]/60">
-              <InvitationRenderer
-                config={previewConfig}
-                themeSlug={template.themeSlug || 'minimal-ivory'}
-                mode="preview"
-                guestName="Bapak Ir. Budi Santoso & Ibu"
-                embedded={true}
-              />
-            </div>
-          </div>
+        <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
+          {template.varianSampul.length > 1 && (
+            <label className={`hidden h-10 items-center gap-1.5 rounded-full pl-3 pr-1 text-xs text-ink sm:inline-flex ${glass}`}>
+              <span className="text-ink-muted">Sampul</span>
+              <select
+                value={selectedCoverId}
+                onChange={(e) => {
+                  const id = e.target.value;
+                  setSelectedCoverId(id);
+                  setScrollRequest(null);
+                  if (getCoverVariant(id, true).is3D) setEfek3DAktif(true);
+                }}
+                className="h-8 max-w-[8.5rem] cursor-pointer truncate rounded-full bg-transparent pr-1 text-xs font-medium text-ink focus:outline-none xl:max-w-[12rem]"
+              >
+                {template.varianSampul.map((id) => (
+                  <option key={id} value={id}>
+                    {getCoverVariant(id, true).nama}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+
+          {template.punya3D && (
+            <button
+              type="button"
+              role="switch"
+              aria-checked={efek3DAktif}
+              onClick={() => {
+                setEfek3DAktif((v) => !v);
+                setScrollRequest(null);
+              }}
+              className={`inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-medium transition-colors ${glass} ${
+                efek3DAktif ? 'text-rose-clay' : 'text-ink-muted'
+              }`}
+              aria-label={efek3DAktif ? 'Matikan efek 3D' : 'Aktifkan efek 3D'}
+            >
+              <Sparkles className="h-4 w-4" />
+              <span className="hidden sm:inline">3D {efek3DAktif ? 'Aktif' : 'Mati'}</span>
+            </button>
+          )}
+
+          <label
+            className={`hidden md:inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-medium cursor-pointer transition-colors hover:bg-white/90 ${glass}`}
+            title="Ganti foto latar belakang sampul"
+          >
+            <Camera className="h-4 w-4 text-rose-clay" />
+            <span className="hidden xl:inline">Ganti Foto Sampul</span>
+            <input type="file" accept="image/*" className="hidden" onChange={handleUploadHeroPhoto} />
+          </label>
+
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            className={`hidden h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-white/90 sm:inline-flex ${glass}`}
+            aria-label={isFullscreen ? 'Keluar dari layar penuh' : 'Layar penuh'}
+            title={isFullscreen ? 'Keluar dari layar penuh' : 'Layar penuh'}
+          >
+            {isFullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleUseTemplate}
+            className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-rose-clay px-4 text-xs font-medium text-ivory shadow-[0_10px_24px_-12px_rgba(133,15,55,0.8)] transition-transform hover:-translate-y-px hover:bg-rose-clay-hover active:translate-y-0"
+          >
+            <Wand2 className="h-4 w-4" />
+            <span>
+              Pakai<span className="hidden sm:inline"> Template</span>
+            </span>
+          </button>
         </div>
-      )}
+      </div>
     </div>
   );
 };

@@ -561,6 +561,8 @@ export const InvitationWorkspacePage: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <Link
             to={`/u/${invitation.slug}?to=Tamu+Kehormatan`}
+            target="_blank"
+            rel="noopener noreferrer"
             className="min-h-[40px] px-4 py-2 rounded-full bg-ivory border border-border-warm text-xs sm:text-sm font-medium text-ink hover:border-rose-clay inline-flex items-center gap-1.5"
           >
             <ExternalLink className="w-4 h-4 text-rose-clay" />
@@ -570,7 +572,13 @@ export const InvitationWorkspacePage: React.FC = () => {
             type="button"
             size="md"
             leftIcon={<FileEdit className="w-4 h-4" />}
-            onClick={() => navigate(`/app/undangan/${invitation.id}/editor`)}
+            onClick={() =>
+              window.open(
+                `/#/app/undangan/${invitation.id}/editor`,
+                '_blank',
+                'noopener,noreferrer'
+              )
+            }
           >
             Buka Editor Desain
           </Button>
@@ -853,7 +861,13 @@ export const InvitationWorkspacePage: React.FC = () => {
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={() => navigate(`/app/undangan/${invitation.id}/editor`)}
+                  onClick={() =>
+                    window.open(
+                      `/#/app/undangan/${invitation.id}/editor`,
+                      '_blank',
+                      'noopener,noreferrer'
+                    )
+                  }
                 >
                   Edit
                 </Button>

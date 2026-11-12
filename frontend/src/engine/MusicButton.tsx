@@ -94,6 +94,8 @@ export const MusicButton: React.FC<MusicButtonProps> = ({
   // Putar otomatis musik saat undangan dibuka: coba putar langsung,
   // jika diblokir oleh browser autoplay policy, pasang listener gestur pertama user.
   useEffect(() => {
+    // Di editor/pratinjau musik hanya berbunyi lewat tombol piringan (togglePlay).
+    if (mode !== 'live') return;
     if (!url || !opened || !mulaiOtomatis) return;
     if (hasAutoPlayedRef.current) return;
 
@@ -138,7 +140,7 @@ export const MusicButton: React.FC<MusicButtonProps> = ({
       window.removeEventListener('keydown', handleFirstInteraction);
       window.removeEventListener('scroll', handleFirstInteraction, true);
     };
-  }, [opened, mulaiOtomatis, url, startTime, localVolume, loop]);
+  }, [mode, opened, mulaiOtomatis, url, startTime, localVolume, loop]);
 
   // Hentikan musik otomatis saat berpindah tab/aplikasi
   useEffect(() => {
