@@ -402,34 +402,6 @@ export const HeroShowcase: React.FC<{ templates: Template[]; onInfo: (t: Templat
           </AnimatePresence>
         </div>
       </div>
-
-      {n > 1 && (
-        <div className="relative mx-auto flex max-w-7xl gap-2 px-4 pb-6 sm:px-6 lg:px-8" role="tablist" aria-label="Pilih desain unggulan">
-          {templates.map((x, i) => (
-            <button
-              key={x.id}
-              type="button"
-              role="tab"
-              aria-selected={i === idx}
-              aria-label={x.nama}
-              onClick={() => setIdx(i)}
-              className="relative h-1 w-9 overflow-hidden rounded-full bg-[#EBDDE2]"
-            >
-              {i === idx && (
-                <span
-                  key={`${x.id}-${paused}`}
-                  className="absolute inset-y-0 left-0 rounded-full bg-[#E7365B]"
-                  style={{
-                    width: paused || reduced ? '100%' : undefined,
-                    animation: paused || reduced ? undefined : `catalog-progress ${SLIDE_MS}ms linear forwards`,
-                  }}
-                />
-              )}
-            </button>
-          ))}
-          <style>{'@keyframes catalog-progress{from{width:0}to{width:100%}}'}</style>
-        </div>
-      )}
     </section>
   );
 };
