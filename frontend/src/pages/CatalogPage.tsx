@@ -210,17 +210,8 @@ export const CatalogPage: React.FC = () => {
           bawah + jumlah, pencarian bergaris, sakelar 3D, swatch warna bulat. */}
       <div className="relative z-30 border-y border-[#F5D9E5] bg-[#FFFDF9]/95 backdrop-blur-md sm:sticky sm:top-[72px]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-3 pt-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#B08A4E]">Indeks Koleksi</p>
-              <p className="text-2xl italic leading-tight text-[#300715]" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
-                {hasActiveFilter ? filteredTemplates.length : templates.length} desain{' '}
-                <span className="text-sm not-italic text-[#784453]" style={{ fontFamily: 'var(--font-sans)' }}>
-                  {hasActiveFilter ? 'sesuai pilihanmu' : 'siap dipakai'}
-                </span>
-              </p>
-            </div>
-            <div className="flex items-center gap-5">
+          <div className="flex flex-col gap-3 pt-4 sm:flex-row sm:items-center sm:justify-end">
+            <div className="flex w-full items-center justify-between gap-5 sm:w-auto">
               <div className="hidden items-center gap-1.5 text-[13px] sm:flex" role="group" aria-label="Urutkan desain">
                 {[
                   ['populer', 'Terpopuler'],
