@@ -245,6 +245,7 @@ const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
       invitationId,
       guestName: sanitizedGuest,
       mode,
+      embedded,
     };
 
     switch (id) {

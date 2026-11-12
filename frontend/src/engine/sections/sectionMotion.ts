@@ -8,6 +8,7 @@ export interface SectionCommonProps {
   invitationId?: string;
   guestName?: string;
   mode?: 'live' | 'preview';
+  embedded?: boolean;
 }
 
 export function getSectionMotionProps(preset: AnimationPreset, reducedMotion: boolean) {
