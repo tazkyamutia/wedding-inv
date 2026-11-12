@@ -10,140 +10,45 @@ import {
   Plan,
   ModerationReport,
 } from '../types/index.js';
+import TEMPLATE_SEED from './templates.seed.json' with { type: 'json' };
 
+/**
+ * Pengguna — ID & email sama dengan data frontend (frontend/src/data/users.ts)
+ * supaya akun demo frontend bisa login ke backend. Peran "pasangan" = 'user'.
+ */
 export const INITIAL_USERS: User[] = [
-  {
-    id: 'usr-couple-demo',
-    nama: 'Laras & Bima',
-    email: 'laras.bima@contoh.id',
-    peran: 'user',
-    status: 'active',
-    dibuatPada: '2026-01-15',
-    nomorTelepon: '6281234567890',
-  },
-  {
-    id: 'usr-admin-demo',
-    nama: 'Administrator Platform',
-    email: 'admin@undangin.id',
-    peran: 'admin',
-    status: 'active',
-    dibuatPada: '2025-12-01',
-    nomorTelepon: '6281999888777',
-  },
-  // Pengguna contoh lain untuk tab Pengguna & Transaksi di panel admin
+  { id: 'usr-01', nama: 'Laras & Bima', email: 'laras.bima@contoh.id', peran: 'user', status: 'active', dibuatPada: '2026-10-01', nomorTelepon: '6281234567890' },
   { id: 'usr-02', nama: 'Adia & Raka', email: 'adia.raka@contoh.id', peran: 'user', status: 'active', dibuatPada: '2026-10-03' },
   { id: 'usr-03', nama: 'Nina & Farhan', email: 'nina.farhan@contoh.id', peran: 'user', status: 'active', dibuatPada: '2026-10-05' },
   { id: 'usr-04', nama: 'Siska & Dion', email: 'siska.dion@contoh.id', peran: 'user', status: 'active', dibuatPada: '2026-10-08' },
   { id: 'usr-05', nama: 'Maya & Kevin', email: 'maya.kevin@contoh.id', peran: 'user', status: 'active', dibuatPada: '2026-10-11' },
   { id: 'usr-06', nama: 'Putri & Reza', email: 'putri.reza@contoh.id', peran: 'user', status: 'active', dibuatPada: '2026-10-12' },
+  { id: 'usr-07', nama: 'Intan & Bagus', email: 'intan.bagus@contoh.id', peran: 'user', status: 'active', dibuatPada: '2026-10-15' },
+  { id: 'usr-08', nama: 'Dewi & Satria', email: 'dewi.satria@contoh.id', peran: 'user', status: 'active', dibuatPada: '2026-10-17' },
   { id: 'usr-09', nama: 'Hana & Gilang', email: 'hana.gilang@contoh.id', peran: 'user', status: 'suspended', dibuatPada: '2026-10-19' },
+  { id: 'usr-10', nama: 'Kiara & Ariel', email: 'kiara.ariel@contoh.id', peran: 'user', status: 'active', dibuatPada: '2026-10-21' },
   { id: 'usr-11', nama: 'Studio Senja Desain', email: 'studio.senja@contoh.id', peran: 'kreator', status: 'active', dibuatPada: '2026-09-10' },
+  { id: 'usr-12', nama: 'Atelier Kembang', email: 'atelier.kembang@contoh.id', peran: 'kreator', status: 'active', dibuatPada: '2026-09-14' },
+  { id: 'usr-13', nama: 'Nusantara Motif Kreatif', email: 'nusantara.motif@contoh.id', peran: 'kreator', status: 'active', dibuatPada: '2026-09-20' },
+  { id: 'usr-14', nama: 'Rani Prameswari (Admin)', email: 'admin.utama@undangin.id', peran: 'admin', status: 'active', dibuatPada: '2026-08-01' },
+  { id: 'usr-15', nama: 'Arga Wijaya (Admin)', email: 'ops.moderator@undangin.id', peran: 'admin', status: 'active', dibuatPada: '2026-08-15' },
 ];
 
-export const INITIAL_TEMPLATES: Template[] = [
-  {
-    id: 'tpl-sekar-kencana',
-    slug: 'sekar-kencana',
-    nama: 'Sekar Kencana',
-    kategori: 'Floral & Elegan',
-    paketMinimal: 'eksklusif',
-    warnaDominan: ['#FBF7EF', '#D9A5A0', '#6F8668'],
-    schemaVersion: 1,
-    thumbnail: 'https://picsum.photos/seed/sekar-kencana-garden/800/1000',
-    fitur: ['Amplop Pembuka Animasi', 'Ilustrasi 2D Pasangan', 'Bunga Mekar & Kupu-kupu', 'Linimasa Kisah Bergerak'],
-    punya3D: false,
-    varianSampul: ['classic'],
-    aktif: true,
-    populer: 428,
-    dibuatPada: '2026-11-10',
-    deskripsi:
-      'Taman bunga cat air yang hidup: amplop bersegel lilin terbuka, bunga mekar, kupu-kupu terbang, dan ilustrasi kedua mempelai di bawah gapura bunga.',
-    themeSlug: 'sekar-kencana',
-  },
-  {
-    id: 'tpl-desa-bahagia-3d',
-    slug: 'desa-bahagia-3d',
-    nama: 'Desa Bahagia 3D',
-    kategori: 'Animasi & Game',
-    paketMinimal: 'eksklusif',
-    warnaDominan: ['#8BC45A', '#C9572E', '#F8EFD6'],
-    schemaVersion: 1,
-    thumbnail: 'https://picsum.photos/seed/desa-bahagia-village/800/1000',
-    fitur: ['Desa Isometrik 3D Interaktif', 'Karakter Tamu Bisa Berjalan', 'Joystick & Navigasi Cepat', 'RSVP, Ucapan & Kado di Dalam Desa'],
-    punya3D: true,
-    varianSampul: ['classic'],
-    aktif: true,
-    populer: 512,
-    dibuatPada: '2026-11-11',
-    deskripsi:
-      'Undangan bergaya game: tamu menjelajahi desa low-poly 3D — rumah limasan, sungai berjembatan, ayam dan bebek — lalu mendatangi pelaminan, balai acara, meja RSVP, dan kotak ucapan.',
-    themeSlug: 'desa-bahagia-3d',
-  },
-  {
-    id: 'tpl-01',
-    slug: 'minimal-ivory',
-    nama: 'Minimal Ivory',
-    kategori: 'Minimalis',
-    paketMinimal: 'basic',
-    warnaDominan: ['#FBF7F2', '#B8665A', '#2B2320'],
-    schemaVersion: 1,
-    thumbnail: 'https://picsum.photos/seed/minimal-ivory-arch/800/1000',
-    fitur: ['Hitung Mundur', 'RSVP Real-time', 'Amplop Digital', 'Galeri 12 Foto'],
-    punya3D: false,
-    varianSampul: ['classic'],
-    aktif: true,
-    populer: 342,
-    dibuatPada: '2026-01-10',
-    deskripsi: 'Putih tulang hangat dengan tipografi besar, garis tipis, dan banyak ruang kosong.',
-    themeSlug: 'minimal-ivory',
-  },
-  {
-    id: 'tpl-02',
-    slug: 'jawa-watercolor',
-    nama: 'Jawa Watercolor',
-    kategori: 'Adat Nusantara',
-    paketMinimal: 'premium',
-    warnaDominan: ['#F6F4EC', '#5F7A61', '#263027'],
-    schemaVersion: 1,
-    thumbnail: 'https://picsum.photos/seed/jawa-watercolor-sage/800/1000',
-    fitur: ['Ornamen Daun & Bunga SVG', 'Kisah Cinta Timeline', 'Sampul Parallax 3D', 'Amplop Digital'],
-    punya3D: true,
-    varianSampul: ['classic', 'parallax3d'],
-    aktif: true,
-    populer: 389,
-    dibuatPada: '2026-01-14',
-    deskripsi: 'Sapuan cat air sage dan krem lembut dengan sulur daun dekoratif serta aksara elegan.',
-    themeSlug: 'jawa-watercolor',
-  },
-  {
-    id: 'tpl-03',
-    slug: 'amoresa-the-seasons',
-    nama: 'Amoresa The Seasons',
-    kategori: 'Floral & Elegan',
-    paketMinimal: 'premium',
-    warnaDominan: ['#FFFDF9', '#850F37', '#E7627D'],
-    schemaVersion: 1,
-    thumbnail: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80',
-    fitur: ['Tipografi Amoresa Haute Couture', 'Palet Deep Wine & Petal Pink', 'Phone Live Preview', '1-Klik WhatsApp Blast'],
-    punya3D: false,
-    varianSampul: ['classic'],
-    aktif: true,
-    populer: 512,
-    dibuatPada: '2026-01-01',
-    deskripsi: 'Desain atelier eksklusif persembahan haute couture dengan nuansa Deva Romance.',
-    themeSlug: 'amoresa-the-seasons',
-  },
-];
+/**
+ * Katalog template = salinan katalog frontend (dibuat oleh scripts/sync-templates.ts)
+ * agar ID & slug template sama di kedua sisi.
+ */
+export const INITIAL_TEMPLATES: Template[] = TEMPLATE_SEED as Template[];
 
 export const INITIAL_INVITATIONS: Invitation[] = [
   {
     id: 'inv-laras-bima',
-    userId: 'usr-couple-demo',
+    userId: 'usr-01',
     slug: 'laras-bima',
     judul: 'Pernikahan Laras & Bima',
     paket: 'premium',
-    templateId: 'tpl-03',
-    themeSlug: 'amoresa-the-seasons',
+    templateId: 'tpl-01',
+    themeSlug: 'minimal-ivory',
     coverVariant: 'classic',
     audioTitle: 'Piano Romance - Melodi Cinta',
     pasangan: {
@@ -359,7 +264,7 @@ export const INITIAL_PLANS: Plan[] = [
 
 /** Transaksi contoh untuk tab Pengguna & Transaksi serta statistik pendapatan. */
 export const INITIAL_ORDERS: Order[] = [
-  { id: 'ord-2601', userId: 'usr-couple-demo', undanganId: 'inv-laras-bima', paket: 'premium', harga: 189000, diskon: 18900, total: 170100, status: 'lunas', metodePembayaran: 'qris', dibuatPada: '2026-10-10T10:15:00+07:00', dibayarPada: '2026-10-10T10:17:00+07:00' },
+  { id: 'ord-2601', userId: 'usr-01', undanganId: 'inv-laras-bima', paket: 'premium', harga: 189000, diskon: 18900, total: 170100, status: 'lunas', metodePembayaran: 'qris', dibuatPada: '2026-10-10T10:15:00+07:00', dibayarPada: '2026-10-10T10:17:00+07:00' },
   { id: 'ord-2602', userId: 'usr-02', undanganId: 'inv-02', paket: 'eksklusif', harga: 349000, diskon: 0, total: 349000, status: 'lunas', metodePembayaran: 'va_bca', dibuatPada: '2026-10-14T14:22:00+07:00', dibayarPada: '2026-10-14T15:01:00+07:00' },
   { id: 'ord-2603', userId: 'usr-03', undanganId: 'inv-03', paket: 'basic', harga: 99000, diskon: 0, total: 99000, status: 'lunas', metodePembayaran: 'qris', dibuatPada: '2026-10-18T09:05:00+07:00', dibayarPada: '2026-10-18T09:06:00+07:00' },
   { id: 'ord-2604', userId: 'usr-04', undanganId: 'inv-04', paket: 'premium', harga: 189000, diskon: 0, total: 189000, status: 'menunggu_pembayaran', metodePembayaran: 'va_mandiri', dibuatPada: '2026-10-26T16:40:00+07:00' },

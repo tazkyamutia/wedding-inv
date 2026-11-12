@@ -33,7 +33,7 @@ npm start
 ## Endpoint Panel Admin (`/api/admin/*`)
 
 Semua rute admin wajib header `Authorization: Bearer <token>` dari `POST /api/auth/login`
-milik akun **admin berstatus aktif** (demo: `admin@undangin.id`). Tanpa token → `401`,
+milik akun **admin berstatus aktif** (demo: `admin.utama@undangin.id`). Tanpa token → `401`,
 bukan admin → `403`.
 
 | Tab admin | Metode & rute | Keterangan |
@@ -57,3 +57,17 @@ bukan admin → `403`.
 Dampak ke endpoint publik: `GET /api/templates` hanya template aktif, `GET /api/wishes`
 hanya ucapan yang tampil, `GET /api/plans` membaca paket yang diatur admin, dan akun
 yang ditangguhkan tidak bisa login.
+
+### Sinkron dengan frontend
+
+- Panel admin frontend (`frontend/src/lib/adminApi.ts`) memanggil API ini lewat
+  `VITE_API_URL` (bawaan `http://localhost:5000/api`) dan login otomatis dengan email
+  admin yang sedang masuk. Bila backend tidak berjalan, panel memakai data lokal
+  browser dan menampilkan penanda **Data lokal** di header.
+- Katalog template backend (`src/data/templates.seed.json`) disalin dari
+  `frontend/src/data/templates.ts`. Setelah katalog frontend berubah, jalankan:
+
+  ```bash
+  npm run sync:templates
+  ```
+- ID & email pengguna contoh sama dengan `frontend/src/data/users.ts`.

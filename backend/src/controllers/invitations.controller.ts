@@ -65,7 +65,7 @@ export const createOrUpdateInvitation = (req: Request, res: Response) => {
   const now = new Date().toISOString();
   const invitation: Invitation = {
     id,
-    userId: body.userId || 'usr-couple-demo',
+    userId: body.userId || 'usr-01',
     slug: body.slug,
     judul: body.judul,
     paket,

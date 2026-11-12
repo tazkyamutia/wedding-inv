@@ -31,6 +31,7 @@ import {
   ModerationReport,
   PromoCodeRecord,
 } from '../lib/dataLayer';
+import { adminData, AdminSource, API_URL } from '../lib/adminApi';
 import {
   Invitation,
   Order,
@@ -72,15 +73,29 @@ export const AdminPage: React.FC = () => {
   const [reports, setReports] = useState<ModerationReport[]>([]);
   const [allWishes, setAllWishes] = useState<(Wish & { invitationSlug?: string })[]>([]);
 
+  /**
+   * Jalankan aksi admin; galat dari backend (mis. slug ganda, harga tidak valid)
+   * ditampilkan sebagai toast alih-alih gagal diam-diam.
+   */
+  const safely =
+    <A extends unknown[]>(fn: (...args: A) => Promise<void>) =>
+    async (...args: A) => {
+      try {
+        await fn(...args);
+      } catch (err) {
+        showToast({ judul: err instanceof Error ? err.message : 'Perubahan gagal disimpan.', tipe: 'error' });
+      }
+    };
+
   const loadAllAdminData = async () => {
     const [tpls, plns, usrs, invs, ords, prms, rpts] = await Promise.all([
-      dataLayer.getTemplates(),
-      dataLayer.getPlans(),
-      dataLayer.listUsers(),
-      dataLayer.listInvitations(),
-      dataLayer.listOrders(),
-      dataLayer.listPromoCodes(),
-      dataLayer.listModerationReports(),
+      adminData.getTemplates(),
+      adminData.getPlans(),
+      adminData.listUsers(),
+      adminData.listInvitations(),
+      adminData.listOrders(),
+      adminData.listPromoCodes(),
+      adminData.listModerationReports(),
     ]);
     setTemplates(tpls);
     setPlans(plns);
@@ -93,14 +108,28 @@ export const AdminPage: React.FC = () => {
     // Load wishes across invitations for moderation
     const wishesList: (Wish & { invitationSlug?: string })[] = [];
     for (const inv of invs) {
-      const wList = await dataLayer.listWishes(inv.id, true);
+      const wList = await adminData.listWishes(inv.id);
       wList.forEach((w) => wishesList.push({ ...w, invitationSlug: inv.slug }));
     }
     setAllWishes(wishesList);
   };
 
+  // Sambungkan ke backend dulu (fallback ke data lokal bila backend mati), lalu muat data.
+  const [dataSource, setDataSource] = useState<AdminSource | 'menghubungkan'>('menghubungkan');
   useEffect(() => {
-    loadAllAdminData();
+    (async () => {
+      try {
+        setDataSource(await adminData.connect());
+      } catch (err) {
+        setDataSource('lokal');
+        showToast({
+          judul: `Backend menolak akun ini: ${err instanceof Error ? err.message : 'tidak diizinkan'}. Memakai data lokal.`,
+          tipe: 'error',
+        });
+      }
+      await loadAllAdminData();
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // --- 1. STATISTIK PLATFORM ---
@@ -176,11 +205,11 @@ export const AdminPage: React.FC = () => {
     });
   }, [templates, templateQuery, templateStatusFilter]);
 
-  const handleToggleTemplateActive = async (tpl: Template) => {
-    await dataLayer.saveTemplate({ ...tpl, aktif: !tpl.aktif });
+  const handleToggleTemplateActive = safely(async (tpl: Template) => {
+    await adminData.saveTemplate({ ...tpl, aktif: !tpl.aktif });
     await loadAllAdminData();
     showToast({ judul: `${tpl.nama} ${tpl.aktif ? 'dinonaktifkan' : 'diaktifkan'}.`, tipe: 'info' });
-  };
+  });
   const [isDraggingPackage, setIsDraggingPackage] = useState(false);
 
   const openAddTemplateModal = () => {
@@ -221,7 +250,7 @@ export const AdminPage: React.FC = () => {
     });
   };
 
-  const handleSaveTemplate = async (e: React.FormEvent) => {
+  const handleSaveTemplate = safely(async (e: React.FormEvent) => {
     e.preventDefault();
     if (!tplNama.trim()) {
       showToast({ judul: 'Nama template wajib diisi.', tipe: 'error' });
@@ -259,7 +288,7 @@ export const AdminPage: React.FC = () => {
       themeSlug: editingTemplate?.themeSlug || 'minimal-ivory',
     };
 
-    await dataLayer.saveTemplate(payload);
+    await adminData.saveTemplate(payload);
     await loadAllAdminData();
     setTemplateModalOpen(false);
     showToast({
@@ -268,7 +297,7 @@ export const AdminPage: React.FC = () => {
         : 'Template baru berhasil ditambahkan.',
       tipe: 'success',
     });
-  };
+  });
 
   const handlePackageFilesSelected = (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -309,7 +338,7 @@ export const AdminPage: React.FC = () => {
     setPlanMasaAktif(plan.batas.masaAktif);
   };
 
-  const handleSavePlan = async (e: React.FormEvent) => {
+  const handleSavePlan = safely(async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingPlan) return;
     const updated: Plan = {
@@ -323,13 +352,13 @@ export const AdminPage: React.FC = () => {
         masaAktif: planMasaAktif.trim() || '6 Bulan',
       },
     };
-    await dataLayer.savePlan(updated);
+    await adminData.savePlan(updated);
     await loadAllAdminData();
     setEditingPlan(null);
     showToast({ judul: `Paket ${updated.nama} berhasil diperbarui.`, tipe: 'success' });
-  };
+  });
 
-  const handleCreatePromo = async (e: React.FormEvent) => {
+  const handleCreatePromo = safely(async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanCode = newPromoKode.trim().toUpperCase().replace(/\s+/g, '');
     if (!cleanCode) {
@@ -342,21 +371,21 @@ export const AdminPage: React.FC = () => {
       aktif: true,
       deskripsi: newPromoKet.trim() || `Potongan ${newPromoPersen}%`,
     };
-    await dataLayer.savePromoCode(promo);
+    await adminData.savePromoCode(promo);
     await loadAllAdminData();
     setNewPromoKode('');
     setNewPromoKet('');
     showToast({ judul: `Kode promo ${cleanCode} berhasil ditambahkan.`, tipe: 'success' });
-  };
+  });
 
-  const handleTogglePromo = async (promo: PromoCodeRecord) => {
-    await dataLayer.savePromoCode({ ...promo, aktif: !promo.aktif });
+  const handleTogglePromo = safely(async (promo: PromoCodeRecord) => {
+    await adminData.savePromoCode({ ...promo, aktif: !promo.aktif });
     await loadAllAdminData();
     showToast({
       judul: `Kode promo ${promo.kode} ${!promo.aktif ? 'diaktifkan' : 'dinonaktifkan'}.`,
       tipe: 'info',
     });
-  };
+  });
 
   // --- 4. DIREKTORI PENGGUNA, UNDANGAN, TRANSAKSI ---
   const [dirSubTab, setDirSubTab] = useState<DirectorySubTab>('pengguna');
@@ -425,7 +454,7 @@ export const AdminPage: React.FC = () => {
     return reports.filter((r) => modFilter === 'semua' || r.status === modFilter);
   }, [reports, modFilter]);
 
-  const handleConfirmTakedown = async (e: React.FormEvent) => {
+  const handleConfirmTakedown = safely(async (e: React.FormEvent) => {
     e.preventDefault();
     if (!takedownTarget) return;
     if (!takedownReason.trim()) {
@@ -433,7 +462,7 @@ export const AdminPage: React.FC = () => {
       return;
     }
 
-    await dataLayer.takedownInvitation(
+    await adminData.takedownInvitation(
       takedownTarget.invitationId,
       takedownReason.trim(),
       takedownTarget.reportId
@@ -446,29 +475,29 @@ export const AdminPage: React.FC = () => {
       judul: 'Undangan telah diturunkan (status diubah menjadi kedaluwarsa).',
       tipe: 'info',
     });
-  };
+  });
 
-  const handleHideReportedWish = async (report: ModerationReport) => {
+  const handleHideReportedWish = safely(async (report: ModerationReport) => {
     if (report.tipe !== 'ucapan') return;
-    await dataLayer.hideWish(report.targetId, false);
-    await dataLayer.resolveModerationReport(
+    await adminData.hideWish(report.targetId, false);
+    await adminData.resolveModerationReport(
       report.id,
       'ditindak',
       'Ucapan disembunyikan oleh moderator.'
     );
     await loadAllAdminData();
     showToast({ judul: 'Ucapan disembunyikan dan laporan ditandai selesai.', tipe: 'success' });
-  };
+  });
 
-  const handleIgnoreReport = async (report: ModerationReport) => {
-    await dataLayer.resolveModerationReport(
+  const handleIgnoreReport = safely(async (report: ModerationReport) => {
+    await adminData.resolveModerationReport(
       report.id,
       'diabaikan',
       'Laporan ditinjau dan tidak ditemukan pelanggaran.'
     );
     await loadAllAdminData();
     showToast({ judul: 'Laporan ditandai diabaikan.', tipe: 'info' });
-  };
+  });
 
   const handleLogout = async () => {
     await dataLayer.logout();
@@ -591,7 +620,20 @@ export const AdminPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
+            {/* Penanda sumber data: backend (API) atau data lokal browser */}
+            <span
+              className="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-[#784453]"
+              title={dataSource === 'api' ? `Tersambung ke ${API_URL}` : `Backend ${API_URL} tidak terjangkau — perubahan hanya tersimpan di browser ini`}
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  dataSource === 'api' ? 'bg-[#1E7145]' : dataSource === 'lokal' ? 'bg-[#C9A66B]' : 'bg-[#D9C3CB] animate-pulse'
+                }`}
+                aria-hidden="true"
+              />
+              {dataSource === 'api' ? 'Backend tersambung' : dataSource === 'lokal' ? 'Data lokal' : 'Menghubungkan…'}
+            </span>
             <Badge tone="gold">Mode Administrator</Badge>
           </div>
         </header>
@@ -1175,12 +1217,12 @@ export const AdminPage: React.FC = () => {
             const ownerOf = (userId: string) => users.find((u) => u.id === userId);
             const invCount = (userId: string) => invitations.filter((i) => i.ownerId === userId).length;
             const tplName = (id: string) => templates.find((t) => t.id === id || t.slug === id)?.nama || id;
-            const toggleUser = async (u: User) => {
+            const toggleUser = safely(async (u: User) => {
               const nextStatus = u.status === 'aktif' ? 'ditangguhkan' : 'aktif';
-              await dataLayer.updateUserStatus(u.id, nextStatus);
+              await adminData.updateUserStatus(u.id, nextStatus);
               await loadAllAdminData();
               showToast({ judul: `${u.nama} ${nextStatus === 'aktif' ? 'diaktifkan' : 'ditangguhkan'}.`, tipe: 'info' });
-            };
+            });
             const empty = <p className="p-8 text-center text-[13px] text-[#784453]">Tidak ada data yang cocok.</p>;
             const TH = 'py-3 px-3 font-medium';
             const TD = 'py-3 px-3';
@@ -1457,11 +1499,11 @@ export const AdminPage: React.FC = () => {
               wishFilter === 'semua' ? true : wishFilter === 'tampil' ? w.tampil : !w.tampil
             );
             const shownWishes = showAllWishes ? visibleWishes : visibleWishes.slice(0, 8);
-            const toggleWish = async (w: (typeof allWishes)[number]) => {
-              await dataLayer.hideWish(w.id, !w.tampil);
+            const toggleWish = safely(async (w: (typeof allWishes)[number]) => {
+              await adminData.hideWish(w.id, !w.tampil);
               await loadAllAdminData();
               showToast({ judul: w.tampil ? 'Ucapan disembunyikan.' : 'Ucapan ditampilkan kembali.', tipe: 'info' });
-            };
+            });
             const pill = (active: boolean) =>
               `h-8 px-3 rounded-full text-xs border transition-colors cursor-pointer tabular-nums ${
                 active
