@@ -162,7 +162,6 @@ export const PhoneTrio: React.FC<{ template: Template; size?: 'card' | 'hero' }>
 /* ------------------------------------------------------------------ */
 /* Kartu desain — bingkai "passe-partout" ala galeri, bukan kotak polos */
 /* ------------------------------------------------------------------ */
-const SERIF = '"Playfair Display", Georgia, serif';
 
 export const DesignCard: React.FC<{ template: Template; className?: string; rank?: number }> = ({ template, className = '', rank }) => {
   const tint = template.warnaDominan[0] || '#F5EFEA';
@@ -187,7 +186,7 @@ export const DesignCard: React.FC<{ template: Template; className?: string; rank
         {rank !== undefined && (
           <span className="absolute left-0 top-5 z-30 flex items-baseline gap-1 rounded-r-full bg-[#300715] py-1 pl-3 pr-3.5 text-[#F3D9A4] shadow-md">
             <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3D9A4]/80">No.</span>
-            <span className="text-lg italic leading-none" style={{ fontFamily: SERIF }}>
+            <span className="text-lg font-semibold leading-none">
               {String(rank).padStart(2, '0')}
             </span>
           </span>
@@ -210,7 +209,7 @@ export const DesignCard: React.FC<{ template: Template; className?: string; rank
       <div className="mt-3 flex items-start justify-between gap-3 px-1">
         <div className="min-w-0">
           <p className="truncate text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#B08A4E]">{template.kategori}</p>
-          <h3 className="truncate text-[17px] leading-snug text-[#300715]" style={{ fontFamily: SERIF }}>
+          <h3 className="truncate text-[16px] font-semibold leading-snug text-[#300715]">
             {template.nama}
           </h3>
           <p className="mt-0.5 flex items-center gap-1.5 text-[12px] text-[#8A6573]">
@@ -270,7 +269,7 @@ export const DesignRow: React.FC<{
             <span className="h-px w-6 bg-[#C9A66B]" aria-hidden="true" />
             {eyebrow}
           </p>
-          <h2 id={id} className="mt-1 text-[26px] leading-tight text-[#300715] sm:text-[30px]" style={{ fontFamily: SERIF }}>
+          <h2 id={id} className="mt-1 text-[24px] font-semibold leading-tight text-[#300715] sm:text-[28px]">
             {title}
             <span className="ml-2 align-middle text-sm text-[#B39AA3]" style={{ fontFamily: 'var(--font-sans)' }}>
               ({templates.length})
@@ -330,7 +329,6 @@ export const HeroShowcase: React.FC<{ templates: Template[]; onInfo: (t: Templat
   if (n === 0) return null;
   const t = templates[Math.min(idx, n - 1)];
   const [first, ...rest] = t.nama.split(' ');
-  const tags = [t.kategori, t.punya3D ? 'Animasi 3D' : null, ...t.fitur.slice(0, 1)].filter(Boolean) as string[];
   const tint = t.warnaDominan[0] || '#FFF5F0';
 
   return (
@@ -356,18 +354,12 @@ export const HeroShowcase: React.FC<{ templates: Template[]; onInfo: (t: Templat
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             className="order-2 md:order-1"
           >
-            <div className="mb-4 flex flex-wrap items-center gap-2">
-              <span className="rounded-md bg-[#E7365B] px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
-                Desain {PAKET_LABEL[t.paketMinimal]}
-              </span>
-              <span className="text-sm text-[#784453]">{tags.join(' · ')}</span>
-            </div>
             <h1 className="leading-none text-[#300715]">
-              <span className="block text-5xl sm:text-6xl" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
+              <span className="font-healing block text-6xl sm:text-7xl">
                 {first}
               </span>
               {rest.length > 0 && (
-                <span className="-mt-1 block pl-8 text-5xl text-[#E7365B] sm:pl-12 sm:text-6xl" style={{ fontFamily: '"Great Vibes", cursive' }}>
+                <span className="font-healing block pl-8 text-6xl text-[#E7365B] sm:pl-12 sm:text-7xl">
                   {rest.join(' ')}
                 </span>
               )}
