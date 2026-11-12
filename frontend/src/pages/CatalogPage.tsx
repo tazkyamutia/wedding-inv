@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ChevronDown, RotateCcw, Search, Sparkles, X } from 'lucide-react';
+import { ChevronDown, RotateCcw, Search, X } from 'lucide-react';
 import { PlanTier, Template, TemplateCategory } from '../types';
 import { dataLayer } from '../lib/dataLayer';
 import { Button, Modal, Skeleton } from '../components/ui';
@@ -37,7 +37,6 @@ const ISLAMI = /islam|syar|muslim|masjid|assalamu|bismillah|walimah|ar-rum/i;
 interface Facet {
   id: string;
   label: string;
-  icon?: React.ComponentType<{ className?: string }>;
   test: (t: Template) => boolean;
 }
 
@@ -54,7 +53,7 @@ const FACETS: Facet[] = [
   { id: 'mewah', label: 'Mewah', test: (t) => t.kategori === 'Luxury' },
   { id: 'vintage', label: 'Vintage', test: (t) => t.kategori === 'Vintage' },
   { id: 'islami', label: 'Islami', test: (t) => ISLAMI.test(`${t.nama} ${t.deskripsi || ''} ${t.fitur.join(' ')}`) },
-  { id: 'animasi-3d', label: 'Animasi & Game', icon: Sparkles, test: (t) => t.kategori === 'Animasi & Game' },
+  { id: 'animasi-3d', label: 'Animasi & Game', test: (t) => t.kategori === 'Animasi & Game' },
   { id: 'gelap', label: 'Gelap', test: (t) => lum(t.warnaDominan[0]) < 0.35 },
 ];
 
@@ -252,10 +251,8 @@ export const CatalogPage: React.FC = () => {
             >
               {visibleFacets.map((f) => {
                 const active = gayaParam === f.id;
-                const Icon = f.icon;
                 return (
                   <button key={f.id} type="button" onClick={() => updateFilter('gaya', f.id)} aria-pressed={active} className={pill(active)}>
-                    {Icon && <Icon className={`h-3.5 w-3.5 ${active ? 'text-[#F3D9A4]' : 'text-[#B08A4E]'}`} aria-hidden="true" />}
                     {f.label}
                   </button>
                 );
