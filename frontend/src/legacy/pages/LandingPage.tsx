@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight, Sparkles, Gift, ShieldCheck, MessageSquareHeart,
-  Eye, Check, Send, Copy, ExternalLink, Mail, CalendarHeart, Heart,
+  ArrowRight, Gift, ShieldCheck, MessageSquareHeart,
+  Eye, Check, Send, Copy, ExternalLink, Mail, MailOpen, CalendarHeart, Heart,
 } from 'lucide-react';
 import { motion, MotionConfig } from 'motion/react';
 import { Navbar } from '../components/Navbar';
@@ -38,7 +38,7 @@ const heroItem = {
 
 const PREVIEW_TABS: { id: PreviewTab; label: string; icon: React.ReactNode }[] = [
   { id: 'sampul', label: 'Sampul', icon: <Mail className="w-3.5 h-3.5" /> },
-  { id: 'mempelai', label: 'Isi Undangan', icon: <Sparkles className="w-3.5 h-3.5" /> },
+  { id: 'mempelai', label: 'Isi Undangan', icon: <MailOpen className="w-3.5 h-3.5" /> },
 ];
 
 export const LandingPage: React.FC = () => {
