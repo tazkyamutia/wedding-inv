@@ -75,6 +75,8 @@ export interface Invitation {
   coverVariant: string;
   audioUrl?: string;
   audioTitle?: string;
+  /** Foto utama pasangan untuk latar sampul / hero (opsional, fallback ke galeri). */
+  fotoSampul?: string;
   pasangan: {
     pria: {
       namaLengkap: string;
@@ -108,6 +110,8 @@ export interface Invitation {
   dibuatPada: string;
   diperbaruiPada: string;
 }
+
+export type Paket = 'basic' | 'premium' | 'eksklusif';
 
 export interface Order {
   id: string;

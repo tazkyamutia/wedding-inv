@@ -40,6 +40,9 @@ class DataStore {
   getTemplateBySlug(slug: string): Template | undefined {
     return this.templates.find(t => t.slug === slug);
   }
+  getTemplateById(id: string): Template | undefined {
+    return this.templates.find(t => t.id === id);
+  }
 
   // Invitations
   getInvitations(): Invitation[] {

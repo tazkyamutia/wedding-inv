@@ -1,6 +1,8 @@
 import { Request, Response } from 'express';
 import { db } from '../data/store.js';
-import { Invitation } from '../types/index.js';
+import { Invitation, Paket } from '../types/index.js';
+
+const PAKET_RANK: Record<Paket, number> = { basic: 0, premium: 1, eksklusif: 2 };
 
 export const getAllInvitations = (req: Request, res: Response) => {
   const userId = req.query.userId as string | undefined;
@@ -32,6 +34,33 @@ export const createOrUpdateInvitation = (req: Request, res: Response) => {
     return res.status(400).json({ success: false, message: 'Judul dan slug wajib diisi' });
   }
 
+  const existing = body.id ? db.getInvitationById(body.id) : undefined;
+  const paket: Paket = body.paket || existing?.paket || 'basic';
+
+  // Template eksklusif (mis. Sekar Kencana, Desa Bahagia 3D) hanya boleh
+  // dipakai paket yang memenuhi paketMinimal — baik dipilih lewat templateId
+  // maupun langsung lewat themeSlug. Template yang belum terdaftar di backend
+  // tetap diterima apa adanya.
+  const templateId = body.templateId || existing?.templateId || 'tpl-01';
+  const template = db.getTemplateById(templateId);
+  const themeSlug = body.themeSlug || existing?.themeSlug || template?.themeSlug || 'minimal-ivory';
+  const themeTemplate = db.getTemplates().find(t => t.themeSlug === themeSlug);
+
+  for (const tpl of [template, themeTemplate]) {
+    if (!tpl) continue;
+    if (!tpl.aktif) {
+      return res.status(400).json({ success: false, message: `Template ${tpl.nama} sedang tidak aktif` });
+    }
+    if (PAKET_RANK[paket] < PAKET_RANK[tpl.paketMinimal]) {
+      return res.status(403).json({
+        success: false,
+        message: `Template ${tpl.nama} membutuhkan paket minimal ${tpl.paketMinimal}`,
+      });
+    }
+  }
+
+  const coverVariant = body.coverVariant || existing?.coverVariant || template?.varianSampul[0] || 'classic';
+
   const id = body.id || `inv-${Date.now()}`;
   const now = new Date().toISOString();
   const invitation: Invitation = {
@@ -39,19 +68,20 @@ export const createOrUpdateInvitation = (req: Request, res: Response) => {
     userId: body.userId || 'usr-couple-demo',
     slug: body.slug,
     judul: body.judul,
-    paket: body.paket || 'basic',
-    templateId: body.templateId || 'tpl-01',
-    themeSlug: body.themeSlug || 'minimal-ivory',
-    coverVariant: body.coverVariant || 'classic',
+    paket,
+    templateId,
+    themeSlug,
+    coverVariant,
     audioTitle: body.audioTitle,
     audioUrl: body.audioUrl,
+    fotoSampul: body.fotoSampul,
     pasangan: body.pasangan || {
       pria: { namaLengkap: '', namaPanggilan: '', ayah: '', ibu: '' },
       wanita: { namaLengkap: '', namaPanggilan: '', ayah: '', ibu: '' },
     },
     acara: body.acara || [],
     status: body.status || 'draft',
-    dibuatPada: body.dibuatPada || now,
+    dibuatPada: existing?.dibuatPada || body.dibuatPada || now,
     diperbaruiPada: now,
   };
 
