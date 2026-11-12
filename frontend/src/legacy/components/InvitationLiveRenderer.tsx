@@ -43,11 +43,12 @@ export const DEFAULT_INVITATION_DATA: InvitationData = {
   brideNickname: 'Laras',
   brideFullName: 'Laras Wulandari, S.Pd.',
   brideParents: 'Putri tercinta Bpk. Hartono & Ibu Sri Rahayu',
-  bridePhoto: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
+  // Foto detail busana pengantin (tanpa wajah) bernuansa editorial, senada palet wine & peach
+  bridePhoto: 'https://images.unsplash.com/photo-1525258946800-98cfd641d0de?auto=format&fit=crop&w=600&h=750&q=80',
   groomNickname: 'Bima',
   groomFullName: 'Bima Pratama, S.T.',
   groomParents: 'Putra tercinta Bpk. Dedi Suryadi & Ibu Ratna Dewi',
-  groomPhoto: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
+  groomPhoto: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=600&h=750&q=80',
   coverImage: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
   heroImage: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80',
   akadDate: 'Sabtu, 20 Desember 2026',
@@ -66,6 +67,26 @@ export const DEFAULT_INVITATION_DATA: InvitationData = {
   fontFamily: 'Amoresa & The Seasons',
   musicTitle: 'Canon in D - Romantic Acoustic Atelier',
 };
+
+/** Potret mempelai berbingkai lengkung (arch) dengan garis emas tipis, gaya atelier. */
+const CouplePortrait: React.FC<{ src: string; alt: string; label: string }> = ({ src, alt, label }) => (
+  <figure className="space-y-3">
+    <div className="relative mx-auto w-[86%] aspect-[4/5] rounded-t-[999px] rounded-b-2xl overflow-hidden bg-[#F6EEE9] shadow-[0_14px_30px_-18px_rgba(48,7,21,0.55)]">
+      <img src={src} alt={alt} loading="lazy" className="w-full h-full object-cover" />
+      {/* rona hangat agar foto stok senada dengan palet wine */}
+      <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#300715]/25 via-transparent to-transparent" aria-hidden="true" />
+      <span
+        className="pointer-events-none absolute inset-2 rounded-t-[999px] rounded-b-xl border border-[#F3D9A4]/80"
+        aria-hidden="true"
+      />
+    </div>
+    <figcaption className="flex items-center justify-center gap-2 whitespace-nowrap text-[9.5px] uppercase tracking-[0.22em] text-[#B08A4E]">
+      <span className="h-px w-4 shrink-0 bg-[#C9A66B]" aria-hidden="true" />
+      {label}
+      <span className="h-px w-4 shrink-0 bg-[#C9A66B]" aria-hidden="true" />
+    </figcaption>
+  </figure>
+);
 
 export interface InvitationLiveRendererProps {
   data?: Partial<InvitationData>;
@@ -383,16 +404,7 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
 
             {/* Bride Card (Offset Left) */}
             <div className="bg-[#FFFFFF] rounded-3xl p-5 border border-[#F5D9E5] shadow-sm space-y-4">
-              <div className="relative aspect-[4/5] rounded-2xl overflow-hidden border-2 border-[#E7627D] shadow-md">
-                <img 
-                  src={merged.bridePhoto} 
-                  alt={merged.brideFullName}
-                  className="w-full h-full object-cover" 
-                />
-                <div className="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-[#850F37]/90 text-[#FFF9E8] text-[10px] font-mono font-medium">
-                  Mempelai Wanita
-                </div>
-              </div>
+              <CouplePortrait src={merged.bridePhoto} alt={merged.brideFullName} label="Mempelai Wanita" />
               <div className="text-center space-y-1">
                 <h4 className="font-['Playfair_Display'] text-xl font-medium text-[#850F37]">
                   {merged.brideFullName}
@@ -422,16 +434,7 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
 
             {/* Groom Card (Offset Right) */}
             <div className="bg-[#FFFFFF] rounded-3xl p-5 border border-[#F5D9E5] shadow-sm space-y-4">
-              <div className="relative aspect-[4/5] rounded-2xl overflow-hidden border-2 border-[#E7627D] shadow-md">
-                <img 
-                  src={merged.groomPhoto} 
-                  alt={merged.groomFullName}
-                  className="w-full h-full object-cover" 
-                />
-                <div className="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-[#850F37]/90 text-[#FFF9E8] text-[10px] font-mono font-medium">
-                  Mempelai Pria
-                </div>
-              </div>
+              <CouplePortrait src={merged.groomPhoto} alt={merged.groomFullName} label="Mempelai Pria" />
               <div className="text-center space-y-1">
                 <h4 className="font-['Playfair_Display'] text-xl font-medium text-[#850F37]">
                   {merged.groomFullName}
