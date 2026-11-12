@@ -328,116 +328,154 @@ export const HeroShowcase: React.FC<{ templates: Template[]; onInfo: (t: Templat
   }, [idx, n, paused, reduced]);
 
   if (n === 0) return null;
-  const t = templates[Math.min(idx, n - 1)];
+  const cur = Math.min(idx, n - 1);
+  const t = templates[cur];
   const [first, ...rest] = t.nama.split(' ');
-  const tags = [t.kategori, t.punya3D ? 'Animasi 3D' : null, ...t.fitur.slice(0, 1)].filter(Boolean) as string[];
-  const tint = t.warnaDominan[0] || '#FFF5F0';
+  // Warna tema hanya sebagai rona tipis di panggung HP, bukan latar penuh.
+  const tint = /^#[0-9a-f]{6}$/i.test(t.warnaDominan[0] || '') ? t.warnaDominan[0] : '#F5EFEA';
+  const go = (dir: 1 | -1) => setIdx((cur + dir + n) % n);
+  const pad = (v: number) => String(v).padStart(2, '0');
+  const arrow =
+    'grid h-9 w-9 place-items-center rounded-lg border border-[#E9D6DC] bg-white text-[#300715] transition hover:border-[#850F37] hover:text-[#850F37]';
 
   return (
     <section
-      className="relative overflow-hidden"
+      className="relative overflow-hidden bg-[#FFFDF9]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       aria-roledescription="carousel"
       aria-label="Desain unggulan"
     >
-      <div
-        className="pointer-events-none absolute inset-0 transition-colors duration-700"
-        style={{ background: `radial-gradient(ellipse at 78% 40%, ${tint} 0%, transparent 60%), linear-gradient(180deg, #FFF5F7 0%, #FFFDF9 100%)` }}
-        aria-hidden="true"
-      />
-      <div className="relative mx-auto grid max-w-7xl items-center gap-6 px-4 pb-8 pt-8 sm:px-6 md:grid-cols-2 md:pt-12 lg:px-8">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={t.id}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="order-2 md:order-1"
-          >
-            <div className="mb-4 flex flex-wrap items-center gap-2">
-              <span className="rounded-md bg-[#E7365B] px-2 py-1 text-[11px] font-medium uppercase tracking-wider text-white">
-                Desain {PAKET_LABEL[t.paketMinimal]}
-              </span>
-              <span className="text-sm text-[#784453]">{tags.join(' · ')}</span>
-            </div>
-            <h1 className="leading-none text-[#300715]">
-              <span className="block text-5xl sm:text-6xl" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
-                {first}
-              </span>
-              {rest.length > 0 && (
-                <span className="-mt-1 block pl-8 text-5xl text-[#E7365B] sm:pl-12 sm:text-6xl" style={{ fontFamily: '"Great Vibes", cursive' }}>
-                  {rest.join(' ')}
-                </span>
-              )}
-            </h1>
-            {t.deskripsi && <p className="mt-5 max-w-md text-[15px] leading-relaxed text-[#5E3A47]">{t.deskripsi}</p>}
-            <div className="mt-6 flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={() => openInNewTab(`/template/${t.slug}`)}
-                className="inline-flex items-center gap-3 rounded-full bg-[#E7365B] py-2 pl-5 pr-2 text-sm font-medium text-white shadow-[0_12px_24px_-10px_rgba(231,54,91,0.7)] transition hover:bg-[#D42A4E]"
-              >
-                Coba langsung
-                <span className="grid h-8 w-8 place-items-center rounded-full border border-white/60">
-                  <ArrowRight className="h-4 w-4" />
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onInfo(t)}
-                className="inline-flex items-center gap-2 rounded-full border border-[#E9D8DE] bg-white px-5 py-2.5 text-sm font-medium text-[#300715] transition hover:border-[#850F37]"
-              >
-                <Info className="h-4 w-4" /> Info desain
-              </button>
-            </div>
-          </motion.div>
-        </AnimatePresence>
+      <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-4 pb-10 pt-8 sm:px-6 md:grid-cols-[1fr_1.05fr] md:gap-12 md:pt-12 lg:px-8">
+        {/* ---------- Teks ---------- */}
+        <div className="order-2 md:order-1">
+          {/* Eyebrow bergaya sama dengan judul baris koleksi */}
+          <p className="flex items-center gap-2 text-[10.5px] font-medium uppercase tracking-[0.26em] text-[#B08A4E]">
+            <span className="h-px w-6 bg-[#C9A66B]" aria-hidden="true" />
+            Desain unggulan
+            <span className="tabular-nums text-[#C9A66B]">
+              {pad(cur + 1)} / {pad(n)}
+            </span>
+          </p>
 
-        <div className="relative order-1 mx-auto aspect-[4/3] w-full max-w-[460px] md:order-2">
           <AnimatePresence mode="wait">
             <motion.div
               key={t.id}
-              className="absolute inset-0"
-              initial={{ opacity: 0, scale: 0.94 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.97 }}
-              transition={{ duration: 0.5 }}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             >
-              <PhoneTrio template={t} size="hero" />
+              <h1 className="mt-4 text-[44px] leading-[1.04] text-[#300715] sm:text-[56px]" style={{ fontFamily: SERIF }}>
+                {first}
+                {rest.length > 0 && <span className="block italic text-[#850F37]">{rest.join(' ')}</span>}
+              </h1>
+
+              <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-[12.5px] text-[#784453]">
+                <span className="rounded-md border border-[#C9A66B]/60 bg-[#FBF3E3] px-2 py-0.5 text-[11px] font-medium text-[#5E0824]">
+                  Paket {PAKET_LABEL[t.paketMinimal]}
+                </span>
+                <span className="inline-flex items-center gap-3 whitespace-nowrap">
+                  {t.kategori}
+                  <span className="h-1 w-1 rounded-full bg-[#C9A66B]" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1">
+                    <Heart className="h-3 w-3 fill-[#E7627D] text-[#E7627D]" aria-hidden="true" /> {t.populer} pasangan
+                  </span>
+                </span>
+              </div>
+
+              {t.deskripsi && <p className="mt-5 max-w-md text-[15px] leading-relaxed text-[#5E3A47]">{t.deskripsi}</p>}
+
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => openInNewTab(`/template/${t.slug}`)}
+                  className="inline-flex h-11 items-center gap-2 rounded-full bg-[#850F37] px-6 text-sm font-medium text-white shadow-[0_10px_22px_-12px_rgba(133,15,55,0.9)] transition hover:bg-[#6E0C2E]"
+                >
+                  Coba langsung <ArrowRight className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onInfo(t)}
+                  className="inline-flex h-11 items-center gap-2 rounded-full border border-[#E9D6DC] bg-white px-5 text-sm font-medium text-[#300715] transition hover:border-[#850F37] hover:text-[#850F37]"
+                >
+                  <Info className="h-4 w-4" /> Info desain
+                </button>
+              </div>
             </motion.div>
           </AnimatePresence>
+
+          {/* Navigasi carousel: progres + panah, gaya sama dengan baris koleksi */}
+          {n > 1 && (
+            <div className="mt-9 flex items-center gap-4">
+              <div className="flex items-center gap-1.5" role="tablist" aria-label="Pilih desain unggulan">
+                {templates.map((x, i) => (
+                  <button
+                    key={x.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={i === cur}
+                    aria-label={x.nama}
+                    onClick={() => setIdx(i)}
+                    className={`relative h-[3px] overflow-hidden rounded-full bg-[#EBDDE2] transition-all ${i === cur ? 'w-12' : 'w-6 hover:bg-[#D9C3CB]'}`}
+                  >
+                    {i === cur && (
+                      <span
+                        key={`${x.id}-${paused}`}
+                        className="absolute inset-y-0 left-0 rounded-full bg-[#850F37]"
+                        style={{
+                          width: paused || reduced ? '100%' : undefined,
+                          animation: paused || reduced ? undefined : `catalog-progress ${SLIDE_MS}ms linear forwards`,
+                        }}
+                      />
+                    )}
+                  </button>
+                ))}
+              </div>
+              <div className="ml-auto hidden gap-1.5 md:flex">
+                <button type="button" onClick={() => go(-1)} className={arrow} aria-label="Desain unggulan sebelumnya">
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button type="button" onClick={() => go(1)} className={arrow} aria-label="Desain unggulan berikutnya">
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+              <style>{'@keyframes catalog-progress{from{width:0}to{width:100%}}'}</style>
+            </div>
+          )}
+        </div>
+
+        {/* ---------- Panggung HP: bingkai galeri seperti kartu desain ---------- */}
+        <div className="relative order-1 md:order-2">
+          <div
+            className="relative mx-auto aspect-[4/3] w-full max-w-[540px] overflow-hidden rounded-[28px] transition-[background] duration-700"
+            style={{ background: `radial-gradient(120% 90% at 50% 0%, ${tint}55 0%, #F6EEE9 70%, #EFE4DE 100%)` }}
+          >
+            <span className="pointer-events-none absolute inset-2.5 z-20 rounded-[20px] border border-[#C9A66B]/45" aria-hidden="true" />
+            <span className="pointer-events-none absolute inset-x-10 bottom-4 h-8 rounded-[50%] bg-[#300715]/10 blur-md" aria-hidden="true" />
+            {t.punya3D && (
+              <span
+                className="absolute right-5 top-5 z-30 grid h-10 w-10 place-items-center rounded-full border border-[#F3D9A4]/60 bg-[#300715]/85 text-[12px] font-medium tracking-tight text-[#F3D9A4] backdrop-blur"
+                title="Animasi 3D"
+              >
+                3D
+              </span>
+            )}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={t.id}
+                className="absolute inset-x-[4%] bottom-0 top-[5%]"
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.98 }}
+                transition={{ duration: 0.5 }}
+              >
+                <PhoneTrio template={t} size="hero" />
+              </motion.div>
+            </AnimatePresence>
+          </div>
         </div>
       </div>
-
-      {n > 1 && (
-        <div className="relative mx-auto flex max-w-7xl gap-2 px-4 pb-6 sm:px-6 lg:px-8" role="tablist" aria-label="Pilih desain unggulan">
-          {templates.map((x, i) => (
-            <button
-              key={x.id}
-              type="button"
-              role="tab"
-              aria-selected={i === idx}
-              aria-label={x.nama}
-              onClick={() => setIdx(i)}
-              className="relative h-1 w-9 overflow-hidden rounded-full bg-[#EBDDE2]"
-            >
-              {i === idx && (
-                <span
-                  key={`${x.id}-${paused}`}
-                  className="absolute inset-y-0 left-0 rounded-full bg-[#E7365B]"
-                  style={{
-                    width: paused || reduced ? '100%' : undefined,
-                    animation: paused || reduced ? undefined : `catalog-progress ${SLIDE_MS}ms linear forwards`,
-                  }}
-                />
-              )}
-            </button>
-          ))}
-          <style>{'@keyframes catalog-progress{from{width:0}to{width:100%}}'}</style>
-        </div>
-      )}
     </section>
   );
 };
