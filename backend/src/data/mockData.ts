@@ -1,4 +1,15 @@
-import { User, Template, Invitation, Guest, Rsvp, Wish, Order, PromoCode } from '../types/index.js';
+import {
+  User,
+  Template,
+  Invitation,
+  Guest,
+  Rsvp,
+  Wish,
+  Order,
+  PromoCode,
+  Plan,
+  ModerationReport,
+} from '../types/index.js';
 
 export const INITIAL_USERS: User[] = [
   {
@@ -19,6 +30,14 @@ export const INITIAL_USERS: User[] = [
     dibuatPada: '2025-12-01',
     nomorTelepon: '6281999888777',
   },
+  // Pengguna contoh lain untuk tab Pengguna & Transaksi di panel admin
+  { id: 'usr-02', nama: 'Adia & Raka', email: 'adia.raka@contoh.id', peran: 'user', status: 'active', dibuatPada: '2026-10-03' },
+  { id: 'usr-03', nama: 'Nina & Farhan', email: 'nina.farhan@contoh.id', peran: 'user', status: 'active', dibuatPada: '2026-10-05' },
+  { id: 'usr-04', nama: 'Siska & Dion', email: 'siska.dion@contoh.id', peran: 'user', status: 'active', dibuatPada: '2026-10-08' },
+  { id: 'usr-05', nama: 'Maya & Kevin', email: 'maya.kevin@contoh.id', peran: 'user', status: 'active', dibuatPada: '2026-10-11' },
+  { id: 'usr-06', nama: 'Putri & Reza', email: 'putri.reza@contoh.id', peran: 'user', status: 'active', dibuatPada: '2026-10-12' },
+  { id: 'usr-09', nama: 'Hana & Gilang', email: 'hana.gilang@contoh.id', peran: 'user', status: 'suspended', dibuatPada: '2026-10-19' },
+  { id: 'usr-11', nama: 'Studio Senja Desain', email: 'studio.senja@contoh.id', peran: 'kreator', status: 'active', dibuatPada: '2026-09-10' },
 ];
 
 export const INITIAL_TEMPLATES: Template[] = [
@@ -171,6 +190,19 @@ export const INITIAL_INVITATIONS: Invitation[] = [
   },
 ];
 
+// Undangan kedua (syukuran) — target laporan moderasi rep-02.
+INITIAL_INVITATIONS.push({
+  ...structuredClone(INITIAL_INVITATIONS[0]),
+  id: 'inv-laras-bima-syukuran',
+  slug: 'laras-bima-syukuran',
+  judul: 'Syukuran Pernikahan Laras & Bima',
+  templateId: 'tpl-02',
+  themeSlug: 'jawa-watercolor',
+  status: 'published',
+  dibuatPada: '2026-10-20',
+  diperbaruiPada: '2026-10-21',
+});
+
 export const INITIAL_GUESTS: Guest[] = [
   {
     id: 'gst-1',
@@ -237,6 +269,7 @@ export const INITIAL_WISHES: Wish[] = [
     nama: 'Dian & Reza',
     pesan: 'Happy wedding Laras & Bima! Semoga sakinah, mawaddah, warahmah selamanya.',
     waktu: '2026-10-22 08:45',
+    tampil: true,
   },
   {
     id: 'wsh-2',
@@ -244,10 +277,127 @@ export const INITIAL_WISHES: Wish[] = [
     nama: 'Arif Santoso',
     pesan: 'Selamat bro Bima! Lancar sampai hari H ya.',
     waktu: '2026-10-22 15:20',
+    tampil: true,
+  },
+  {
+    // Contoh ucapan spam yang dilaporkan filter otomatis (lihat rep-01)
+    id: 'wsh-19',
+    undanganId: 'inv-laras-bima',
+    nama: 'Promo Dekor Murah',
+    pesan: 'Selamat! Butuh dekorasi murah? Klik tautan di bio kami, diskon 70% hari ini saja!',
+    waktu: '2026-10-28 07:18',
+    tampil: true,
   },
 ];
 
 export const INITIAL_PROMO_CODES: PromoCode[] = [
-  { kode: 'HEMAT10', diskonPersen: 10, deskripsi: 'Diskon 10% semua paket', aktif: true },
-  { kode: 'NIKAHBAHAGIA', diskonPersen: 15, deskripsi: 'Diskon 15% Paket Premium', aktif: true },
+  { kode: 'HEMAT10', diskonPersen: 10, deskripsi: 'Potongan 10% untuk semua paket undangan pernikahan.', aktif: true },
+  { kode: 'NIKAHBAHAGIA', diskonPersen: 15, deskripsi: 'Diskon spesial musim pernikahan 15% untuk Paket Premium & Eksklusif.', aktif: true },
+  { kode: 'AWALTAHUN25', diskonPersen: 25, deskripsi: 'Promo awal tahun (sudah berakhir).', aktif: false },
+];
+
+/** Paket harga — sama dengan data halaman Harga di frontend. Nominal adalah contoh. */
+export const INITIAL_PLANS: Plan[] = [
+  {
+    id: 'basic',
+    nama: 'Basic',
+    deskripsi: 'Cocok untuk acara akad atau pemberkatan intim bersama keluarga terdekat.',
+    harga: 99000,
+    hargaCoret: 199000,
+    populer: false,
+    batas: { tamu: 100, foto: 6, masaAktif: '3 Bulan' },
+    fitur: [
+      { nama: 'Akses tema kategori Basic', termasuk: true },
+      { nama: 'Hingga 100 nama tamu khusus (?to=)', termasuk: true },
+      { nama: 'Galeri hingga 6 foto', termasuk: true },
+      { nama: 'Konfirmasi kehadiran (RSVP) & ucapan', termasuk: true },
+      { nama: 'Hitung mundur & tautan Google Maps', termasuk: true },
+      { nama: 'Amplop digital & QRIS', termasuk: false },
+      { nama: 'Sampul interaktif 3D (Gerbang & Amplop)', termasuk: false },
+      { nama: 'Ekspor data tamu ke CSV', termasuk: false },
+    ],
+  },
+  {
+    id: 'premium',
+    nama: 'Premium',
+    deskripsi: 'Pilihan terpopuler dengan fitur lengkap untuk resepsi pernikahan modern.',
+    harga: 189000,
+    hargaCoret: 349000,
+    populer: true,
+    batas: { tamu: 'Tanpa Batas', foto: 12, masaAktif: '1 Tahun' },
+    fitur: [
+      { nama: 'Akses tema Basic & Premium', termasuk: true },
+      { nama: 'Hingga 500 nama tamu khusus (?to=)', termasuk: true },
+      { nama: 'Galeri hingga 12 foto + Kisah Cinta', termasuk: true },
+      { nama: 'Konfirmasi kehadiran (RSVP) & moderasi ucapan', termasuk: true },
+      { nama: 'Musik latar kustom & simpan kalender (.ics)', termasuk: true },
+      { nama: 'Amplop digital (2 rekening + QRIS)', termasuk: true },
+      { nama: 'Sampul Parallax 3D Dasar', termasuk: true },
+      { nama: 'Ekspor data tamu & RSVP ke CSV', termasuk: true },
+    ],
+  },
+  {
+    id: 'eksklusif',
+    nama: 'Eksklusif',
+    deskripsi: 'Pengalaman visual terbaik dengan sampul 3D interaktif dan tamu tanpa batas.',
+    harga: 349000,
+    hargaCoret: 599000,
+    populer: false,
+    batas: { tamu: 'Tanpa Batas', foto: 24, masaAktif: 'Selamanya' },
+    fitur: [
+      { nama: 'Akses seluruh tema termasuk Luxury & Adat 3D', termasuk: true },
+      { nama: 'Nama tamu khusus (?to=) tak terbatas', termasuk: true },
+      { nama: 'Galeri hingga 24 foto + Kisah Cinta', termasuk: true },
+      { nama: 'Konfirmasi kehadiran (RSVP) & moderasi ucapan', termasuk: true },
+      { nama: 'Musik latar kustom & simpan kalender (.ics)', termasuk: true },
+      { nama: 'Amplop digital lengkap + alamat kirim kado', termasuk: true },
+      { nama: 'Sampul 3D Penuh (gate3d, envelope3d, parallax3d)', termasuk: true },
+      { nama: 'Proteksi kata sandi & riwayat versi undangan', termasuk: true },
+    ],
+  },
+];
+
+/** Transaksi contoh untuk tab Pengguna & Transaksi serta statistik pendapatan. */
+export const INITIAL_ORDERS: Order[] = [
+  { id: 'ord-2601', userId: 'usr-couple-demo', undanganId: 'inv-laras-bima', paket: 'premium', harga: 189000, diskon: 18900, total: 170100, status: 'lunas', metodePembayaran: 'qris', dibuatPada: '2026-10-10T10:15:00+07:00', dibayarPada: '2026-10-10T10:17:00+07:00' },
+  { id: 'ord-2602', userId: 'usr-02', undanganId: 'inv-02', paket: 'eksklusif', harga: 349000, diskon: 0, total: 349000, status: 'lunas', metodePembayaran: 'va_bca', dibuatPada: '2026-10-14T14:22:00+07:00', dibayarPada: '2026-10-14T15:01:00+07:00' },
+  { id: 'ord-2603', userId: 'usr-03', undanganId: 'inv-03', paket: 'basic', harga: 99000, diskon: 0, total: 99000, status: 'lunas', metodePembayaran: 'qris', dibuatPada: '2026-10-18T09:05:00+07:00', dibayarPada: '2026-10-18T09:06:00+07:00' },
+  { id: 'ord-2604', userId: 'usr-04', undanganId: 'inv-04', paket: 'premium', harga: 189000, diskon: 0, total: 189000, status: 'menunggu_pembayaran', metodePembayaran: 'va_mandiri', dibuatPada: '2026-10-26T16:40:00+07:00' },
+  { id: 'ord-2605', userId: 'usr-05', undanganId: 'inv-05', paket: 'eksklusif', harga: 349000, diskon: 52350, total: 296650, status: 'lunas', metodePembayaran: 'qris', dibuatPada: '2026-10-27T11:30:00+07:00', dibayarPada: '2026-10-27T11:32:00+07:00' },
+  { id: 'ord-2606', userId: 'usr-06', undanganId: 'inv-06', paket: 'basic', harga: 99000, diskon: 0, total: 99000, status: 'kedaluwarsa', metodePembayaran: 'va_bri', dibuatPada: '2026-10-28T08:12:00+07:00' },
+];
+
+/** Laporan konten untuk tab Moderasi Konten. */
+export const INITIAL_REPORTS: ModerationReport[] = [
+  {
+    id: 'rep-01',
+    tipe: 'ucapan',
+    targetId: 'wsh-19',
+    targetRingkasan: 'Ucapan mengandung tautan promosi pihak ketiga pada undangan Laras & Bima',
+    pelapor: 'Sistem Filter Otomatis',
+    alasan: 'Terdeteksi kata kunci promosi / spam di dinding ucapan tamu.',
+    waktu: '2026-10-28T07:20:00+07:00',
+    status: 'menunggu',
+  },
+  {
+    id: 'rep-02',
+    tipe: 'undangan',
+    targetId: 'inv-laras-bima-syukuran',
+    targetRingkasan: 'Laporan duplikasi tautan acara / permohonan penonaktifan sementara',
+    pelapor: 'hana.gilang@contoh.id',
+    alasan: 'Jadwal acara diundur, mohon dinonaktifkan sementara hingga tanggal baru ditetapkan.',
+    waktu: '2026-10-27T19:40:00+07:00',
+    status: 'menunggu',
+  },
+  {
+    id: 'rep-03',
+    tipe: 'ucapan',
+    targetId: 'wsh-2',
+    targetRingkasan: 'Pemeriksaan komentar tamu oleh pemilik acara',
+    pelapor: 'laras.bima@contoh.id',
+    alasan: 'Salah ketik nama gelar, sudah diperbaiki oleh tamu.',
+    waktu: '2026-10-25T11:10:00+07:00',
+    status: 'diabaikan',
+    catatanTindakan: 'Ucapan aman dan tetap ditampilkan atas persetujuan pasangan.',
+  },
 ];

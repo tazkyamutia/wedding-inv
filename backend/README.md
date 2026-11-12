@@ -29,3 +29,31 @@ npm start
 - `PORT`: Port server (default: `5000`)
 - `CLIENT_URL`: URL frontend client untuk CORS (default: `http://localhost:3000`)
 - `JWT_SECRET`: Kunci rahasia untuk tanda tangan sesi token
+
+## Endpoint Panel Admin (`/api/admin/*`)
+
+Semua rute admin wajib header `Authorization: Bearer <token>` dari `POST /api/auth/login`
+milik akun **admin berstatus aktif** (demo: `admin@undangin.id`). Tanpa token → `401`,
+bukan admin → `403`.
+
+| Tab admin | Metode & rute | Keterangan |
+| --- | --- | --- |
+| Statistik Platform | `GET /stats` | Ringkasan pengguna, undangan, transaksi & pendapatan, template, moderasi |
+| Template & Paket Tema | `GET /templates?q=&status=aktif\|nonaktif` | Termasuk template nonaktif |
+| | `POST /templates` | Buat template (slug unik, paket & varian sampul divalidasi) |
+| | `PUT /templates/:id` | Ubah sebagian field template |
+| | `PATCH /templates/:id/status` | `{ "aktif": true\|false }` |
+| Paket & Kode Promo | `GET /plans`, `PUT /plans/:id` | Harga > 0, harga coret ≥ harga, satu paket populer |
+| | `GET /promo-codes`, `POST /promo-codes` | Buat/perbarui (kode huruf besar, diskon 1–100%) |
+| | `PATCH /promo-codes/:kode/status` | `{ "aktif": true\|false }` |
+| Pengguna & Transaksi | `GET /users?q=&peran=&status=` | |
+| | `PATCH /users/:id/status` | `{ "status": "active"\|"suspended" }` (tidak bisa menangguhkan diri sendiri) |
+| | `GET /orders?status=` | Terbaru dulu, plus `namaPengguna` & `judulUndangan` |
+| Moderasi Konten | `GET /reports?status=`, `PATCH /reports/:id` | `{ "status": "ditindak"\|"diabaikan", "catatanTindakan" }` |
+| | `GET /wishes?undanganId=` | Termasuk ucapan tersembunyi |
+| | `PATCH /wishes/:id/visibility` | `{ "tampil": true\|false }` |
+| | `GET /invitations`, `POST /invitations/:id/takedown` | `{ "alasan", "reportId"? }` → undangan `archived`, laporan `ditindak` |
+
+Dampak ke endpoint publik: `GET /api/templates` hanya template aktif, `GET /api/wishes`
+hanya ucapan yang tampil, `GET /api/plans` membaca paket yang diatur admin, dan akun
+yang ditangguhkan tidak bisa login.

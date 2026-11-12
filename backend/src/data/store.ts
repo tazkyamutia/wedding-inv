@@ -1,4 +1,16 @@
-import { User, Template, Invitation, Guest, Rsvp, Wish, Order, PromoCode } from '../types/index.js';
+import {
+  User,
+  UserStatus,
+  Template,
+  Invitation,
+  Guest,
+  Rsvp,
+  Wish,
+  Order,
+  PromoCode,
+  Plan,
+  ModerationReport,
+} from '../types/index.js';
 import {
   INITIAL_USERS,
   INITIAL_TEMPLATES,
@@ -7,6 +19,9 @@ import {
   INITIAL_RSVPS,
   INITIAL_WISHES,
   INITIAL_PROMO_CODES,
+  INITIAL_PLANS,
+  INITIAL_ORDERS,
+  INITIAL_REPORTS,
 } from './mockData.js';
 
 class DataStore {
@@ -17,10 +32,18 @@ class DataStore {
   private rsvps: Rsvp[] = [...INITIAL_RSVPS];
   private wishes: Wish[] = [...INITIAL_WISHES];
   private promoCodes: PromoCode[] = [...INITIAL_PROMO_CODES];
+  private plans: Plan[] = structuredClone(INITIAL_PLANS);
+  private orders: Order[] = [...INITIAL_ORDERS];
+  private reports: ModerationReport[] = [...INITIAL_REPORTS];
 
   // Users
   getUsers(): User[] {
     return this.users;
+  }
+  updateUserStatus(id: string, status: UserStatus): User | undefined {
+    const user = this.users.find(u => u.id === id);
+    if (user) user.status = status;
+    return user;
   }
   getUserByEmail(email: string): User | undefined {
     return this.users.find(u => u.email.toLowerCase() === email.toLowerCase());
@@ -42,6 +65,13 @@ class DataStore {
   }
   getTemplateById(id: string): Template | undefined {
     return this.templates.find(t => t.id === id);
+  }
+  /** Simpan template: ganti bila id sudah ada, selain itu tambahkan di depan. */
+  saveTemplate(template: Template): Template {
+    const idx = this.templates.findIndex(t => t.id === template.id);
+    if (idx >= 0) this.templates[idx] = template;
+    else this.templates.unshift(template);
+    return template;
   }
 
   // Invitations
@@ -107,10 +137,54 @@ class DataStore {
     this.wishes.push(wish);
     return wish;
   }
+  setWishVisibility(id: string, tampil: boolean): Wish | undefined {
+    const wish = this.wishes.find(w => w.id === id);
+    if (wish) wish.tampil = tampil;
+    return wish;
+  }
 
   // Promo Codes
   getPromoCode(kode: string): PromoCode | undefined {
     return this.promoCodes.find(p => p.kode.toUpperCase() === kode.toUpperCase() && p.aktif);
+  }
+  getPromoCodes(): PromoCode[] {
+    return this.promoCodes;
+  }
+  /** Simpan kode promo (kode dinormalisasi huruf besar); ganti bila sudah ada. */
+  savePromoCode(promo: PromoCode): PromoCode {
+    const clean = { ...promo, kode: promo.kode.trim().toUpperCase() };
+    const idx = this.promoCodes.findIndex(p => p.kode.toUpperCase() === clean.kode);
+    if (idx >= 0) this.promoCodes[idx] = clean;
+    else this.promoCodes.unshift(clean);
+    return clean;
+  }
+
+  // Plans
+  getPlans(): Plan[] {
+    return this.plans;
+  }
+  savePlan(plan: Plan): Plan | undefined {
+    const idx = this.plans.findIndex(p => p.id === plan.id);
+    if (idx < 0) return undefined;
+    this.plans[idx] = plan;
+    return plan;
+  }
+
+  // Orders
+  getOrders(): Order[] {
+    return this.orders;
+  }
+
+  // Moderation
+  getReports(): ModerationReport[] {
+    return this.reports;
+  }
+  resolveReport(id: string, status: ModerationReport['status'], catatanTindakan?: string): ModerationReport | undefined {
+    const report = this.reports.find(r => r.id === id);
+    if (!report) return undefined;
+    report.status = status;
+    report.catatanTindakan = catatanTindakan;
+    return report;
   }
 }
 

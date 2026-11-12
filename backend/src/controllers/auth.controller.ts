@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { db } from '../data/store.js';
 import { User } from '../types/index.js';
+import { userFromRequest } from '../middleware/auth.js';
 
 export const login = (req: Request, res: Response) => {
   const { email } = req.body;
@@ -11,6 +12,9 @@ export const login = (req: Request, res: Response) => {
   const user = db.getUserByEmail(email);
   if (!user) {
     return res.status(401).json({ success: false, message: 'Pengguna tidak ditemukan' });
+  }
+  if (user.status === 'suspended') {
+    return res.status(403).json({ success: false, message: 'Akun ini sedang ditangguhkan oleh admin' });
   }
 
   return res.json({
@@ -55,12 +59,9 @@ export const register = (req: Request, res: Response) => {
 };
 
 export const getMe = (req: Request, res: Response) => {
-  const authHeader = req.headers.authorization;
-  if (!authHeader) {
+  const user = userFromRequest(req);
+  if (!user) {
     return res.status(401).json({ success: false, message: 'Token otorisasi diperlukan' });
   }
-
-  // Demo fallback user
-  const user = db.getUsers()[0];
   return res.json({ success: true, data: user });
 };

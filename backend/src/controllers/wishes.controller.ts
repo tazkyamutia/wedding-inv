@@ -4,7 +4,8 @@ import { Wish } from '../types/index.js';
 
 export const getWishes = (req: Request, res: Response) => {
   const undanganId = req.query.undanganId as string | undefined;
-  const list = db.getWishes(undanganId);
+  // Ucapan yang disembunyikan lewat moderasi tidak tampil di undangan publik.
+  const list = db.getWishes(undanganId).filter(w => w.tampil);
   return res.json({ success: true, count: list.length, data: list });
 };
 
@@ -21,6 +22,7 @@ export const submitWish = (req: Request, res: Response) => {
     pesan,
     hubungan,
     waktu: new Date().toISOString(),
+    tampil: true,
   };
 
   db.addWish(newWish);

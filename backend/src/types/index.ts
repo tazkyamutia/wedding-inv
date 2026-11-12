@@ -1,4 +1,4 @@
-export type UserRole = 'user' | 'admin';
+export type UserRole = 'user' | 'admin' | 'kreator';
 export type UserStatus = 'active' | 'suspended';
 
 export interface User {
@@ -43,6 +43,8 @@ export interface Wish {
   pesan: string;
   waktu: string;
   hubungan?: string;
+  /** false = disembunyikan admin/pasangan lewat moderasi */
+  tampil: boolean;
 }
 
 export interface Template {
@@ -132,4 +134,40 @@ export interface PromoCode {
   diskonPersen: number;
   deskripsi: string;
   aktif: boolean;
+}
+
+export interface PlanFeature {
+  nama: string;
+  termasuk: boolean;
+}
+
+/** Paket harga — bentuknya sama dengan Plan di frontend (halaman Harga & admin). */
+export interface Plan {
+  id: Paket;
+  nama: string;
+  deskripsi?: string;
+  harga: number;
+  hargaCoret: number;
+  populer?: boolean;
+  batas: {
+    tamu: number | 'Tanpa Batas';
+    foto: number;
+    masaAktif: string;
+  };
+  fitur: PlanFeature[];
+}
+
+export type ModerationStatus = 'menunggu' | 'ditindak' | 'diabaikan';
+
+/** Laporan konten untuk tab Moderasi Konten di panel admin. */
+export interface ModerationReport {
+  id: string;
+  tipe: 'ucapan' | 'undangan';
+  targetId: string;
+  targetRingkasan: string;
+  pelapor: string;
+  alasan: string;
+  waktu: string;
+  status: ModerationStatus;
+  catatanTindakan?: string;
 }
