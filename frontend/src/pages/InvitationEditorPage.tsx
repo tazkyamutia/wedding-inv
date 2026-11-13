@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeft,
@@ -69,6 +69,7 @@ export const InvitationEditorPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const [searchParams] = useSearchParams();
   const { showToast } = useToast();
+  const navigate = useNavigate();
 
   const [loading, setLoading] = useState(true);
   const [invitation, setInvitation] = useState<Invitation | null>(null);
@@ -99,9 +100,10 @@ export const InvitationEditorPage: React.FC = () => {
   const [fullScreenPreviewOpen, setFullScreenPreviewOpen] = useState(false);
   const [fullscreenDevice, setFullscreenDevice] = useState<'desktop' | 'mobile'>('desktop');
 
-  // Plan & Paid status simulation
-  const [activePlanTier, setActivePlanTier] = useState<PlanTier>('eksklusif');
-  const [hasActivePaidPlan, setHasActivePaidPlan] = useState<boolean>(true);
+  // Paket & status bayar undangan ini (diisi dari pesanan di server)
+  const [activePlanTier, setActivePlanTier] = useState<PlanTier>('premium');
+  const [hasActivePaidPlan, setHasActivePaidPlan] = useState<boolean>(false);
+  const [notFound, setNotFound] = useState(false);
 
   const formScrollRef = useRef<HTMLDivElement | null>(null);
 
@@ -110,7 +112,7 @@ export const InvitationEditorPage: React.FC = () => {
     let mounted = true;
     setLoading(true);
 
-    const targetId = id || 'inv-laras-bima';
+    const targetId = id || '';
     Promise.all([
       dataLayer.getInvitation(targetId),
       dataLayer.getTemplates(),
@@ -118,12 +120,13 @@ export const InvitationEditorPage: React.FC = () => {
     ]).then(([invData, tplList, ordList]) => {
       if (!mounted) return;
 
-      const baseInv: Invitation = invData || {
-        ...structuredClone(sampleInvitation),
-        id: targetId,
-        slug: targetId.replace(/^inv-/, '') || 'pasangan-bahagia',
-        status: 'draf',
-      };
+      // Hanya undangan milik pengguna yang bisa diedit (bukan undangan contoh/publik orang lain).
+      if (!invData || invData.id === sampleInvitation.id) {
+        setNotFound(true);
+        setLoading(false);
+        return;
+      }
+      const baseInv: Invitation = invData;
 
       // Check if URL requested a specific template or cover variant
       const queryTemplateSlug = searchParams.get('template');
@@ -202,6 +205,10 @@ export const InvitationEditorPage: React.FC = () => {
       setFormValue(initialFormVal);
       setHistory([structuredClone(initialFormVal)]);
       setHistoryIndex(0);
+      setLoading(false);
+    }).catch(() => {
+      if (!mounted) return;
+      setNotFound(true);
       setLoading(false);
     });
 
@@ -314,6 +321,12 @@ export const InvitationEditorPage: React.FC = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [canUndo, canRedo, handleUndo, handleRedo]);
 
+  // Kembali dari pembayaran (?terbitkan=1): langsung buka dialog terbitkan.
+  useEffect(() => {
+    if (!loading && invitation && searchParams.get('terbitkan') === '1') setPublishModalOpen(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading]);
+
   // Debounced Auto-Save (800ms) via dataLayer
   useEffect(() => {
     if (loading || !invitation) return;
@@ -333,10 +346,19 @@ export const InvitationEditorPage: React.FC = () => {
         config: pureConfig,
       };
 
-      await dataLayer.saveInvitation(updatedInvitation);
-      setInvitation(updatedInvitation);
-      setSaveStatus('saved');
-      setLastSavedLabel('baru saja');
+      try {
+        await dataLayer.saveInvitation(updatedInvitation);
+        setInvitation(updatedInvitation);
+        setSaveStatus('saved');
+        setLastSavedLabel('baru saja');
+      } catch (err) {
+        setSaveStatus('unsaved');
+        showToast({
+          judul: 'Perubahan belum tersimpan',
+          deskripsi: err instanceof Error ? err.message : 'Periksa koneksi lalu coba lagi.',
+          tipe: 'error',
+        });
+      }
     }, 800);
 
     return () => window.clearTimeout(timer);
@@ -474,33 +496,54 @@ export const InvitationEditorPage: React.FC = () => {
       versi: [snapshot, ...(invitation.versi || [])].slice(0, 20),
     };
 
-    await dataLayer.saveInvitation(nextInv);
-    setInvitation(nextInv);
-    showToast({
-      judul: 'Selamat! Undangan berhasil diterbitkan',
-      deskripsi: `Tautan publik aktif di undangin.id/#/u/${nextInv.slug}`,
-      tipe: 'success',
-    });
+    try {
+      const saved = await dataLayer.saveInvitation(nextInv);
+      setInvitation(saved);
+      showToast({
+        judul: 'Selamat! Undangan berhasil diterbitkan',
+        deskripsi: `Tautan publik aktif di ${window.location.origin}/#/u/${saved.slug}`,
+        tipe: 'success',
+      });
+    } catch (err) {
+      showToast({
+        judul: 'Undangan belum bisa diterbitkan',
+        deskripsi: err instanceof Error ? err.message : undefined,
+        tipe: 'error',
+      });
+    }
   };
 
-  const handleActivateDemoPlan = async () => {
+  /** Buat (atau lanjutkan) pesanan paket untuk undangan ini lalu buka halaman pembayaran. */
+  const handleStartPayment = async () => {
     if (!invitation) return;
-    const newOrder = await dataLayer.createOrder({
-      userId: invitation.ownerId,
-      invitationId: invitation.id,
-      planId: activePlanTier,
-      jumlah: activePlanTier === 'eksklusif' ? 299000 : 179000,
-      metode: 'QRIS (Simulasi Demo)',
-    });
-    await dataLayer.markOrderPaid(newOrder.id);
-    setOrders((prev) => [{ ...newOrder, status: 'lunas' }, ...prev]);
-    setHasActivePaidPlan(true);
-    showToast({
-      judul: `Paket ${activePlanTier.toUpperCase()} diaktifkan`,
-      deskripsi: 'Sekarang Anda dapat langsung menerbitkan undangan ini.',
-      tipe: 'success',
-    });
+    try {
+      const order = await dataLayer.createOrder({ invitationId: invitation.id, planId: activePlanTier });
+      setPublishModalOpen(false);
+      navigate(`/app/checkout/${order.id}`);
+    } catch (err) {
+      showToast({
+        judul: 'Gagal membuat pesanan',
+        deskripsi: err instanceof Error ? err.message : undefined,
+        tipe: 'error',
+      });
+    }
   };
+
+  if (notFound) {
+    return (
+      <div className="min-h-screen bg-ivory flex items-center justify-center p-6">
+        <div className="max-w-md text-center space-y-4 rounded-3xl bg-surface border border-border-warm p-8">
+          <h1 className="font-display text-2xl font-semibold text-ink">Undangan tidak ditemukan</h1>
+          <p className="text-sm text-ink-muted">
+            Undangan ini tidak ada atau bukan milik akun Anda. Buat undangan baru dari dasbor.
+          </p>
+          <Button type="button" onClick={() => navigate('/app')}>
+            Ke Dasbor
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   if (loading || !invitation) {
     return (
@@ -777,37 +820,18 @@ export const InvitationEditorPage: React.FC = () => {
               </div>
             )}
 
-            {/* Quick Plan & Status Bar for Testing */}
+            {/* Status paket undangan ini (dari pesanan sungguhan) */}
             <div className="pt-2 border-t border-border-warm flex flex-wrap items-center justify-between gap-2 text-[11px] text-ink-muted">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span>Simulasi Paket:</span>
-                {(['basic', 'premium', 'eksklusif'] as PlanTier[]).map((tier) => (
-                  <button
-                    key={tier}
-                    type="button"
-                    onClick={() => setActivePlanTier(tier)}
-                    className={`px-2 py-0.5 rounded-md font-semibold uppercase transition-colors cursor-pointer ${
-                      activePlanTier === tier
-                        ? 'bg-ink text-ivory'
-                        : 'bg-ivory border border-border-warm text-ink-muted hover:text-ink'
-                    }`}
-                  >
-                    {tier}
-                  </button>
-                ))}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setHasActivePaidPlan((prev) => !prev)}
-                className={`px-2.5 py-0.5 rounded-md font-semibold cursor-pointer ${
-                  hasActivePaidPlan
-                    ? 'bg-sage/15 text-sage'
-                    : 'bg-warning/15 text-warning'
+              <span>
+                Paket: <strong className="uppercase text-ink">{activePlanTier}</strong>
+              </span>
+              <span
+                className={`px-2.5 py-0.5 rounded-md font-semibold ${
+                  hasActivePaidPlan ? 'bg-sage/15 text-sage' : 'bg-warning/15 text-warning'
                 }`}
               >
-                {hasActivePaidPlan ? 'Status: Paket Aktif (Lunas)' : 'Status: Draf Belum Bayar'}
-              </button>
+                {hasActivePaidPlan ? 'Lunas — siap diterbitkan' : 'Draf — belum dibayar'}
+              </span>
             </div>
           </div>
 
@@ -908,7 +932,7 @@ export const InvitationEditorPage: React.FC = () => {
         activePlanTier={activePlanTier}
         onJumpToIssue={handleJumpToValidationIssue}
         onPublishConfirm={handlePublishConfirm}
-        onActivateDemoPlan={handleActivateDemoPlan}
+        onActivateDemoPlan={handleStartPayment}
       />
 
       {/* Fullscreen Live Preview Modal */}

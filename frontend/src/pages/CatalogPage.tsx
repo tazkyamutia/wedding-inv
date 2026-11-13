@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { startInvitationPath } from '../lib/flow';
 import { Brush, RotateCcw, Search, Sparkles, X } from 'lucide-react';
 import { PlanTier, Template, TemplateCategory } from '../types';
 import { dataLayer } from '../lib/dataLayer';
@@ -104,6 +105,7 @@ function matchesColorGroup(warnaDominan: string[], groupId: string): boolean {
 
 export const CatalogPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
 
   const qParam = searchParams.get('q') || '';
   const kategoriParam = searchParams.get('kategori') || 'Semua';
@@ -343,10 +345,7 @@ export const CatalogPage: React.FC = () => {
               <Button onClick={() => openInNewTab(`/template/${info.slug}`)}>Coba langsung</Button>
               <Button
                 variant="outline"
-                onClick={async () => {
-                  if (!dataLayer.getSessionSync()) await dataLayer.loginDemoAccount('pasangan');
-                  openInNewTab(`/app/undangan/inv-laras-bima/editor?template=${encodeURIComponent(info.slug)}`);
-                }}
+                onClick={() => navigate(startInvitationPath(info.slug))}
               >
                 Pakai template
               </Button>

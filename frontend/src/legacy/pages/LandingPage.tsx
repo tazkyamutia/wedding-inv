@@ -19,7 +19,7 @@ import { useToast } from '../components/Toast';
 import { AmoresaLockup } from '../components/AmoresaLockup';
 import { legacyTemplateLink } from '../links';
 import { TiltCard3D } from '../../components/three-d';
-import { dataLayer } from '../../lib/dataLayer';
+import { startInvitationPath } from '../../lib/flow';
 
 type PreviewTab = 'sampul' | 'mempelai' | 'acara' | 'amplop';
 
@@ -32,12 +32,8 @@ export const LandingPage: React.FC = () => {
   const { showToast } = useToast();
   const navigate = useNavigate();
 
-  const handleUseTheme = async (templateId: string) => {
-    const session = dataLayer.getSessionSync();
-    if (!session) {
-      await dataLayer.loginDemoAccount('pasangan');
-    }
-    navigate(`/app/undangan/inv-laras-bima/editor?template=${encodeURIComponent(templateId)}`);
+  const handleUseTheme = (templateId: string) => {
+    navigate(startInvitationPath(templateId));
   };
 
   const handleCopyWaText = () => {

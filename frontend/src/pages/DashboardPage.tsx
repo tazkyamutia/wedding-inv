@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Box,
   Calendar,
@@ -48,19 +48,20 @@ export const DashboardPage: React.FC = () => {
   const [invitations, setInvitations] = useState<Invitation[]>([]);
   const [templates, setTemplates] = useState<Template[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
-  const [allGuests, setAllGuests] = useState<Guest[]>([]);
-  const [allRsvps, setAllRsvps] = useState<Rsvp[]>([]);
-  const [allWishes, setAllWishes] = useState<Wish[]>([]);
+  const [stats, setStats] = useState<Record<string, { tamu: number; rsvp: number; ucapan: number }>>({});
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const [activeSection, setActiveSection] = useState<'invitations' | 'orders'>('invitations');
 
   // Create New Invitation Modal state
+  const [searchParams, setSearchParams] = useSearchParams();
   const [createModalOpen, setCreateModalOpen] = useState(false);
-  const [selectedTemplateId, setSelectedTemplateId] = useState<string>('tpl-01');
-  const [newWanita, setNewWanita] = useState('Alya');
-  const [newPria, setNewPria] = useState('Rendra');
-  const [newTanggal, setNewTanggal] = useState('2027-02-14');
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>('');
+  const [newWanita, setNewWanita] = useState('');
+  const [newPria, setNewPria] = useState('');
+  const [newTanggal, setNewTanggal] = useState('');
   const [creating, setCreating] = useState(false);
+  const todayIso = new Date().toISOString().slice(0, 10);
 
   // Delete Confirmation Modal state
   const [deleteTarget, setDeleteTarget] = useState<Invitation | null>(null);
@@ -68,38 +69,55 @@ export const DashboardPage: React.FC = () => {
 
   const loadDashboardData = async () => {
     setLoading(true);
-    const currentUser = await dataLayer.getCurrentUser();
-    const [invList, tplList, ordList, gstList, rsvpList, wshList] = await Promise.all([
-      dataLayer.listInvitations(currentUser.id),
-      dataLayer.getTemplates(),
-      dataLayer.listOrders(),
-      dataLayer.listGuests('inv-laras-bima'),
-      dataLayer.listRsvps('inv-laras-bima'),
-      dataLayer.listWishes('inv-laras-bima', true),
-    ]);
+    setLoadError(null);
+    try {
+      const currentUser = await dataLayer.getCurrentUser();
+      const [invList, tplList, ordList] = await Promise.all([
+        dataLayer.listInvitations(),
+        dataLayer.getTemplates(),
+        dataLayer.listOrders(),
+      ]);
+      setUser(currentUser);
+      setInvitations(invList);
+      setTemplates(tplList.filter((t) => t.aktif));
+      setOrders(ordList);
 
-    setUser(currentUser);
-    setInvitations(invList);
-    setTemplates(tplList.filter((t) => t.aktif));
-    setOrders(ordList);
-    setAllGuests(gstList);
-    setAllRsvps(rsvpList);
-    setAllWishes(wshList);
-    if (tplList[0]) {
-      setSelectedTemplateId(tplList[0].id);
+      // "Pakai template" dari katalog/landing membuka form buat undangan otomatis.
+      if (searchParams.has('buat')) {
+        const wanted = searchParams.get('buat');
+        const match = tplList.find((t) => t.slug === wanted || t.id === wanted);
+        setSelectedTemplateId((match || tplList[0])?.id || '');
+        setCreateModalOpen(true);
+        searchParams.delete('buat');
+        setSearchParams(searchParams, { replace: true });
+      } else if (tplList[0]) {
+        setSelectedTemplateId(tplList[0].id);
+      }
+
+      const counts = await Promise.all(
+        invList.map(async (inv) => {
+          const [g, r, w] = await Promise.all([
+            dataLayer.listGuests(inv.id),
+            dataLayer.listRsvps(inv.id),
+            dataLayer.listWishes(inv.id, true),
+          ]);
+          return [inv.id, { tamu: g.length, rsvp: r.length, ucapan: w.length }] as const;
+        })
+      );
+      setStats(Object.fromEntries(counts));
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : 'Gagal memuat dasbor.');
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   useEffect(() => {
     loadDashboardData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const userOrders = useMemo(() => {
-    if (!user) return orders;
-    const owned = orders.filter((o) => o.userId === user.id);
-    return owned.length > 0 ? owned : orders;
-  }, [orders, user]);
+  const userOrders = orders;
 
   const handleDuplicate = async (inv: Invitation) => {
     const dup = await dataLayer.duplicateInvitation(inv.id);
@@ -131,21 +149,29 @@ export const DashboardPage: React.FC = () => {
     e.preventDefault();
     if (!user) return;
     setCreating(true);
-    const created = await dataLayer.createInvitation({
-      ownerId: user.id,
-      templateId: selectedTemplateId,
-      namaPanggilanWanita: newWanita,
-      namaPanggilanPria: newPria,
-      tanggalAcara: newTanggal,
-    });
-    setCreating(false);
-    setCreateModalOpen(false);
-    showToast({
-      judul: 'Undangan baru berhasil dibuat',
-      deskripsi: `Membuka editor untuk ${newWanita} & ${newPria}.`,
-      tipe: 'success',
-    });
-    navigate(`/app/undangan/${created.id}/editor`);
+    try {
+      const created = await dataLayer.createInvitation({
+        templateId: selectedTemplateId,
+        namaPanggilanWanita: newWanita,
+        namaPanggilanPria: newPria,
+        tanggalAcara: newTanggal,
+      });
+      setCreateModalOpen(false);
+      showToast({
+        judul: 'Undangan baru berhasil dibuat',
+        deskripsi: 'Lengkapi data mempelai, acara, dan foto di editor. Semua perubahan tersimpan otomatis.',
+        tipe: 'success',
+      });
+      navigate(`/app/undangan/${created.id}/editor`);
+    } catch (err) {
+      showToast({
+        judul: 'Gagal membuat undangan',
+        deskripsi: err instanceof Error ? err.message : undefined,
+        tipe: 'error',
+      });
+    } finally {
+      setCreating(false);
+    }
   };
 
   const handleLogout = async () => {
@@ -174,7 +200,7 @@ export const DashboardPage: React.FC = () => {
             )}
           </div>
           <h1 className="font-display text-2xl sm:text-4xl font-semibold text-ink">
-            Halo, {user?.nama || 'Laras & Bima'}
+            Halo, {user?.nama || ''}
           </h1>
           <p className="text-xs sm:text-sm text-ink-muted">
             Kelola desain undangan, kirim tautan personal ke tamu via WhatsApp, serta pantau RSVP &amp; ucapan secara langsung.
@@ -182,18 +208,17 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            leftIcon={<ShieldCheck className="w-4 h-4 text-sage" />}
-            onClick={async () => {
-              await dataLayer.loginDemoAccount('admin');
-              navigate('/admin');
-            }}
-          >
-            Mode Admin
-          </Button>
+          {user?.peran === 'admin' && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              leftIcon={<ShieldCheck className="w-4 h-4 text-sage" />}
+              onClick={() => navigate('/admin')}
+            >
+              Panel Admin
+            </Button>
+          )}
           <Button
             type="button"
             variant="ghost"
@@ -258,6 +283,13 @@ export const DashboardPage: React.FC = () => {
                 <Skeleton key={i} className="h-[420px] w-full" />
               ))}
             </div>
+          ) : loadError ? (
+            <div className="rounded-3xl bg-surface border border-border-warm p-10 text-center space-y-4">
+              <p className="text-sm text-danger">{loadError}</p>
+              <Button type="button" variant="outline" onClick={loadDashboardData}>
+                Coba Lagi
+              </Button>
+            </div>
           ) : invitations.length === 0 ? (
             <div className="rounded-3xl bg-surface border border-border-warm p-12 text-center space-y-4">
               <div className="w-12 h-12 rounded-2xl bg-rose-clay/10 text-rose-clay flex items-center justify-center mx-auto">
@@ -299,10 +331,9 @@ export const DashboardPage: React.FC = () => {
                   inv.config.mempelai.wanita.foto ||
                   tpl?.thumbnail;
 
-                const isPrimarySample = inv.id === 'inv-laras-bima';
-                const guestCount = isPrimarySample ? allGuests.length : 12;
-                const rsvpCount = isPrimarySample ? allRsvps.length : 5;
-                const wishCount = isPrimarySample ? allWishes.length : 3;
+                const guestCount = stats[inv.id]?.tamu ?? 0;
+                const rsvpCount = stats[inv.id]?.rsvp ?? 0;
+                const wishCount = stats[inv.id]?.ucapan ?? 0;
 
                 return (
                   <div
@@ -411,7 +442,7 @@ export const DashboardPage: React.FC = () => {
                               Selesaikan Bayar &rarr;
                             </Link>
                           ) : (
-                            <Badge tone="gold">Paket Gratis / Draf</Badge>
+                            <Badge tone="gold">Belum dibayar</Badge>
                           )}
                         </div>
 
@@ -446,7 +477,7 @@ export const DashboardPage: React.FC = () => {
                           type="button"
                           size="sm"
                           leftIcon={<FolderKanban className="w-3.5 h-3.5" />}
-                          onClick={() => navigate(`/app/undangan/${inv.id}`)}
+                          onClick={() => navigate(`/app/undangan/${inv.id}/kelola`)}
                         >
                           Kelola &amp; Tamu
                         </Button>
@@ -467,7 +498,7 @@ export const DashboardPage: React.FC = () => {
                           className="text-xs font-semibold text-rose-clay hover:underline inline-flex items-center gap-1"
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
-                          <span>Lihat Publik</span>
+                          <span>{inv.status === 'terbit' ? 'Lihat Publik' : 'Pratinjau'}</span>
                         </Link>
 
                         <div className="flex items-center gap-1">
@@ -511,29 +542,15 @@ export const DashboardPage: React.FC = () => {
                 Riwayat Transaksi &amp; Pembayaran
               </h2>
               <p className="text-xs sm:text-sm text-ink-muted">
-                Daftar pembelian paket undangan. Klik pada pesanan untuk melihat simulasi pembayaran atau mencetak invoice.
+                Pesanan paket dibuat otomatis saat Anda menerbitkan undangan dari editor.
               </p>
             </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              leftIcon={<CreditCard className="w-4 h-4" />}
-              onClick={async () => {
-                const targetInv = invitations[0];
-                const newOrd = await dataLayer.createOrder({
-                  userId: user?.id || 'usr-01',
-                  invitationId: targetInv?.id || 'inv-laras-bima',
-                  planId: 'eksklusif',
-                  jumlah: 299000,
-                  metode: 'QRIS',
-                });
-                navigate(`/app/checkout/${newOrd.id}`);
-              }}
-            >
-              + Simulasi Checkout Baru
-            </Button>
           </div>
+          {userOrders.length === 0 && (
+            <p className="rounded-2xl bg-ivory border border-border-warm p-6 text-center text-sm text-ink-muted">
+              Belum ada transaksi.
+            </p>
+          )}
 
           <div className="rounded-3xl bg-surface border border-border-warm overflow-hidden shadow-[var(--shadow-soft)]">
             <div className="overflow-x-auto">
@@ -573,7 +590,7 @@ export const DashboardPage: React.FC = () => {
                           {ord.status === 'lunas' ? (
                             <Badge tone="sage">Lunas ✓</Badge>
                           ) : ord.status === 'menunggu' ? (
-                            <Badge tone="gold">Menunggu Pembayaran</Badge>
+                            <Badge tone="gold">{ord.konfirmasiPada ? 'Menunggu Verifikasi' : 'Menunggu Pembayaran'}</Badge>
                           ) : (
                             <Badge tone="danger">Gagal / Kedaluwarsa</Badge>
                           )}
@@ -628,7 +645,7 @@ export const DashboardPage: React.FC = () => {
         <button
           type="button"
           onClick={() => {
-            if (invitations[0]) navigate(`/app/undangan/${invitations[0].id}`);
+            if (invitations[0]) navigate(`/app/undangan/${invitations[0].id}/kelola`);
           }}
           className="flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[11px] font-semibold text-[#784453] hover:text-[#850F37] cursor-pointer"
         >
@@ -678,6 +695,7 @@ export const DashboardPage: React.FC = () => {
               label="Tanggal Acara Utama"
               type="date"
               required
+              min={todayIso}
               value={newTanggal}
               onChange={(e) => setNewTanggal(e.target.value)}
             />

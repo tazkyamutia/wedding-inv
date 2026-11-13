@@ -19,6 +19,10 @@ export default defineConfig(() => {
       hmr: process.env.DISABLE_HMR !== 'true',
       // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
+      // Semua panggilan /api diteruskan ke backend Node (backend/), jadi tidak perlu CORS saat dev.
+      proxy: {
+        '/api': process.env.API_PROXY_TARGET || 'http://localhost:5000',
+      },
     },
   };
 });

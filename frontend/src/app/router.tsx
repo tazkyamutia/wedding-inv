@@ -1,5 +1,5 @@
 import React, { Suspense } from 'react';
-import { HashRouter, Route, Routes } from 'react-router-dom';
+import { HashRouter, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { PlatformLayout } from './layout';
 import { ProtectedRoute } from '../components/auth/ProtectedRoute';
 import { Skeleton } from '../components/ui';
@@ -9,9 +9,10 @@ import { LegacyShell } from '../legacy/LegacyShell';
 const LegacyLanding = React.lazy(() =>
   import('../legacy/pages/LandingPage').then((m) => ({ default: m.LandingPage }))
 );
-const LegacyDashboard = React.lazy(() =>
-  import('../legacy/pages/DashboardPage').then((m) => ({ default: m.DashboardPage }))
-);
+const RedirectToWorkspace: React.FC = () => {
+  const { id } = useParams<{ id: string }>();
+  return <Navigate to={`/app/undangan/${id}/kelola`} replace />;
+};
 const CatalogPage = React.lazy(() =>
   import('../pages/CatalogPage').then((m) => ({ default: m.CatalogPage }))
 );
@@ -83,26 +84,9 @@ export const AppRouter: React.FC = () => {
               </LegacyShell>
             }
           />
-          <Route
-            path="/dashboard"
-            element={
-              <ProtectedRoute>
-                <LegacyShell>
-                  <LegacyDashboard />
-                </LegacyShell>
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/app/undangan/:id"
-            element={
-              <ProtectedRoute>
-                <LegacyShell>
-                  <LegacyDashboard />
-                </LegacyShell>
-              </ProtectedRoute>
-            }
-          />
+          {/* Tautan lama: dasbor statis diganti dasbor yang terhubung ke backend */}
+          <Route path="/dashboard" element={<Navigate to="/app" replace />} />
+          <Route path="/app/undangan/:id" element={<RedirectToWorkspace />} />
 
           {/* Rute undangan publik, editor layar penuh, & panel admin dengan sidebar khusus */}
           <Route path="/u/:slug" element={<PublicInvitationPage />} />

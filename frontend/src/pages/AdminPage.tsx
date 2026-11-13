@@ -80,8 +80,8 @@ export const AdminPage: React.FC = () => {
       dataLayer.getTemplates(),
       dataLayer.getPlans(),
       dataLayer.listUsers(),
-      dataLayer.listInvitations(),
-      dataLayer.listOrders(),
+      dataLayer.adminListInvitations(),
+      dataLayer.adminListOrders(),
       dataLayer.listPromoCodes(),
       dataLayer.listModerationReports(),
     ]);
@@ -295,6 +295,17 @@ export const AdminPage: React.FC = () => {
     await loadAllAdminData();
     setEditingPlan(null);
     showToast({ judul: `Paket ${updated.nama} berhasil diperbarui.`, tipe: 'success' });
+  };
+
+  /** Verifikasi pembayaran manual: lunas (pengguna bisa menerbitkan) atau tolak. */
+  const handleVerifyOrder = async (ord: Order, terima: boolean) => {
+    try {
+      const updated = await dataLayer.verifyOrder(ord.id, terima);
+      setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
+      showToast({ judul: terima ? `Pesanan ${ord.id} ditandai lunas` : `Pesanan ${ord.id} ditolak`, tipe: 'success' });
+    } catch (err) {
+      showToast({ judul: err instanceof Error ? err.message : 'Gagal memverifikasi', tipe: 'error' });
+    }
   };
 
   const handleCreatePromo = async (e: React.FormEvent) => {
@@ -1240,6 +1251,7 @@ export const AdminPage: React.FC = () => {
                         <th className="py-3 px-3">Metode</th>
                         <th className="py-3 px-3">Total Nominal</th>
                         <th className="py-3 px-3">Status</th>
+                        <th className="py-3 px-3 text-right">Verifikasi</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-stone-200/70">
@@ -1265,8 +1277,22 @@ export const AdminPage: React.FC = () => {
                                   : 'danger'
                               }
                             >
-                              {ord.status}
+                              {ord.status === 'menunggu' && ord.konfirmasiPada ? 'sudah transfer' : ord.status}
                             </Badge>
+                          </td>
+                          <td className="py-3 px-3 text-right whitespace-nowrap">
+                            {ord.status === 'menunggu' ? (
+                              <div className="inline-flex gap-1.5">
+                                <Button type="button" size="sm" onClick={() => handleVerifyOrder(ord, true)}>
+                                  Tandai Lunas
+                                </Button>
+                                <Button type="button" size="sm" variant="ghost" onClick={() => handleVerifyOrder(ord, false)}>
+                                  Tolak
+                                </Button>
+                              </div>
+                            ) : (
+                              <span className="text-xs text-stone-500">—</span>
+                            )}
                           </td>
                         </tr>
                       ))}
@@ -1367,7 +1393,9 @@ export const AdminPage: React.FC = () => {
                             onClick={() =>
                               setTakedownTarget({
                                 invitationId:
-                                  rep.tipe === 'undangan' ? rep.targetId : 'inv-laras-bima',
+                                  rep.tipe === 'undangan'
+                                    ? rep.targetId
+                                    : allWishes.find((w) => w.id === rep.targetId)?.invitationId || rep.targetId,
                                 invitationTitle: rep.targetRingkasan,
                                 reportId: rep.id,
                               })

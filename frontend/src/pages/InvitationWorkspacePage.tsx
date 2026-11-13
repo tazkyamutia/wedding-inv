@@ -113,18 +113,24 @@ export const InvitationWorkspacePage: React.FC = () => {
   const [deleteAccountModalOpen, setDeleteAccountModalOpen] = useState(false);
   const [deleteAccountKeyword, setDeleteAccountKeyword] = useState('');
 
-  const targetId = id || 'inv-laras-bima';
+  const targetId = id || '';
 
   useEffect(() => {
     let mounted = true;
     setLoading(true);
-    Promise.all([
-      dataLayer.getInvitation(targetId),
-      dataLayer.getTemplates(),
-      dataLayer.listGuests('inv-laras-bima'),
-      dataLayer.listRsvps('inv-laras-bima'),
-      dataLayer.listWishes('inv-laras-bima', true),
-    ]).then(([inv, tplList, gstList, rsvpList, wshList]) => {
+    const load = async () => {
+      const found = await dataLayer.getInvitation(targetId);
+      // Undangan contoh / milik orang lain tidak bisa dikelola di sini.
+      const inv = found && found.id !== 'inv-laras-bima' ? found : null;
+      const [tplList, gstList, rsvpList, wshList] = await Promise.all([
+        dataLayer.getTemplates(),
+        inv ? dataLayer.listGuests(inv.id) : Promise.resolve([] as Guest[]),
+        inv ? dataLayer.listRsvps(inv.id) : Promise.resolve([] as Rsvp[]),
+        inv ? dataLayer.listWishes(inv.id, true) : Promise.resolve([] as Wish[]),
+      ]);
+      return [inv, tplList, gstList, rsvpList, wshList] as [Invitation | null, Template[], Guest[], Rsvp[], Wish[]];
+    };
+    load().catch(() => [null, [], [], [], []] as [null, Template[], Guest[], Rsvp[], Wish[]]).then(([inv, tplList, gstList, rsvpList, wshList]) => {
       if (!mounted) return;
       setInvitation(inv);
       setTemplates(tplList.filter((t) => t.aktif));
@@ -293,14 +299,21 @@ export const InvitationWorkspacePage: React.FC = () => {
 
   const handleAddGuestManual = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newGuestNama.trim()) return;
+    if (!newGuestNama.trim() || !invitation) return;
     setAddingGuest(true);
-    const created = await dataLayer.addGuest({
-      invitationId: 'inv-laras-bima',
-      nama: newGuestNama.trim(),
-      kelompok: newGuestKelompok.trim() || 'Umum',
-      kontak: newGuestKontak.trim() || undefined,
-    });
+    let created: Guest;
+    try {
+      created = await dataLayer.addGuest({
+        invitationId: invitation.id,
+        nama: newGuestNama.trim(),
+        kelompok: newGuestKelompok.trim() || 'Umum',
+        kontak: newGuestKontak.trim() || undefined,
+      });
+    } catch (err) {
+      setAddingGuest(false);
+      showToast({ judul: err instanceof Error ? err.message : 'Gagal menambah tamu', tipe: 'error' });
+      return;
+    }
     setGuests((prev) => [created, ...prev]);
     setAddingGuest(false);
     setNewGuestNama('');
@@ -316,7 +329,8 @@ export const InvitationWorkspacePage: React.FC = () => {
   const handleImportGuestsConfirm = async (
     rows: Array<{ nama: string; kelompok: string; kontak?: string }>
   ) => {
-    const created = await dataLayer.importGuests('inv-laras-bima', rows);
+    if (!invitation) return;
+    const created = await dataLayer.importGuests(invitation.id, rows);
     setGuests((prev) => [...created, ...prev]);
     showToast({
       judul: `${created.length} tamu berhasil diimpor`,
@@ -361,7 +375,8 @@ export const InvitationWorkspacePage: React.FC = () => {
   };
 
   const handleClearAllGuests = async () => {
-    await dataLayer.clearAllGuests('inv-laras-bima');
+    if (!invitation) return;
+    await dataLayer.clearAllGuests(invitation.id);
     setGuests([]);
     setClearGuestsModalOpen(false);
     showToast({
@@ -455,7 +470,13 @@ export const InvitationWorkspacePage: React.FC = () => {
         kedaluwarsa: expiryInput.trim() || undefined,
       },
     };
-    await dataLayer.saveInvitation(updated);
+    try {
+      await dataLayer.saveInvitation(updated);
+    } catch (err) {
+      setSavingSettings(false);
+      showToast({ judul: err instanceof Error ? err.message : 'Gagal menyimpan pengaturan', tipe: 'error' });
+      return;
+    }
     setInvitation(updated);
     setSavingSettings(false);
     showToast({
@@ -508,6 +529,18 @@ export const InvitationWorkspacePage: React.FC = () => {
     });
     navigate('/');
   };
+
+  if (!loading && !invitation) {
+    return (
+      <div className="max-w-md mx-auto px-4 py-16 text-center space-y-4">
+        <h1 className="font-display text-2xl font-semibold text-ink">Undangan tidak ditemukan</h1>
+        <p className="text-sm text-ink-muted">Undangan ini tidak ada atau bukan milik akun Anda.</p>
+        <Button type="button" onClick={() => navigate('/app')}>
+          Ke Dasbor
+        </Button>
+      </div>
+    );
+  }
 
   if (loading || !invitation) {
     return (

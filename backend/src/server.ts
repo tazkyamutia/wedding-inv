@@ -1,13 +1,10 @@
-import dotenv from 'dotenv';
+import 'dotenv/config';
 import { createApp } from './app.js';
+import { seedDatabase } from './store.js';
 
-dotenv.config();
+const PORT = Number(process.env.PORT) || 5000;
 
-const PORT = process.env.PORT || 5000;
-const app = createApp();
-
-app.listen(PORT, () => {
-  console.log(`🎵 Dendang Backend Server berjalan di http://localhost:${PORT}`);
-  console.log(`🩺 Health check: http://localhost:${PORT}/health`);
-  console.log(`📡 API endpoint: http://localhost:${PORT}/api`);
+seedDatabase();
+createApp().listen(PORT, () => {
+  console.log(`Undangin API berjalan di http://localhost:${PORT}  (health: /health, API: /api)`);
 });

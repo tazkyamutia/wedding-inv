@@ -2,13 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Check, Minus, Tag, X } from 'lucide-react';
 import { Plan } from '../types';
-import {
-  MOCK_PROMO_CODES,
-  PRICING_COMPARISON_ROWS,
-  PRICING_FAQ_ITEMS,
-  PromoCodeItem,
-} from '../data/marketingContent';
-import { dataLayer } from '../lib/dataLayer';
+import { PRICING_COMPARISON_ROWS, PRICING_FAQ_ITEMS } from '../data/marketingContent';
+import { dataLayer, PromoCodeRecord } from '../lib/dataLayer';
 import { formatRupiah } from '../lib/date';
 import {
   Accordion,
@@ -51,7 +46,7 @@ export const PricingPage: React.FC = () => {
   const [showAllFeatures, setShowAllFeatures] = useState<boolean>(true);
 
   const [promoInput, setPromoInput] = useState<string>('');
-  const [appliedPromo, setAppliedPromo] = useState<PromoCodeItem | null>(null);
+  const [appliedPromo, setAppliedPromo] = useState<PromoCodeRecord | null>(null);
   const [promoError, setPromoError] = useState<string | undefined>(undefined);
 
   useEffect(() => {
@@ -61,7 +56,7 @@ export const PricingPage: React.FC = () => {
     });
   }, []);
 
-  const handleApplyPromo = (e: React.FormEvent) => {
+  const handleApplyPromo = async (e: React.FormEvent) => {
     e.preventDefault();
     setPromoError(undefined);
     const normalized = promoInput.trim().toUpperCase();
@@ -70,10 +65,10 @@ export const PricingPage: React.FC = () => {
       return;
     }
 
-    const found = MOCK_PROMO_CODES[normalized];
+    const found = await dataLayer.checkPromoCode(normalized).catch(() => null);
     if (!found) {
       setAppliedPromo(null);
-      setPromoError('Kode promo tidak ditemukan. Coba gunakan kode contoh: HEMAT10');
+      setPromoError('Kode promo tidak ditemukan atau sudah berakhir.');
       return;
     }
 
@@ -310,13 +305,8 @@ export const PricingPage: React.FC = () => {
                             ? '!bg-[#850F37] hover:!bg-[#700C2E] !text-white rounded-xl min-h-[44px] font-medium text-sm shadow-xs'
                             : 'border-[#F5D9E5] !text-[#850F37] hover:!bg-[#FFF5F0] rounded-xl min-h-[44px] font-medium text-sm'
                         }
-                        onClick={() =>
-                          navigate(
-                            `/daftar?plan=${plan.id}${
-                              appliedPromo ? `&promo=${appliedPromo.kode}` : ''
-                            }`
-                          )
-                        }
+                        // Paket dipilih & dibayar saat menerbitkan; sekarang cukup mulai buat undangan.
+                        onClick={() => navigate('/app?buat=')}
                       >
                         Pilih Paket {plan.nama}
                       </Button>

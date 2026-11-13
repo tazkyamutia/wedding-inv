@@ -7,8 +7,10 @@ import { FloatingNav } from '../engine/FloatingNav';
 import { SEKAR_KENCANA_SLUG } from '../themes/sekar-kencana/theme';
 import { DESA_BAHAGIA_SLUG } from '../themes/desa-bahagia-3d/theme';
 import { dataLayer } from '../lib/dataLayer';
+import { startInvitationPath } from '../lib/flow';
 import { formatTanggalLengkap } from '../lib/date';
 import { getSampleCouple } from '../data/sampleCouples';
+import { sampleInvitation } from '../data/sampleInvitation';
 import { getCoverVariant } from '../engine/covers/registry';
 import { getThemeBySlug } from '../themes';
 import { InvitationRenderer } from '../engine/InvitationRenderer';
@@ -50,7 +52,8 @@ export const TemplateDetailPage: React.FC = () => {
     setCustomHeroPhoto(null);
     Promise.all([
       dataLayer.getTemplateBySlug(slug || 'minimal-ivory'),
-      dataLayer.getInvitation('laras-bima'),
+      // Pratinjau selalu memakai undangan contoh, bukan data pengguna.
+      Promise.resolve(structuredClone(sampleInvitation)),
     ]).then(([tpl, inv]) => {
       if (!mounted) return;
       setTemplate(tpl);
@@ -145,18 +148,9 @@ export const TemplateDetailPage: React.FC = () => {
     reader.readAsDataURL(file);
   };
 
-  const handleUseTemplate = async () => {
+  const handleUseTemplate = () => {
     if (!template) return;
-    const session = dataLayer.getSessionSync();
-    if (!session) {
-      await dataLayer.loginDemoAccount('pasangan');
-    }
-    const photoParam = customHeroPhoto ? `&fotoSampul=${encodeURIComponent(customHeroPhoto)}` : '';
-    navigate(
-      `/app/undangan/inv-laras-bima/editor?template=${encodeURIComponent(template.slug)}&sampul=${encodeURIComponent(
-        selectedCoverId
-      )}${photoParam}`
-    );
+    navigate(startInvitationPath(template.slug));
   };
 
   const toggleFullscreen = useCallback(() => {

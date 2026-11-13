@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
+import { dataLayer } from '../../lib/dataLayer';
+import { AUTH_EVENT } from '../../lib/api';
 
 export const Navbar: React.FC = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -36,11 +38,20 @@ export const Navbar: React.FC = () => {
     return () => window.removeEventListener('scroll', checkScrollPosition);
   }, [location.pathname]);
 
+  // Navbar menyesuaikan status masuk: tamu melihat "Masuk", pengguna melihat "Dasbor".
+  const [sessionUser, setSessionUser] = useState(() => dataLayer.getSessionSync());
+  useEffect(() => {
+    const sync = () => setSessionUser(dataLayer.getSessionSync());
+    window.addEventListener(AUTH_EVENT, sync);
+    return () => window.removeEventListener(AUTH_EVENT, sync);
+  }, []);
+  const dashboardPath = sessionUser?.peran === 'admin' ? '/admin' : '/app';
+
   const navLinks = [
     { label: 'Beranda', path: '/' },
     { label: 'Katalog Desain', path: '/template' },
     { label: 'Paket & Biaya', path: '/harga' },
-    { label: 'Dasbor Tamu', path: '/dashboard' },
+    ...(sessionUser ? [{ label: 'Dasbor', path: dashboardPath }] : []),
   ];
 
   const isLinkActive = (path: string) => {
@@ -53,10 +64,15 @@ export const Navbar: React.FC = () => {
     if (path === '/template') {
       return location.pathname.startsWith('/template');
     }
-    if (path === '/dashboard') {
-      return location.pathname.startsWith('/dashboard') || location.pathname.startsWith('/app');
+    if (path === '/app' || path === '/admin') {
+      return location.pathname.startsWith(path);
     }
     return location.pathname === path;
+  };
+
+  const handleLogout = async () => {
+    await dataLayer.logout();
+    navigate('/');
   };
 
   const handleNavClick = (path: string, e: React.MouseEvent) => {
@@ -116,16 +132,26 @@ export const Navbar: React.FC = () => {
 
         {/* Desktop Action Buttons */}
         <div className="hidden md:flex items-center gap-3">
-          <Link
-            to="/masuk"
-            className={`px-4 py-2 text-sm font-medium rounded-xl transition-colors min-h-[44px] inline-flex items-center ${
-              location.pathname === '/masuk'
-                ? 'bg-[#FFF5F0] text-[#850F37] font-bold'
-                : 'text-[#850F37] hover:bg-[#FFF5F0]'
-            }`}
-          >
-            Masuk
-          </Link>
+          {sessionUser ? (
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="px-4 py-2 text-sm font-medium rounded-xl transition-colors min-h-[44px] inline-flex items-center text-[#850F37] hover:bg-[#FFF5F0] cursor-pointer"
+            >
+              Keluar
+            </button>
+          ) : (
+            <Link
+              to="/masuk"
+              className={`px-4 py-2 text-sm font-medium rounded-xl transition-colors min-h-[44px] inline-flex items-center ${
+                location.pathname === '/masuk'
+                  ? 'bg-[#FFF5F0] text-[#850F37] font-bold'
+                  : 'text-[#850F37] hover:bg-[#FFF5F0]'
+              }`}
+            >
+              Masuk
+            </Link>
+          )}
           <Link
             to="/template"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#850F37] hover:bg-[#700C2E] text-[#FFF9E8] text-sm font-semibold shadow-md shadow-[#850F37]/20 hover:shadow-lg transition-all min-h-[44px]"
@@ -174,13 +200,26 @@ export const Navbar: React.FC = () => {
           </div>
 
           <div className="pt-3 border-t border-[#F5D9E5] flex flex-col gap-2">
-            <Link
-              to="/masuk"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="w-full py-2.5 px-4 text-center rounded-xl text-sm font-medium text-[#850F37] bg-[#FFF5F0] hover:bg-[#FCE6EE] transition-colors min-h-[44px] flex items-center justify-center"
-            >
-              Masuk ke Akun
-            </Link>
+            {sessionUser ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  void handleLogout();
+                }}
+                className="w-full py-2.5 px-4 text-center rounded-xl text-sm font-medium text-[#850F37] bg-[#FFF5F0] hover:bg-[#FCE6EE] transition-colors min-h-[44px] flex items-center justify-center cursor-pointer"
+              >
+                Keluar
+              </button>
+            ) : (
+              <Link
+                to="/masuk"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="w-full py-2.5 px-4 text-center rounded-xl text-sm font-medium text-[#850F37] bg-[#FFF5F0] hover:bg-[#FCE6EE] transition-colors min-h-[44px] flex items-center justify-center"
+              >
+                Masuk ke Akun
+              </Link>
+            )}
             <Link
               to="/template"
               onClick={() => setIsMobileMenuOpen(false)}

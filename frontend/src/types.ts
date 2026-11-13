@@ -219,4 +219,9 @@ export interface Order {
   status: OrderStatus;
   metode: string;
   waktu: string;
+  diskon?: number;
+  kodePromo?: string;
+  /** Diisi saat pengguna menekan "Saya sudah bayar" (mode pembayaran manual). */
+  konfirmasiPada?: string;
+  dibayarPada?: string;
 }

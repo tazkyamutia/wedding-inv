@@ -3,6 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ShieldAlert, UserCheck } from 'lucide-react';
 import { User, UserRole } from '../../types';
 import { dataLayer } from '../../lib/dataLayer';
+import { AUTH_EVENT } from '../../lib/api';
 import { Button, useToast } from '../ui';
 
 export interface ProtectedRouteProps {
@@ -25,8 +26,8 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     const syncAuth = () => {
       setSessionUser(dataLayer.getSessionSync());
     };
-    window.addEventListener('undangin:auth-change', syncAuth);
-    return () => window.removeEventListener('undangin:auth-change', syncAuth);
+    window.addEventListener(AUTH_EVENT, syncAuth);
+    return () => window.removeEventListener(AUTH_EVENT, syncAuth);
   }, []);
 
   if (!sessionUser) {
@@ -64,18 +65,12 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
               type="button"
               leftIcon={<UserCheck className="w-4 h-4" />}
               onClick={async () => {
-                const switched = await dataLayer.loginDemoAccount(
-                  requiredRole === 'admin' ? 'admin' : 'pasangan'
-                );
-                setSessionUser(switched);
-                showToast({
-                  judul: `Beralih ke akun ${switched.nama}`,
-                  deskripsi: `Peran aktif: ${switched.peran.toUpperCase()}`,
-                  tipe: 'success',
-                });
+                await dataLayer.logout();
+                showToast({ judul: 'Silakan masuk dengan akun yang sesuai', tipe: 'info' });
+                navigate(`/masuk?redirect=${encodeURIComponent(`${location.pathname}${location.search}`)}`);
               }}
             >
-              Masuk Akun Demo {requiredRole === 'admin' ? 'Admin' : 'Pasangan'} (1-Klik)
+              Masuk dengan akun lain
             </Button>
           </div>
         </div>
