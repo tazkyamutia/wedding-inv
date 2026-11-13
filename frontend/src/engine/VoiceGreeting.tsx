@@ -81,7 +81,7 @@ export const VoiceGreeting: React.FC<VoiceGreetingProps> = ({
       aria-modal="true"
       aria-label={`Sambutan suara dari ${couple}`}
       style={{ backgroundColor: theme.colors.background, color: theme.colors.text, fontFamily: theme.fonts.body }}
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center px-6 py-10 text-center overflow-y-auto ${
+      className={`fixed inset-0 z-[200] flex flex-col items-center justify-center px-6 py-10 text-center overflow-y-auto ${
         reducedMotion ? '' : 'animate-in fade-in duration-500'
       }`}
     >

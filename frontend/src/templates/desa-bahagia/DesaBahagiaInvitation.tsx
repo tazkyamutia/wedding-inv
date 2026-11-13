@@ -98,13 +98,17 @@ const Joystick: React.FC<{ onMove: (x: number, y: number) => void }> = ({ onMove
 /* ------------------------------------------------------------------ */
 /* Template                                                            */
 /* ------------------------------------------------------------------ */
-export const DesaBahagiaInvitation: React.FC<{ data?: SKData; guest: string; autoPlayMusic?: boolean }> = ({
-  data = sekarKencanaData,
-  guest,
-  autoPlayMusic = false,
-}) => {
+export const DesaBahagiaInvitation: React.FC<{
+  data?: SKData;
+  guest: string;
+  autoPlayMusic?: boolean;
+  /** Layar sambutan suara pengantin, tampil setelah tombol buka ditekan (opsional). */
+  greeting?: (onDone: () => void) => React.ReactNode;
+}> = ({ data = sekarKencanaData, guest, autoPlayMusic = false, greeting }) => {
   const reducedMotion = useReducedMotion();
   const [opened, setOpened] = useState(false);
+  const [showGreeting, setShowGreeting] = useState(false);
+  const greetingDoneRef = useRef(false);
   const [panel, setPanel] = useState<StationId | null>(null);
   const [near, setNear] = useState<StationId | null>(null);
   const [avatar, setAvatar] = useState<'pria' | 'wanita'>('pria');
@@ -165,6 +169,11 @@ export const DesaBahagiaInvitation: React.FC<{ data?: SKData; guest: string; aut
   };
 
   const open = () => {
+    if (greeting && !greetingDoneRef.current) {
+      setShowGreeting(true);
+      return;
+    }
+    setShowGreeting(false);
     setOpened(true);
     if (autoPlayMusic) play();
     let seen = false;
@@ -324,6 +333,12 @@ export const DesaBahagiaInvitation: React.FC<{ data?: SKData; guest: string; aut
           />
         </Suspense>
       </div>
+
+      {showGreeting &&
+        greeting?.(() => {
+          greetingDoneRef.current = true;
+          open();
+        })}
 
       {/* ---------------- Sampul ---------------- */}
       <AnimatePresence>

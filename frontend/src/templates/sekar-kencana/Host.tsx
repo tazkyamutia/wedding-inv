@@ -12,6 +12,8 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { InvitationConfig } from '../../types';
 import { configToSKData } from './adapter';
 import { SekarKencanaInvitation } from './SekarKencanaInvitation';
+import { useVoiceGreetingSlot } from '../../engine/useVoiceGreetingSlot';
+import { SEKAR_KENCANA_SLUG } from '../../themes/sekar-kencana/theme';
 
 export const SK_MSG_READY = 'sekar-kencana:ready';
 export const SK_MSG_DATA = 'sekar-kencana:data';
@@ -38,6 +40,7 @@ const SekarKencanaHost: React.FC<SekarKencanaHostProps> = ({
   dataRef.current = data;
 
   const direct = mode === 'live' && !embedded;
+  const greeting = useVoiceGreetingSlot(config, SEKAR_KENCANA_SLUG, guest, direct);
 
   const src = useMemo(() => {
     const q = new URLSearchParams({ embed: '1', to: guest });
@@ -61,7 +64,12 @@ const SekarKencanaHost: React.FC<SekarKencanaHostProps> = ({
 
   if (direct)
     return (
-      <SekarKencanaInvitation data={data} guest={guest} autoPlayMusic={config.musik?.mulaiOtomatis ?? true} />
+      <SekarKencanaInvitation
+        data={data}
+        guest={guest}
+        autoPlayMusic={config.musik?.mulaiOtomatis ?? true}
+        greeting={greeting}
+      />
     );
 
   return (
