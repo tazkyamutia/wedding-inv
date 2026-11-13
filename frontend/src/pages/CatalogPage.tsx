@@ -210,36 +210,33 @@ export const CatalogPage: React.FC = () => {
           bawah + jumlah, pencarian bergaris, sakelar 3D, swatch warna bulat. */}
       <div className="relative z-30 border-y border-[#F5D9E5] bg-[#FFFDF9]/95 backdrop-blur-md sm:sticky sm:top-[72px]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-3 pt-4 sm:flex-row sm:items-center sm:justify-end">
-            <div className="flex w-full items-center justify-end gap-5 sm:w-auto">
-              <label className="relative block w-full sm:w-72">
-                <Search className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-[#850F37]" aria-hidden="true" />
-                <input
-                  type="search"
-                  value={qParam}
-                  onChange={(e) => updateFilter('q', e.target.value)}
-                  placeholder="Cari tema, adat, atau warna…"
-                  aria-label="Cari desain"
-                  className="h-10 w-full border-0 border-b border-[#E5CFD7] bg-transparent pl-6 pr-7 text-sm text-[#300715] outline-none placeholder:text-[#B39AA3] focus:border-[#850F37]"
-                />
-                {qParam && (
-                  <button
-                    type="button"
-                    onClick={() => updateFilter('q', '')}
-                    className="absolute right-0 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center text-[#784453]"
-                    aria-label="Hapus pencarian"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                )}
-              </label>
-            </div>
-          </div>
+          <div className="flex flex-col gap-3 py-4 md:flex-row-reverse md:items-center md:gap-6">
+            <label className="relative block w-full shrink-0 md:w-72">
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#850F37]" aria-hidden="true" />
+              <input
+                type="search"
+                value={qParam}
+                onChange={(e) => updateFilter('q', e.target.value)}
+                placeholder="Cari tema, adat, atau warna…"
+                aria-label="Cari desain"
+                className="h-10 w-full rounded-full border border-[#EBDCE1] bg-white pl-10 pr-9 text-[13.5px] text-[#300715] outline-none transition-colors placeholder:text-[#B39AA3] focus:border-[#850F37] focus:ring-2 focus:ring-[#850F37]/10 [&::-webkit-search-cancel-button]:hidden"
+              />
+              {qParam && (
+                <button
+                  type="button"
+                  onClick={() => updateFilter('q', '')}
+                  className="absolute right-2 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-[#784453] hover:bg-[#F7EEF1]"
+                  aria-label="Hapus pencarian"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </label>
 
           {/* Chip gaya. Ujung kanan memudar agar terlihat bisa digeser. */}
-          <div className="relative -mx-4 mt-3 pb-4 sm:-mx-6 lg:-mx-8">
+          <div className="relative -mx-4 min-w-0 flex-1 sm:-mx-6 md:mx-0">
             <div
-              className="flex items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:px-6 lg:px-8 [&::-webkit-scrollbar]:hidden"
+              className="flex items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:px-6 md:px-0 [&::-webkit-scrollbar]:hidden"
               style={{ maskImage: 'linear-gradient(90deg, #000 calc(100% - 48px), transparent)', WebkitMaskImage: 'linear-gradient(90deg, #000 calc(100% - 48px), transparent)' }}
               role="group"
               aria-label="Saring gaya"
@@ -256,6 +253,7 @@ export const CatalogPage: React.FC = () => {
               })}
               <span className="w-8 shrink-0" aria-hidden="true" />
             </div>
+          </div>
           </div>
         </div>
       </div>
