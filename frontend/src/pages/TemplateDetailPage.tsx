@@ -29,6 +29,70 @@ import { useReducedMotion } from '../hooks/useReducedMotion';
 const glass =
   'bg-white/70 backdrop-blur-md border border-white/60 shadow-[0_8px_24px_-12px_rgba(48,7,21,0.35)]';
 
+// ---------------------------------------------------------------------------
+// Variasi tata letak judul di hero pratinjau, supaya tiap desain terasa berbeda.
+// ---------------------------------------------------------------------------
+type HeroLayoutId = 'kiri-bawah' | 'tengah' | 'tengah-atas' | 'kanan-bawah';
+
+interface HeroLayout {
+  /** Posisi pembungkus teks di dalam panel foto. */
+  wrapper: string;
+  /** Perataan teks. */
+  text: string;
+  /** Tirai gelap mengikuti posisi teks agar tetap terbaca. */
+  overlay: string;
+  centered: boolean;
+  /** Nama ditumpuk tiga baris (wanita / & / pria). */
+  stacked: boolean;
+  /** Teks berada di bawah, jadi perlu ruang untuk menu section. */
+  bottom: boolean;
+}
+
+const SHADE = '24,14,12';
+const HERO_LAYOUTS: Record<HeroLayoutId, HeroLayout> = {
+  'kiri-bawah': {
+    wrapper: 'inset-x-0 bottom-0',
+    text: 'text-left',
+    overlay: `linear-gradient(to top, rgba(${SHADE},.82) 0%, rgba(${SHADE},.38) 40%, transparent 72%)`,
+    centered: false,
+    stacked: false,
+    bottom: true,
+  },
+  'kanan-bawah': {
+    wrapper: 'inset-x-0 bottom-0',
+    text: 'text-right ml-auto max-w-[85%]',
+    overlay: `linear-gradient(to top left, rgba(${SHADE},.85) 0%, rgba(${SHADE},.4) 38%, transparent 70%)`,
+    centered: false,
+    stacked: false,
+    bottom: true,
+  },
+  tengah: {
+    wrapper: 'inset-0 flex flex-col justify-center',
+    text: 'text-center',
+    overlay: `radial-gradient(ellipse at center, rgba(${SHADE},.6) 0%, rgba(${SHADE},.35) 55%, rgba(${SHADE},.55) 100%)`,
+    centered: true,
+    stacked: true,
+    bottom: false,
+  },
+  'tengah-atas': {
+    wrapper: 'inset-x-0 top-0 pt-32',
+    text: 'text-center',
+    overlay: `linear-gradient(to bottom, rgba(${SHADE},.8) 0%, rgba(${SHADE},.35) 40%, transparent 65%), linear-gradient(to top, rgba(${SHADE},.45) 0%, transparent 25%)`,
+    centered: true,
+    stacked: false,
+    bottom: false,
+  },
+};
+
+const HERO_LAYOUT_ORDER: HeroLayoutId[] = ['kiri-bawah', 'tengah', 'tengah-atas', 'kanan-bawah'];
+
+/** Tata letak tetap per desain (berdasarkan slug), jadi pratinjau tiap template selalu konsisten. */
+function heroLayoutFor(slug: string): HeroLayoutId {
+  let h = 0;
+  for (const ch of slug) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return HERO_LAYOUT_ORDER[h % HERO_LAYOUT_ORDER.length];
+}
+
 export const TemplateDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
@@ -189,6 +253,8 @@ export const TemplateDetailPage: React.FC = () => {
   const namaWanita = previewConfig.mempelai.wanita.namaPanggilan;
   const namaPria = previewConfig.mempelai.pria.namaPanggilan;
 
+  const heroLayout = HERO_LAYOUTS[heroLayoutFor(template.slug)];
+
   // Sekar Kencana punya navigasi sendiri di dalam iframe-nya; tema engine
   // memakai satu menu yang diletakkan di hero (desktop) / bawah layar (mobile).
   const usesEngineNav = theme.slug !== SEKAR_KENCANA_SLUG && theme.slug !== DESA_BAHAGIA_SLUG;
@@ -218,58 +284,62 @@ export const TemplateDetailPage: React.FC = () => {
           animate={{ scale: reducedMotion ? 1.02 : [1.08, 1.02], opacity: 1 }}
           transition={{ duration: reducedMotion ? 0.4 : 14, ease: 'easeOut', opacity: { duration: 1.2 } }}
         />
-        {/* tirai warna tema agar teks terbaca di atas foto */}
-        <div
-          className="absolute inset-0"
-          style={{
-            background: 'linear-gradient(to top, rgba(24,14,12,.82) 0%, rgba(24,14,12,.38) 40%, transparent 72%)',
-          }}
-          aria-hidden="true"
-        />
-        <div className="absolute inset-x-0 bottom-0 pb-10">
-        <motion.div
-          className="px-12 xl:px-16"
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1.4, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          style={{ color: '#FFFDF7', textShadow: '0 2px 18px rgba(0,0,0,.25)' }}
-        >
-          <p className="text-xs font-semibold uppercase tracking-[0.35em] opacity-85">{couple.salam}</p>
-          <h1
-            className="mt-3 text-6xl leading-[1.05] xl:text-7xl"
-            style={{ fontFamily: theme.fonts.script }}
-          >
-            {namaWanita} <span className="opacity-80">&amp;</span> {namaPria}
-          </h1>
-          {firstDate && (
-            <p className="mt-4 text-lg tracking-wide opacity-90" style={{ fontFamily: theme.fonts.heading }}>
-              {formatTanggalLengkap(firstDate)}
-            </p>
-          )}
-          <div className="mt-6 h-px w-24 bg-current opacity-50" />
-          <p className="mt-4 max-w-md text-sm leading-relaxed opacity-80">
-            {template.nama} · {template.kategori}
-          </p>
-          {couple.deskripsiAdat && (
-            <p className="mt-2 max-w-lg text-xs leading-relaxed opacity-85 italic">
-              ✨ {couple.deskripsiAdat}
-            </p>
-          )}
-          {customHeroPhoto && (
-            <button
-              type="button"
-              onClick={() => setCustomHeroPhoto(null)}
-              className="mt-3 text-[11px] font-medium text-amber-200 underline opacity-85 hover:opacity-100 cursor-pointer block"
-            >
-              ↺ Kembalikan ke Foto Adat Asli
-            </button>
-          )}
-        </motion.div>
+        {/* tirai warna tema agar teks terbaca di atas foto (mengikuti posisi teks) */}
+        <div className="absolute inset-0" style={{ background: heroLayout.overlay }} aria-hidden="true" />
 
-        {/* Menu section undangan — bagian dari hero, di tengah terhadap area foto */}
+        <div className={`absolute ${heroLayout.wrapper} ${heroNav && heroLayout.bottom ? 'pb-32' : 'pb-10'}`}>
+          <motion.div
+            className={`px-12 xl:px-16 ${heroLayout.text}`}
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1.4, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            style={{ color: '#FFFDF7', textShadow: '0 2px 18px rgba(0,0,0,.25)' }}
+          >
+            <p
+              className={`text-xs font-semibold uppercase tracking-[0.35em] opacity-85 ${
+                heroLayout.centered ? 'inline-flex items-center gap-3' : ''
+              }`}
+            >
+              {heroLayout.centered && <span className="h-px w-8 bg-current opacity-60" aria-hidden="true" />}
+              {couple.salam}
+              {heroLayout.centered && <span className="h-px w-8 bg-current opacity-60" aria-hidden="true" />}
+            </p>
+            <h1 className="mt-3 text-6xl leading-[1.05] xl:text-7xl" style={{ fontFamily: theme.fonts.script }}>
+              {heroLayout.stacked ? (
+                <>
+                  <span className="block">{namaWanita}</span>
+                  <span className="block text-4xl xl:text-5xl opacity-80 my-1">&amp;</span>
+                  <span className="block">{namaPria}</span>
+                </>
+              ) : (
+                <>
+                  {namaWanita} <span className="opacity-80">&amp;</span> {namaPria}
+                </>
+              )}
+            </h1>
+            {firstDate && (
+              <p className="mt-4 text-lg tracking-wide opacity-90" style={{ fontFamily: theme.fonts.heading }}>
+                {formatTanggalLengkap(firstDate)}
+              </p>
+            )}
+            {customHeroPhoto && (
+              <button
+                type="button"
+                onClick={() => setCustomHeroPhoto(null)}
+                className={`mt-5 text-[11px] font-medium text-amber-200 underline opacity-85 hover:opacity-100 cursor-pointer ${
+                  heroLayout.centered ? 'inline-block' : 'block'
+                } ${heroLayout.text.includes('text-right') ? 'ml-auto' : ''}`}
+              >
+                ↺ Kembalikan ke Foto Adat Asli
+              </button>
+            )}
+          </motion.div>
+        </div>
+
+        {/* Menu section undangan — selalu di bawah tengah area foto */}
         {heroNav && (
           <motion.div
-            className="mt-8 flex justify-center px-6"
+            className="absolute inset-x-0 bottom-8 flex justify-center px-6"
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1.2, delay: 0.9, ease: [0.22, 1, 0.36, 1] }}
@@ -277,7 +347,6 @@ export const TemplateDetailPage: React.FC = () => {
             {heroNav}
           </motion.div>
         )}
-        </div>
       </section>
 
       {/* ================= Undangan (kolom ponsel di desktop, penuh di mobile) ================= */}
