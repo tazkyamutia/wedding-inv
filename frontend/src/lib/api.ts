@@ -7,6 +7,15 @@ import type { User } from '../types';
  */
 const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') || '/api';
 
+/**
+ * Ubah alamat media dari server ("/api/media/...") menjadi URL yang bisa diputar,
+ * termasuk saat API berada di domain lain (VITE_API_URL).
+ */
+export function resolveMediaUrl(url: string | undefined): string | undefined {
+  if (!url) return undefined;
+  return url.startsWith('/api/') ? `${API_BASE}${url.slice(4)}` : url;
+}
+
 const TOKEN_KEY = 'undangin_token';
 const USER_KEY = 'undangin_user';
 export const AUTH_EVENT = 'undangin:auth-change';

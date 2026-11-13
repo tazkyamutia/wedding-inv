@@ -275,6 +275,18 @@ export const dataLayer = {
     return true;
   },
 
+  /** Unggah rekaman/file audio (maks. 3 MB). Mengembalikan alamat file di server. */
+  async uploadAudio(blob: Blob): Promise<string> {
+    const dataUrl = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(new Error('Gagal membaca file audio'));
+      reader.readAsDataURL(blob);
+    });
+    const { url } = await api<{ url: string }>('POST', '/media', { dataUrl });
+    return url;
+  },
+
   // ==========================================================================
   // GUESTS
   // ==========================================================================

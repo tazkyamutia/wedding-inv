@@ -48,6 +48,7 @@ Alamat: `/#/app/undangan/<id>/editor`
 - Panel kanan adalah pratinjau langsung (desktop atau ponsel).
 - **Perubahan tersimpan otomatis** sekitar 1 detik setelah Anda berhenti mengetik. Bila gagal (misalnya koneksi putus atau tautan sudah dipakai orang lain), muncul pemberitahuan dan status menjadi "belum tersimpan".
 - Template bisa diganti kapan saja tanpa kehilangan isi.
+- **Sambutan suara pengantin** (bagian *5. Musik & Sambutan Suara*): tekan **Rekam Suara** (izinkan mikrofon) atau **Unggah File**, maksimal 60 detik / 3 MB. Dengar ulang, lalu tekan **Simpan Sambutan**. Teks pendamping opsional bisa ditambahkan, dan sambutan bisa dinonaktifkan tanpa dihapus.
 - Isi awal (acara, kutipan, galeri) adalah **contoh yang perlu diganti**. Nama orang tua sengaja dikosongkan supaya wajib diisi sendiri.
 
 ## 4. Menerbitkan dan membayar
@@ -80,6 +81,7 @@ Kartu undangan di Dasbor menampilkan jumlah **Tamu / RSVP / Ucapan** asli dari d
 ## 6. Tamu membuka undangan
 
 - Tautan: `/#/u/<slug>?to=Nama+Tamu`. Nama tamu tampil di sampul dan otomatis terisi di form.
+- Bila pengantin merekam sambutan, setelah tamu menekan **Buka Undangan** muncul layar sambutan: foto pasangan dengan cincin progres, tulisan "Pesan suara untuk <nama tamu>", dan suara pengantin langsung diputar. Undangan terbuka otomatis saat sambutan selesai, atau lebih cepat lewat **Lanjut ke undangan**. Musik latar baru mulai setelahnya. (Belum tersedia di template khusus Sekar Kencana dan Desa Bahagia.)
 - Tamu tidak perlu akun. Mereka bisa **RSVP** (hadir / tidak / ragu + jumlah orang) dan **mengirim ucapan**, dan keduanya langsung masuk ke database.
 - Bila undangan diberi **kata sandi**, tamu harus memasukkannya dulu. Kata sandi dicek di server dan tidak pernah dikirim ke peramban.
 - Undangan yang masih **draf** tidak bisa dibuka tamu; pemiliknya tetap bisa melihat pratinjau.

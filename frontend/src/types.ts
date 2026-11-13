@@ -93,6 +93,16 @@ export interface InvitationSectionState {
   aktif: boolean;
 }
 
+export interface SambutanSuara {
+  aktif: boolean;
+  /** Alamat file audio di server, mis. /api/media/aud-xxx.webm */
+  audioUrl: string;
+  /** Durasi dalam detik (untuk tampilan). */
+  durasi?: number;
+  /** Teks pendamping singkat, ditampilkan bersama suara (opsional). */
+  teks?: string;
+}
+
 export interface InvitationConfig {
   schemaVersion: number;
   bahasa: 'id' | 'en';
@@ -125,6 +135,8 @@ export interface InvitationConfig {
     jenisSampul: string;
     efek3D: boolean;
   };
+  /** Sambutan suara pengantin yang diputar setelah sampul dibuka (opsional). */
+  sambutan?: SambutanSuara;
   teksKustom: {
     salamPembuka: string;
     kutipan: string;

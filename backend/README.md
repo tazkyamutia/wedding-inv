@@ -24,6 +24,7 @@ Saat pertama kali jalan, server mengisi katalog template, paket harga, kode prom
 | `CLIENT_URL` | Origin frontend untuk CORS; boleh beberapa, pisahkan dengan koma |
 | `JWT_SECRET` | Kunci penandatangan token sesi (wajib, minimal 16 karakter) |
 | `DB_FILE` | Lokasi file SQLite (bawaan `data/undangin.db`) |
+| `UPLOAD_DIR` | Folder file unggahan, mis. sambutan suara (bawaan `data/uploads`) |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Akun admin yang dibuat otomatis bila belum ada |
 | `PAYMENT_MODE` | `simulasi` (bayar langsung lunas) atau `manual` (diverifikasi admin) |
 | `PAYMENT_ACCOUNTS` | Rekening tujuan transfer mode manual: `Bank\|Nomor\|Atas Nama;...` |
@@ -77,6 +78,10 @@ Header `Authorization: Bearer <token>` diperlukan kecuali ditandai **publik**.
 - `PATCH /api/orders/:id` — `{ planId?, kodePromo?, metode? }`
 - `POST /api/orders/:id/bayar` — lunas (simulasi) atau catat konfirmasi transfer (manual)
 - `POST /api/orders/:id/verifikasi` — `{ terima: boolean }` (admin)
+
+**Media**
+- `POST /api/media` — `{ dataUrl }` audio base64 (maks. 3 MB; mp3/m4a/webm/ogg/wav) → `{ url }`
+- `GET /api/media/:file` — menyajikan file yang diunggah (publik); disimpan di `UPLOAD_DIR` (bawaan `data/uploads`)
 
 **Admin**
 - `GET /api/admin/users` · `PATCH /api/admin/users/:id` — `{ status }`

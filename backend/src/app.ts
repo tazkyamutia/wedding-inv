@@ -8,6 +8,7 @@ import catalogRoutes from './routes/catalog.routes.js';
 import invitationRoutes, { guestRouter, wishRouter } from './routes/invitations.routes.js';
 import orderRoutes, { paymentAccounts, paymentMode } from './routes/orders.routes.js';
 import adminRoutes from './routes/admin.routes.js';
+import mediaRoutes from './routes/media.routes.js';
 
 export const createApp = (): Express => {
   const app = express();
@@ -41,6 +42,7 @@ export const createApp = (): Express => {
   api.use('/wishes', wishRouter);
   api.use('/orders', orderRoutes);
   api.use('/admin', adminRoutes);
+  api.use('/media', mediaRoutes);
   app.use('/api', api);
 
   app.use((_req: Request, res: Response) => {

@@ -9,6 +9,7 @@ import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useCapability3D } from '../hooks/useCapability3D';
 import { FloatingNav } from './FloatingNav';
 import { MusicButton } from './MusicButton';
+import { VoiceGreeting } from './VoiceGreeting';
 import { Particles } from './Particles';
 import { SafeImage, Skeleton } from '../components/ui';
 import { Cover3DErrorBoundary } from '../components/system/ErrorBoundary';
@@ -99,7 +100,21 @@ const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
   const particleType =
     config.tampilan.partikel !== undefined ? config.tampilan.partikel : theme.defaultParticles;
 
+  // Sambutan suara pengantin tampil di antara sampul dan isi undangan (hanya halaman tamu).
+  const hasVoiceGreeting =
+    mode === 'live' && !embedded && Boolean(config.sambutan?.aktif && config.sambutan.audioUrl);
+  const [showGreeting, setShowGreeting] = useState(false);
+
   const handleOpenInvitation = () => {
+    if (hasVoiceGreeting && !showGreeting && !opened) {
+      setShowGreeting(true);
+      return;
+    }
+    revealInvitation();
+  };
+
+  const revealInvitation = () => {
+    setShowGreeting(false);
     setOpened(true);
     const firstNonCover = config.sections.find((s) => s.aktif && s.id !== 'cover');
     if (firstNonCover) {
@@ -500,6 +515,18 @@ const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
           )}
         </div>
       </div>
+
+      {showGreeting && (
+        <VoiceGreeting
+          config={config}
+          theme={theme}
+          accentColor={accentColor}
+          inkAccent={inkAccent}
+          guestName={sanitizedGuest}
+          reducedMotion={reducedMotion}
+          onDone={revealInvitation}
+        />
+      )}
 
       {/* Floating Music Control & Bottom Section Navigation */}
       {opened && (

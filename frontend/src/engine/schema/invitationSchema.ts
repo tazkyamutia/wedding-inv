@@ -13,6 +13,7 @@ export type SchemaFieldType =
   | 'imageList'
   | 'repeater'
   | 'music'
+  | 'voiceGreeting'
   | 'sectionOrder'
   | 'coverSelector'
   | 'slug';
@@ -164,8 +165,8 @@ export const SCHEMA_GROUPS: SchemaGroupMetadata[] = [
   {
     id: 'musik',
     nomor: 5,
-    judul: '5. Musik Latar',
-    deskripsi: 'Pilih musik instrumental bawaan dengan pratinjau suara atau unggah musik pilihan sendiri.',
+    judul: '5. Musik & Sambutan Suara',
+    deskripsi: 'Pilih musik latar dan rekam sambutan suara pengantin untuk menyapa tamu.',
   },
   {
     id: 'amplopDigital',
@@ -457,6 +458,14 @@ export const invitationSchemaV1: InvitationSchema = {
       grup: 'musik',
       bantuan:
         'Pilih dari koleksi musik romantis kami (klik "Dengar Dulu") atau unggah berkas MP3 sendiri untuk paket Premium ke atas.',
+    },
+    {
+      key: 'sambutan',
+      label: 'Sambutan Suara Pengantin',
+      tipe: 'voiceGreeting',
+      grup: 'musik',
+      bantuan:
+        'Rekam ucapan selamat datang dengan suara Anda sendiri (maks. 60 detik). Tamu mendengarnya sesaat setelah membuka sampul, sebelum masuk ke isi undangan; musik latar menyusul setelahnya.',
     },
 
     // ========================================================================
