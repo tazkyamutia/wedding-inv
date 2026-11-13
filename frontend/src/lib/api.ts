@@ -87,6 +87,13 @@ export async function api<T>(
     throw new ApiError(0, 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda lalu coba lagi.');
   }
 
+  // Proxy Vite mengembalikan 502/504 bila backend (port 5000) belum dijalankan.
+  if (res.status === 502 || res.status === 503 || res.status === 504) {
+    throw new ApiError(
+      res.status,
+      'Server sedang tidak dapat dihubungi. Coba lagi beberapa saat. (Pengembang: pastikan backend berjalan — `npm run dev` di folder utama.)'
+    );
+  }
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {

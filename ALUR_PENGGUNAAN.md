@@ -123,17 +123,15 @@ npm run install:all
 cp backend/.env.example backend/.env
 ```
 
-Edit `backend/.env`: isi `JWT_SECRET` dengan string acak panjang, lalu atur `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
+Edit `backend/.env`: isi `JWT_SECRET` dengan string acak panjang, lalu atur `ADMIN_EMAIL` / `ADMIN_PASSWORD`. (Bila lupa, `npm run dev` akan menyalinnya otomatis dari contoh.)
 
-Jalankan backend dan frontend di dua terminal terpisah:
-
-```bash
-npm run dev:backend
-```
+Jalankan backend dan frontend sekaligus dari folder utama:
 
 ```bash
-npm run dev:frontend
+npm run dev
 ```
+
+Frontend saja tidak cukup: tanpa backend, katalog akan menampilkan pesan "Server sedang tidak dapat dihubungi". Bila ingin terpisah, pakai `npm run dev:backend` dan `npm run dev:frontend` di dua terminal.
 
 Buka http://localhost:3000. Saat dev, Vite meneruskan semua panggilan `/api` ke backend di port 5000, jadi tidak perlu pengaturan CORS.
 

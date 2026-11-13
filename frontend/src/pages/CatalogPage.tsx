@@ -126,8 +126,8 @@ export const CatalogPage: React.FC = () => {
     try {
       const list = await dataLayer.getTemplates();
       setTemplates(list.filter((t) => t.aktif));
-    } catch {
-      setError('Gagal memuat daftar template undangan.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal memuat daftar template undangan.');
     } finally {
       setLoading(false);
     }
