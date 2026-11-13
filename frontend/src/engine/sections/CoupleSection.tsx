@@ -10,6 +10,7 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
   config,
   theme,
   reducedMotion,
+  embedded,
 }) => {
   const { wanita, pria } = config.mempelai;
   if (!wanita?.namaLengkap && !pria?.namaLengkap) return null;
@@ -29,6 +30,22 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
   const isVintage = kat === 'Vintage';
   const isAnimasi = kat === 'Animasi & Game';
   const isFloral = kat === 'Floral & Elegan';
+
+  const renderCoupleSeparator = () => (
+    <div
+      className={`${embedded ? 'flex' : 'flex md:hidden'} items-center justify-center py-2 sm:py-3`}
+      aria-hidden="true"
+    >
+      <div className="h-px w-12 sm:w-16 bg-current opacity-25" />
+      <span
+        style={{ fontFamily: theme.fonts.script, color: accentColor }}
+        className="px-3.5 text-3xl sm:text-4xl leading-none select-none"
+      >
+        &amp;
+      </span>
+      <div className="h-px w-12 sm:w-16 bg-current opacity-25" />
+    </div>
+  );
 
   return (
     <section
@@ -111,7 +128,7 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
 
         {isMinimal ? (
           /* 1. MINIMALIS: Asymmetrical Editorial 2-Column with Hairline Accents */
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-left max-w-2xl mx-auto pt-4">
+          <div className={`grid gap-8 text-left mx-auto pt-4 ${embedded ? 'grid-cols-1 max-w-sm sm:max-w-md' : 'grid-cols-1 md:grid-cols-2 max-w-2xl'}`}>
             {/* Mempelai Wanita */}
             <div className="border-t-2 pt-4 space-y-4" style={{ borderColor: accentColor }}>
               <span className="text-[11px] font-mono tracking-widest text-ink-muted">
@@ -126,7 +143,7 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
                 />
               </div>
               <div className="space-y-1">
-                <h3 style={{ fontFamily: headingFont }} className="text-xl font-medium text-ink">
+                <h3 style={{ fontFamily: headingFont }} className="text-xl font-medium text-ink break-normal">
                   {wanita.namaLengkap}
                 </h3>
                 <p style={{ color: accentColor }} className="text-sm font-serif italic">
@@ -140,6 +157,8 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
                 )}
               </div>
             </div>
+
+            {renderCoupleSeparator()}
 
             {/* Mempelai Pria */}
             <div className="border-t-2 pt-4 space-y-4" style={{ borderColor: accentColor }}>
@@ -155,7 +174,7 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
                 />
               </div>
               <div className="space-y-1">
-                <h3 style={{ fontFamily: headingFont }} className="text-xl font-medium text-ink">
+                <h3 style={{ fontFamily: headingFont }} className="text-xl font-medium text-ink break-normal">
                   {pria.namaLengkap}
                 </h3>
                 <p style={{ color: accentColor }} className="text-sm font-serif italic">
@@ -172,7 +191,7 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
           </div>
         ) : isVintage ? (
           /* 2. VINTAGE: Polaroid Scrapbook Style with Tape & Rotation */
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-2xl mx-auto pt-4">
+          <div className={`grid gap-8 mx-auto pt-4 ${embedded ? 'grid-cols-1 max-w-sm sm:max-w-md' : 'grid-cols-1 md:grid-cols-2 max-w-2xl'}`}>
             {/* Wanita Polaroid */}
             <div className="bg-white p-4 pb-6 rounded-sm shadow-md border border-stone-200 rotate-[-1.5deg] space-y-3 transition-transform hover:rotate-0">
               <div className="w-16 h-4 bg-amber-100/80 mx-auto -mt-6 rounded-xs shadow-xs border border-amber-200" />
@@ -191,13 +210,15 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
                 <p style={{ fontFamily: theme.fonts.script, color: accentColor }} className="text-2xl">
                   {wanita.namaPanggilan}
                 </p>
-                <h3 style={{ fontFamily: headingFont }} className="text-base font-medium text-stone-800">
+                <h3 style={{ fontFamily: headingFont }} className="text-base font-medium text-stone-800 break-normal">
                   {wanita.namaLengkap}
                 </h3>
                 <p className="text-xs text-stone-500">{wanita.orangTua}</p>
                 {wanita.instagram && <p className="text-xs text-stone-600 font-mono">{wanita.instagram}</p>}
               </div>
             </div>
+
+            {renderCoupleSeparator()}
 
             {/* Pria Polaroid */}
             <div className="bg-white p-4 pb-6 rounded-sm shadow-md border border-stone-200 rotate-[1.5deg] space-y-3 transition-transform hover:rotate-0">
@@ -217,7 +238,7 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
                 <p style={{ fontFamily: theme.fonts.script, color: accentColor }} className="text-2xl">
                   {pria.namaPanggilan}
                 </p>
-                <h3 style={{ fontFamily: headingFont }} className="text-base font-medium text-stone-800">
+                <h3 style={{ fontFamily: headingFont }} className="text-base font-medium text-stone-800 break-normal">
                   {pria.namaLengkap}
                 </h3>
                 <p className="text-xs text-stone-500">{pria.orangTua}</p>
@@ -227,7 +248,7 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
           </div>
         ) : isAnimasi ? (
           /* 3. ANIMASI & GAME: RPG Character Stat Cards */
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto pt-2">
+          <div className={`grid gap-6 mx-auto pt-2 ${embedded ? 'grid-cols-1 max-w-sm sm:max-w-md' : 'grid-cols-1 md:grid-cols-2 max-w-2xl'}`}>
             {/* Player 1 Wanita */}
             <div
               style={{
@@ -254,7 +275,7 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
                 <p style={{ fontFamily: theme.fonts.script, color: accentColor }} className="text-3xl">
                   {wanita.namaPanggilan}
                 </p>
-                <h3 style={{ fontFamily: headingFont }} className="text-lg font-medium">
+                <h3 style={{ fontFamily: headingFont }} className="text-lg font-medium break-normal">
                   {wanita.namaLengkap}
                 </h3>
                 <p style={{ color: theme.colors.textMuted }} className="text-xs">
@@ -267,6 +288,8 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
                 )}
               </div>
             </div>
+
+            {renderCoupleSeparator()}
 
             {/* Player 2 Pria */}
             <div
@@ -294,7 +317,7 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
                 <p style={{ fontFamily: theme.fonts.script, color: accentColor }} className="text-3xl">
                   {pria.namaPanggilan}
                 </p>
-                <h3 style={{ fontFamily: headingFont }} className="text-lg font-medium">
+                <h3 style={{ fontFamily: headingFont }} className="text-lg font-medium break-normal">
                   {pria.namaLengkap}
                 </h3>
                 <p style={{ color: theme.colors.textMuted }} className="text-xs">
@@ -310,7 +333,7 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
           </div>
         ) : isLuxury ? (
           /* 4. LUXURY: Opulent Double-Border Cards with Monogram Seal */
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 w-full max-w-4xl lg:max-w-5xl mx-auto pt-4">
+          <div className={`grid gap-8 lg:gap-12 w-full mx-auto pt-4 ${embedded ? 'grid-cols-1 max-w-sm sm:max-w-md' : 'grid-cols-1 md:grid-cols-2 max-w-4xl lg:max-w-5xl'}`}>
             {/* Wanita Luxury */}
             <div
               style={{
@@ -319,14 +342,14 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
                 borderRadius: '24px',
                 boxShadow: theme.shadow.floating,
               }}
-              className="p-8 sm:p-12 border-2 outline outline-1 sm:outline-2 outline-offset-4 sm:outline-offset-8 outline-amber-500/30 space-y-6"
+              className="p-6 sm:p-10 md:p-12 border-2 outline outline-1 sm:outline-2 outline-offset-4 sm:outline-offset-8 outline-amber-500/30 space-y-5 sm:space-y-6"
             >
               <div className="flex justify-center">
                 <span className="px-4 py-1 rounded-full border border-amber-500/40 text-xs tracking-[0.25em] uppercase text-amber-500 font-medium">
                   {labels.wanita}
                 </span>
               </div>
-              <div className="w-44 h-44 sm:w-56 sm:h-56 mx-auto rounded-full p-2 border-2 border-amber-500/50 shadow-2xl">
+              <div className="w-40 h-40 sm:w-52 sm:h-52 mx-auto rounded-full p-2 border-2 border-amber-500/50 shadow-2xl">
                 <SafeImage
                   src={wanita.foto}
                   alt={wanita.namaLengkap}
@@ -338,7 +361,7 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
                 <p style={{ fontFamily: theme.fonts.script, color: accentColor }} className="text-4xl sm:text-5xl">
                   {wanita.namaPanggilan}
                 </p>
-                <h3 style={{ fontFamily: headingFont }} className="text-xl sm:text-2xl font-medium tracking-wide">
+                <h3 style={{ fontFamily: headingFont }} className="text-xl sm:text-2xl font-medium tracking-wide break-normal">
                   {wanita.namaLengkap}
                 </h3>
                 <p style={{ color: theme.colors.textMuted }} className="text-sm sm:text-base leading-relaxed max-w-sm mx-auto">
@@ -352,6 +375,8 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
               </div>
             </div>
 
+            {renderCoupleSeparator()}
+
             {/* Pria Luxury */}
             <div
               style={{
@@ -360,14 +385,14 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
                 borderRadius: '24px',
                 boxShadow: theme.shadow.floating,
               }}
-              className="p-8 sm:p-12 border-2 outline outline-1 sm:outline-2 outline-offset-4 sm:outline-offset-8 outline-amber-500/30 space-y-6"
+              className="p-6 sm:p-10 md:p-12 border-2 outline outline-1 sm:outline-2 outline-offset-4 sm:outline-offset-8 outline-amber-500/30 space-y-5 sm:space-y-6"
             >
               <div className="flex justify-center">
                 <span className="px-4 py-1 rounded-full border border-amber-500/40 text-xs tracking-[0.25em] uppercase text-amber-500 font-medium">
                   {labels.pria}
                 </span>
               </div>
-              <div className="w-44 h-44 sm:w-56 sm:h-56 mx-auto rounded-full p-2 border-2 border-amber-500/50 shadow-2xl">
+              <div className="w-40 h-40 sm:w-52 sm:h-52 mx-auto rounded-full p-2 border-2 border-amber-500/50 shadow-2xl">
                 <SafeImage
                   src={pria.foto}
                   alt={pria.namaLengkap}
@@ -379,7 +404,7 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
                 <p style={{ fontFamily: theme.fonts.script, color: accentColor }} className="text-4xl sm:text-5xl">
                   {pria.namaPanggilan}
                 </p>
-                <h3 style={{ fontFamily: headingFont }} className="text-xl sm:text-2xl font-medium tracking-wide">
+                <h3 style={{ fontFamily: headingFont }} className="text-xl sm:text-2xl font-medium tracking-wide break-normal">
                   {pria.namaLengkap}
                 </h3>
                 <p style={{ color: theme.colors.textMuted }} className="text-sm sm:text-base leading-relaxed max-w-sm mx-auto">
@@ -395,7 +420,7 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
           </div>
         ) : (
           /* 5. ADAT NUSANTARA & FLORAL: Cultural Framed Presentation with Traditional Honorifics */
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 w-full max-w-4xl lg:max-w-5xl mx-auto pt-4">
+          <div className={`grid gap-8 lg:gap-12 w-full mx-auto pt-4 ${embedded ? 'grid-cols-1 max-w-sm sm:max-w-md' : 'grid-cols-1 md:grid-cols-2 max-w-4xl lg:max-w-5xl'}`}>
             {/* Mempelai Wanita */}
             <div
               style={{
@@ -404,13 +429,13 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
                 borderRadius: theme.radius.card,
                 boxShadow: theme.shadow.card,
               }}
-              className="p-8 sm:p-10 border space-y-5 relative rounded-3xl"
+              className="p-6 sm:p-8 md:p-10 border space-y-4 sm:space-y-5 relative rounded-3xl"
             >
               {labels.badgeWanita && (
                 <div className="flex justify-center">
                   <span
                     style={{ backgroundColor: theme.colors.accentSoft, color: accentColor }}
-                    className="px-4 py-1 rounded-full text-xs font-medium tracking-wider uppercase border border-current/20"
+                    className="inline-flex items-center justify-center px-4 py-1 rounded-full text-xs font-medium tracking-wider uppercase border border-current/20 text-center max-w-full"
                   >
                     {labels.wanita} • {labels.badgeWanita}
                   </span>
@@ -420,7 +445,7 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
               {/* Cultural Portrait Frame Style */}
               <div
                 style={{ borderColor: accentColor }}
-                className={`w-44 h-56 sm:w-56 sm:h-72 mx-auto overflow-hidden border-2 p-1.5 shadow-lg ${
+                className={`w-40 h-52 sm:w-48 sm:h-64 mx-auto overflow-hidden border-2 p-1.5 shadow-lg ${
                   theme.assets.portraitFrameStyle === 'arch'
                     ? 'rounded-t-full rounded-b-2xl'
                     : theme.assets.portraitFrameStyle === 'octagon'
@@ -438,14 +463,17 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
                 />
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-1.5 sm:space-y-2">
                 <p style={{ fontFamily: theme.fonts.script, color: accentColor }} className="text-3xl sm:text-4xl">
                   {wanita.namaPanggilan}
                 </p>
-                <h3 style={{ fontFamily: headingFont }} className="text-xl sm:text-2xl font-medium break-words">
+                <h3
+                  style={{ fontFamily: headingFont }}
+                  className="text-xl sm:text-2xl font-medium tracking-tight break-normal overflow-wrap-normal"
+                >
                   {wanita.namaLengkap}
                 </h3>
-                <p style={{ color: theme.colors.textMuted }} className="text-sm sm:text-base leading-relaxed max-w-sm mx-auto">
+                <p style={{ color: theme.colors.textMuted }} className="text-xs sm:text-sm leading-relaxed max-w-xs sm:max-w-sm mx-auto">
                   {wanita.orangTua}
                 </p>
                 {wanita.instagram && (
@@ -456,6 +484,8 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
               </div>
             </div>
 
+            {renderCoupleSeparator()}
+
             {/* Mempelai Pria */}
             <div
               style={{
@@ -464,13 +494,13 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
                 borderRadius: theme.radius.card,
                 boxShadow: theme.shadow.card,
               }}
-              className="p-8 sm:p-10 border space-y-5 relative rounded-3xl"
+              className="p-6 sm:p-8 md:p-10 border space-y-4 sm:space-y-5 relative rounded-3xl"
             >
               {labels.badgePria && (
                 <div className="flex justify-center">
                   <span
                     style={{ backgroundColor: theme.colors.accentSoft, color: accentColor }}
-                    className="px-4 py-1 rounded-full text-xs font-medium tracking-wider uppercase border border-current/20"
+                    className="inline-flex items-center justify-center px-4 py-1 rounded-full text-xs font-medium tracking-wider uppercase border border-current/20 text-center max-w-full"
                   >
                     {labels.pria} • {labels.badgePria}
                   </span>
@@ -480,7 +510,7 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
               {/* Cultural Portrait Frame Style */}
               <div
                 style={{ borderColor: accentColor }}
-                className={`w-44 h-56 sm:w-56 sm:h-72 mx-auto overflow-hidden border-2 p-1.5 shadow-lg ${
+                className={`w-40 h-52 sm:w-48 sm:h-64 mx-auto overflow-hidden border-2 p-1.5 shadow-lg ${
                   theme.assets.portraitFrameStyle === 'arch'
                     ? 'rounded-t-full rounded-b-2xl'
                     : theme.assets.portraitFrameStyle === 'octagon'
@@ -498,14 +528,17 @@ export const CoupleSection: React.FC<SectionCommonProps> = ({
                 />
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-1.5 sm:space-y-2">
                 <p style={{ fontFamily: theme.fonts.script, color: accentColor }} className="text-3xl sm:text-4xl">
                   {pria.namaPanggilan}
                 </p>
-                <h3 style={{ fontFamily: headingFont }} className="text-xl sm:text-2xl font-medium break-words">
+                <h3
+                  style={{ fontFamily: headingFont }}
+                  className="text-xl sm:text-2xl font-medium tracking-tight break-normal overflow-wrap-normal"
+                >
                   {pria.namaLengkap}
                 </h3>
-                <p style={{ color: theme.colors.textMuted }} className="text-sm sm:text-base leading-relaxed max-w-sm mx-auto">
+                <p style={{ color: theme.colors.textMuted }} className="text-xs sm:text-sm leading-relaxed max-w-xs sm:max-w-sm mx-auto">
                   {pria.orangTua}
                 </p>
                 {pria.instagram && (

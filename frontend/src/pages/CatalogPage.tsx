@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ChevronDown, RotateCcw, Search, X } from 'lucide-react';
+import { RotateCcw, Search, X } from 'lucide-react';
 import { PlanTier, Template, TemplateCategory } from '../types';
 import { dataLayer } from '../lib/dataLayer';
 import { Button, Modal, Skeleton } from '../components/ui';
@@ -74,39 +74,6 @@ const pill = (active: boolean) =>
       ? 'border-[#3B2418] bg-[#3B2418] font-medium text-white'
       : 'border-[#EDE3D8] bg-white text-[#3A2A20] hover:border-[#3B2418]/45 hover:text-[#3B2418]',
   ].join(' ');
-
-/** Dropdown ringkas bergaya pil (paket & urutan). */
-const PillSelect: React.FC<{
-  label: string;
-  value: string;
-  options: Array<{ label: string; value: string }>;
-  onChange: (v: string) => void;
-  highlight?: boolean;
-}> = ({ label, value, options, onChange, highlight }) => (
-  <label className="relative flex-1 sm:flex-none sm:shrink-0">
-    <span className="sr-only">{label}</span>
-    <select
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      className={[
-        'h-9 w-full cursor-pointer appearance-none rounded-full border bg-white pl-3.5 pr-8 text-[13px] outline-none transition-colors focus-visible:border-[#3B2418]',
-        highlight ? 'border-[#C4652A] bg-[#FDEBDD] font-medium text-[#24150D]' : 'border-[#EDE3D8] text-[#3A2A20] hover:border-[#3B2418]/45',
-      ].join(' ')}
-    >
-      {options.map((o) => (
-        <option key={o.value} value={o.value}>
-          {o.label}
-        </option>
-      ))}
-    </select>
-    <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#7A6455]" aria-hidden="true" />
-  </label>
-);
-
-const URUT_OPTIONS = [
-  { label: 'Terpopuler', value: 'populer' },
-  { label: 'Terbaru', value: 'terbaru' },
-];
 
 const PAKET_OPTIONS = [
   { label: 'Semua paket', value: 'all' },
@@ -237,17 +204,44 @@ export const CatalogPage: React.FC = () => {
         <HeroShowcase templates={featured} onInfo={setInfo} />
       )}
 
-      {/* ================= Bar filter (sticky mulai layar sm) =================
-          Satu baris di desktop: chip gaya (bisa digeser) | paket · urutan · cari.
-          Di HP: cari + dropdown di atas, chip gaya di bawah. */}
+      {/* ================= Indeks koleksi (sticky mulai layar sm) =================
+          Pita selebar layar di bawah navbar, gaya editorial: tab teks bergaris
+          bawah + jumlah, pencarian bergaris, sakelar 3D, swatch warna bulat. */}
       <div className="relative z-30 border-y border-[#EBE0D3] bg-[#FFFDF9]/95 backdrop-blur-md sm:sticky sm:top-[72px]">
-        <div className="mx-auto flex max-w-7xl flex-col gap-2.5 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:gap-3 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-3 pt-4 sm:flex-row sm:items-center sm:justify-end">
+            <div className="flex w-full items-center justify-end gap-5 sm:w-auto">
+              <label className="relative block w-full sm:w-72">
+                <Search className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-[#3B2418]" aria-hidden="true" />
+                <input
+                  type="search"
+                  value={qParam}
+                  onChange={(e) => updateFilter('q', e.target.value)}
+                  placeholder="Cari tema, adat, atau warna…"
+                  aria-label="Cari desain"
+                  className="h-10 w-full border-0 border-b border-[#EDE3D8] bg-transparent pl-6 pr-7 text-sm text-[#2B1A11] outline-none placeholder:text-[#B2A091] focus:border-[#3B2418]"
+                />
+                {qParam && (
+                  <button
+                    type="button"
+                    onClick={() => updateFilter('q', '')}
+                    className="absolute right-0 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center text-[#7A6455]"
+                    aria-label="Hapus pencarian"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </label>
+            </div>
+          </div>
+
           {/* Chip gaya. Ujung kanan memudar agar terlihat bisa digeser. */}
-          <div className="relative -mx-4 min-w-0 sm:-mx-6 lg:mx-0 lg:flex-1 order-2 lg:order-1">
+          <div className="relative -mx-4 mt-3 pb-4 sm:-mx-6 lg:-mx-8">
             <div
-              className="flex items-center gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] sm:px-6 lg:px-0 [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(90deg,#000_calc(100%-40px),transparent)] xl:[mask-image:none]"
+              className="flex items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:px-6 lg:px-8 [&::-webkit-scrollbar]:hidden"
+              style={{ maskImage: 'linear-gradient(90deg, #000 calc(100% - 48px), transparent)', WebkitMaskImage: 'linear-gradient(90deg, #000 calc(100% - 48px), transparent)' }}
               role="group"
-              aria-label="Saring gaya desain"
+              aria-label="Saring gaya"
             >
               {visibleFacets.map((f) => {
                 const active = gayaParam === f.id;
@@ -257,41 +251,8 @@ export const CatalogPage: React.FC = () => {
                   </button>
                 );
               })}
-              <span className="w-6 shrink-0 xl:hidden" aria-hidden="true" />
+              <span className="w-8 shrink-0" aria-hidden="true" />
             </div>
-          </div>
-
-          {/* Paket · urutan · cari */}
-          <div className="order-1 flex flex-wrap items-center gap-2 sm:flex-nowrap lg:order-2 lg:shrink-0">
-            <label className="relative min-w-0 basis-full sm:basis-auto sm:flex-1 lg:w-44 lg:flex-none xl:w-48">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#3B2418]" aria-hidden="true" />
-              <input
-                type="search"
-                value={qParam}
-                onChange={(e) => updateFilter('q', e.target.value)}
-                placeholder={`Cari ${templates.length || ''} desain…`}
-                aria-label="Cari desain berdasarkan nama, adat, atau warna"
-                className="h-9 w-full rounded-full border border-[#EDE3D8] bg-white pl-9 pr-8 text-[13px] text-[#2B1A11] outline-none placeholder:text-[#B2A091] focus:border-[#3B2418] [&::-webkit-search-cancel-button]:hidden"
-              />
-              {qParam && (
-                <button
-                  type="button"
-                  onClick={() => updateFilter('q', '')}
-                  className="absolute right-2 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-[#7A6455] hover:bg-[#FCEBDD]"
-                  aria-label="Hapus pencarian"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
-            </label>
-            <PillSelect
-              label="Saring berdasarkan paket"
-              value={paketParam}
-              options={PAKET_OPTIONS}
-              onChange={(v) => updateFilter('paket', v)}
-              highlight={paketParam !== 'all'}
-            />
-            <PillSelect label="Urutkan desain" value={urutParam} options={URUT_OPTIONS} onChange={(v) => updateFilter('urut', v)} />
           </div>
         </div>
       </div>
