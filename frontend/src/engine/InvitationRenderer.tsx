@@ -9,7 +9,7 @@ import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useCapability3D } from '../hooks/useCapability3D';
 import { FloatingNav } from './FloatingNav';
 import { MusicButton } from './MusicButton';
-import { VoiceGreeting } from './VoiceGreeting';
+import { greetingPropsFromConfig, hasPlayableGreeting, VoiceGreeting } from './VoiceGreeting';
 import { Particles } from './Particles';
 import { SafeImage, Skeleton } from '../components/ui';
 import { Cover3DErrorBoundary } from '../components/system/ErrorBoundary';
@@ -53,6 +53,11 @@ export interface InvitationRendererProps {
   externalNav?: boolean;
   onActiveSectionChange?: (id: SectionId) => void;
   scrollRequest?: { id: SectionId; nonce: number } | null;
+  /**
+   * Pratinjau template: sampul tetap menampilkan tombol "Buka Undangan"; setiap diklik,
+   * sambutan suara pengantin tampil layar penuh, lalu tombol "Selesai" kembali ke pratinjau.
+   */
+  greetingPreview?: boolean;
 }
 
 const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
@@ -71,6 +76,7 @@ const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
   externalNav = false,
   onActiveSectionChange,
   scrollRequest,
+  greetingPreview = false,
 }) => {
   const reducedMotion = useReducedMotion();
   const theme = propTheme || getThemeBySlug(themeSlug);
@@ -100,13 +106,14 @@ const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
   const particleType =
     config.tampilan.partikel !== undefined ? config.tampilan.partikel : theme.defaultParticles;
 
-  // Sambutan suara pengantin tampil di antara sampul dan isi undangan (hanya halaman tamu).
-  const hasVoiceGreeting =
-    mode === 'live' && !embedded && Boolean(config.sambutan?.aktif && config.sambutan.audioUrl);
+  // Sambutan suara pengantin tampil di antara sampul dan isi undangan.
+  // Halaman tamu: sekali per kunjungan. Pratinjau template: setiap kali "Buka Undangan" diklik.
+  const hasVoiceGreeting = hasPlayableGreeting(config.sambutan) && (mode === 'live' || greetingPreview);
   const [showGreeting, setShowGreeting] = useState(false);
+  const greetingDoneRef = useRef(false);
 
   const handleOpenInvitation = () => {
-    if (hasVoiceGreeting && !showGreeting && !opened) {
+    if (hasVoiceGreeting && (greetingPreview || !greetingDoneRef.current) && !showGreeting) {
       setShowGreeting(true);
       return;
     }
@@ -114,7 +121,10 @@ const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
   };
 
   const revealInvitation = () => {
+    greetingDoneRef.current = true;
     setShowGreeting(false);
+    // Pratinjau: "Selesai" kembali ke tampilan pratinjau apa adanya.
+    if (greetingPreview) return;
     setOpened(true);
     const firstNonCover = config.sections.find((s) => s.aktif && s.id !== 'cover');
     if (firstNonCover) {
@@ -270,7 +280,8 @@ const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
           theme,
           guestName: sanitizedGuest,
           onOpen: handleOpenInvitation,
-          opened,
+          // Pratinjau template tetap menampilkan tombol "Buka Undangan" di sampul.
+          opened: greetingPreview && hasVoiceGreeting ? false : opened,
           reducedMotion,
           disableWebGL,
         };
@@ -375,6 +386,23 @@ const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
             )}
           </div>
         </div>
+
+        {showGreeting && hasPlayableGreeting(config.sambutan) && (
+          <VoiceGreeting
+            sambutan={config.sambutan}
+            {...greetingPropsFromConfig(config)}
+            theme={theme}
+            accentColor={accentColor}
+            inkAccent={inkAccent}
+            guestName={sanitizedGuest}
+            reducedMotion={reducedMotion}
+            onDone={revealInvitation}
+            // Pratinjau template: layar penuh + tombol "Selesai"; editor: di dalam bingkai ponsel.
+            contained={!greetingPreview}
+            autoContinue={!greetingPreview}
+            doneLabel={greetingPreview ? 'Selesai' : undefined}
+          />
+        )}
 
         {/* Pinned Floating Controls Overlay (Strictly contained inside the preview container) */}
         {opened && (
@@ -516,9 +544,10 @@ const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
         </div>
       </div>
 
-      {showGreeting && (
+      {showGreeting && hasPlayableGreeting(config.sambutan) && (
         <VoiceGreeting
-          config={config}
+          sambutan={config.sambutan}
+          {...greetingPropsFromConfig(config)}
           theme={theme}
           accentColor={accentColor}
           inkAccent={inkAccent}

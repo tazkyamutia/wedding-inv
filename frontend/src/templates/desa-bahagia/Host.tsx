@@ -8,10 +8,10 @@
  */
 import React, { useEffect, useMemo, useRef } from 'react';
 import { InvitationConfig } from '../../types';
+import { useIframeGreeting } from '../../engine/greetingBridge';
+import { DESA_BAHAGIA_SLUG } from '../../themes/desa-bahagia-3d/theme';
 import { configToSKData } from '../sekar-kencana/adapter';
 import { DesaBahagiaInvitation } from './DesaBahagiaInvitation';
-import { useVoiceGreetingSlot } from '../../engine/useVoiceGreetingSlot';
-import { DESA_BAHAGIA_SLUG } from '../../themes/desa-bahagia-3d/theme';
 
 export const DB_MSG_READY = 'desa-bahagia:ready';
 export const DB_MSG_DATA = 'desa-bahagia:data';
@@ -32,7 +32,13 @@ const DesaBahagiaHost: React.FC<DesaBahagiaHostProps> = ({ config, mode = 'previ
   dataRef.current = data;
 
   const direct = mode === 'live' && !embedded;
-  const greeting = useVoiceGreetingSlot(config, DESA_BAHAGIA_SLUG, guest, direct);
+  const iframeGreeting = useIframeGreeting(frameRef, {
+    sambutan: data.sambutan,
+    namaPasangan: `${data.wanita.namaPanggilan} & ${data.pria.namaPanggilan}`,
+    foto: data.fotoSampul || data.wanita.foto,
+    themeSlug: DESA_BAHAGIA_SLUG,
+    guestName: guest,
+  });
 
   const src = useMemo(() => {
     const q = new URLSearchParams({ embed: '1', to: guest });
@@ -59,12 +65,12 @@ const DesaBahagiaHost: React.FC<DesaBahagiaHostProps> = ({ config, mode = 'previ
         data={data}
         guest={guest}
         autoPlayMusic={config.musik?.mulaiOtomatis ?? true}
-        greeting={greeting}
       />
     );
 
   return (
-    <iframe
+    <>
+      <iframe
       ref={frameRef}
       src={src}
       title={`Pratinjau undangan ${data.wanita.namaPanggilan} & ${data.pria.namaPanggilan}`}
@@ -72,6 +78,8 @@ const DesaBahagiaHost: React.FC<DesaBahagiaHostProps> = ({ config, mode = 'previ
       style={{ minHeight: 480 }}
       allow="autoplay; clipboard-write"
     />
+      {iframeGreeting}
+    </>
   );
 };
 

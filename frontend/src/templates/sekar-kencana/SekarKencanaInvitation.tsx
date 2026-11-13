@@ -9,6 +9,8 @@ import { CountdownSection, CoupleSection, EventsSection, HeroSection, QuoteSecti
 import { ClosingSection, GallerySection, GiftSection, RsvpSection, WishesSection } from './SectionsCelebrate';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { dataLayer } from '../../lib/dataLayer';
+import { useVoiceGreetingSlot } from '../../engine/useVoiceGreetingSlot';
+import { SEKAR_KENCANA_SLUG } from '../../themes/sekar-kencana/theme';
 
 const WISH_KEY = 'sekar-kencana:ucapan';
 
@@ -40,8 +42,17 @@ export const SekarKencanaInvitation: React.FC<{
   autoPlayMusic?: boolean;
   /** Layar sambutan suara pengantin, tampil setelah amplop terbuka (opsional). */
   greeting?: (onDone: () => void) => React.ReactNode;
-}> = ({ data = sekarKencanaData, guest, autoPlayMusic = false, greeting }) => {
+}> = ({ data = sekarKencanaData, guest, autoPlayMusic = false, greeting: greetingProp }) => {
   const reducedMotion = useReducedMotion();
+  // Sambutan ikut data undangan, jadi juga tampil di pratinjau (iframe).
+  const dataGreeting = useVoiceGreetingSlot({
+    sambutan: data.sambutan,
+    namaPasangan: `${data.wanita.namaPanggilan} & ${data.pria.namaPanggilan}`,
+    foto: data.fotoSampul || data.wanita.foto,
+    themeSlug: SEKAR_KENCANA_SLUG,
+    guestName: guest,
+  });
+  const greeting = greetingProp ?? dataGreeting;
   const [opened, setOpened] = useState(false);
   const [showGreeting, setShowGreeting] = useState(false);
   const [playing, setPlaying] = useState(false);

@@ -1006,6 +1006,8 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
             bantuan={field.bantuan}
             value={value.sambutan}
             onChange={(next) => updateField('sambutan', next)}
+            formValue={value}
+            theme={activeTheme}
           />
         );
 

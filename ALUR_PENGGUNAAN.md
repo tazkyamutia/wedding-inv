@@ -48,7 +48,10 @@ Alamat: `/#/app/undangan/<id>/editor`
 - Panel kanan adalah pratinjau langsung (desktop atau ponsel).
 - **Perubahan tersimpan otomatis** sekitar 1 detik setelah Anda berhenti mengetik. Bila gagal (misalnya koneksi putus atau tautan sudah dipakai orang lain), muncul pemberitahuan dan status menjadi "belum tersimpan".
 - Template bisa diganti kapan saja tanpa kehilangan isi.
-- **Sambutan suara pengantin** (bagian *5. Musik & Sambutan Suara*): tekan **Rekam Suara** (izinkan mikrofon) atau **Unggah File**, maksimal 60 detik / 3 MB. Dengar ulang, lalu tekan **Simpan Sambutan**. Teks pendamping opsional bisa ditambahkan, dan sambutan bisa dinonaktifkan tanpa dihapus.
+- **Sambutan suara pengantin** (bagian *5. Musik & Sambutan Suara*): tekan **Rekam Suara** (izinkan mikrofon) atau **Unggah File**, maksimal 60 detik / 3 MB. Dengar ulang, lalu tekan **Simpan Sambutan**. Sambutan bisa dinonaktifkan tanpa dihapus.
+  - **Subtitle**: saat merekam di Chrome/Edge, subtitle dibuat otomatis lengkap dengan waktunya. Ejaan dan waktunya bisa diperbaiki baris demi baris. Untuk file unggahan, tempel teks lengkap lalu tekan **Bagi jadi subtitle**.
+  - **Lihat Sambutan** menampilkan layar sambutan persis seperti yang dilihat tamu.
+- Di halaman pratinjau template, tampilan pratinjau tetap seperti biasa. Menekan **Buka Undangan** di sampul membuka halaman penuh sambutan dari pasangan contoh: teksnya dibacakan suara peramban (bila tersedia suara bahasa Indonesia, misalnya di Edge/Chrome) dan subtitlenya berjalan. Tombol **Selesai** kembali ke pratinjau. Ini hanya contoh; di undangan sungguhan yang terdengar adalah rekaman pengantin, dan undangan terbuka otomatis setelah sambutan selesai.
 - Isi awal (acara, kutipan, galeri) adalah **contoh yang perlu diganti**. Nama orang tua sengaja dikosongkan supaya wajib diisi sendiri.
 
 ## 4. Menerbitkan dan membayar
@@ -81,7 +84,7 @@ Kartu undangan di Dasbor menampilkan jumlah **Tamu / RSVP / Ucapan** asli dari d
 ## 6. Tamu membuka undangan
 
 - Tautan: `/#/u/<slug>?to=Nama+Tamu`. Nama tamu tampil di sampul dan otomatis terisi di form.
-- Bila pengantin merekam sambutan, setelah tamu menekan **Buka Undangan** muncul layar sambutan: foto pasangan dengan cincin progres, tulisan "Pesan suara untuk <nama tamu>", dan suara pengantin langsung diputar. Undangan terbuka otomatis saat sambutan selesai, atau lebih cepat lewat **Lanjut ke undangan**. Musik latar baru mulai setelahnya. Berlaku di semua template; di Sekar Kencana sambutan muncul setelah animasi amplop terbuka, di Desa Bahagia setelah tombol **Masuk ke Desa**. Halaman pratinjau template (`/#/template/<slug>`) memakai data contoh tanpa rekaman, jadi sambutan tidak muncul di sana.
+- Bila pengantin merekam sambutan, setelah tamu menekan **Buka Undangan** muncul layar sambutan: foto pasangan dengan cincin progres, tulisan "Pesan suara untuk <nama tamu>", dan suara pengantin langsung diputar. Undangan terbuka otomatis saat sambutan selesai, atau lebih cepat lewat **Lanjut ke undangan**. Musik latar baru mulai setelahnya. Berlaku di semua template; di Sekar Kencana sambutan muncul setelah animasi amplop terbuka, di Desa Bahagia setelah tombol **Masuk ke Desa**. Subtitle tampil bergantian mengikuti suara.
 - Tamu tidak perlu akun. Mereka bisa **RSVP** (hadir / tidak / ragu + jumlah orang) dan **mengirim ucapan**, dan keduanya langsung masuk ke database.
 - Bila undangan diberi **kata sandi**, tamu harus memasukkannya dulu. Kata sandi dicek di server dan tidak pernah dikirim ke peramban.
 - Undangan yang masih **draf** tidak bisa dibuka tamu; pemiliknya tetap bisa melihat pratinjau.

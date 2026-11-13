@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowLeft, Camera, Maximize, Minimize, Sparkles, Wand2 } from 'lucide-react';
+import { sampleSambutan } from '../data/sampleGreeting';
 import { Invitation, SectionId, Template } from '../types';
 import { FloatingNav } from '../engine/FloatingNav';
 import { SEKAR_KENCANA_SLUG } from '../themes/sekar-kencana/theme';
@@ -198,6 +199,8 @@ export const TemplateDetailPage: React.FC = () => {
         jenisSampul: activeCover,
         efek3D: template.punya3D ? efek3DAktif : false,
       },
+      // Sambutan contoh dari pasangan contoh: tampil setelah "Buka Undangan" di pratinjau.
+      sambutan: sampleSambutan(couple.wanita.split(' ').slice(-1)[0], couple.pria.split(' ').slice(-1)[0]),
     };
   }, [sampleInv, template, couple, efek3DAktif, selectedCoverId, customHeroPhoto]);
 
@@ -367,6 +370,7 @@ export const TemplateDetailPage: React.FC = () => {
           externalNav={usesEngineNav}
           onActiveSectionChange={setActiveSection}
           scrollRequest={scrollRequest}
+          greetingPreview
         />
 
         {/* Mobile: panel hero tidak tampil, jadi menu yang sama mengambang di bawah undangan */}

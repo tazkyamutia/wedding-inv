@@ -93,14 +93,22 @@ export interface InvitationSectionState {
   aktif: boolean;
 }
 
+/** Satu baris subtitle sambutan: mulai tampil pada detik `mulai`. */
+export interface SubtitleSegmen {
+  mulai: number;
+  teks: string;
+}
+
 export interface SambutanSuara {
   aktif: boolean;
   /** Alamat file audio di server, mis. /api/media/aud-xxx.webm */
   audioUrl: string;
   /** Durasi dalam detik (untuk tampilan). */
   durasi?: number;
-  /** Teks pendamping singkat, ditampilkan bersama suara (opsional). */
+  /** Teks pendamping singkat, ditampilkan bila tidak ada subtitle (opsional). */
   teks?: string;
+  /** Subtitle yang tampil bergantian mengikuti suara (opsional). */
+  subtitle?: SubtitleSegmen[];
 }
 
 export interface InvitationConfig {

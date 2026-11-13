@@ -1,3 +1,5 @@
+import type { SambutanSuara } from '../../types';
+
 /**
  * Data contoh untuk template "Sekar Kencana".
  * Semua konten undangan ada di sini — ganti nilai di objek ini untuk
@@ -74,6 +76,10 @@ export interface SKData {
   sembunyikan?: SKSectionKey[];
   /** Bila diisi, RSVP & ucapan disimpan ke dataLayer undangan ini. */
   invitationId?: string;
+  /** Sambutan suara pengantin, tampil setelah sampul dibuka (opsional). */
+  sambutan?: SambutanSuara;
+  /** Foto sampul untuk layar sambutan (opsional). */
+  fotoSampul?: string;
 }
 
 const foto = (seed: string, w = 800, h = 1000) => `https://picsum.photos/seed/${seed}/${w}/${h}`;

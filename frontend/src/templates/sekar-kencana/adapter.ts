@@ -107,5 +107,7 @@ export function configToSKData(config: InvitationConfig, opts: { invitationId?: 
       return s ? !s.aktif : false;
     }),
     invitationId: opts.invitationId,
+    sambutan: config.sambutan,
+    fotoSampul: config.fotoSampul,
   };
 }
