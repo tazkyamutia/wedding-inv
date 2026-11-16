@@ -68,7 +68,7 @@ export const Accordion: React.FC<AccordionProps> = ({
                     {item.title}
                   </h4>
                   {item.badge && (
-                    <span className="text-[9.5px] font-medium text-[#3B2418] bg-[#FCF6EE] px-2 py-0.5 rounded-full inline-block mt-0.5 border border-[#EBE0D3]">
+                    <span className="text-[11px] sm:text-[9.5px] font-medium text-[#3B2418] bg-[#FCF6EE] px-2 py-0.5 rounded-full inline-block mt-0.5 border border-[#EBE0D3]">
                       {item.badge}
                     </span>
                   )}

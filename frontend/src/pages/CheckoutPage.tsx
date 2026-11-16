@@ -292,7 +292,7 @@ export const CheckoutPage: React.FC = () => {
                 </div>
               </div>
               <div className="px-3.5 py-2 rounded-2xl bg-ivory border border-border-warm text-center shrink-0">
-                <span className="block text-[10px] uppercase tracking-wider text-ink-muted">
+                <span className="block text-[11px] sm:text-[10px] uppercase tracking-wider text-ink-muted">
                   Sisa Waktu
                 </span>
                 <span className="font-mono text-base font-medium text-rose-clay tabular-nums">

@@ -1,4 +1,5 @@
 import React from 'react';
+import { LottiePlayer } from '../../components/marketing/LottiePlayer';
 import { motion, type Variants } from 'motion/react';
 
 /** Kurva easing lembut yang dipakai di seluruh landing page agar animasi konsisten. */
@@ -69,17 +70,21 @@ export const Ornament: React.FC<{ align?: 'center' | 'left'; className?: string;
   className = '',
   light = false,
 }) => {
-  const line = light ? 'bg-[#F7C9A3]/50' : 'bg-[#D9773A]/40';
-  const dot = light ? 'bg-[#F7C9A3]' : 'bg-[#D9773A]/70';
   const justify = align === 'center' ? 'justify-center' : 'justify-center lg:justify-start';
   return (
-    <div aria-hidden className={`flex items-center gap-2.5 ${justify} ${className}`}>
-      <span className={`h-px w-8 ${line}`} />
-      <span className={`w-1.5 h-1.5 rotate-45 ${dot}`} />
-      <span className={`h-px w-8 ${line}`} />
+    <div aria-hidden className={`flex items-center ${justify} ${className}`}>
+      {/* Garis – belah ketupat – garis, digambar pelan seperti tinta (Lottie). */}
+      <LottiePlayer
+        name="ornament.json"
+        slots={light ? ORNAMENT_LIGHT : undefined}
+        className="w-[90px] h-3"
+      />
     </div>
   );
 };
+
+/** Varian terang untuk latar gelap (sama dengan versi CSS sebelumnya). */
+const ORNAMENT_LIGHT = { lineColor: '#F7C9A3', lineOpacity: 50, dotColor: '#F7C9A3', dotOpacity: 100 };
 
 /** Judul section yang seragam: ornamen, judul serif, dan deskripsi singkat. */
 export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, description, align = 'center', className = '' }) => {

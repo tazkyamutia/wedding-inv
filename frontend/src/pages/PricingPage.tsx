@@ -193,7 +193,7 @@ export const PricingPage: React.FC = () => {
       {contextInvitationId && (
         <div className="rounded-2xl bg-[#FCF6EE] border border-[#EBE0D3] p-4 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xs">
           <div className="space-y-0.5 text-center sm:text-left">
-            <span className="text-[10px] uppercase tracking-wider font-medium text-[#C4652A] block">
+            <span className="text-[11px] sm:text-[10px] uppercase tracking-wider font-medium text-[#C4652A] block">
               Publikasi Undangan
             </span>
             <p className="text-sm font-medium text-[#2B1A11]">
@@ -285,7 +285,7 @@ export const PricingPage: React.FC = () => {
                   tipe: 'success',
                 });
               }}
-              className="text-[11px] text-[#7A6455] hover:text-[#3B2418] transition-colors cursor-pointer"
+              className="tap-target text-[11px] text-[#7A6455] hover:text-[#3B2418] transition-colors cursor-pointer"
             >
               Coba <span className="text-[#3B2418] underline">HEMAT10</span>
             </button>
@@ -358,7 +358,7 @@ export const PricingPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowAllFeatures(false)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
+              className={`px-3.5 py-2.5 sm:py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
                 !showAllFeatures
                   ? 'bg-[#3B2418] text-[#FCF6EE]'
                   : 'text-[#7A6455] hover:text-[#3B2418]'
@@ -369,7 +369,7 @@ export const PricingPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowAllFeatures(true)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
+              className={`px-3.5 py-2.5 sm:py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
                 showAllFeatures
                   ? 'bg-[#3B2418] text-[#FCF6EE]'
                   : 'text-[#7A6455] hover:text-[#3B2418]'
@@ -417,15 +417,15 @@ export const PricingPage: React.FC = () => {
                 </div>
                 <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#EBE0D3] text-xs">
                   <div>
-                    <span className="text-[#7A6455] block text-[10px] mb-1">Basic</span>
+                    <span className="text-[#7A6455] block text-[11px] sm:text-[10px] mb-1">Basic</span>
                     {renderComparisonCell(row.basic)}
                   </div>
                   <div>
-                    <span className="text-[#3B2418] font-medium block text-[10px] mb-1">Premium</span>
+                    <span className="text-[#3B2418] font-medium block text-[11px] sm:text-[10px] mb-1">Premium</span>
                     {renderComparisonCell(row.premium)}
                   </div>
                   <div>
-                    <span className="text-[#7A6455] block text-[10px] mb-1">Eksklusif</span>
+                    <span className="text-[#7A6455] block text-[11px] sm:text-[10px] mb-1">Eksklusif</span>
                     {renderComparisonCell(row.eksklusif)}
                   </div>
                 </div>

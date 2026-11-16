@@ -297,7 +297,7 @@ export const DesignRow: React.FC<{
             <button
               type="button"
               onClick={onSeeAll}
-              className="mr-1 inline-flex items-center gap-1 text-[13px] font-medium text-[#3B2418] underline-offset-4 hover:underline"
+              className="tap-target mr-1 inline-flex items-center gap-1 text-[13px] font-medium text-[#3B2418] underline-offset-4 hover:underline"
             >
               Lihat semua <ArrowRight className="h-3.5 w-3.5" />
             </button>
@@ -444,7 +444,7 @@ export const HeroShowcase: React.FC<{ templates: Template[]; onInfo: (t: Templat
         {/* ---------- kiri: judul berulang ---------- */}
         <div className="relative order-2 text-center md:order-1 md:text-left">
           {/* Ukuran & huruf judul disamakan dengan hero landing page. */}
-          <h1 className="font-serif-elegant text-[1.75rem] font-medium leading-[1.15] tracking-[-0.01em] text-[#2B1A11] sm:text-[2rem] lg:text-[2.25rem]">
+          <h1 className="font-serif-elegant text-[1.5rem] font-medium leading-[1.18] tracking-[-0.01em] text-[#2B1A11] sm:text-[1.75rem] lg:text-[2rem]">
             <span className="block whitespace-nowrap">
               Dirangkai <em className="italic text-[#D9773A]">dengan cinta,</em>
             </span>

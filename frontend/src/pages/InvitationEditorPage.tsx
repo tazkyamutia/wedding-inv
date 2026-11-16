@@ -802,7 +802,7 @@ export const InvitationEditorPage: React.FC = () => {
                     key={tier}
                     type="button"
                     onClick={() => setActivePlanTier(tier)}
-                    className={`px-2 py-0.5 rounded-md font-medium uppercase transition-colors cursor-pointer ${
+                    className={`px-2.5 py-2 sm:px-2 sm:py-0.5 rounded-md font-medium uppercase transition-colors cursor-pointer ${
                       activePlanTier === tier
                         ? 'bg-ink text-ivory'
                         : 'bg-ivory border border-border-warm text-ink-muted hover:text-ink'
@@ -816,7 +816,7 @@ export const InvitationEditorPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setHasActivePaidPlan((prev) => !prev)}
-                className={`px-2.5 py-0.5 rounded-md font-medium cursor-pointer ${
+                className={`px-2.5 py-2 sm:py-0.5 rounded-md font-medium cursor-pointer ${
                   hasActivePaidPlan
                     ? 'bg-sage/15 text-sage'
                     : 'bg-warning/15 text-warning'
@@ -1199,7 +1199,7 @@ export const InvitationEditorPage: React.FC = () => {
                     <span>09:41 Sen, 5 Nov</span>
                     <div className="flex items-center gap-2">
                       <Wifi className="w-3 h-3" />
-                      <span className="text-[10px]">100%</span>
+                      <span className="text-[11px] sm:text-[10px]">100%</span>
                       <Battery className="w-3.5 h-3.5" />
                     </div>
                   </div>

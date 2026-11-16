@@ -110,20 +110,20 @@
   /* Judul halaman (h1): serif elegan, tidak tebal */
   font-family: var(--font-serif-elegant);
   font-weight: 500;
-  font-size: 1.375rem;
+  font-size: 1.25rem;
   line-height: 1.2;
   letter-spacing: -0.005em;
-  @media (width >= 40rem) { font-size: 1.5rem; }
-  @media (width >= 64rem) { font-size: 1.625rem; }
+  @media (width >= 40rem) { font-size: 1.375rem; }
+  @media (width >= 64rem) { font-size: 1.5rem; }
 }
 
 @utility type-section {
   /* Judul bagian (h2): serif elegan */
   font-family: var(--font-serif-elegant);
   font-weight: 500;
-  font-size: 1.125rem;
+  font-size: 1.0625rem;
   line-height: 1.25;
-  @media (width >= 40rem) { font-size: 1.25rem; }
+  @media (width >= 40rem) { font-size: 1.125rem; }
 }
 
 @utility type-card {
@@ -139,21 +139,21 @@
   /* Angka statistik: serif seperti kartu angka Dasbor Tamu */
   font-family: var(--font-serif-elegant);
   font-weight: 500;
-  font-size: 1.5rem;
+  font-size: 1.375rem;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
-  @media (width >= 40rem) { font-size: 1.625rem; }
+  @media (width >= 40rem) { font-size: 1.5rem; }
 }
 
 @utility type-elegant {
   /* Judul serif untuk landing page (tetap tidak tebal) */
   font-family: var(--font-serif-elegant);
   font-weight: 500;
-  font-size: 1.375rem;
+  font-size: 1.25rem;
   line-height: 1.2;
   letter-spacing: -0.005em;
-  @media (width >= 40rem) { font-size: 1.5rem; }
-  @media (width >= 64rem) { font-size: 1.625rem; }
+  @media (width >= 40rem) { font-size: 1.375rem; }
+  @media (width >= 64rem) { font-size: 1.5rem; }
 }
 
 @utility type-lead {
@@ -165,13 +165,13 @@
 
 /* Panel admin: ukuran judul & angka lebih kecil agar padat dan mudah dipindai */
 .admin-compact .type-title {
-  font-size: 1.375rem;
+  font-size: 1.25rem;
 }
 .admin-compact .type-section {
   font-size: 1.0625rem;
 }
 .admin-compact .type-stat {
-  font-size: 1.375rem;
+  font-size: 1.25rem;
 }
 .admin-compact .type-card {
   font-size: 0.9375rem;
@@ -314,3 +314,120 @@ html:has(.legacy-theme) ::-webkit-scrollbar-thumb:hover {
   background: #D4BFAA;
 }
 
+
+/* ---------- Halaman Masuk / Daftar ---------- */
+
+/* Shake halus 200ms saat validasi gagal. Dua keyframe identik dipakai
+   bergantian (via style animationName) agar animasi diputar ulang tiap submit. */
+@keyframes auth-shake-a {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+@keyframes auth-shake-b {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+.auth-shake {
+  animation-duration: 200ms;
+  animation-timing-function: ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-shake { animation: none !important; }
+}
+
+/* Autofill browser: ganti latar biru/kuning bawaan dengan krem palet. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:autofill {
+  -webkit-text-fill-color: #2B1A11;
+  caret-color: #2B1A11;
+  -webkit-box-shadow: 0 0 0 1000px #FFFDF9 inset;
+  box-shadow: 0 0 0 1000px #FFFDF9 inset;
+  transition: background-color 9999s ease-out 0s;
+}
+input:-webkit-autofill:focus {
+  /* Pertahankan cincin fokus (ring Tailwind) di atas bayangan isian. */
+  -webkit-box-shadow: 0 0 0 1000px #FFFDF9 inset, 0 0 0 4px rgb(59 36 24 / 0.1);
+  box-shadow: 0 0 0 1000px #FFFDF9 inset, 0 0 0 4px rgb(59 36 24 / 0.1);
+}
+
+/* Latar halaman Masuk/Daftar: gerak sinematik yang sangat pelan. */
+@keyframes auth-kenburns {
+  0% { transform: scale(1.04) translate3d(0, 0, 0); }
+  100% { transform: scale(1.13) translate3d(-1.8%, -1.2%, 0); }
+}
+.auth-kenburns {
+  animation: auth-kenburns 32s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes auth-light {
+  0%, 100% { transform: translate3d(-8%, -4%, 0); opacity: 0.7; }
+  50% { transform: translate3d(22%, 12%, 0); opacity: 1; }
+}
+.auth-light {
+  animation: auth-light 24s ease-in-out infinite;
+}
+/* Kelopak jatuh: lintasan vertikal + ayunan kiri-kanan pada elemen dalam. */
+@keyframes auth-petal-fall {
+  0% { transform: translate3d(0, -40px, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: var(--o); }
+  85% { opacity: var(--o); }
+  100% { transform: translate3d(var(--dx), 110vh, 0) rotate(var(--rot)); opacity: 0; }
+}
+@keyframes auth-petal-sway {
+  from { transform: translateX(-14px) rotate(-18deg); }
+  to { transform: translateX(14px) rotate(18deg); }
+}
+.auth-petal {
+  position: absolute;
+  top: 0;
+  animation: auth-petal-fall var(--dur) linear var(--delay) infinite;
+  will-change: transform, opacity;
+}
+.auth-petal > span {
+  display: block;
+  animation: auth-petal-sway 3.4s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-kenburns, .auth-light, .auth-petal > span { animation: none !important; }
+  .auth-petal { display: none; }
+}
+
+/* ---------- Mobile friendly ---------- */
+
+/* Tautan/tombol teks kecil: area ketuk diperluas ke ±44px tanpa mengubah tata letak.
+   Hanya untuk layar sentuh agar area klik di desktop tetap presisi. */
+.tap-target {
+  position: relative;
+}
+@media (pointer: coarse) {
+  .tap-target::after {
+    content: '';
+    position: absolute;
+    left: -6px;
+    right: -6px;
+    top: 50%;
+    height: max(100%, 44px);
+    transform: translateY(-50%);
+  }
+}
+
+@media (width < 40rem) {
+  /* Field minimal 16px agar iOS tidak memperbesar halaman saat field diketuk. */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']),
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+  /* Ketuk tanpa jeda 300ms & tanpa sorotan biru bawaan. */
+  a,
+  button,
+  [role='button'],
+  [role='tab'] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+}

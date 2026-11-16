@@ -27,11 +27,9 @@ const PublicInvitationPage = React.lazy(() =>
 const InvitationEditorPage = React.lazy(() =>
   import('../pages/InvitationEditorPage').then((m) => ({ default: m.InvitationEditorPage }))
 );
-const LoginPage = React.lazy(() =>
-  import('../pages/AuthPages').then((m) => ({ default: m.LoginPage }))
-);
-const RegisterPage = React.lazy(() =>
-  import('../pages/AuthPages').then((m) => ({ default: m.RegisterPage }))
+// Satu komponen untuk #/masuk dan #/daftar agar pindah tab tidak memasang ulang halaman.
+const AuthPage = React.lazy(() =>
+  import('../pages/AuthPages').then((m) => ({ default: m.AuthPage }))
 );
 const DashboardPage = React.lazy(() =>
   import('../pages/DashboardPage').then((m) => ({ default: m.DashboardPage }))
@@ -133,8 +131,8 @@ export const AppRouter: React.FC = () => {
           <Route element={<PlatformLayout />}>
             <Route path="/template" element={<CatalogPage />} />
             <Route path="/harga" element={<PricingPage />} />
-            <Route path="/masuk" element={<LoginPage />} />
-            <Route path="/daftar" element={<RegisterPage />} />
+            <Route path="/masuk" element={<AuthPage />} />
+            <Route path="/daftar" element={<AuthPage />} />
             <Route path="/dev/3d" element={<Dev3DPage />} />
 
             {/* Rute Dasbor & Checkout terlindungi guard */}

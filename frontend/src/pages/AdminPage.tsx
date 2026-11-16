@@ -525,7 +525,7 @@ export const AdminPage: React.FC = () => {
           <Link to="/" className="flex items-center gap-2.5">
             <BrandLogo size="sm" variant="light" withTagline={false} />
           </Link>
-          <span className="block text-[10px] uppercase tracking-[0.14em] text-[#C4652A]">Panel Admin</span>
+          <span className="block text-[11px] sm:text-[10px] uppercase tracking-[0.14em] text-[#C4652A]">Panel Admin</span>
         </div>
 
         <nav aria-label="Menu Admin" className="space-y-1">
@@ -678,7 +678,7 @@ export const AdminPage: React.FC = () => {
                       i % 2 === 1 ? 'border-l' : ''
                     } ${i >= 2 ? 'border-t lg:border-t-0' : ''} ${i === 2 ? 'lg:border-l' : ''}`}
                   >
-                    <p className="text-[10.5px] uppercase tracking-[0.14em] text-[#7A6455]">{kpi.label}</p>
+                    <p className="text-[11px] sm:text-[10.5px] uppercase tracking-[0.14em] text-[#7A6455]">{kpi.label}</p>
                     <p className="type-stat text-[#2B1A11] mt-1.5 truncate">{kpi.value}</p>
                     <p className="text-[11.5px] text-[#7A6455] mt-1">{kpi.note}</p>
                   </button>
@@ -693,7 +693,7 @@ export const AdminPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setActiveTab('template')}
-                      className="text-xs text-[#3B2418] hover:underline cursor-pointer"
+                      className="tap-target text-xs text-[#3B2418] hover:underline cursor-pointer"
                     >
                       Lihat semua
                     </button>
@@ -933,7 +933,7 @@ export const AdminPage: React.FC = () => {
                     {/* Desktop: tabel ringkas */}
                     <table className="hidden md:table w-full text-left text-[13px]">
                       <thead>
-                        <tr className="border-b border-[#EBE0D3]/80 text-[10.5px] uppercase tracking-[0.14em] text-[#7A6455]">
+                        <tr className="border-b border-[#EBE0D3]/80 text-[11px] sm:text-[10.5px] uppercase tracking-[0.14em] text-[#7A6455]">
                           <th className="py-3.5 px-5 font-medium">Template</th>
                           <th className="py-3.5 px-3 font-medium">Paket</th>
                           <th className="py-3.5 px-3 font-medium">Sampul</th>
@@ -984,7 +984,7 @@ export const AdminPage: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => openEditTemplateModal(tpl)}
-                                className="text-xs text-[#3B2418] hover:underline cursor-pointer"
+                                className="tap-target text-xs text-[#3B2418] hover:underline cursor-pointer"
                               >
                                 Edit
                               </button>
@@ -1045,7 +1045,7 @@ export const AdminPage: React.FC = () => {
                 </div>
                 <table className="hidden md:table w-full text-left text-[13px]">
                   <thead>
-                    <tr className="border-y border-[#EBE0D3]/80 text-[10.5px] uppercase tracking-[0.14em] text-[#7A6455]">
+                    <tr className="border-y border-[#EBE0D3]/80 text-[11px] sm:text-[10.5px] uppercase tracking-[0.14em] text-[#7A6455]">
                       <th className="py-3 px-6 font-medium">Paket</th>
                       <th className="py-3 px-3 font-medium">Harga</th>
                       <th className="py-3 px-3 font-medium">Foto</th>
@@ -1061,7 +1061,7 @@ export const AdminPage: React.FC = () => {
                         <td className="py-3 px-6">
                           <span className="text-[#2B1A11]">{plan.nama}</span>
                           {plan.populer && (
-                            <span className="ml-2 text-[10px] uppercase tracking-[0.12em] text-[#C4652A]">Rekomendasi</span>
+                            <span className="ml-2 text-[11px] sm:text-[10px] uppercase tracking-[0.12em] text-[#C4652A]">Rekomendasi</span>
                           )}
                         </td>
                         <td className="py-3 px-3 tabular-nums">
@@ -1080,7 +1080,7 @@ export const AdminPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => openEditPlan(plan)}
-                            className="text-xs text-[#3B2418] hover:underline cursor-pointer"
+                            className="tap-target text-xs text-[#3B2418] hover:underline cursor-pointer"
                           >
                             Edit
                           </button>
@@ -1100,7 +1100,7 @@ export const AdminPage: React.FC = () => {
                         <div className="min-w-0">
                           <p className="text-[13px] text-[#2B1A11]">
                             {plan.nama}
-                            {plan.populer && <span className="ml-2 text-[10px] uppercase tracking-[0.12em] text-[#C4652A]">Rekomendasi</span>}
+                            {plan.populer && <span className="ml-2 text-[11px] sm:text-[10px] uppercase tracking-[0.12em] text-[#C4652A]">Rekomendasi</span>}
                           </p>
                           <p className="text-[11px] text-[#A8968A] truncate">
                             {plan.batas.foto} foto · {plan.batas.tamu} tamu · {plan.batas.masaAktif}
@@ -1226,7 +1226,7 @@ export const AdminPage: React.FC = () => {
             const empty = <p className="p-8 text-center text-[13px] text-[#7A6455]">Tidak ada data yang cocok.</p>;
             const TH = 'py-3 px-3 font-medium';
             const TD = 'py-3 px-3';
-            const LINK = 'text-xs text-[#3B2418] hover:underline cursor-pointer';
+            const LINK = 'tap-target text-xs text-[#3B2418] hover:underline cursor-pointer';
 
             return (
               <div className="space-y-5">
@@ -1311,7 +1311,7 @@ export const AdminPage: React.FC = () => {
                       <>
                         <table className="hidden md:table w-full text-left text-[13px]">
                           <thead>
-                            <tr className="border-b border-[#EBE0D3]/80 text-[10.5px] uppercase tracking-[0.14em] text-[#7A6455]">
+                            <tr className="border-b border-[#EBE0D3]/80 text-[11px] sm:text-[10.5px] uppercase tracking-[0.14em] text-[#7A6455]">
                               <th className={`${TH} pl-6`}>Pengguna</th>
                               <th className={TH}>Peran</th>
                               <th className={TH}>Undangan</th>
@@ -1360,7 +1360,7 @@ export const AdminPage: React.FC = () => {
                                   {u.status === 'aktif' ? 'Tangguhkan' : 'Aktifkan'}
                                 </button>
                               ) : (
-                                <span className="text-[10px] uppercase tracking-[0.1em] text-[#A8968A]">Admin</span>
+                                <span className="text-[11px] sm:text-[10px] uppercase tracking-[0.1em] text-[#A8968A]">Admin</span>
                               )}
                             </li>
                           ))}
@@ -1374,7 +1374,7 @@ export const AdminPage: React.FC = () => {
                       <>
                         <table className="hidden md:table w-full text-left text-[13px]">
                           <thead>
-                            <tr className="border-b border-[#EBE0D3]/80 text-[10.5px] uppercase tracking-[0.14em] text-[#7A6455]">
+                            <tr className="border-b border-[#EBE0D3]/80 text-[11px] sm:text-[10.5px] uppercase tracking-[0.14em] text-[#7A6455]">
                               <th className={`${TH} pl-6`}>Mempelai</th>
                               <th className={TH}>Template</th>
                               <th className={TH}>Acara</th>
@@ -1405,7 +1405,7 @@ export const AdminPage: React.FC = () => {
                                       <button
                                         type="button"
                                         onClick={() => setTakedownTarget({ invitationId: inv.id, invitationTitle: coupleTitle })}
-                                        className="ml-4 text-xs text-[#7A6455] hover:text-[#3B2418] hover:underline cursor-pointer"
+                                        className="tap-target ml-4 text-xs text-[#7A6455] hover:text-[#3B2418] hover:underline cursor-pointer"
                                       >
                                         Takedown
                                       </button>
@@ -1442,7 +1442,7 @@ export const AdminPage: React.FC = () => {
                       <>
                         <table className="hidden md:table w-full text-left text-[13px]">
                           <thead>
-                            <tr className="border-b border-[#EBE0D3]/80 text-[10.5px] uppercase tracking-[0.14em] text-[#7A6455]">
+                            <tr className="border-b border-[#EBE0D3]/80 text-[11px] sm:text-[10.5px] uppercase tracking-[0.14em] text-[#7A6455]">
                               <th className={`${TH} pl-6`}>Pengguna</th>
                               <th className={TH}>Paket</th>
                               <th className={TH}>Metode</th>
@@ -1510,8 +1510,8 @@ export const AdminPage: React.FC = () => {
                   ? 'border-[#3B2418] bg-[#FCEBDD] text-[#3B2418]'
                   : 'border-[#EBE0D3] bg-white text-[#7A6455] hover:text-[#3B2418]'
               }`;
-            const LINK = 'text-xs text-[#3B2418] hover:underline cursor-pointer';
-            const MUTED_LINK = 'text-xs text-[#7A6455] hover:text-[#3B2418] hover:underline cursor-pointer';
+            const LINK = 'tap-target text-xs text-[#3B2418] hover:underline cursor-pointer';
+            const MUTED_LINK = 'tap-target text-xs text-[#7A6455] hover:text-[#3B2418] hover:underline cursor-pointer';
 
             return (
               <div className="space-y-6">
@@ -1542,7 +1542,7 @@ export const AdminPage: React.FC = () => {
                       {filteredReports.map((rep) => (
                         <li key={rep.id} className="px-5 sm:px-6 py-4 flex flex-col md:flex-row md:items-start gap-3 md:gap-6">
                           <div className="flex-1 min-w-0 space-y-1">
-                            <div className="flex items-center gap-2 text-[10.5px] uppercase tracking-[0.12em]">
+                            <div className="flex items-center gap-2 text-[11px] sm:text-[10.5px] uppercase tracking-[0.12em]">
                               <span
                                 className={`w-1.5 h-1.5 rounded-full ${
                                   rep.status === 'menunggu'

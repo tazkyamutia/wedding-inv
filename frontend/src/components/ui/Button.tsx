@@ -7,6 +7,8 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   variant?: ButtonVariant;
   size?: ButtonSize;
   loading?: boolean;
+  /** Pengganti spinner bawaan saat loading (mis. animasi Lottie); tampil di posisi ikon kanan. */
+  loadingIndicator?: React.ReactNode;
   leftIcon?: React.ReactNode;
   rightIcon?: React.ReactNode;
   fullWidth?: boolean;
@@ -35,6 +37,7 @@ export const Button: React.FC<ButtonProps> = ({
   variant = 'primary',
   size = 'md',
   loading = false,
+  loadingIndicator,
   leftIcon,
   rightIcon,
   fullWidth = false,
@@ -48,6 +51,7 @@ export const Button: React.FC<ButtonProps> = ({
     <button
       type={type}
       disabled={disabled || loading}
+      aria-busy={loading || undefined}
       className={[
         'group inline-flex items-center justify-center font-medium transition-all duration-150 whitespace-nowrap cursor-pointer select-none',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-clay focus-visible:ring-offset-2',
@@ -55,21 +59,24 @@ export const Button: React.FC<ButtonProps> = ({
         variantClasses[variant],
         sizeClasses[size],
         fullWidth ? 'w-full min-w-0' : 'shrink-0',
+        // Loader khusus tetap di atas warna tombol penuh (sedang memproses, bukan nonaktif).
+        loading && loadingIndicator ? '!opacity-100' : '',
         className,
       ]
         .filter(Boolean)
         .join(' ')}
       {...rest}
     >
-      {loading ? (
+      {loading && !loadingIndicator ? (
         <span
           className="inline-block w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin shrink-0"
           aria-hidden="true"
         />
       ) : (
-        leftIcon && <span className="inline-flex shrink-0">{leftIcon}</span>
+        !loading && leftIcon && <span className="inline-flex shrink-0">{leftIcon}</span>
       )}
       <span className="truncate">{children}</span>
+      {loading && loadingIndicator}
       {!loading && rightIcon && <span className="inline-flex shrink-0">{rightIcon}</span>}
     </button>
   );

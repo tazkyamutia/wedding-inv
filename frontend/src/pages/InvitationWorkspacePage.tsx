@@ -730,7 +730,7 @@ export const InvitationWorkspacePage: React.FC = () => {
                             x="28"
                             y={y + 4}
                             textAnchor="end"
-                            className="text-[10px] fill-[#6E625D] font-mono"
+                            className="text-[11px] sm:text-[10px] fill-[#6E625D] font-mono"
                           >
                             {val}
                           </text>
@@ -762,7 +762,7 @@ export const InvitationWorkspacePage: React.FC = () => {
                             x={centerX - 9}
                             y={160 - hadirHeight}
                             textAnchor="middle"
-                            className="text-[10px] fill-[#2B2320] font-mono font-medium"
+                            className="text-[11px] sm:text-[10px] fill-[#2B2320] font-mono font-medium"
                           >
                             {day.hadir}
                           </text>
@@ -782,7 +782,7 @@ export const InvitationWorkspacePage: React.FC = () => {
                                 x={centerX + 9}
                                 y={160 - tidakHeight}
                                 textAnchor="middle"
-                                className="text-[10px] fill-[#B8665A] font-mono font-medium"
+                                className="text-[11px] sm:text-[10px] fill-[#B8665A] font-mono font-medium"
                               >
                                 {day.tidak}
                               </text>
@@ -794,7 +794,7 @@ export const InvitationWorkspacePage: React.FC = () => {
                             x={centerX}
                             y="186"
                             textAnchor="middle"
-                            className="text-[10px] fill-[#6E625D] font-mono"
+                            className="text-[11px] sm:text-[10px] fill-[#6E625D] font-mono"
                           >
                             {shortDate}
                           </text>

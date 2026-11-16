@@ -53,7 +53,8 @@ export const Navbar: React.FC = () => {
     { label: 'Beranda', path: '/' },
     { label: 'Katalog Desain', path: '/template' },
     { label: 'Paket & Biaya', path: '/harga' },
-    { label: 'Dasbor Tamu', path: '/dashboard' },
+    // Dasbor hanya relevan setelah masuk.
+    ...(user ? [{ label: 'Dasbor Tamu', path: '/dashboard' }] : []),
   ];
 
   const isLinkActive = (path: string) => {

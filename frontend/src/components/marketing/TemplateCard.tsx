@@ -105,7 +105,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
         <div className="px-3 py-3 sm:px-4 sm:py-4 flex-1 flex flex-col justify-between gap-3">
           <div>
             {/* Metadata row: Kategori · Paket · 3D */}
-            <div className="flex items-center gap-1.5 flex-wrap mb-1 text-[10px] sm:text-[11px] uppercase tracking-[0.12em]">
+            <div className="flex items-center gap-1.5 flex-wrap mb-1 text-[11px] sm:text-[10px] sm:text-[11px] uppercase tracking-[0.12em]">
               <span className="font-medium text-[#7A6455]">{template.kategori}</span>
               <span className="text-[#A8968A]" aria-hidden="true">
                 ·
@@ -130,7 +130,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
               to={`/template/${template.slug}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-serif-elegant text-[1.1rem] sm:text-[1.15rem] leading-snug font-medium text-[#2B1A11] group-hover:text-[#3B2418] transition-colors block truncate"
+              className="font-serif-elegant text-[1.1rem] sm:text-[1.15rem] leading-snug font-medium text-[#2B1A11] group-hover:text-[#3B2418] transition-colors block truncate py-2.5 -my-2.5 sm:py-0 sm:my-0"
             >
               {template.nama}
             </Link>
@@ -145,7 +145,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
               to={`/template/${template.slug}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-[#3B2418] hover:underline whitespace-nowrap shrink-0 inline-flex items-center gap-0.5"
+              className="tap-target font-medium text-[#3B2418] hover:underline whitespace-nowrap shrink-0 inline-flex items-center gap-0.5"
             >
               <span>{mode === 'landing' ? 'Coba' : 'Preview'}</span>
               <span aria-hidden="true">→</span>

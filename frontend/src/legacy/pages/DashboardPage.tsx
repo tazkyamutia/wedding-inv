@@ -104,7 +104,7 @@ export const DashboardPage: React.FC = () => {
             <h4 className="mt-3 font-serif-elegant text-[1.2rem] leading-tight font-medium text-[#2B1A11]">
               Laras &amp; Bima
             </h4>
-            <span className="mt-1 block text-[10px] uppercase tracking-[0.14em] text-[#C4652A]">
+            <span className="mt-1 block text-[11px] sm:text-[10px] uppercase tracking-[0.14em] text-[#C4652A]">
               Paket Premium
             </span>
           </div>
@@ -137,7 +137,7 @@ export const DashboardPage: React.FC = () => {
                 <Users className="w-4 h-4" />
                 <span>Daftar Tamu</span>
               </div>
-              <span className={`text-[10px] px-2 py-0.5 rounded-full ${
+              <span className={`text-[11px] sm:text-[10px] px-2 py-0.5 rounded-full ${
                 activeTab === 'tamu' ? 'bg-white/20 text-white' : 'bg-[#FCF6EE] text-[#3B2418]'
               }`}>
                 {totalGuests}
@@ -157,7 +157,7 @@ export const DashboardPage: React.FC = () => {
                 <MessageSquare className="w-4 h-4" />
                 <span>RSVP &amp; Ucapan</span>
               </div>
-              <span className={`text-[10px] px-2 py-0.5 rounded-full ${
+              <span className={`text-[11px] sm:text-[10px] px-2 py-0.5 rounded-full ${
                 activeTab === 'rsvp' ? 'bg-white/20 text-white' : 'bg-[#FCEBDD] text-[#3B2418]'
               }`}>
                 {hadirCount}
@@ -373,7 +373,7 @@ export const DashboardPage: React.FC = () => {
               {/* Table of Guests */}
               <div className="overflow-x-auto border border-[#EBE0D3]/80 rounded-[1.5rem] bg-white">
                 <table className="w-full text-left text-[13px] text-[#2B1A11]">
-                  <thead className="text-[10.5px] uppercase tracking-[0.14em] text-[#7A6455] border-b border-[#EBE0D3]/80">
+                  <thead className="text-[11px] sm:text-[10.5px] uppercase tracking-[0.14em] text-[#7A6455] border-b border-[#EBE0D3]/80">
                     <tr>
                       <th className="py-4 px-5 font-medium">Nama</th>
                       <th className="py-4 px-3 font-medium">Kategori</th>
@@ -464,7 +464,7 @@ export const DashboardPage: React.FC = () => {
                       </span>
                       <span className="text-[11px] text-[#7A6455]/70">{item.time}</span>
                     </div>
-                    <span className="block text-[10.5px] uppercase tracking-[0.12em] text-[#C4652A]">
+                    <span className="block text-[11px] sm:text-[10.5px] uppercase tracking-[0.12em] text-[#C4652A]">
                       {item.status}
                     </span>
                     <p className="font-serif-elegant italic text-[1rem] text-[#4A3427] leading-relaxed">

@@ -1,190 +1,268 @@
-import React, { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import {
-  AlertCircle,
-  ArrowLeft,
-  ArrowRight,
-  CheckCircle2,
-  Eye,
-  EyeOff,
-  KeyRound,
-  Lock,
-  Mail,
-  MailCheck,
-  Sparkles,
-  Star,
-  UserCheck,
-} from 'lucide-react';
-import { MotionConfig, motion } from 'motion/react';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Mail, X } from 'lucide-react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { dataLayer } from '../lib/dataLayer';
 import { DEMO_ACCOUNTS } from '../data/users';
-import { Ornament } from '../legacy/components/Reveal';
-import { Button, Modal, SafeImage, useToast } from '../components/ui';
-
-type LoginScreenState = 'login' | 'forgot-password' | 'forgot-sent' | 'verify-email';
+import { Button, Modal, SafeImage } from '../components/ui';
+import { LottiePlayer, preloadLottie } from '../components/marketing/LottiePlayer';
 
 /* ==========================================================================
-   Komponen bersama halaman Masuk & Daftar
+   Konstanta & util
    ========================================================================== */
 
-const INPUT =
-  'w-full h-10 rounded-full bg-white border border-[#EBE0D3] text-base sm:text-sm text-[#2B1A11] placeholder:text-[#A8968A] focus:outline-none focus:border-[#3B2418] focus:ring-4 focus:ring-[#3B2418]/10 transition-[border-color,box-shadow] duration-200';
+type Tab = 'login' | 'register';
+type View = 'form' | 'forgot' | 'forgot-sent' | 'login-success' | 'register-success';
+type Errors = Record<string, string>;
 
-const PRIMARY_BTN =
-  '!bg-[#3B2418] hover:!bg-[#2E1C12] !text-[#FCF6EE] !rounded-full !min-h-[42px] font-medium text-sm transition-colors cursor-pointer';
+const TAB_PATH: Record<Tab, string> = { login: '/masuk', register: '/daftar' };
 
-const withRedirect = (path: string, redirect: string | null) =>
-  `${path}${redirect && redirect !== '/app' ? `?redirect=${encodeURIComponent(redirect)}` : ''}`;
+/** File Lottie di public/lottie. Hanya ornamen yang dimuat sejak awal. */
+const LOTTIE = {
+  ornament: 'ornament.json',
+  loading: 'loading-rings.json',
+  loginSuccess: 'login-success.json',
+  registerSuccess: 'register-success.json',
+  emailSent: 'email-sent.json',
+};
+
+/** Lama tampilan "berhasil masuk" sebelum pindah ke dasbor (durasi animasinya 1 dtk). */
+const LOGIN_SUCCESS_MS = 1000;
 
 const PANEL_EASE = [0.22, 1, 0.36, 1] as const;
 
-const panelText = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.12, delayChildren: 0.35 } },
-};
-const panelItem = {
-  hidden: { opacity: 0, y: 14 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: PANEL_EASE } },
-};
+/** Field "terisi" (latar krem tua, tanpa garis) → putih bergaris saat fokus. */
+const INPUT =
+  'w-full h-12 pt-[18px] pb-1.5 rounded-[12px] border text-base sm:text-[14px] text-[#2B1A11] placeholder:text-transparent focus:outline-none focus:bg-white focus:ring-[3px] transition-[border-color,box-shadow,background-color] duration-200';
+const INPUT_OK = 'bg-[#F5EEE5] border-transparent hover:bg-[#F1E8DD] focus:border-[#3B2418] focus:ring-[#3B2418]/8';
+const INPUT_ERR = 'bg-white border-[#B4552A] focus:border-[#B4552A] focus:ring-[#D9773A]/15';
 
-/** Panel foto di sisi kiri (desktop saja) dengan animasi halus. */
-const AuthShowcasePanel: React.FC<{ mode: 'login' | 'register' }> = ({ mode }) => (
-  <MotionConfig reducedMotion="user">
-    <div className="relative hidden lg:flex lg:col-span-5 flex-col justify-between rounded-[1.75rem] overflow-hidden p-8 select-none bg-[#2B1A11]">
-      {/* Foto: masuk dengan zoom-out lalu bergerak sangat pelan (efek Ken Burns) */}
-      <motion.div
-        className="absolute inset-0"
-        initial={{ scale: 1.15, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 1.6, ease: PANEL_EASE }}
-      >
-        <motion.div
-          className="absolute inset-0"
-          animate={{ scale: [1, 1.07, 1], x: [0, -12, 0], y: [0, -8, 0] }}
-          transition={{ duration: 24, ease: 'easeInOut', repeat: Infinity, delay: 1.6 }}
-        >
-          <SafeImage
-            src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80"
-            alt=""
-            className="absolute inset-0 w-full h-full object-cover"
-          />
-        </motion.div>
-      </motion.div>
-      <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#2B1A11]/90 via-[#2B1A11]/35 to-[#2B1A11]/20" />
+const PRIMARY_BTN =
+  '!bg-[#3B2418] hover:!bg-[#2E1C12] !text-[#FCF6EE] !rounded-[11px] !min-h-[42px] !shadow-none font-medium text-[13.5px] tracking-[0.01em] transition-colors cursor-pointer';
 
-      {/* Cahaya lembut yang bergerak perlahan */}
-      <motion.div
-        aria-hidden
-        className="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-[#F7C9A3]/25 blur-3xl pointer-events-none"
-        animate={{ x: [0, 120, 40, 0], y: [0, 60, 160, 0], opacity: [0.5, 0.8, 0.6, 0.5] }}
-        transition={{ duration: 18, ease: 'easeInOut', repeat: Infinity }}
-      />
+/** Judul kartu: serif, rata kiri seperti judul modal. */
+const HEADING = 'font-serif-elegant text-[1.5rem] leading-[1.15] font-medium text-[#2B1A11] tracking-[-0.01em]';
+const LEAD = 'text-[13px] leading-relaxed text-[#7A6455]';
 
-      <motion.div
-        className="relative z-10 mt-auto space-y-4 text-[#FCF6EE]"
-        variants={panelText}
-        initial="hidden"
-        animate="show"
-      >
-        <motion.div
-          variants={panelItem}
-          className="inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 px-3 py-1 text-xs"
-        >
-          <motion.span
-            className="inline-flex"
-            animate={{ scale: [1, 1.25, 1], rotate: [0, 12, 0] }}
-            transition={{ duration: 1.2, ease: 'easeInOut', repeat: Infinity, repeatDelay: 3.5, delay: 1.2 }}
-          >
-            <Star className="w-3.5 h-3.5 fill-[#F7C9A3] text-[#F7C9A3]" />
-          </motion.span>
-          <span className="font-medium">4.9</span>
-          <span className="opacity-80">· 3.400+ pasangan</span>
-        </motion.div>
-        <motion.h2 variants={panelItem} className="font-serif-elegant text-[1.6rem] leading-[1.2] font-medium text-[#FCF6EE]">
-          {mode === 'login' ? 'Menyulam Kisah Cinta Abadi' : 'Wujudkan Undangan Impian Anda'}
-        </motion.h2>
-      </motion.div>
-    </div>
-  </MotionConfig>
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+/** Nomor setelah +62: 8xx… (9–12 digit). Awalan 0 / 62 / +62 yang ikut diketik dibuang dulu. */
+const WA_RE = /^8\d{7,11}$/;
+const normalizeWa = (v: string) => v.replace(/[\s-]/g, '').replace(/^(?:\+?62|0)/, '');
+
+const RingsLoader = () => <LottiePlayer name={LOTTIE.loading} loop className="w-6 h-6 shrink-0" />;
+
+/** Kekuatan kata sandi 0–4 (0 = kosong). */
+function passwordStrength(pw: string): 0 | 1 | 2 | 3 | 4 {
+  if (!pw) return 0;
+  let score = 0;
+  if (pw.length >= 8) score++;
+  if (pw.length >= 12) score++;
+  if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) score++;
+  if (/\d/.test(pw)) score++;
+  if (/[^A-Za-z0-9]/.test(pw)) score++;
+  if (pw.length < 8) return 1;
+  return Math.min(4, Math.max(1, Math.ceil((score * 4) / 5))) as 1 | 2 | 3 | 4;
+}
+const STRENGTH = [
+  { label: '', color: '' },
+  { label: 'Lemah', color: '#B4552A' },
+  { label: 'Cukup', color: '#D9773A' },
+  { label: 'Kuat', color: '#7C8B4F' },
+  { label: 'Sangat kuat', color: '#4F7350' },
+];
+
+/* ==========================================================================
+   Latar foto (penuh di desktop, banner di HP) dengan gerak sinematik halus
+   ========================================================================== */
+
+/** Kelopak: posisi, ukuran, durasi jatuh, jeda, opasitas, geser samping, putaran, blur (kedalaman). */
+const PETALS = [
+  { left: 6, size: 12, dur: 19, delay: -2, o: 0.55, dx: 90, rot: 320, blur: 0 },
+  { left: 18, size: 9, dur: 24, delay: -14, o: 0.35, dx: 60, rot: -260, blur: 1.5 },
+  { left: 31, size: 14, dur: 21, delay: -8, o: 0.5, dx: 120, rot: 400, blur: 0 },
+  { left: 63, size: 10, dur: 26, delay: -19, o: 0.3, dx: -70, rot: -300, blur: 2 },
+  { left: 74, size: 13, dur: 20, delay: -5, o: 0.5, dx: 100, rot: 360, blur: 0 },
+  { left: 86, size: 8, dur: 23, delay: -11, o: 0.35, dx: -50, rot: 280, blur: 1 },
+  { left: 94, size: 11, dur: 22, delay: -16, o: 0.45, dx: -90, rot: -340, blur: 0.5 },
+];
+
+const Petal: React.FC<{ size: number }> = ({ size }) => (
+  <svg width={size} height={size * 1.25} viewBox="0 0 12 15" aria-hidden>
+    <defs>
+      <linearGradient id="authPetal" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#FCF6EE" />
+        <stop offset="1" stopColor="#F7C9A3" />
+      </linearGradient>
+    </defs>
+    <path d="M6 0C10 3.2 11.4 9 6 15 .6 9 2 3.2 6 0Z" fill="url(#authPetal)" />
+  </svg>
 );
 
-/** Tombol segmen Masuk / Daftar dengan indikator yang bergeser. */
-const AuthModeSwitch: React.FC<{ active: 'login' | 'register'; redirect: string | null }> = ({ active, redirect }) => {
-  const items = [
-    { key: 'login' as const, label: 'Masuk', to: withRedirect('/masuk', redirect) },
-    { key: 'register' as const, label: 'Daftar', to: withRedirect('/daftar', redirect) },
-  ];
-  return (
-    <div className="grid grid-cols-2 p-1 rounded-full bg-[#FFFDF9] border border-[#EBE0D3] text-[13px]" role="tablist">
-      {items.map((item) => {
-        const isActive = item.key === active;
-        return (
-          <Link
-            key={item.key}
-            to={item.to}
-            role="tab"
-            aria-selected={isActive}
-            className={`relative h-8 rounded-full flex items-center justify-center transition-colors ${
-              isActive ? 'text-[#FCF6EE]' : 'text-[#7A6455] hover:text-[#3B2418]'
-            }`}
-          >
-            {isActive && (
-              <motion.span
-                layoutId="authModePill"
-                className="absolute inset-0 rounded-full bg-[#3B2418]"
-                transition={{ type: 'spring', stiffness: 400, damping: 34 }}
-              />
-            )}
-            <span className="relative z-10">{item.label}</span>
-          </Link>
-        );
-      })}
-    </div>
-  );
-};
+const AuthBackdrop: React.FC = () => (
+  <div aria-hidden className="relative h-40 -mx-4 overflow-hidden bg-[#2B1A11] select-none pointer-events-none lg:absolute lg:inset-0 lg:h-auto lg:mx-0">
+    {/* Foto: muncul pelan lalu terus bergerak sangat lambat (zoom + geser). */}
+    <motion.div
+      className="absolute inset-0"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 1.6, ease: PANEL_EASE }}
+    >
+      <div className="absolute inset-0 auth-kenburns">
+        <SafeImage
+          src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=2000&q=80"
+          alt=""
+          className="absolute inset-0 w-full h-full object-cover object-[50%_40%]"
+        />
+      </div>
+    </motion.div>
+    <div className="absolute inset-0 bg-[#1E120B]/55" />
+    {/* Cahaya hangat yang menyapu perlahan, seperti matahari sore di sela tirai. */}
+    <div className="absolute -inset-[20%] auth-light bg-[radial-gradient(ellipse_40%_35%_at_30%_30%,rgba(247,201,163,0.22),transparent_70%)]" />
+    <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,rgba(20,11,6,0.6)_100%)]" />
+    {/* Kelopak berguguran (dimatikan untuk reduced motion). */}
+    {PETALS.map((pt, i) => (
+      <span
+        key={i}
+        className="auth-petal"
+        style={{
+          left: `${pt.left}%`,
+          filter: pt.blur ? `blur(${pt.blur}px)` : undefined,
+          ['--dur' as string]: `${pt.dur}s`,
+          ['--delay' as string]: `${pt.delay}s`,
+          ['--o' as string]: pt.o,
+          ['--dx' as string]: `${pt.dx}px`,
+          ['--rot' as string]: `${pt.rot}deg`,
+        } as React.CSSProperties}
+      >
+        <span style={{ animationDelay: `${pt.delay / 3}s` }}>
+          <Petal size={pt.size} />
+        </span>
+      </span>
+    ))}
+  </div>
+);
+
+/** Ornamen Lottie rata kiri (digambar ulang tiap dipasang ulang). */
+const CardOrnament = () => (
+  <div aria-hidden className="flex">
+    <LottiePlayer name={LOTTIE.ornament} className="w-[90px] h-3" />
+  </div>
+);
+
+/* ==========================================================================
+   Komponen form
+   ========================================================================== */
 
 interface AuthFieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
   id: string;
   label: string;
   icon?: React.ElementType;
-  hint?: React.ReactNode;
   trailing?: React.ReactNode;
+  error?: string;
+  /** Berubah tiap submit gagal → animasi shake diputar ulang. */
+  shake?: number;
+  /** Elemen keterangan tambahan (mis. indikator kekuatan) di bawah input. */
+  below?: React.ReactNode;
+  /** Awalan teks di dalam field, mis. kode negara "+62". */
+  prefix?: string;
+  describedBy?: string;
 }
 
-/** Label + input dengan ikon, ukuran sentuh 44px, dan font 16px di HP (mencegah auto-zoom iOS). */
-const AuthField: React.FC<AuthFieldProps> = ({ id, label, icon: Icon, hint, trailing, className = '', ...input }) => (
-  <div className="space-y-1.5">
-    <div className="flex items-center justify-between gap-2">
-      <label htmlFor={id} className="text-[13px] font-medium text-[#2B1A11]">
-        {label}
-      </label>
-      {hint}
+/**
+ * Field dengan label mengambang: label (elemen <label> asli) duduk di dalam field
+ * lalu naik mengecil saat fokus/terisi. Hemat tinggi tanpa mengorbankan label.
+ */
+const AuthField: React.FC<AuthFieldProps> = ({
+  id, label, icon: Icon, trailing, error, shake = 0, below, describedBy, prefix, className = '', ...input
+}) => {
+  const errorId = `${id}-error`;
+  const describe = [error ? errorId : null, describedBy].filter(Boolean).join(' ') || undefined;
+  const pad = prefix ? 'pl-[4.1rem]' : Icon ? 'pl-10' : 'pl-3.5';
+  const labelLeft = prefix ? 'left-[4.1rem]' : Icon ? 'left-10' : 'left-3.5';
+  return (
+    <div>
+      <div
+        className={`relative ${error ? 'auth-shake' : ''}`}
+        // Dua keyframe identik bergantian agar animasi CSS diputar ulang tiap submit.
+        style={error ? { animationName: shake % 2 ? 'auth-shake-a' : 'auth-shake-b' } : undefined}
+      >
+        {Icon && <Icon aria-hidden className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9A8676] pointer-events-none" />}
+        {prefix && (
+          <span aria-hidden className="absolute left-3.5 top-1/2 -translate-y-1/2 pr-3 border-r border-[#DCCDBB] text-[14px] text-[#5C4636] pointer-events-none">
+            {prefix}
+          </span>
+        )}
+        <input
+          id={id}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describe}
+          {...input}
+          // Spasi sebagai placeholder: :placeholder-shown dipakai untuk mendeteksi field kosong.
+          placeholder=" "
+          className={`peer ${INPUT} ${error ? INPUT_ERR : INPUT_OK} ${pad} ${trailing ? 'pr-11' : 'pr-3.5'} ${className}`}
+        />
+        <label
+          htmlFor={id}
+          className={`absolute ${labelLeft} top-1/2 -translate-y-1/2 text-[14px] text-[#9A8676] pointer-events-none transition-all duration-150 ease-out motion-reduce:transition-none
+            peer-focus:top-[8px] peer-focus:translate-y-0 peer-focus:text-[10.5px] peer-focus:tracking-[0.02em] peer-focus:text-[#8C7867]
+            peer-[:not(:placeholder-shown)]:top-[8px] peer-[:not(:placeholder-shown)]:translate-y-0 peer-[:not(:placeholder-shown)]:text-[10.5px] peer-[:not(:placeholder-shown)]:tracking-[0.02em]
+            peer-autofill:top-[8px] peer-autofill:translate-y-0 peer-autofill:text-[10.5px]`}
+        >
+          {label}
+        </label>
+        {trailing && <div className="absolute right-1.5 top-1/2 -translate-y-1/2">{trailing}</div>}
+      </div>
+      {below}
+      <p id={errorId} className="mt-1 text-[12px] leading-snug text-[#B4552A] empty:hidden" aria-live="polite">
+        {error ?? ''}
+      </p>
     </div>
-    <div className="relative">
-      {Icon && <Icon aria-hidden className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A8968A] pointer-events-none" />}
-      <input id={id} className={`${INPUT} ${Icon ? 'pl-10' : 'pl-3.5'} ${trailing ? 'pr-11' : 'pr-3.5'} ${className}`} {...input} />
-      {trailing && <div className="absolute right-1.5 top-1/2 -translate-y-1/2">{trailing}</div>}
-    </div>
-  </div>
-);
+  );
+};
 
-const PasswordToggle: React.FC<{ shown: boolean; onToggle: () => void }> = ({ shown, onToggle }) => (
+const PasswordToggle: React.FC<{ shown: boolean; onToggle: () => void; controls: string }> = ({ shown, onToggle, controls }) => (
   <button
     type="button"
     onClick={onToggle}
     aria-label={shown ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-    className="w-9 h-9 rounded-full flex items-center justify-center text-[#7A6455] hover:text-[#3B2418] hover:bg-[#FCEBDD] transition-colors cursor-pointer"
+    aria-pressed={shown}
+    aria-controls={controls}
+    className="w-9 h-9 rounded-[8px] flex items-center justify-center text-[#9A8676] hover:text-[#3B2418] hover:bg-[#F6EEE4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B2418]/40 transition-colors cursor-pointer"
   >
     {shown ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
   </button>
 );
+
+const StrengthMeter: React.FC<{ id: string; password: string }> = ({ id, password }) => {
+  const level = passwordStrength(password);
+  if (!level) return null;
+  const { label, color } = STRENGTH[level];
+  return (
+    <div className="mt-1.5 flex items-center gap-2.5">
+      <div className="flex-1 grid grid-cols-4 gap-1" aria-hidden>
+        {[1, 2, 3, 4].map((n) => (
+          <span key={n} className="h-1 rounded-full bg-[#EBE0D3] overflow-hidden">
+            <span
+              className="block h-full rounded-full transition-[width,background-color] duration-300 ease-out motion-reduce:transition-none"
+              style={{ width: n <= level ? '100%' : '0%', backgroundColor: color }}
+            />
+          </span>
+        ))}
+      </div>
+      <p id={id} className="text-[11px] font-medium shrink-0" style={{ color }} aria-live="polite">
+        <span className="sr-only">Kekuatan kata sandi: </span>
+        {label}
+      </p>
+    </div>
+  );
+};
 
 const GoogleButton: React.FC<{ onClick: () => void; disabled?: boolean }> = ({ onClick, disabled }) => (
   <button
     type="button"
     onClick={onClick}
     disabled={disabled}
-    className="w-full h-10 rounded-full bg-white border border-[#EBE0D3] hover:border-[#3B2418]/40 hover:bg-[#FFFDF9] text-sm font-medium text-[#2B1A11] flex items-center justify-center gap-2.5 transition-colors cursor-pointer disabled:opacity-60"
+    className="w-full h-[42px] rounded-[11px] bg-white border border-[#E6DACB] hover:border-[#3B2418]/35 hover:bg-[#FFFDF9] text-[13.5px] font-medium text-[#2B1A11] flex items-center justify-center gap-2.5 transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B2418]/40"
   >
     <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
       <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z" />
@@ -196,11 +274,11 @@ const GoogleButton: React.FC<{ onClick: () => void; disabled?: boolean }> = ({ o
   </button>
 );
 
-const OrDivider: React.FC<{ label: string }> = ({ label }) => (
-  <div className="flex items-center gap-3 text-xs text-[#A8968A]">
-    <span className="h-px flex-1 bg-[#EBE0D3]" />
-    {label}
-    <span className="h-px flex-1 bg-[#EBE0D3]" />
+const OrDivider = () => (
+  <div className="flex items-center gap-3 text-[10.5px] uppercase tracking-[0.18em] text-[#A8968A]">
+    <span className="h-px flex-1 bg-[#EAE0D3]" />
+    atau lanjutkan dengan
+    <span className="h-px flex-1 bg-[#EAE0D3]" />
   </div>
 );
 
@@ -208,319 +286,597 @@ const BackLink: React.FC<{ onClick: () => void; children: React.ReactNode }> = (
   <button
     type="button"
     onClick={onClick}
-    className="-ml-1 px-1 py-1 text-[13px] font-medium text-[#7A6455] hover:text-[#3B2418] inline-flex items-center gap-1.5 cursor-pointer"
+    className="-ml-1 px-1 py-1 rounded-full text-[13px] font-medium text-[#7A6455] hover:text-[#3B2418] inline-flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B2418]/40"
   >
     <ArrowLeft className="w-4 h-4" />
     {children}
   </button>
 );
 
-const StepHeader: React.FC<{ icon: React.ElementType; title: string; children: React.ReactNode }> = ({ icon: Icon, title, children }) => (
-  <div className="space-y-3">
-    <div className="w-11 h-11 rounded-full border border-[#D9773A]/30 text-[#3B2418] flex items-center justify-center">
-      <Icon className="w-[18px] h-[18px] stroke-[1.5]" />
-    </div>
-    <div className="space-y-1">
-      <h1 className="type-elegant text-[#2B1A11]">{title}</h1>
-      <p className="type-lead text-[#7A6455]">{children}</p>
-    </div>
-  </div>
+/** Tombol utama: saat proses, panah diganti cincin Lottie dan teks "Memproses...". */
+const SubmitButton: React.FC<{ loading: boolean; children: React.ReactNode; type?: 'submit' | 'button'; onClick?: () => void }> = ({
+  loading, children, type = 'submit', onClick,
+}) => (
+  <Button
+    type={type}
+    fullWidth
+    loading={loading}
+    loadingIndicator={<RingsLoader />}
+    rightIcon={<ArrowRight className="w-4 h-4 shrink-0" />}
+    className={PRIMARY_BTN}
+    onClick={onClick}
+  >
+    {loading ? 'Memproses...' : children}
+  </Button>
 );
 
-/** Kerangka halaman: panel foto + kartu form, logo ringkas di HP. */
-const AuthLayout: React.FC<{ mode: 'login' | 'register'; children: React.ReactNode }> = ({ mode, children }) => (
-  <div className="min-h-[calc(100dvh-73px)] flex items-start lg:items-center justify-center px-4 pt-6 pb-10 lg:py-3">
-    <div className="w-full max-w-[920px] grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-      <AuthShowcasePanel mode={mode} />
-      <div className="lg:col-span-7 flex flex-col justify-center">
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="w-full max-w-md lg:max-w-none mx-auto rounded-[1.75rem] bg-white border border-[#EBE0D3]/80 px-6 py-5 sm:px-8 lg:px-10 shadow-[0_30px_60px_-35px_rgba(59, 36, 24,0.3)]"
-        >
-          {children}
-        </motion.div>
+/** Tab Masuk / Daftar (pola WAI-ARIA tabs: panah kiri/kanan, Home/End). */
+const AuthTabs: React.FC<{ tab: Tab; onChange: (t: Tab) => void; panelId: string }> = ({ tab, onChange, panelId }) => {
+  const refs = useRef<Record<Tab, HTMLButtonElement | null>>({ login: null, register: null });
+  const items: { key: Tab; label: string }[] = [
+    { key: 'login', label: 'Masuk' },
+    { key: 'register', label: 'Daftar' },
+  ];
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const order: Tab[] = ['login', 'register'];
+    const idx = order.indexOf(tab);
+    let next: Tab | null = null;
+    if (e.key === 'ArrowRight') next = order[(idx + 1) % 2];
+    if (e.key === 'ArrowLeft') next = order[(idx + 1) % 2];
+    if (e.key === 'Home') next = 'login';
+    if (e.key === 'End') next = 'register';
+    if (next) {
+      e.preventDefault();
+      onChange(next);
+      refs.current[next]?.focus();
+    }
+  };
+  return (
+    <div
+      role="tablist"
+      aria-label="Masuk atau daftar"
+      onKeyDown={onKeyDown}
+      className="inline-flex p-1 rounded-full bg-[#F1E8DD]"
+    >
+      {items.map((item) => {
+        const active = item.key === tab;
+        return (
+          <button
+            key={item.key}
+            ref={(el) => { refs.current[item.key] = el; }}
+            id={`auth-tab-${item.key}`}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            aria-controls={panelId}
+            tabIndex={active ? 0 : -1}
+            onClick={() => onChange(item.key)}
+            className={`relative h-8 px-5 rounded-full text-[13px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9773A]/60 ${
+              active ? 'text-[#2B1A11]' : 'text-[#8C7867] hover:text-[#3B2418]'
+            }`}
+          >
+            {active && (
+              <motion.span
+                layoutId="authTabPill"
+                className="absolute inset-0 rounded-full bg-white shadow-[0_1px_2px_rgba(43,26,17,0.12)]"
+                transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+              />
+            )}
+            <span className="relative z-10">{item.label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+};
+
+/** Tombol tutup (×) seperti modal: kembali ke beranda. */
+const CloseLink = () => (
+  <Link
+    to="/"
+    aria-label="Tutup dan kembali ke beranda"
+    className="w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-[#7A6455] bg-[#F1E8DD] hover:bg-[#EADFD1] hover:text-[#2B1A11] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9773A]/60"
+  >
+    <X className="w-4 h-4" />
+  </Link>
+);
+
+/** Layar hasil (sukses / email terkirim) di dalam kartu, dengan judul yang menerima fokus. */
+const ResultView: React.FC<{
+  lottie: string;
+  size: string;
+  title: string;
+  children?: React.ReactNode;
+  lottieClassName?: string;
+}> = ({ lottie, size, title, children, lottieClassName = '' }) => {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => headingRef.current?.focus(), []);
+  return (
+    <div className="text-center space-y-3 py-2">
+      <LottiePlayer name={lottie} fallback="reduced" className={`${size} mx-auto ${lottieClassName}`} />
+      <div className="space-y-1">
+        <h1 ref={headingRef} tabIndex={-1} className={`${HEADING} focus:outline-none`}>
+          {title}
+        </h1>
+        {children}
       </div>
     </div>
-  </div>
-);
+  );
+};
 
 /* ==========================================================================
-   Halaman Masuk
+   Halaman Masuk / Daftar
    ========================================================================== */
 
-export const LoginPage: React.FC = () => {
+export const AuthPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
-  const { showToast } = useToast();
+  const panelId = useId();
 
-  const redirect = searchParams.get('redirect') || '/app';
+  // Tab mengikuti URL: #/masuk atau #/daftar (query redirect/template/plan dipertahankan).
+  const tab: Tab = location.pathname.startsWith('/daftar') ? 'register' : 'login';
+  const redirect = searchParams.get('redirect');
+  const templateSlug = searchParams.get('template');
+  const planId = searchParams.get('plan');
 
-  const [screen, setScreen] = useState<LoginScreenState>('login');
+  const [view, setView] = useState<View>('form');
+  const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState<Errors>({});
+  const [shake, setShake] = useState(0);
+  const [announce, setAnnounce] = useState('');
+  const [successName, setSuccessName] = useState('');
+  const [registerTarget, setRegisterTarget] = useState('/app');
+  const [googleOpen, setGoogleOpen] = useState(false);
+  const [termsOpen, setTermsOpen] = useState(false);
+
+  // Form Masuk
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(true);
-  const [otpCode, setOtpCode] = useState('842910');
-  const [loading, setLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [googleModalOpen, setGoogleModalOpen] = useState(false);
+  // Form Daftar
+  const [regNama, setRegNama] = useState('');
+  const [regEmail, setRegEmail] = useState('');
+  const [regWa, setRegWa] = useState('');
+  const [regPassword, setRegPassword] = useState('');
+  const [showRegPassword, setShowRegPassword] = useState(false);
+  const [agree, setAgree] = useState(false);
+  // Lupa kata sandi
+  const [forgotEmail, setForgotEmail] = useState('');
 
-  const handleEmailLogin = async (e: React.FormEvent) => {
+  const redirectTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(redirectTimer.current), []);
+
+  // Ornamen satu-satunya Lottie yang dimuat sejak awal.
+  useEffect(() => preloadLottie(LOTTIE.ornament), []);
+
+  // Pindah tab lewat URL (navbar, CTA, tombol kembali browser) → kembali ke form.
+  useEffect(() => {
+    setView('form');
+    setErrors({});
+    setAnnounce('');
+  }, [tab]);
+
+  const changeTab = (next: Tab) => {
+    if (next === tab || loading) return;
+    navigate({ pathname: TAB_PATH[next], search: location.search }, { replace: true });
+  };
+
+  /** Tampilkan error, goyangkan field, dan fokuskan field pertama yang salah. */
+  const fail = (errs: Errors) => {
+    setErrors(errs);
+    setShake((n) => n + 1);
+    // Field sudah ada di DOM (hanya isinya yang berubah), jadi bisa langsung difokuskan.
+    document.getElementById(Object.keys(errs)[0])?.focus();
+  };
+
+  const clearError = (key: string) =>
+    setErrors((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+
+  /** Loader tombol baru dimuat saat pengguna mulai mengisi form. */
+  const warmLoader = () => preloadLottie(LOTTIE.loading);
+
+  /* ---------- Masuk ---------- */
+
+  const finishLogin = (nama: string, target: string) => {
+    setSuccessName(nama);
+    setView('login-success');
+    setAnnounce(`Berhasil masuk. Selamat datang, ${nama}. Mengarahkan ke dasbor.`);
+    redirectTimer.current = window.setTimeout(() => navigate(target), LOGIN_SUCCESS_MS);
+  };
+
+  const loginTarget = (peran: string) => {
+    const r = redirect || '/app';
+    return peran === 'admin' && r === '/app' ? '/admin' : r;
+  };
+
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setErrorMsg(null);
-    if (!email.trim() || !password.trim()) {
-      setErrorMsg('Email dan kata sandi wajib diisi.');
-      return;
-    }
+    const errs: Errors = {};
+    if (!email.trim()) errs['login-email'] = 'Email wajib diisi.';
+    else if (!EMAIL_RE.test(email.trim())) errs['login-email'] = 'Format email belum benar, contoh: nama@email.com.';
+    if (!password) errs['login-password'] = 'Kata sandi wajib diisi.';
+    if (Object.keys(errs).length) return fail(errs);
+
+    setErrors({});
     setLoading(true);
+    preloadLottie(LOTTIE.loginSuccess); // dimuat sambil menunggu respons
     try {
       const user = await dataLayer.loginWithEmail(email, password);
-      showToast({
-        judul: `Selamat datang, ${user.nama}!`,
-        deskripsi: `Berhasil masuk sebagai ${user.peran}.`,
-        tipe: 'success',
-      });
-      navigate(user.peran === 'admin' && redirect === '/app' ? '/admin' : redirect);
+      setLoading(false);
+      finishLogin(user.nama, loginTarget(user.peran));
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Gagal masuk ke akun.');
+      setLoading(false);
+      fail({ 'login-password': err instanceof Error ? err.message : 'Gagal masuk ke akun.' });
+    }
+  };
+
+  const handleGoogle = async (peran: 'pasangan' | 'admin') => {
+    setGoogleOpen(false);
+    setLoading(true);
+    preloadLottie(LOTTIE.loginSuccess);
+    const user = await dataLayer.loginDemoAccount(peran);
+    setLoading(false);
+    finishLogin(user.nama, peran === 'admin' ? '/admin' : redirect || '/app');
+  };
+
+  /* ---------- Daftar ---------- */
+
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const errs: Errors = {};
+    const wa = normalizeWa(regWa);
+    if (regNama.trim().length < 3) errs['reg-nama'] = 'Nama lengkap minimal 3 huruf.';
+    if (!regEmail.trim()) errs['reg-email'] = 'Email wajib diisi.';
+    else if (!EMAIL_RE.test(regEmail.trim())) errs['reg-email'] = 'Format email belum benar, contoh: nama@email.com.';
+    if (!wa) errs['reg-wa'] = 'Nomor WhatsApp wajib diisi.';
+    else if (!WA_RE.test(wa)) errs['reg-wa'] = 'Gunakan nomor Indonesia, contoh: 812 3456 7890.';
+    if (regPassword.length < 8) errs['reg-password'] = 'Kata sandi minimal 8 karakter.';
+    if (!agree) errs['reg-agree'] = 'Setujui Syarat & Ketentuan untuk melanjutkan.';
+    if (Object.keys(errs).length) return fail(errs);
+
+    setErrors({});
+    setLoading(true);
+    preloadLottie(LOTTIE.registerSuccess);
+    try {
+      const user = await dataLayer.registerAccount({ nama: regNama.trim(), email: regEmail.trim(), password: regPassword });
+      let target = redirect || (templateSlug ? `/app/undangan/inv-laras-bima/editor?template=${encodeURIComponent(templateSlug)}` : '/app');
+      if (planId === 'basic' || planId === 'premium' || planId === 'eksklusif') {
+        const order = await dataLayer.createOrder({
+          userId: user.id,
+          invitationId: 'inv-laras-bima',
+          planId,
+          jumlah: planId === 'eksklusif' ? 299000 : planId === 'premium' ? 179000 : 99000,
+          metode: 'QRIS',
+        });
+        target = `/app/checkout/${order.id}`;
+      }
+      setRegisterTarget(target);
+      setSuccessName(user.nama);
+      setView('register-success');
+      setAnnounce(`Akun berhasil dibuat. Selamat datang, ${user.nama}.`);
+    } catch (err) {
+      fail({ 'reg-email': err instanceof Error ? err.message : 'Gagal membuat akun.' });
     } finally {
       setLoading(false);
     }
   };
 
-  const handleDemoOneClick = async (peran: 'pasangan' | 'admin') => {
-    setLoading(true);
-    const user = await dataLayer.loginDemoAccount(peran);
-    setLoading(false);
-    showToast({
-      judul: `Akun Demo ${peran === 'admin' ? 'Admin' : 'Pasangan'} Aktif`,
-      deskripsi: `Masuk sebagai ${user.nama} (${user.email})`,
-      tipe: 'success',
-    });
-    if (peran === 'admin') {
-      navigate(redirect.startsWith('/admin') ? redirect : '/admin');
-    } else {
-      navigate(redirect);
-    }
+  /* ---------- Lupa kata sandi ---------- */
+
+  const openForgot = () => {
+    setForgotEmail(email);
+    setErrors({});
+    setView('forgot');
   };
 
-  const handleSimulatedGoogleSelect = async (selectedEmail: string, peran: 'pasangan' | 'admin') => {
-    setGoogleModalOpen(false);
+  const handleForgot = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!forgotEmail.trim()) return fail({ 'forgot-email': 'Email wajib diisi.' });
+    if (!EMAIL_RE.test(forgotEmail.trim())) return fail({ 'forgot-email': 'Format email belum benar, contoh: nama@email.com.' });
+    setErrors({});
     setLoading(true);
-    const user = await dataLayer.loginDemoAccount(peran);
+    preloadLottie(LOTTIE.emailSent);
+    await new Promise((r) => setTimeout(r, 600)); // simulasi pengiriman email
     setLoading(false);
-    showToast({
-      judul: 'Berhasil masuk dengan Google (Simulasi)',
-      deskripsi: `Terhubung sebagai ${selectedEmail}`,
-      tipe: 'success',
-    });
-    navigate(peran === 'admin' ? '/admin' : redirect);
+    setView('forgot-sent');
+    setAnnounce(`Tautan pemulihan dikirim ke ${forgotEmail.trim()}.`);
   };
+
+  const backToLogin = () => {
+    setErrors({});
+    setAnnounce('');
+    setView('form');
+  };
+
+  /* ---------- Render ---------- */
+
+  const isForm = view === 'form';
+  const title = tab === 'login' ? 'Masuk ke Akun Anda' : 'Buat Akun Baru';
+  // Keterangan hanya bila ada konteks (datang dari template/paket); selain itu cukup judul.
+  const context =
+    tab === 'register' && templateSlug ? `Untuk tema ${templateSlug}` : tab === 'register' && planId ? `Untuk Paket ${planId.toUpperCase()}` : '';
 
   return (
-    <AuthLayout mode="login">
-      {screen === 'login' && (
-        <div className="space-y-3">
-          <AuthModeSwitch active="login" redirect={redirect} />
+    // Model modal: satu kartu ringkas di tengah, di atas foto penuh (HP: foto jadi banner, kartu menumpuk ke atasnya).
+    <div className="relative min-h-[calc(100dvh-73px)] flex flex-col lg:items-center lg:justify-center px-4 pb-8 lg:py-5 overflow-hidden">
+      <AuthBackdrop />
 
-          <div className="space-y-1.5 text-center">
-            <Ornament />
-            <h1 className="type-elegant text-[#2B1A11]">Masuk ke Akun Anda</h1>
-          </div>
+      <div className="relative z-10 w-full max-w-[400px] mx-auto -mt-8 lg:mt-0">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: PANEL_EASE }}
+            className="relative w-full rounded-[24px] bg-[#FFFDF9] border border-[#EBE0D3] lg:border-white/60 shadow-[0_24px_60px_-28px_rgba(30,18,11,0.55)]"
+          >
+            <div className="px-5 py-5 sm:px-6">
+            {/* Pengumuman pembaca layar untuk hasil (berhasil masuk/daftar, email terkirim). */}
+            <p className="sr-only" role="status" aria-live="polite">{announce}</p>
 
-          <form onSubmit={handleEmailLogin} className="space-y-3" noValidate>
-            {errorMsg && (
-              <div role="alert" className="px-4 py-2.5 rounded-2xl bg-red-50 border border-red-200 text-[13px] text-red-700 flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0" />
-                {errorMsg}
-              </div>
-            )}
+            <MotionConfig reducedMotion="user">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={isForm ? `form-${tab}` : view}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.2, ease: 'easeOut' }}
+                >
+                  {isForm && (
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <AuthTabs tab={tab} onChange={changeTab} panelId={panelId} />
+                        <CloseLink />
+                      </div>
 
-            <AuthField
-              id="login-email"
-              label="Email"
-              icon={Mail}
-              type="email"
-              autoComplete="email"
-              inputMode="email"
-              autoFocus
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="nama@email.com"
-              aria-invalid={!!errorMsg && !email.trim()}
-            />
+                      <div className="space-y-1">
+                        {/* key = tab → ornamen digambar ulang setiap pindah tab. */}
+                        <CardOrnament key={tab} />
+                        <h1 className={HEADING}>{title}</h1>
+                        {context && <p className={LEAD}>{context}</p>}
+                      </div>
 
-            <AuthField
-              id="login-password"
-              label="Kata Sandi"
-              icon={Lock}
-              type={showPassword ? 'text' : 'password'}
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Masukkan kata sandi"
-              aria-invalid={!!errorMsg && !password.trim()}
-              trailing={<PasswordToggle shown={showPassword} onToggle={() => setShowPassword((v) => !v)} />}
-            />
+                      <div id={panelId} role="tabpanel" aria-labelledby={`auth-tab-${tab}`} onFocusCapture={warmLoader}>
+                        {tab === 'login' ? (
+                          <form onSubmit={handleLogin} className="space-y-2.5" noValidate>
+                            <AuthField
+                              id="login-email"
+                              label="Email"
+                              icon={Mail}
+                              type="email"
+                              autoComplete="email"
+                              inputMode="email"
+                              value={email}
+                              onChange={(e) => { setEmail(e.target.value); clearError('login-email'); }}
+                              error={errors['login-email']}
+                              shake={shake}
+                            />
+                            <AuthField
+                              id="login-password"
+                              label="Kata Sandi"
+                              type={showPassword ? 'text' : 'password'}
+                              autoComplete="current-password"
+                              value={password}
+                              onChange={(e) => { setPassword(e.target.value); clearError('login-password'); }}
+                              error={errors['login-password']}
+                              shake={shake}
+                              trailing={<PasswordToggle shown={showPassword} controls="login-password" onToggle={() => setShowPassword((v) => !v)} />}
+                            />
+                            <div className="flex items-center justify-between gap-3">
+                              <label className="flex items-center gap-2 w-fit text-[13px] text-[#7A6455] cursor-pointer select-none">
+                                <input
+                                  type="checkbox"
+                                  checked={remember}
+                                  onChange={(e) => setRemember(e.target.checked)}
+                                  className="w-4 h-4 rounded border-[#EBE0D3] accent-[#3B2418] cursor-pointer"
+                                />
+                                Ingat saya
+                              </label>
+                              <button
+                                type="button"
+                                onClick={openForgot}
+                                className="tap-target rounded-full px-1 text-[13px] font-medium text-[#3B2418] hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B2418]/40"
+                              >
+                                Lupa kata sandi?
+                              </button>
+                            </div>
+                            <SubmitButton loading={loading}>Masuk</SubmitButton>
+                          </form>
+                        ) : (
+                          <form onSubmit={handleRegister} className="space-y-2.5" noValidate>
+                            <AuthField
+                              id="reg-nama"
+                              label="Nama Lengkap"
+                              type="text"
+                              autoComplete="name"
+                              value={regNama}
+                              onChange={(e) => { setRegNama(e.target.value); clearError('reg-nama'); }}
+                              error={errors['reg-nama']}
+                              shake={shake}
+                            />
+                            <div className="space-y-2.5">
+                            <AuthField
+                              id="reg-email"
+                              label="Email"
+                              icon={Mail}
+                              type="email"
+                              autoComplete="email"
+                              inputMode="email"
+                              value={regEmail}
+                              onChange={(e) => { setRegEmail(e.target.value); clearError('reg-email'); }}
+                              error={errors['reg-email']}
+                              shake={shake}
+                            />
+                            <AuthField
+                              id="reg-wa"
+                              label="Nomor WhatsApp"
+                              type="tel"
+                              autoComplete="tel"
+                              inputMode="tel"
+                              value={regWa}
+                              onChange={(e) => { setRegWa(e.target.value); clearError('reg-wa'); }}
+                              prefix="+62"
+                              error={errors['reg-wa']}
+                              shake={shake}
+                            />
+                            </div>
+                            <AuthField
+                              id="reg-password"
+                              label="Kata Sandi"
+                              type={showRegPassword ? 'text' : 'password'}
+                              autoComplete="new-password"
+                              value={regPassword}
+                              onChange={(e) => { setRegPassword(e.target.value); clearError('reg-password'); }}
+                              error={errors['reg-password']}
+                              shake={shake}
+                              describedBy="reg-password-strength"
+                              below={<StrengthMeter id="reg-password-strength" password={regPassword} />}
+                              trailing={<PasswordToggle shown={showRegPassword} controls="reg-password" onToggle={() => setShowRegPassword((v) => !v)} />}
+                            />
+                            <div className="space-y-1">
+                              <div
+                                className={`flex items-start gap-2 ${errors['reg-agree'] ? 'auth-shake' : ''}`}
+                                style={errors['reg-agree'] ? { animationName: shake % 2 ? 'auth-shake-a' : 'auth-shake-b' } : undefined}
+                              >
+                                <input
+                                  id="reg-agree"
+                                  type="checkbox"
+                                  checked={agree}
+                                  onChange={(e) => { setAgree(e.target.checked); clearError('reg-agree'); }}
+                                  aria-invalid={errors['reg-agree'] ? true : undefined}
+                                  aria-describedby={errors['reg-agree'] ? 'reg-agree-error' : undefined}
+                                  className="mt-0.5 w-4 h-4 shrink-0 rounded border-[#EBE0D3] accent-[#3B2418] cursor-pointer"
+                                />
+                                <label htmlFor="reg-agree" className="text-[12.5px] leading-snug text-[#7A6455] cursor-pointer select-none">
+                                  Saya setuju dengan{' '}
+                                  <button
+                                    type="button"
+                                    onClick={() => setTermsOpen(true)}
+                                    className="tap-target font-medium text-[#3B2418] underline underline-offset-2 cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B2418]/40"
+                                  >
+                                    Syarat &amp; Ketentuan
+                                  </button>
+                                  .
+                                </label>
+                              </div>
+                              <p id="reg-agree-error" className="text-[12px] leading-snug text-[#B4552A] empty:hidden" aria-live="polite">
+                                {errors['reg-agree'] ?? ''}
+                              </p>
+                            </div>
+                            <SubmitButton loading={loading}>Daftar</SubmitButton>
+                          </form>
+                        )}
 
-            <div className="flex items-center justify-between gap-3">
-              <label className="flex items-center gap-2 w-fit text-[13px] text-[#7A6455] cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={remember}
-                  onChange={(e) => setRemember(e.target.checked)}
-                  className="w-4 h-4 rounded border-[#EBE0D3] accent-[#3B2418] cursor-pointer"
-                />
-                Ingat saya
-              </label>
-              <button
-                type="button"
-                onClick={() => setScreen('forgot-password')}
-                className="text-[13px] font-medium text-[#3B2418] hover:underline cursor-pointer"
-              >
-                Lupa kata sandi?
-              </button>
+                        <div className="mt-3.5 space-y-3">
+                          <OrDivider />
+                          <GoogleButton onClick={() => setGoogleOpen(true)} disabled={loading} />
+                        </div>
+
+                        {/* Akun demo hanya untuk development; tidak ikut ke build production. */}
+                        {import.meta.env.DEV && tab === 'login' && (
+                          <div className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-[#A8968A]">
+                            <span className="uppercase tracking-wider mr-1">Dev</span>
+                            {DEMO_ACCOUNTS.map((acc) => (
+                              <button
+                                key={acc.email}
+                                type="button"
+                                disabled={loading}
+                                onClick={() => {
+                                  setEmail(acc.email);
+                                  setPassword(acc.password);
+                                  setErrors({});
+                                }}
+                                title={`Isi ${acc.email} / ${acc.password}`}
+                                className="px-2.5 py-1 rounded-full border border-dashed border-[#DCCDBB] text-[#7A6455] hover:text-[#3B2418] hover:border-[#B5A598] transition-colors cursor-pointer disabled:opacity-60"
+                              >
+                                Demo {acc.label}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {view === 'forgot' && (
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <BackLink onClick={backToLogin}>Kembali ke Masuk</BackLink>
+                        <CloseLink />
+                      </div>
+                      <div className="space-y-1.5">
+                        <CardOrnament />
+                        <h1 className={HEADING}>Lupa kata sandi</h1>
+                        <p className={LEAD}>Kami kirim tautan untuk membuat kata sandi baru.</p>
+                      </div>
+                      <form onSubmit={handleForgot} className="space-y-3" noValidate>
+                        <AuthField
+                          id="forgot-email"
+                          label="Email Terdaftar"
+                          icon={Mail}
+                          type="email"
+                          autoComplete="email"
+                          inputMode="email"
+                          autoFocus
+                          value={forgotEmail}
+                          onChange={(e) => { setForgotEmail(e.target.value); clearError('forgot-email'); }}
+                          error={errors['forgot-email']}
+                          shake={shake}
+                          onFocus={warmLoader}
+                        />
+                        <SubmitButton loading={loading}>Kirim Tautan Pemulihan</SubmitButton>
+                      </form>
+                    </div>
+                  )}
+
+                  {view === 'forgot-sent' && (
+                    <div className="space-y-2">
+                      {/* Digeser 12px agar centang (x=46 dari 120, skala 104px) sejajar tengah judul. */}
+                      <ResultView lottie={LOTTIE.emailSent} size="w-[104px] h-[104px]" lottieClassName="-mb-1 translate-x-[12px]" title="Cek email Anda">
+                        <p className={`${LEAD} max-w-sm mx-auto`}>
+                          Tautan pemulihan dikirim ke <strong className="text-[#2B1A11]">{forgotEmail.trim()}</strong>.
+                        </p>
+                      </ResultView>
+                      <SubmitButton loading={false} type="button" onClick={backToLogin}>Kembali ke Masuk</SubmitButton>
+                    </div>
+                  )}
+
+                  {view === 'login-success' && (
+                    <ResultView lottie={LOTTIE.loginSuccess} size="w-[72px] h-[72px]" title="Berhasil masuk">
+                      <p className={LEAD}>Selamat datang, {successName}. Mengarahkan ke dasbor…</p>
+                    </ResultView>
+                  )}
+
+                  {view === 'register-success' && (
+                    <div className="space-y-2">
+                      <ResultView lottie={LOTTIE.registerSuccess} size="w-[128px] h-[128px]" title="Akun berhasil dibuat">
+                        <p className={LEAD}>
+                          Selamat datang, {successName}.
+                          {planId ? ` Lanjutkan pembayaran Paket ${planId.toUpperCase()}.` : ''}
+                        </p>
+                      </ResultView>
+                      <SubmitButton loading={false} type="button" onClick={() => navigate(registerTarget)}>
+                        Mulai buat undangan
+                      </SubmitButton>
+                    </div>
+                  )}
+                </motion.div>
+              </AnimatePresence>
+            </MotionConfig>
             </div>
-
-            <Button
-              type="submit"
-              fullWidth
-              loading={loading}
-              rightIcon={<ArrowRight className="w-4 h-4 shrink-0" />}
-              className={PRIMARY_BTN}
-            >
-              Masuk
-            </Button>
-          </form>
-
-          <OrDivider label="atau" />
-
-          <GoogleButton onClick={() => setGoogleModalOpen(true)} disabled={loading} />
-
-          {/* Akun demo: email & kata sandi, klik untuk mengisi form */}
-          <div className="pt-2 border-t border-[#EBE0D3]">
-            {DEMO_ACCOUNTS.map((acc) => (
-              <button
-                key={acc.email}
-                type="button"
-                disabled={loading}
-                onClick={() => {
-                  setEmail(acc.email);
-                  setPassword(acc.password);
-                  setErrorMsg(null);
-                }}
-                title="Klik untuk mengisi email & kata sandi"
-                className="w-full flex items-center justify-between gap-3 px-3 py-1 rounded-full text-xs hover:bg-[#FCEBDD] transition-colors cursor-pointer disabled:opacity-60"
-              >
-                <span className="text-[#3B2418] text-left whitespace-nowrap shrink-0">Demo {acc.label}</span>
-                <span className="text-[#7A6455] truncate">{acc.email}</span>
-                <span className="font-mono text-[#2B1A11] shrink-0">{acc.password}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {screen === 'forgot-password' && (
-        <div className="space-y-5">
-          <BackLink onClick={() => setScreen('login')}>Kembali</BackLink>
-          <StepHeader icon={KeyRound} title="Lupa Kata Sandi">
-            Kami kirim tautan untuk membuat kata sandi baru.
-          </StepHeader>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              setScreen('forgot-sent');
-            }}
-            className="space-y-4"
-          >
-            <AuthField
-              id="forgot-email"
-              label="Email Terdaftar"
-              icon={Mail}
-              type="email"
-              required
-              autoComplete="email"
-              autoFocus
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="nama@email.com"
-            />
-            <Button type="submit" fullWidth rightIcon={<ArrowRight className="w-4 h-4 shrink-0" />} className={PRIMARY_BTN}>
-              Kirim Tautan Pemulihan
-            </Button>
-          </form>
-        </div>
-      )}
-
-      {screen === 'forgot-sent' && (
-        <div className="space-y-5 text-center py-2">
-          <div className="w-12 h-12 rounded-full bg-[#EDF1EC] text-[#1E7145] flex items-center justify-center mx-auto">
-            <CheckCircle2 className="w-6 h-6" />
-          </div>
-          <div className="space-y-1">
-            <h1 className="type-elegant text-[#2B1A11]">Cek Email Anda</h1>
-            <p className="type-lead text-[#7A6455] max-w-sm mx-auto">
-              Tautan dikirim ke <strong className="text-[#2B1A11]">{email || 'email Anda'}</strong>.
-            </p>
-          </div>
-          <Button
-            type="button"
-            fullWidth
-            rightIcon={<ArrowRight className="w-4 h-4 shrink-0" />}
-            className={PRIMARY_BTN}
-            onClick={() => {
-              setPassword('rahasia-baru-2026');
-              setScreen('login');
-              showToast({
-                judul: 'Kata sandi simulasi diperbarui',
-                deskripsi: 'Silakan masuk menggunakan kata sandi baru.',
-                tipe: 'success',
-              });
-            }}
-          >
-            Lanjut Masuk
-          </Button>
-          <BackLink onClick={() => setScreen('login')}>Kembali</BackLink>
-        </div>
-      )}
-
-      {screen === 'verify-email' && (
-        <div className="space-y-5">
-          <BackLink onClick={() => setScreen('login')}>Kembali</BackLink>
-          <StepHeader icon={MailCheck} title="Verifikasi Email">
-            Masukkan kode 6 digit dari email Anda.
-          </StepHeader>
-          <AuthField
-            id="verify-otp"
-            label="Kode Verifikasi"
-            type="text"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={6}
-            value={otpCode}
-            onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
-            placeholder="000000"
-            className="font-mono tracking-[0.5em] text-center !text-lg"
-          />
-          <Button
-            type="button"
-            fullWidth
-            rightIcon={<ArrowRight className="w-4 h-4 shrink-0" />}
-            className={PRIMARY_BTN}
-            onClick={() => handleDemoOneClick('pasangan')}
-          >
-            Verifikasi
-          </Button>
-        </div>
-      )}
+          </motion.div>
+      </div>
 
       {/* Simulasi pemilih akun Google */}
       <Modal
-        open={googleModalOpen}
-        onClose={() => setGoogleModalOpen(false)}
+        open={googleOpen}
+        onClose={() => setGoogleOpen(false)}
         judul="Pilih Akun Google"
         deskripsi="Pilih akun untuk melanjutkan ke Undangin Wedding Atelier."
         ukuran="sm"
@@ -533,7 +889,7 @@ export const LoginPage: React.FC = () => {
             <button
               key={a.email}
               type="button"
-              onClick={() => handleSimulatedGoogleSelect(a.email, a.peran)}
+              onClick={() => handleGoogle(a.peran)}
               className="w-full p-3 rounded-[1.25rem] bg-[#FFFDF9] border border-[#EBE0D3] hover:border-[#3B2418] hover:bg-[#FCEBDD]/50 flex items-center gap-3 text-left transition-colors cursor-pointer group"
             >
               <div className={`w-9 h-9 rounded-full ${a.color} text-[#FCF6EE] font-medium text-xs flex items-center justify-center shrink-0`}>
@@ -549,202 +905,16 @@ export const LoginPage: React.FC = () => {
           ))}
         </div>
       </Modal>
-    </AuthLayout>
-  );
-};
 
-/* ==========================================================================
-   Halaman Daftar
-   ========================================================================== */
-
-export const RegisterPage: React.FC = () => {
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const { showToast } = useToast();
-
-  const templateSlug = searchParams.get('template');
-  const planId = searchParams.get('plan');
-  const redirect = searchParams.get('redirect');
-
-  const [step, setStep] = useState<'form' | 'verify'>('form');
-  const [nama, setNama] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [otp, setOtp] = useState('481920');
-  const [loading, setLoading] = useState(false);
-
-  const handleRegisterSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setStep('verify');
-  };
-
-  const handleCompleteVerification = async () => {
-    setLoading(true);
-    const user = await dataLayer.registerAccount({ nama, email, password });
-
-    if (planId && (planId === 'basic' || planId === 'premium' || planId === 'eksklusif')) {
-      const order = await dataLayer.createOrder({
-        userId: user.id,
-        invitationId: 'inv-laras-bima',
-        planId,
-        jumlah: planId === 'eksklusif' ? 299000 : planId === 'premium' ? 179000 : 99000,
-        metode: 'QRIS',
-      });
-      setLoading(false);
-      showToast({
-        judul: 'Akun berhasil diverifikasi',
-        deskripsi: `Melanjutkan ke checkout Paket ${planId.toUpperCase()}.`,
-        tipe: 'success',
-      });
-      navigate(`/app/checkout/${order.id}`);
-      return;
-    }
-
-    setLoading(false);
-    showToast({
-      judul: 'Selamat datang di Undangin!',
-      deskripsi: `Akun ${user.nama} telah aktif.`,
-      tipe: 'success',
-    });
-
-    if (redirect) {
-      navigate(redirect);
-    } else if (templateSlug) {
-      navigate(`/app/undangan/inv-laras-bima/editor?template=${encodeURIComponent(templateSlug)}`);
-    } else {
-      navigate('/app');
-    }
-  };
-
-  return (
-    <AuthLayout mode="register">
-      {step === 'form' ? (
-        <div className="space-y-4">
-          <AuthModeSwitch active="register" redirect={redirect} />
-
-          <div className="space-y-1.5 text-center">
-            <Ornament />
-            <h1 className="type-elegant text-[#2B1A11]">Buat Akun</h1>
-            {(templateSlug || planId) && (
-              <p className="type-lead text-[#7A6455]">
-                {templateSlug ? `Tema: ${templateSlug}` : `Paket ${planId?.toUpperCase()}`}
-              </p>
-            )}
-          </div>
-
-          <form onSubmit={handleRegisterSubmit} className="space-y-3.5">
-            <AuthField
-              id="reg-nama"
-              label="Nama Pasangan"
-              icon={UserCheck}
-              type="text"
-              required
-              autoComplete="name"
-              autoFocus
-              value={nama}
-              onChange={(e) => setNama(e.target.value)}
-              placeholder="Contoh: Laras & Bima"
-            />
-            <AuthField
-              id="reg-email"
-              label="Email"
-              icon={Mail}
-              type="email"
-              required
-              autoComplete="email"
-              inputMode="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="pasangan@email.com"
-            />
-            <AuthField
-              id="reg-password"
-              label="Kata Sandi"
-              icon={Lock}
-              type={showPassword ? 'text' : 'password'}
-              required
-              minLength={6}
-              autoComplete="new-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Minimal 6 karakter"
-              trailing={<PasswordToggle shown={showPassword} onToggle={() => setShowPassword((v) => !v)} />}
-            />
-            <Button
-              type="submit"
-              fullWidth
-              loading={loading}
-              rightIcon={<ArrowRight className="w-4 h-4 shrink-0" />}
-              className={PRIMARY_BTN}
-            >
-              Buat Akun
-            </Button>
-          </form>
-
-          <OrDivider label="atau" />
-
-          <Button
-            type="button"
-            variant="outline"
-            fullWidth
-            className="!rounded-full !min-h-[44px] text-sm font-medium !border-[#3B2418]/25 text-[#3B2418] hover:!bg-[#FCEBDD]"
-            leftIcon={<Sparkles className="w-4 h-4 text-[#D9773A]" />}
-            onClick={async () => {
-              await dataLayer.loginDemoAccount('pasangan');
-              showToast({
-                judul: 'Masuk dengan Akun Demo Pasangan',
-                deskripsi: 'Anda langsung terhubung ke Dasbor Laras & Bima.',
-                tipe: 'success',
-              });
-              navigate(redirect || '/app');
-            }}
-          >
-            Pakai Akun Demo
-          </Button>
-
+      {/* Syarat & Ketentuan (isi sama dengan footer) */}
+      <Modal open={termsOpen} onClose={() => setTermsOpen(false)} judul="Syarat & Ketentuan Layanan" deskripsi="Transparansi & komitmen bebas iklan" ukuran="sm">
+        <div className="space-y-3 text-sm text-[#4A4A48] leading-relaxed">
+          <p><strong>1. Bebas Iklan:</strong> Undangan Anda bebas dari banner promosi pihak ketiga dan video sponsor.</p>
+          <p><strong>2. 0% Potongan Hadiah:</strong> Amplop digital dan transfer masuk 100% ke rekening atau QRIS pribadi calon pengantin.</p>
+          <p><strong>3. Masa Aktif:</strong> Undangan aktif sesuai paket yang dipilih dengan data arsip yang aman.</p>
+          <p><strong>4. Privasi Kontak:</strong> Nomor WhatsApp Anda dan tamu hanya dipakai untuk pengiriman undangan, tidak diperjualbelikan.</p>
         </div>
-      ) : (
-        <div className="space-y-5">
-          <BackLink onClick={() => setStep('form')}>Kembali</BackLink>
-          <StepHeader icon={MailCheck} title="Verifikasi Email">
-            Kode dikirim ke <strong className="text-[#2B1A11]">{email}</strong>.
-          </StepHeader>
-          <AuthField
-            id="reg-otp"
-            label="Kode Verifikasi"
-            type="text"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={6}
-            value={otp}
-            onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
-            placeholder="000000"
-            className="font-mono tracking-[0.5em] text-center !text-lg"
-          />
-          <div className="space-y-2">
-            <Button
-              type="button"
-              fullWidth
-              loading={loading}
-              rightIcon={<ArrowRight className="w-4 h-4 shrink-0" />}
-              className={PRIMARY_BTN}
-              onClick={handleCompleteVerification}
-            >
-              Verifikasi
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              fullWidth
-              className="!rounded-full text-[13px] font-medium text-[#7A6455]"
-              onClick={() => setStep('form')}
-            >
-              Ubah Alamat Email
-            </Button>
-          </div>
-        </div>
-      )}
-    </AuthLayout>
+      </Modal>
+    </div>
   );
 };

@@ -815,7 +815,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                         alt={item.caption || `Foto ${idx + 1}`}
                         className="w-full h-full object-cover"
                       />
-                      <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded-md bg-black/60 text-white text-[10px] font-medium">
+                      <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded-md bg-black/60 text-white text-[11px] sm:text-[10px] font-medium">
                         #{idx + 1}
                       </span>
                     </div>
@@ -1744,7 +1744,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                       )}
 
                       {variant.is3D && (
-                        <span className="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-ink text-ivory text-[10px] font-medium inline-flex items-center gap-1">
+                        <span className="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-ink text-ivory text-[11px] sm:text-[10px] font-medium inline-flex items-center gap-1">
                           <Box className="w-2.5 h-2.5 text-champagne" />
                           3D
                         </span>

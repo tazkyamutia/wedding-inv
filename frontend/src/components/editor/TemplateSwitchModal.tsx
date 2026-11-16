@@ -72,13 +72,13 @@ export const TemplateSwitchModal: React.FC<TemplateSwitchModalProps> = ({
                     className="w-full h-full object-cover"
                   />
                   {tpl.punya3D && (
-                    <span className="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-[#2B1A11]/85 text-[#FCF6EE] text-[9.5px] font-medium inline-flex items-center gap-1 shadow-xs">
+                    <span className="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-[#2B1A11]/85 text-[#FCF6EE] text-[11px] sm:text-[9.5px] font-medium inline-flex items-center gap-1 shadow-xs">
                       <Box className="w-2.5 h-2.5 text-[#D9773A]" />
                       3D
                     </span>
                   )}
                   {isCurrent && (
-                    <span className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-full bg-[#5F7A61] text-white text-[9.5px] font-medium shadow-xs">
+                    <span className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-full bg-[#5F7A61] text-white text-[11px] sm:text-[9.5px] font-medium shadow-xs">
                       Aktif Saat Ini
                     </span>
                   )}

@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight, Gift, ShieldCheck, MessageSquareHeart,
+  ArrowRight,
   Eye, Check, Send, Copy, ExternalLink, Mail, MailOpen, CalendarHeart, Heart,
 } from 'lucide-react';
 import { motion, MotionConfig } from 'motion/react';
@@ -16,6 +16,7 @@ import { useToast } from '../components/Toast';
 import { mockTemplates } from '../../data/templates';
 import { TemplateCard } from '../../components/marketing/TemplateCard';
 import { TiltCard3D } from '../../components/three-d';
+import { LottiePlayer } from '../../components/marketing/LottiePlayer';
 import {
   Reveal, SectionHeader, Ornament, SMOOTH_EASE, Stagger, StaggerItem,
 } from '../components/Reveal';
@@ -43,6 +44,8 @@ const PREVIEW_TABS: { id: PreviewTab; label: string; icon: React.ReactNode }[] =
 
 export const LandingPage: React.FC = () => {
   const [activePreviewTab, setActivePreviewTab] = useState<PreviewTab>('sampul');
+  /** Pemicu bersama ikon keunggulan: ketiganya mulai saat baris ini terlihat, berjeda 150ms. */
+  const pillarsRef = useRef<HTMLDivElement>(null);
   const [demoGuestName, setDemoGuestName] = useState('Bpk. Prof. Hendra & Istri');
   const [simulatedWaNumber, setSimulatedWaNumber] = useState('081234567890');
   const [copiedWaMessage, setCopiedWaMessage] = useState(false);
@@ -89,7 +92,7 @@ export const LandingPage: React.FC = () => {
 
   const pillars = [
     {
-      icon: ShieldCheck,
+      lottie: 'icon-shield.json',
       title: 'Bebas Iklan',
       desc: 'Tanpa banner, pop-up, atau video sponsor.',
       proof: (
@@ -100,7 +103,7 @@ export const LandingPage: React.FC = () => {
       ),
     },
     {
-      icon: Gift,
+      lottie: 'icon-envelope.json',
       title: 'Amplop Utuh',
       desc: 'Hadiah masuk langsung ke rekening atau QRIS Anda.',
       proof: (
@@ -111,7 +114,7 @@ export const LandingPage: React.FC = () => {
       ),
     },
     {
-      icon: MessageSquareHeart,
+      lottie: 'icon-chat.json',
       title: 'Link Personal',
       desc: 'Setiap tamu disapa dengan namanya.',
       proof: (
@@ -150,7 +153,7 @@ export const LandingPage: React.FC = () => {
                 </motion.div>
                 <motion.h1
                   variants={heroItem}
-                  className="font-serif-elegant text-[1.75rem] leading-[1.15] sm:text-[2rem] lg:text-[2.25rem] font-medium tracking-[-0.01em] text-[#2B1A11] text-balance"
+                  className="font-serif-elegant text-[1.5rem] leading-[1.18] sm:text-[1.75rem] lg:text-[2rem] font-medium tracking-[-0.01em] text-[#2B1A11] text-balance"
                 >
                   Undangan pernikahan digital yang{' '}
                   <span className="italic text-[#D9773A]">anggun</span>{' '}
@@ -201,7 +204,7 @@ export const LandingPage: React.FC = () => {
                         type="button"
                         onClick={() => setActivePreviewTab(tab.id)}
                         aria-pressed={active}
-                        className={`relative px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-2 transition-colors duration-300 cursor-pointer ${
+                        className={`relative px-3.5 py-2.5 sm:py-1.5 rounded-full text-xs font-medium flex items-center gap-2 transition-colors duration-300 cursor-pointer ${
                           active ? 'text-[#FCF6EE]' : 'text-[#7A6455] hover:text-[#3B2418]'
                         }`}
                       >
@@ -222,6 +225,20 @@ export const LandingPage: React.FC = () => {
                 </div>
 
                 <div className="relative">
+                  {/* Sulur botani Lottie yang tumbuh mengelilingi ponsel */}
+                  {/* Bingkai 480×720 di sekeliling ponsel; sulur kanan menempati x 392–480, y 0–448. */}
+                  <div
+                    aria-hidden
+                    className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[150%] sm:w-[160%] aspect-[2/3]"
+                  >
+                    <LottiePlayer name="hero-vine-left.json" loop delay={450} className="absolute inset-0" />
+                    <LottiePlayer
+                      name="hero-vine-right.json"
+                      loop
+                      delay={700}
+                      className="absolute top-0 left-[81.6667%] w-[18.3333%] h-[62.2222%]"
+                    />
+                  </div>
                   <TiltCard3D maxTiltDeg={2.5} className="w-full flex justify-center">
                     <PhoneMockup urlBarText={`undangin.id/laras-bima?to=${encodeURIComponent(demoGuestName)}`}>
                       <InvitationLiveRenderer
@@ -245,12 +262,13 @@ export const LandingPage: React.FC = () => {
               title="Kenapa Undangin"
             />
 
+            <div ref={pillarsRef}>
             <Stagger className="mt-14 grid grid-cols-1 md:grid-cols-3 md:divide-x divide-[#D9773A]/20 gap-y-12" stagger={0.12}>
-              {pillars.map(({ icon: Icon, title, desc, proof }) => (
+              {pillars.map(({ lottie, title, desc, proof }, idx) => (
                 <StaggerItem key={title} className="h-full">
                   <div className="h-full px-2 md:px-10 flex flex-col items-center text-center">
-                    <div className="w-12 h-12 rounded-full border border-[#D9773A]/30 text-[#3B2418] flex items-center justify-center">
-                      <Icon className="w-[18px] h-[18px] stroke-[1.5]" />
+                    <div className="w-12 h-12 rounded-full border border-[#D9773A]/30 flex items-center justify-center">
+                      <LottiePlayer name={lottie} trigger={pillarsRef} delay={idx * 150} className="w-6 h-6" />
                     </div>
                     <h3 className="font-serif-elegant text-[1.2rem] leading-tight font-medium mt-5 text-[#2B1A11]">{title}</h3>
                     <p className="mt-2 text-[13px] text-[#7A6455] leading-relaxed max-w-[240px]">{desc}</p>
@@ -259,6 +277,7 @@ export const LandingPage: React.FC = () => {
                 </StaggerItem>
               ))}
             </Stagger>
+            </div>
           </div>
         </section>
 
@@ -370,7 +389,7 @@ export const LandingPage: React.FC = () => {
               <Reveal delay={0.2} className="flex justify-center md:justify-end shrink-0">
                 <Link
                   to="/template"
-                  className="group inline-flex items-center gap-1.5 text-[13px] font-medium text-[#3B2418] hover:text-[#2E1C12] transition-colors"
+                  className="tap-target group inline-flex items-center gap-1.5 text-[13px] font-medium text-[#3B2418] hover:text-[#2E1C12] transition-colors"
                 >
                   <span>Lihat semua</span>
                   <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
@@ -429,7 +448,7 @@ export const LandingPage: React.FC = () => {
         <section className="relative px-4 sm:px-6 lg:px-8 py-20 sm:py-24 bg-[#FFFDF9]">
           <Reveal className="relative max-w-6xl mx-auto overflow-hidden rounded-[2rem] bg-[#3B2418] px-6 py-14 sm:px-12 sm:py-16 text-center">
             <div className="relative space-y-5 max-w-xl mx-auto">
-              <Ornament light />
+              <LottiePlayer name="cta-rings.json" loop delay={200} className="mx-auto w-[200px] h-[100px]" />
               <h2 className="type-elegant text-[#FCF6EE]">
                 Siap berbagi kabar bahagia?
               </h2>

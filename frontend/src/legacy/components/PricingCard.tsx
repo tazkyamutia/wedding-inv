@@ -74,7 +74,7 @@ export const PlanCardView: React.FC<PlanCardViewProps> = ({
     >
       {badge && (
         <span
-          className={`absolute top-6 right-6 text-[10px] uppercase tracking-[0.14em] ${
+          className={`absolute top-6 right-6 text-[11px] sm:text-[10px] uppercase tracking-[0.14em] ${
             featured ? 'text-[#F7C9A3]' : 'text-[#3B2418]/70'
           }`}
         >
@@ -87,7 +87,7 @@ export const PlanCardView: React.FC<PlanCardViewProps> = ({
 
       <div className={`mt-6 pb-6 border-b ${featured ? 'border-white/15' : 'border-[#EBE0D3]/80'}`}>
         <div className="flex items-baseline gap-1.5">
-          <span className="font-serif-elegant text-[1.6rem] leading-none font-medium tabular-nums">{price}</span>
+          <span className="font-serif-elegant text-[1.4rem] leading-none font-medium tabular-nums">{price}</span>
           <span className={`text-[11px] ${featured ? 'text-[#F7C9A3]' : 'text-[#7A6455]'}`}>/ {period}</span>
         </div>
         {(originalPrice || saving) && (

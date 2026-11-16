@@ -287,7 +287,7 @@ export const DashboardPage: React.FC = () => {
                       {/* bingkai tipis seperti kartu katalog */}
                       <span className="pointer-events-none absolute inset-2 rounded-[13px] border border-[#D9773A]/30" aria-hidden="true" />
 
-                      <span className="absolute left-3.5 top-3.5 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-medium tracking-wide text-[#3B2418] backdrop-blur">
+                      <span className="absolute left-3.5 top-3.5 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2 py-0.5 text-[11px] sm:text-[10px] font-medium tracking-wide text-[#3B2418] backdrop-blur">
                         <span
                           className={`h-1.5 w-1.5 rounded-full ${inv.status === 'terbit' ? 'bg-[#5E8B6B]' : 'bg-[#D9773A]'}`}
                           aria-hidden="true"
@@ -296,7 +296,7 @@ export const DashboardPage: React.FC = () => {
                       </span>
                       {inv.config.tampilan.efek3D && (
                         <span
-                          className="absolute right-3.5 top-3.5 z-10 grid h-7 w-7 place-items-center rounded-full border border-[#F7C9A3]/60 bg-[#2B1A11]/85 text-[10.5px] font-medium tracking-tight text-[#F7C9A3] backdrop-blur"
+                          className="absolute right-3.5 top-3.5 z-10 grid h-7 w-7 place-items-center rounded-full border border-[#F7C9A3]/60 bg-[#2B1A11]/85 text-[11px] sm:text-[10.5px] font-medium tracking-tight text-[#F7C9A3] backdrop-blur"
                           title="Sampul 3D"
                         >
                           3D
@@ -322,7 +322,7 @@ export const DashboardPage: React.FC = () => {
 
                     {/* Detail */}
                     <div className="flex flex-1 flex-col px-4 pb-4 pt-3">
-                      <p className="truncate text-[10.5px] font-medium uppercase tracking-[0.16em] text-[#C4652A]">
+                      <p className="truncate text-[11px] sm:text-[10.5px] font-medium uppercase tracking-[0.16em] text-[#C4652A]">
                         {tpl?.nama || theme.nama}
                       </p>
                       <h2 className="font-serif-elegant mt-0.5 truncate text-[1.1rem] font-medium leading-tight text-[#2B1A11]">
@@ -343,7 +343,7 @@ export const DashboardPage: React.FC = () => {
                         ) : pendingOrder ? (
                           <Link
                             to={`/app/checkout/${pendingOrder.id}`}
-                            className="inline-flex items-center gap-1 font-medium text-[#C4652A] underline-offset-4 hover:underline"
+                            className="tap-target inline-flex items-center gap-1 font-medium text-[#C4652A] underline-offset-4 hover:underline"
                           >
                             Selesaikan pembayaran <ArrowRight className="h-3.5 w-3.5" />
                           </Link>
@@ -358,7 +358,7 @@ export const DashboardPage: React.FC = () => {
                       <dl className="mt-3 grid grid-cols-3 divide-x divide-[#EFE6DC] border-y border-[#EFE6DC] py-2 text-center">
                         {stats.map((st) => (
                           <div key={st.label} className="flex flex-col-reverse">
-                            <dt className="mt-0.5 text-[10px] text-[#8A7565]">{st.label}</dt>
+                            <dt className="mt-0.5 text-[11px] sm:text-[10px] text-[#8A7565]">{st.label}</dt>
                             <dd className="font-serif-elegant text-[1.15rem] font-medium leading-none text-[#2B1A11] [font-variant-numeric:lining-nums_tabular-nums]">
                               {st.value}
                             </dd>
@@ -386,7 +386,7 @@ export const DashboardPage: React.FC = () => {
                       <div className="mt-2 flex items-center justify-between text-[11.5px]">
                         <Link
                           to={`/u/${inv.slug}?to=Tamu+Kehormatan`}
-                          className="inline-flex items-center gap-1.5 text-[#7A6455] transition-colors hover:text-[#3B2418]"
+                          className="tap-target inline-flex items-center gap-1.5 text-[#7A6455] transition-colors hover:text-[#3B2418]"
                         >
                           <ExternalLink className="h-3.5 w-3.5" /> Lihat undangan
                         </Link>
@@ -394,7 +394,7 @@ export const DashboardPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleDuplicate(inv)}
-                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-[#7A6455] transition-colors hover:bg-[#FCEBDD] hover:text-[#3B2418]"
+                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-2 sm:py-1 text-[#7A6455] transition-colors hover:bg-[#FCEBDD] hover:text-[#3B2418]"
                             title="Duplikat undangan"
                           >
                             <Copy className="h-3.5 w-3.5" /> Duplikat
@@ -628,7 +628,7 @@ export const DashboardPage: React.FC = () => {
                         className="w-full h-full object-cover"
                       />
                       {tpl.punya3D && (
-                        <span className="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-ink/85 text-ivory text-[10px] font-medium inline-flex items-center gap-1">
+                        <span className="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-ink/85 text-ivory text-[11px] sm:text-[10px] font-medium inline-flex items-center gap-1">
                           <Box className="w-2.5 h-2.5 text-champagne" />
                           3D
                         </span>

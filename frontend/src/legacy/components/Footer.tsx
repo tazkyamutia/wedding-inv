@@ -63,7 +63,7 @@ export const Footer: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveModal('terms')}
-              className="hover:text-[#FCF6EE] transition-colors cursor-pointer"
+              className="tap-target hover:text-[#FCF6EE] transition-colors cursor-pointer"
             >
               Syarat &amp; Ketentuan
             </button>
@@ -71,7 +71,7 @@ export const Footer: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveModal('privacy')}
-              className="hover:text-[#FCF6EE] transition-colors cursor-pointer"
+              className="tap-target hover:text-[#FCF6EE] transition-colors cursor-pointer"
             >
               Kebijakan Privasi
             </button>
