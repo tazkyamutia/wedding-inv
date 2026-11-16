@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Eye, EyeOff, Mail, X } from 'lucide-react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { dataLayer } from '../lib/dataLayer';
 import { startInvitationPath } from '../lib/flow';
+import { GoogleCancelled, prepareGoogle, requestGoogleToken } from '../lib/googleAuth';
 import { Button, Modal, SafeImage } from '../components/ui';
 import { LottiePlayer, preloadLottie } from '../components/marketing/LottiePlayer';
 
@@ -274,6 +275,32 @@ const StrengthMeter: React.FC<{ id: string; password: string }> = ({ id, passwor
   );
 };
 
+const GoogleButton: React.FC<{ onClick: () => void; disabled?: boolean }> = ({ onClick, disabled }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    disabled={disabled}
+    aria-describedby="google-error"
+    className="w-full h-[42px] rounded-[11px] bg-white border border-[#E6DACB] hover:border-[#3B2418]/35 hover:bg-[#FFFDF9] text-[13.5px] font-medium text-[#2B1A11] flex items-center justify-center gap-2.5 transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B2418]/40"
+  >
+    <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z" />
+      <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z" />
+      <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.9z" />
+      <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.9C3.5 21.4 7.4 24 12 24z" />
+    </svg>
+    Lanjutkan dengan Google
+  </button>
+);
+
+const OrDivider = () => (
+  <div className="flex items-center gap-3 text-[10.5px] uppercase tracking-[0.18em] text-[#A8968A]">
+    <span className="h-px flex-1 bg-[#EAE0D3]" />
+    atau
+    <span className="h-px flex-1 bg-[#EAE0D3]" />
+  </div>
+);
+
 const BackLink: React.FC<{ onClick: () => void; children: React.ReactNode }> = ({ onClick, children }) => (
   <button
     type="button"
@@ -419,6 +446,9 @@ export const AuthPage: React.FC = () => {
   const [successName, setSuccessName] = useState('');
   const [registerTarget, setRegisterTarget] = useState('/app');
   const [termsOpen, setTermsOpen] = useState(false);
+  // Google: undefined = memeriksa, null = belum diaktifkan di backend.
+  const [googleClientId, setGoogleClientId] = useState<string | null | undefined>(undefined);
+  const [googleError, setGoogleError] = useState('');
 
   // Form Masuk
   const [email, setEmail] = useState('');
@@ -441,11 +471,25 @@ export const AuthPage: React.FC = () => {
   // Ornamen satu-satunya Lottie yang dimuat sejak awal.
   useEffect(() => preloadLottie(LOTTIE.ornament), []);
 
+  // Siapkan Google lebih awal agar popup bisa dibuka langsung saat tombol ditekan.
+  useEffect(() => {
+    let active = true;
+    dataLayer.getGoogleClientId().then((id) => {
+      if (!active) return;
+      setGoogleClientId(id);
+      if (id) prepareGoogle(id).catch(() => {});
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   // Pindah tab lewat URL (navbar, CTA, tombol kembali browser) → kembali ke form.
   useEffect(() => {
     setView('form');
     setErrors({});
     setAnnounce('');
+    setGoogleError('');
   }, [tab]);
 
   const changeTab = (next: Tab) => {
@@ -499,6 +543,29 @@ export const AuthPage: React.FC = () => {
     } catch (err) {
       setLoading(false);
       fail({ 'login-password': err instanceof Error ? err.message : 'Gagal masuk ke akun.' });
+    }
+  };
+
+  /** Masuk atau daftar dengan akun Google (akun baru dibuat otomatis oleh backend). */
+  const handleGoogle = async () => {
+    setGoogleError('');
+    if (googleClientId === null) {
+      setGoogleError('Masuk dengan Google belum diaktifkan. Silakan gunakan email untuk sementara.');
+      return;
+    }
+    try {
+      // Popup dibuka lebih dulu (masih dalam klik), baru status memproses ditampilkan.
+      const accessToken = await requestGoogleToken();
+      setLoading(true);
+      preloadLottie(LOTTIE.loginSuccess);
+      const { user, created } = await dataLayer.loginWithGoogle(accessToken);
+      setLoading(false);
+      const target = nextPath(searchParams, user.peran === 'admin');
+      finishLogin(user.nama, created && target === '/app' ? '/app?buat=' : target);
+    } catch (err) {
+      setLoading(false);
+      if (err instanceof GoogleCancelled) return;
+      setGoogleError(err instanceof Error ? err.message : 'Gagal masuk dengan Google.');
     }
   };
 
@@ -745,6 +812,13 @@ export const AuthPage: React.FC = () => {
                           </form>
                         )}
 
+                        <div className="mt-3.5 space-y-3">
+                          <OrDivider />
+                          <GoogleButton onClick={handleGoogle} disabled={loading || googleClientId === undefined} />
+                          <p id="google-error" className="text-[12px] leading-snug text-[#B4552A] text-center empty:hidden" aria-live="polite">
+                            {googleError}
+                          </p>
+                        </div>
                       </div>
                     </div>
                   )}

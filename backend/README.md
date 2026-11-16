@@ -26,6 +26,7 @@ Saat pertama kali jalan, server mengisi katalog template, paket harga, kode prom
 | `DB_FILE` | Lokasi file SQLite (bawaan `data/undangin.db`) |
 | `UPLOAD_DIR` | Folder file unggahan, mis. sambutan suara (bawaan `data/uploads`) |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Akun admin yang dibuat otomatis bila belum ada |
+| `GOOGLE_CLIENT_ID` | OAuth Client ID (Web) untuk tombol "Lanjutkan dengan Google"; tambahkan origin frontend ke *Authorized JavaScript origins* |
 | `PAYMENT_MODE` | `simulasi` (bayar langsung lunas) atau `manual` (diverifikasi admin) |
 | `PAYMENT_ACCOUNTS` | Rekening tujuan transfer mode manual: `Bank\|Nomor\|Atas Nama;...` |
 

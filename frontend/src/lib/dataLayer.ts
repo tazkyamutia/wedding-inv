@@ -107,6 +107,23 @@ export const dataLayer = {
     return user;
   },
 
+  /** Client ID OAuth Google dari backend; null bila login Google belum diaktifkan. */
+  async getGoogleClientId(): Promise<string | null> {
+    try {
+      const { clientId } = await api<{ clientId: string | null }>('GET', '/auth/google/config');
+      return clientId;
+    } catch {
+      return null;
+    }
+  },
+
+  /** Masuk/daftar dengan access token Google; `created` = akun baru dibuat. */
+  async loginWithGoogle(accessToken: string): Promise<{ user: User; created: boolean }> {
+    const { token, user, created } = await api<AuthResponse & { created: boolean }>('POST', '/auth/google', { accessToken });
+    session.save(token, user);
+    return { user, created };
+  },
+
   async logout(): Promise<void> {
     session.clear();
   },
