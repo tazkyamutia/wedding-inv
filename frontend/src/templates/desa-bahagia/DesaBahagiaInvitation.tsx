@@ -9,6 +9,8 @@ import { OUTFITS } from './VillageScene';
 import { AcaraPanel, GaleriPanel, KadoPanel, PelaminanPanel, RsvpPanel, SambutanPanel, UcapanPanel } from './Panels';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { dataLayer } from '../../lib/dataLayer';
+import { useVoiceGreetingSlot } from '../../engine/useVoiceGreetingSlot';
+import { DESA_BAHAGIA_SLUG } from '../../themes/desa-bahagia-3d/theme';
 import { formatTanggalLengkap } from '../../lib/date';
 
 const VillageCanvas = React.lazy(() => import('./VillageScene'));
@@ -98,13 +100,26 @@ const Joystick: React.FC<{ onMove: (x: number, y: number) => void }> = ({ onMove
 /* ------------------------------------------------------------------ */
 /* Template                                                            */
 /* ------------------------------------------------------------------ */
-export const DesaBahagiaInvitation: React.FC<{ data?: SKData; guest: string; autoPlayMusic?: boolean }> = ({
-  data = sekarKencanaData,
-  guest,
-  autoPlayMusic = false,
-}) => {
+export const DesaBahagiaInvitation: React.FC<{
+  data?: SKData;
+  guest: string;
+  autoPlayMusic?: boolean;
+  /** Layar sambutan suara pengantin, tampil setelah tombol buka ditekan (opsional). */
+  greeting?: (onDone: () => void) => React.ReactNode;
+}> = ({ data = sekarKencanaData, guest, autoPlayMusic = false, greeting: greetingProp }) => {
   const reducedMotion = useReducedMotion();
+  // Sambutan ikut data undangan, jadi juga tampil di pratinjau (iframe).
+  const dataGreeting = useVoiceGreetingSlot({
+    sambutan: data.sambutan,
+    namaPasangan: `${data.wanita.namaPanggilan} & ${data.pria.namaPanggilan}`,
+    foto: data.fotoSampul || data.wanita.foto,
+    themeSlug: DESA_BAHAGIA_SLUG,
+    guestName: guest,
+  });
+  const greeting = greetingProp ?? dataGreeting;
   const [opened, setOpened] = useState(false);
+  const [showGreeting, setShowGreeting] = useState(false);
+  const greetingDoneRef = useRef(false);
   const [panel, setPanel] = useState<StationId | null>(null);
   const [near, setNear] = useState<StationId | null>(null);
   const [avatar, setAvatar] = useState<'pria' | 'wanita'>('pria');
@@ -165,6 +180,11 @@ export const DesaBahagiaInvitation: React.FC<{ data?: SKData; guest: string; aut
   };
 
   const open = () => {
+    if (greeting && !greetingDoneRef.current) {
+      setShowGreeting(true);
+      return;
+    }
+    setShowGreeting(false);
     setOpened(true);
     if (autoPlayMusic) play();
     let seen = false;
@@ -324,6 +344,12 @@ export const DesaBahagiaInvitation: React.FC<{ data?: SKData; guest: string; aut
           />
         </Suspense>
       </div>
+
+      {showGreeting &&
+        greeting?.(() => {
+          greetingDoneRef.current = true;
+          open();
+        })}
 
       {/* ---------------- Sampul ---------------- */}
       <AnimatePresence>

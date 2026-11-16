@@ -1,29 +1,21 @@
-import {
+import type {
   Guest,
   GuestStatusKirim,
   Invitation,
   Order,
   Plan,
+  PlanTier,
   Rsvp,
   Template,
   User,
   UserStatus,
   Wish,
 } from '../types';
-import {
-  mockGuests,
-  mockOrders,
-  mockPlans,
-  mockRsvps,
-  mockTemplates,
-  mockUsers,
-  DEMO_ACCOUNTS,
-  mockWishes,
-  sampleInvitation,
-} from '../data';
+import { sampleInvitation } from '../data';
 import { getThemeBySlug } from '../themes';
-import { storage } from './storage';
-import { fetchPublic } from './api';
+import { api, ApiError, session } from './api';
+
+export { ApiError } from './api';
 
 export interface PromoCodeRecord {
   kode: string;
@@ -44,513 +36,221 @@ export interface ModerationReport {
   catatanTindakan?: string;
 }
 
-const DEFAULT_PROMO_CODES: PromoCodeRecord[] = [
-  {
-    kode: 'HEMAT10',
-    diskonPersen: 10,
-    deskripsi: 'Potongan 10% untuk semua paket undangan pernikahan.',
-    aktif: true,
-  },
-  {
-    kode: 'NIKAHBAHAGIA',
-    diskonPersen: 15,
-    deskripsi: 'Diskon spesial musim pernikahan 15% untuk Paket Premium & Eksklusif.',
-    aktif: true,
-  },
-  {
-    kode: 'AWALTahun25',
-    diskonPersen: 25,
-    deskripsi: 'Promo awal tahun (sudah berakhir).',
-    aktif: false,
-  },
-];
-
-const DEFAULT_MODERATION_REPORTS: ModerationReport[] = [
-  {
-    id: 'rep-01',
-    tipe: 'ucapan',
-    targetId: 'wsh-19',
-    targetRingkasan: 'Ucapan mengandung tautan promosi pihak ketiga pada undangan Laras & Bima',
-    pelapor: 'Sistem Filter Otomatis',
-    alasan: 'Terdeteksi kata kunci promosi / spam di dinding ucapan tamu.',
-    waktu: '2026-10-28T07:20:00+07:00',
-    status: 'menunggu',
-  },
-  {
-    id: 'rep-02',
-    tipe: 'undangan',
-    targetId: 'inv-laras-bima-syukuran',
-    targetRingkasan: 'Laporan duplikasi tautan acara / permohonan penonaktifan sementara',
-    pelapor: 'hana.gilang@contoh.id',
-    alasan: 'Jadwal acara diundur, mohon dinonaktifkan sementara hingga tanggal baru ditetapkan.',
-    waktu: '2026-10-27T19:40:00+07:00',
-    status: 'menunggu',
-  },
-  {
-    id: 'rep-03',
-    tipe: 'ucapan',
-    targetId: 'wsh-12',
-    targetRingkasan: 'Pemeriksaan komentar tamu oleh pemilik acara',
-    pelapor: 'laras.bima@contoh.id',
-    alasan: 'Salah ketik nama gelar, sudah diperbaiki oleh tamu.',
-    waktu: '2026-10-25T11:10:00+07:00',
-    status: 'diabaikan',
-    catatanTindakan: 'Ucapan aman dan tetap ditampilkan atas persetujuan pasangan.',
-  },
-];
-
-function delay(min = 200, max = 380): Promise<void> {
-  const ms = Math.floor(Math.random() * (max - min + 1)) + min;
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-const secondDraftInvitation: Invitation = {
-  ...structuredClone(sampleInvitation),
-  id: 'inv-laras-bima-syukuran',
-  ownerId: 'usr-01',
-  templateId: 'tpl-15',
-  slug: 'laras-bima-ngunduh-mantu',
-  status: 'draf',
-  tanggalAcara: '2026-12-19T10:00:00+07:00',
-  config: {
-    ...structuredClone(sampleInvitation.config),
-    tampilan: {
-      ...sampleInvitation.config.tampilan,
-      warnaAksen: '#C69C49',
-      fontJudul: 'Cormorant Garamond',
-      jenisSampul: 'gate3d',
-      efek3D: true,
-    },
-  },
+/** Undangan publik dari server: kata sandi tidak pernah ikut, `terkunci` menandai perlu sandi. */
+export type PublicInvitation = Omit<Invitation, 'config' | 'privasi'> & {
+  config: Invitation['config'] | null;
+  privasi: { kedaluwarsa?: string; terkunci: boolean };
+  /** "Wanita & Pria" — tetap dikirim saat undangan terkunci, untuk layar kata sandi. */
+  namaPasangan?: string;
 };
 
-function ensureSeeded(): void {
-  const seeded = storage.get<boolean>('seeded_v4', false);
-  if (!seeded) {
-    storage.set('templates', mockTemplates);
-    storage.set('plans', mockPlans);
-    storage.set('invitations', [sampleInvitation, secondDraftInvitation]);
-    storage.set('guests', mockGuests);
-    storage.set('rsvps', mockRsvps);
-    storage.set('wishes', mockWishes);
-    storage.set('orders', [
-      ...mockOrders,
-      {
-        id: 'ord-2609',
-        userId: 'usr-01',
-        invitationId: 'inv-laras-bima-syukuran',
-        planId: 'eksklusif',
-        jumlah: 299000,
-        status: 'menunggu',
-        metode: 'QRIS',
-        waktu: '2026-10-28T09:30:00+07:00',
-      },
-    ]);
-    storage.set('users', mockUsers);
-    storage.set('promoCodes', DEFAULT_PROMO_CODES);
-    storage.set('moderationReports', DEFAULT_MODERATION_REPORTS);
-    storage.set('currentUser', mockUsers[0]);
-    if (storage.get<boolean | null>('loggedIn', null) === null) {
-      storage.set('loggedIn', true);
-    }
-    storage.set('seeded_v4', true);
-  }
+export type PaymentMode = 'simulasi' | 'manual';
 
-  // Tambahkan template katalog baru (mis. Sekar Kencana) ke data yang sudah
-  // ter-seed sebelumnya tanpa menimpa perubahan admin pada template lama.
-  if (!storage.get<boolean>('templates_merge_sekar_v1', false)) {
-    const stored = storage.get<Template[]>('templates', mockTemplates);
-    const ids = new Set(stored.map((t) => t.id));
-    const missing = mockTemplates.filter((t) => !ids.has(t.id));
-    if (missing.length) storage.set('templates', [...missing, ...stored]);
-    storage.set('templates_merge_sekar_v1', true);
-  }
+export interface PaymentConfig {
+  paymentMode: PaymentMode;
+  rekening: Array<{ bank: string; nomor: string; atasNama: string }>;
+}
 
-  // Nama fitur paket lama memuat istilah teknis "(?to=)"; samakan dengan teks baru.
-  if (!storage.get<boolean>('plans_tanpa_param_v1', false)) {
-    const renamed: Record<string, string> = {
-      'Hingga 100 nama tamu khusus (?to=)': 'Hingga 100 tautan nama tamu personal',
-      'Hingga 500 nama tamu khusus (?to=)': 'Hingga 500 tautan nama tamu personal',
-      'Nama tamu khusus (?to=) tak terbatas': 'Tautan nama tamu personal tak terbatas',
-    };
-    const plans = storage.get<Plan[]>('plans', mockPlans).map((p) => ({
-      ...p,
-      fitur: p.fitur.map((f) => (renamed[f.nama] ? { ...f, nama: renamed[f.nama] } : f)),
-    }));
-    storage.set('plans', plans);
-    storage.set('plans_tanpa_param_v1', true);
-  }
+/**
+ * Undangan contoh (Laras & Bima) dipakai untuk pratinjau template. Ia tidak
+ * disimpan di database, jadi RSVP/ucapan ke undangan ini hanya disimulasikan.
+ */
+const isSample = (key: string) => key === sampleInvitation.id || key === sampleInvitation.slug;
 
-  // Pastikan musik bawaan di localStorage tidak menyala otomatis terus-menerus
-  if (!storage.get<boolean>('music_autoplay_off_v1', false)) {
-    const existingInvs = storage.get<Invitation[]>('invitations', []);
-    if (existingInvs.length > 0) {
-      const updatedInvs = existingInvs.map((inv) => ({
-        ...inv,
-        config: {
-          ...inv.config,
-          musik: {
-            ...inv.config.musik,
-            mulaiOtomatis: false,
-          },
-        },
-      }));
-      storage.set('invitations', updatedInvs);
-    }
-    storage.set('music_autoplay_off_v1', true);
-  }
+/** RSVP/ucapan pada pratinjau (undangan contoh atau draf) tidak disimpan. */
+const isPreviewRejection = (err: unknown) => err instanceof ApiError && err.status === 404;
 
-  // Perbarui lagu bawaan menjadi Nadin Amizah - Di Akhir Perang (Reff: Kan Kubisikkan) bila masih menggunakan judul lama
-  if (!storage.get<boolean>('song_nadin_reff_v3', false)) {
-    const existingInvs = storage.get<Invitation[]>('invitations', []);
-    if (existingInvs.length > 0) {
-      const updatedInvs = existingInvs.map((inv) => {
-        return {
-          ...inv,
-          config: {
-            ...inv.config,
-            musik: {
-              ...inv.config.musik,
-              judul: 'Nadin Amizah - Di Akhir Perang (Reff: Kan Kubisikkan)',
-              url: '/assets/audio/di-akhir-perang.mp3',
-              mulaiOtomatis: true,
-              mulaiDetik: 54,
-            },
-          },
-        };
-      });
-      storage.set('invitations', updatedInvs);
-    }
-    storage.set('song_nadin_reff_v3', true);
-  }
+type AuthResponse = { token: string; user: User };
+
+function requireSessionUser(): User {
+  const user = session.user();
+  if (!user) throw new ApiError(401, 'Silakan masuk terlebih dahulu');
+  return user;
 }
 
 export const dataLayer = {
   // ==========================================================================
   // AUTH & SESSION
   // ==========================================================================
+
+  /** Pengguna yang sedang masuk (dari cache lokal; divalidasi ulang oleh refreshSession). */
   getSessionSync(): User | null {
-    ensureSeeded();
-    const isLogged = storage.get<boolean>('loggedIn', true);
-    if (!isLogged) return null;
-    return storage.get<User | null>('currentUser', mockUsers[0]);
+    return session.user();
+  },
+
+  /** Cek ulang token ke server saat aplikasi dibuka. Token kedaluwarsa otomatis dihapus. */
+  async refreshSession(): Promise<User | null> {
+    if (!session.token()) return null;
+    try {
+      const { user } = await api<{ user: User }>('GET', '/auth/me');
+      session.updateUser(user);
+      return user;
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) return null;
+      return session.user(); // server tidak terjangkau: tetap pakai cache
+    }
   },
 
   async getCurrentUser(): Promise<User> {
-    ensureSeeded();
-    await delay(100, 180);
-    return storage.get<User>('currentUser', mockUsers[0]);
+    return requireSessionUser();
   },
 
-  async setCurrentUser(user: User): Promise<User> {
-    ensureSeeded();
-    await delay(100, 180);
-    storage.set('currentUser', user);
-    storage.set('loggedIn', true);
-    window.dispatchEvent(new CustomEvent('undangin:auth-change'));
+  async loginWithEmail(email: string, password: string): Promise<User> {
+    const { token, user } = await api<AuthResponse>('POST', '/auth/login', { email, password });
+    session.save(token, user);
     return user;
   },
 
-  async loginWithEmail(email: string, password?: string): Promise<User> {
-    ensureSeeded();
-    await delay();
-    const users = storage.get<User[]>('users', mockUsers);
-    const normalized = email.trim().toLowerCase();
-    const demo = DEMO_ACCOUNTS.find((a) => a.email === normalized);
-    if (demo && password !== demo.password) {
-      throw new Error('Email atau kata sandi salah.');
-    }
-    const found =
-      users.find((u) => u.email.toLowerCase() === normalized) ||
-      ({
-        id: `usr-${Date.now()}`,
-        email: normalized,
-        nama: normalized.split('@')[0].replace(/[._-]/g, ' '),
-        peran: normalized.includes('admin') ? 'admin' : 'pasangan',
-        status: 'aktif',
-        dibuatPada: new Date().toISOString().slice(0, 10),
-      } as User);
-
-    if (found.status === 'ditangguhkan') {
-      throw new Error('Akun ini sedang ditangguhkan oleh administrator.');
-    }
-
-    if (!users.some((u) => u.id === found.id)) {
-      storage.set('users', [found, ...users]);
-    }
-    storage.set('currentUser', found);
-    storage.set('loggedIn', true);
-    window.dispatchEvent(new CustomEvent('undangin:auth-change'));
-    return found;
-  },
-
-  async registerAccount(params: {
-    nama: string;
-    email: string;
-    password?: string;
-  }): Promise<User> {
-    ensureSeeded();
-    await delay();
-    const users = storage.get<User[]>('users', mockUsers);
-    const normalizedEmail = params.email.trim().toLowerCase();
-    const existing = users.find((u) => u.email.toLowerCase() === normalizedEmail);
-    if (existing) {
-      storage.set('currentUser', existing);
-      storage.set('loggedIn', true);
-      window.dispatchEvent(new CustomEvent('undangin:auth-change'));
-      return existing;
-    }
-
-    const newUser: User = {
-      id: `usr-${Date.now()}`,
-      nama: params.nama.trim() || 'Pasangan Bahagia',
-      email: normalizedEmail,
-      peran: 'pasangan',
-      status: 'aktif',
-      dibuatPada: new Date().toISOString().slice(0, 10),
-    };
-    storage.set('users', [newUser, ...users]);
-    storage.set('currentUser', newUser);
-    storage.set('loggedIn', true);
-    window.dispatchEvent(new CustomEvent('undangin:auth-change'));
-    return newUser;
-  },
-
-  async loginWithGoogleMock(): Promise<User> {
-    ensureSeeded();
-    await delay(200, 320);
-    const demoCouple = mockUsers[0];
-    storage.set('currentUser', demoCouple);
-    storage.set('loggedIn', true);
-    window.dispatchEvent(new CustomEvent('undangin:auth-change'));
-    return demoCouple;
-  },
-
-  async loginDemoAccount(peran: 'pasangan' | 'admin'): Promise<User> {
-    ensureSeeded();
-    await delay(150, 250);
-    const users = storage.get<User[]>('users', mockUsers);
-    const target =
-      peran === 'admin'
-        ? users.find((u) => u.peran === 'admin') || mockUsers[13]
-        : users.find((u) => u.id === 'usr-01') || mockUsers[0];
-    storage.set('currentUser', target);
-    storage.set('loggedIn', true);
-    window.dispatchEvent(new CustomEvent('undangin:auth-change'));
-    return target;
+  async registerAccount(params: { nama: string; email: string; password: string; whatsapp?: string }): Promise<User> {
+    const { token, user } = await api<AuthResponse>('POST', '/auth/register', params);
+    session.save(token, user);
+    return user;
   },
 
   async logout(): Promise<void> {
-    ensureSeeded();
-    await delay(100, 180);
-    storage.set('loggedIn', false);
-    window.dispatchEvent(new CustomEvent('undangin:auth-change'));
+    session.clear();
   },
 
-  async deleteAccountAndAllData(userId: string): Promise<void> {
-    ensureSeeded();
-    await delay(250, 400);
-    const invs = storage.get<Invitation[]>('invitations', [sampleInvitation]);
-    const userInvIds = new Set(invs.filter((i) => i.ownerId === userId).map((i) => i.id));
+  async deleteAccountAndAllData(_userId?: string): Promise<void> {
+    await api('DELETE', '/auth/me');
+    session.clear();
+  },
 
-    storage.set(
-      'invitations',
-      invs.filter((i) => i.ownerId !== userId)
-    );
-    storage.set(
-      'guests',
-      storage.get<Guest[]>('guests', mockGuests).filter((g) => !userInvIds.has(g.invitationId))
-    );
-    storage.set(
-      'rsvps',
-      storage.get<Rsvp[]>('rsvps', mockRsvps).filter((r) => !userInvIds.has(r.invitationId))
-    );
-    storage.set(
-      'wishes',
-      storage.get<Wish[]>('wishes', mockWishes).filter((w) => !userInvIds.has(w.invitationId))
-    );
-    storage.set(
-      'orders',
-      storage.get<Order[]>('orders', mockOrders).filter((o) => o.userId !== userId)
-    );
-    storage.set('loggedIn', false);
-    window.dispatchEvent(new CustomEvent('undangin:auth-change'));
+  /** Cara pembayaran yang aktif di server + rekening tujuan transfer (mode manual). */
+  async getPaymentConfig(): Promise<PaymentConfig> {
+    return api<PaymentConfig>('GET', '/config');
   },
 
   // ==========================================================================
   // TEMPLATES & PLANS & PROMOS
   // ==========================================================================
-  getTemplatesSync(): Template[] {
-    ensureSeeded();
-    return storage.get<Template[]>('templates', mockTemplates);
-  },
-
-  /**
-   * Daftar template untuk katalog & pemilih tema: diambil dari backend
-   * (`GET /api/templates`, hanya yang aktif). Bila backend tidak bisa
-   * dihubungi, kembali ke data lokal agar halaman tetap jalan.
-   */
   async getTemplates(): Promise<Template[]> {
-    try {
-      return await fetchPublic<Template[]>('/templates');
-    } catch {
-      return dataLayer.getLocalTemplates();
-    }
+    return api<Template[]>('GET', '/templates');
   },
 
-  /** Data template lokal (localStorage/mock), termasuk yang nonaktif. */
-  async getLocalTemplates(): Promise<Template[]> {
-    ensureSeeded();
-    await delay();
-    return storage.get<Template[]>('templates', mockTemplates);
-  },
-
-  /**
-   * Satu template dari backend. Template nonaktif (404 di backend) atau backend
-   * mati → cari di data lokal, supaya undangan lama yang memakai template yang
-   * sudah dinonaktifkan tetap bisa dibuka.
-   */
   async getTemplateBySlug(slug: string): Promise<Template | null> {
     try {
-      return await fetchPublic<Template>(`/templates/${encodeURIComponent(slug)}`);
-    } catch {
-      ensureSeeded();
-      await delay();
-      const list = storage.get<Template[]>('templates', mockTemplates);
-      return list.find((t) => t.slug === slug || t.id === slug) || null;
+      return await api<Template>('GET', `/templates/${encodeURIComponent(slug)}`);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 404) return null;
+      throw err;
     }
   },
 
   async saveTemplate(template: Template): Promise<Template> {
-    ensureSeeded();
-    await delay(180, 300);
-    const list = storage.get<Template[]>('templates', mockTemplates);
-    const idx = list.findIndex((t) => t.id === template.id);
-    if (idx >= 0) {
-      list[idx] = template;
-    } else {
-      list.unshift(template);
-    }
-    storage.set('templates', list);
-    return template;
-  },
-
-  getPlansSync(): Plan[] {
-    ensureSeeded();
-    return storage.get<Plan[]>('plans', mockPlans);
+    return api<Template>('PUT', `/templates/${encodeURIComponent(template.id)}`, template);
   },
 
   async getPlans(): Promise<Plan[]> {
-    ensureSeeded();
-    await delay();
-    return storage.get<Plan[]>('plans', mockPlans);
+    return api<Plan[]>('GET', '/plans');
   },
 
-  async savePlan(updatedPlan: Plan): Promise<Plan> {
-    ensureSeeded();
-    await delay(180, 300);
-    const list = storage.get<Plan[]>('plans', mockPlans);
-    const idx = list.findIndex((p) => p.id === updatedPlan.id);
-    if (idx >= 0) {
-      list[idx] = updatedPlan;
-      storage.set('plans', list);
-    }
-    return updatedPlan;
+  async savePlan(plan: Plan): Promise<Plan> {
+    return api<Plan>('PUT', `/plans/${plan.id}`, plan);
   },
 
   async listPromoCodes(): Promise<PromoCodeRecord[]> {
-    ensureSeeded();
-    await delay(120, 220);
-    return storage.get<PromoCodeRecord[]>('promoCodes', DEFAULT_PROMO_CODES);
+    return api<PromoCodeRecord[]>('GET', '/promo-codes');
+  },
+
+  /** Cek kode promo; null bila tidak ada / tidak aktif. */
+  async checkPromoCode(kode: string): Promise<PromoCodeRecord | null> {
+    try {
+      return await api<PromoCodeRecord>('GET', `/promo-codes/${encodeURIComponent(kode.trim().toUpperCase())}`);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 404) return null;
+      throw err;
+    }
   },
 
   async savePromoCode(promo: PromoCodeRecord): Promise<PromoCodeRecord> {
-    ensureSeeded();
-    await delay(150, 250);
-    const list = storage.get<PromoCodeRecord[]>('promoCodes', DEFAULT_PROMO_CODES);
-    const normalizedKode = promo.kode.trim().toUpperCase();
-    const cleanPromo: PromoCodeRecord = { ...promo, kode: normalizedKode };
-    const idx = list.findIndex((p) => p.kode.toUpperCase() === normalizedKode);
-    if (idx >= 0) {
-      list[idx] = cleanPromo;
-    } else {
-      list.unshift(cleanPromo);
-    }
-    storage.set('promoCodes', list);
-    return cleanPromo;
+    return api<PromoCodeRecord>('PUT', `/promo-codes/${encodeURIComponent(promo.kode.trim().toUpperCase())}`, promo);
   },
 
   // ==========================================================================
   // INVITATIONS
   // ==========================================================================
-  async listInvitations(ownerId?: string): Promise<Invitation[]> {
-    ensureSeeded();
-    await delay();
-    const list = storage.get<Invitation[]>('invitations', [sampleInvitation]);
-    if (!ownerId) return list;
-    const owned = list.filter((inv) => inv.ownerId === ownerId);
-    return owned.length > 0 ? owned : list;
+
+  /** Undangan milik pengguna yang sedang masuk. */
+  async listInvitations(_ownerId?: string): Promise<Invitation[]> {
+    return api<Invitation[]>('GET', '/invitations');
   },
 
-  getInvitationSync(slugOrId: string): Invitation | null {
-    ensureSeeded();
-    const list = storage.get<Invitation[]>('invitations', [sampleInvitation]);
-    return list.find((inv) => inv.slug === slugOrId || inv.id === slugOrId) || sampleInvitation;
+  /** Admin: seluruh undangan di platform. */
+  async adminListInvitations(): Promise<Invitation[]> {
+    return api<Invitation[]>('GET', '/invitations?semua=1');
   },
 
+  getInvitationSync(_slugOrId: string): Invitation {
+    return sampleInvitation;
+  },
+
+  /**
+   * Ambil undangan untuk dikelola (pemilik/admin). Bila bukan milik pengguna,
+   * jatuh ke versi publik. Undangan contoh selalu tersedia untuk pratinjau.
+   */
   async getInvitation(slugOrId: string): Promise<Invitation | null> {
-    ensureSeeded();
-    await delay();
-    const list = storage.get<Invitation[]>('invitations', [sampleInvitation]);
-    return list.find((inv) => inv.slug === slugOrId || inv.id === slugOrId) || null;
+    if (session.token()) {
+      try {
+        return await api<Invitation>('GET', `/invitations/${encodeURIComponent(slugOrId)}`);
+      } catch (err) {
+        if (!(err instanceof ApiError) || (err.status !== 404 && err.status !== 403)) throw err;
+      }
+    }
+    try {
+      const pub = await dataLayer.getPublicInvitation(slugOrId);
+      if (pub && pub.config) return { ...pub, privasi: { kedaluwarsa: pub.privasi.kedaluwarsa } } as Invitation;
+    } catch (err) {
+      if (!(err instanceof ApiError) || err.status !== 404) throw err;
+    }
+    return isSample(slugOrId) ? structuredClone(sampleInvitation) : null;
+  },
+
+  /** Halaman tamu: hanya undangan terbit. `kataSandi` diperlukan bila undangan dikunci. */
+  async getPublicInvitation(slug: string, kataSandi?: string): Promise<PublicInvitation | null> {
+    try {
+      return await api<PublicInvitation>(
+        'GET',
+        `/invitations/publik/${encodeURIComponent(slug)}`,
+        undefined,
+        kataSandi ? { 'X-Kata-Sandi': kataSandi } : {}
+      );
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 404) {
+        return isSample(slug) ? ({ ...structuredClone(sampleInvitation), privasi: { terkunci: false } }) : null;
+      }
+      throw err;
+    }
   },
 
   async saveInvitation(updated: Invitation): Promise<Invitation> {
-    ensureSeeded();
-    await delay();
-    const list = storage.get<Invitation[]>('invitations', [sampleInvitation]);
-    const idx = list.findIndex((i) => i.id === updated.id);
-    if (idx >= 0) {
-      list[idx] = updated;
-    } else {
-      list.unshift(updated);
-    }
-    storage.set('invitations', list);
-    return updated;
+    return api<Invitation>('PUT', `/invitations/${encodeURIComponent(updated.id)}`, updated);
   },
 
+  /**
+   * Buat undangan baru dari template. Isi awal memakai konten contoh (acara,
+   * kutipan, galeri) yang langsung bisa diganti di editor.
+   */
   async createInvitation(params: {
-    ownerId: string;
+    ownerId?: string;
     templateId: string;
     namaPanggilanWanita: string;
     namaPanggilanPria: string;
     tanggalAcara: string;
   }): Promise<Invitation> {
-    ensureSeeded();
-    await delay();
-    const templates = storage.get<Template[]>('templates', mockTemplates);
-    const tpl =
-      templates.find((t) => t.id === params.templateId || t.slug === params.templateId) ||
-      templates[0];
+    const templates = await dataLayer.getTemplates();
+    const tpl = templates.find((t) => t.id === params.templateId || t.slug === params.templateId) || templates[0];
     const theme = getThemeBySlug(tpl.themeSlug || tpl.slug);
 
-    const wClean = params.namaPanggilanWanita.trim() || 'Laras';
-    const pClean = params.namaPanggilanPria.trim() || 'Bima';
-    const baseSlug = `${wClean}-${pClean}`
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '');
-    const uniqueSlug = `${baseSlug}-${Math.floor(100 + Math.random() * 899)}`;
+    const wanita = params.namaPanggilanWanita.trim();
+    const pria = params.namaPanggilanPria.trim();
+    const tanggal = params.tanggalAcara || new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10);
 
-    const clonedConfig = structuredClone(sampleInvitation.config);
-    clonedConfig.mempelai.wanita.namaPanggilan = wClean;
-    clonedConfig.mempelai.wanita.namaLengkap = `${wClean} Ayuningtyas`;
-    clonedConfig.mempelai.pria.namaPanggilan = pClean;
-    clonedConfig.mempelai.pria.namaLengkap = `${pClean} Pratama`;
-    if (clonedConfig.acara[0]) {
-      clonedConfig.acara[0].tanggal = params.tanggalAcara || '2026-12-20';
-    }
-    clonedConfig.tampilan = {
+    const config = structuredClone(sampleInvitation.config);
+    config.mempelai.wanita = { ...config.mempelai.wanita, namaPanggilan: wanita, namaLengkap: wanita, orangTua: '' };
+    config.mempelai.pria = { ...config.mempelai.pria, namaPanggilan: pria, namaLengkap: pria, orangTua: '' };
+    config.acara = config.acara.map((a) => ({ ...a, tanggal }));
+    config.tampilan = {
       warnaAksen: theme.colors.accent,
       fontJudul: theme.fonts.heading,
       fontIsi: theme.fonts.body,
@@ -559,277 +259,184 @@ export const dataLayer = {
       efek3D: tpl.punya3D,
     };
 
-    const newInv: Invitation = {
-      id: `inv-${Date.now()}`,
-      ownerId: params.ownerId,
+    return api<Invitation>('POST', '/invitations', {
       templateId: tpl.id,
-      slug: uniqueSlug,
-      status: 'draf',
-      tanggalAcara: `${params.tanggalAcara || '2026-12-20'}T08:00:00+07:00`,
-      privasi: {},
-      config: clonedConfig,
-      versi: [],
-    };
-
-    const list = storage.get<Invitation[]>('invitations', [sampleInvitation]);
-    storage.set('invitations', [newInv, ...list]);
-    return newInv;
+      tanggalAcara: `${tanggal}T08:00:00+07:00`,
+      config,
+    });
   },
 
   async duplicateInvitation(invitationId: string): Promise<Invitation | null> {
-    ensureSeeded();
-    await delay();
-    const list = storage.get<Invitation[]>('invitations', [sampleInvitation]);
-    const source = list.find((i) => i.id === invitationId);
-    if (!source) return null;
-
-    const duplicated: Invitation = {
-      ...structuredClone(source),
-      id: `inv-${Date.now()}`,
-      slug: `${source.slug}-salinan-${Math.floor(10 + Math.random() * 89)}`,
-      status: 'draf',
-    };
-    storage.set('invitations', [duplicated, ...list]);
-    return duplicated;
+    return api<Invitation>('POST', `/invitations/${encodeURIComponent(invitationId)}/duplikat`);
   },
 
   async deleteInvitation(invitationId: string): Promise<boolean> {
-    ensureSeeded();
-    await delay();
-    const list = storage.get<Invitation[]>('invitations', [sampleInvitation]);
-    const filtered = list.filter((i) => i.id !== invitationId);
-    storage.set('invitations', filtered);
-    return filtered.length < list.length;
+    await api('DELETE', `/invitations/${encodeURIComponent(invitationId)}`);
+    return true;
+  },
+
+  /** Unggah rekaman/file audio (maks. 3 MB). Mengembalikan alamat file di server. */
+  async uploadAudio(blob: Blob): Promise<string> {
+    const dataUrl = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(new Error('Gagal membaca file audio'));
+      reader.readAsDataURL(blob);
+    });
+    const { url } = await api<{ url: string }>('POST', '/media', { dataUrl });
+    return url;
   },
 
   // ==========================================================================
   // GUESTS
   // ==========================================================================
-  async listGuests(invitationId = 'inv-laras-bima'): Promise<Guest[]> {
-    ensureSeeded();
-    await delay();
-    const list = storage.get<Guest[]>('guests', mockGuests);
-    return list.filter((g) => g.invitationId === invitationId);
+  async listGuests(invitationId: string): Promise<Guest[]> {
+    if (isSample(invitationId)) return [];
+    return api<Guest[]>('GET', `/invitations/${encodeURIComponent(invitationId)}/tamu`);
   },
 
-  async addGuest(
-    data: Omit<Guest, 'id' | 'kodeLink' | 'statusKirim'> & { statusKirim?: GuestStatusKirim }
-  ): Promise<Guest> {
-    ensureSeeded();
-    await delay();
-    const list = storage.get<Guest[]>('guests', mockGuests);
-    const newGuest: Guest = {
-      id: `gst-${Date.now()}`,
-      invitationId: data.invitationId,
-      nama: data.nama.trim(),
-      kelompok: data.kelompok || 'Umum',
-      kontak: data.kontak?.trim(),
-      kodeLink: encodeURIComponent(data.nama.trim()).replace(/%20/g, '+'),
-      statusKirim: data.statusKirim || 'belum_dikirim',
-    };
-    const next = [newGuest, ...list];
-    storage.set('guests', next);
-    return newGuest;
+  async addGuest(data: { invitationId: string; nama: string; kelompok?: string; kontak?: string }): Promise<Guest> {
+    return api<Guest>('POST', `/invitations/${encodeURIComponent(data.invitationId)}/tamu`, data);
   },
 
   async importGuests(
     invitationId: string,
     rows: Array<{ nama: string; kelompok?: string; kontak?: string }>
   ): Promise<Guest[]> {
-    ensureSeeded();
-    await delay();
-    const list = storage.get<Guest[]>('guests', mockGuests);
-    const created: Guest[] = rows
-      .filter((r) => r.nama.trim().length > 0)
-      .map((r, i) => ({
-        id: `gst-${Date.now()}-${i}`,
-        invitationId,
-        nama: r.nama.trim(),
-        kelompok: r.kelompok?.trim() || 'Umum',
-        kontak: r.kontak?.trim(),
-        kodeLink: encodeURIComponent(r.nama.trim()).replace(/%20/g, '+'),
-        statusKirim: 'belum_dikirim',
-      }));
-    storage.set('guests', [...created, ...list]);
-    return created;
+    return api<Guest[]>('POST', `/invitations/${encodeURIComponent(invitationId)}/tamu/impor`, { rows });
   },
 
   async updateGuestStatus(guestId: string, statusKirim: GuestStatusKirim): Promise<Guest | null> {
-    ensureSeeded();
-    await delay(120, 240);
-    const list = storage.get<Guest[]>('guests', mockGuests);
-    const idx = list.findIndex((g) => g.id === guestId);
-    if (idx === -1) return null;
-    list[idx] = { ...list[idx], statusKirim };
-    storage.set('guests', list);
-    return list[idx];
+    return api<Guest>('PATCH', `/guests/${encodeURIComponent(guestId)}`, { statusKirim });
   },
 
   async deleteGuest(guestId: string): Promise<boolean> {
-    ensureSeeded();
-    await delay(120, 240);
-    const list = storage.get<Guest[]>('guests', mockGuests);
-    const next = list.filter((g) => g.id !== guestId);
-    storage.set('guests', next);
-    return next.length < list.length;
+    await api('DELETE', `/guests/${encodeURIComponent(guestId)}`);
+    return true;
   },
 
   async clearAllGuests(invitationId: string): Promise<void> {
-    ensureSeeded();
-    await delay(180, 300);
-    const list = storage.get<Guest[]>('guests', mockGuests);
-    storage.set(
-      'guests',
-      list.filter((g) => g.invitationId !== invitationId)
-    );
+    await api('DELETE', `/invitations/${encodeURIComponent(invitationId)}/tamu`);
   },
 
   // ==========================================================================
   // RSVPS & WISHES
   // ==========================================================================
-  async listRsvps(invitationId = 'inv-laras-bima'): Promise<Rsvp[]> {
-    ensureSeeded();
-    await delay();
-    const list = storage.get<Rsvp[]>('rsvps', mockRsvps);
-    return list.filter((r) => r.invitationId === invitationId);
+  async listRsvps(invitationId: string): Promise<Rsvp[]> {
+    if (isSample(invitationId)) return [];
+    return api<Rsvp[]>('GET', `/invitations/${encodeURIComponent(invitationId)}/rsvp`);
   },
 
   async submitRsvp(payload: Omit<Rsvp, 'id' | 'waktu'>): Promise<Rsvp> {
-    ensureSeeded();
-    await delay();
-    const list = storage.get<Rsvp[]>('rsvps', mockRsvps);
-    const created: Rsvp = {
-      ...payload,
-      id: `rsvp-${Date.now()}`,
-      waktu: new Date().toISOString(),
-    };
-    storage.set('rsvps', [created, ...list]);
-    return created;
+    const local: Rsvp = { ...payload, id: `pratinjau-${Date.now()}`, waktu: new Date().toISOString() };
+    if (isSample(payload.invitationId)) return local;
+    try {
+      return await api<Rsvp>('POST', `/invitations/${encodeURIComponent(payload.invitationId)}/rsvp`, payload);
+    } catch (err) {
+      if (isPreviewRejection(err)) return local;
+      throw err;
+    }
   },
 
-  async listWishes(invitationId = 'inv-laras-bima', includeHidden = false): Promise<Wish[]> {
-    ensureSeeded();
-    await delay();
-    const list = storage.get<Wish[]>('wishes', mockWishes);
-    return list.filter((w) => w.invitationId === invitationId && (includeHidden || w.tampil));
+  async listWishes(invitationId: string, includeHidden = false): Promise<Wish[]> {
+    if (isSample(invitationId)) return [];
+    try {
+      return await api<Wish[]>(
+        'GET',
+        `/invitations/${encodeURIComponent(invitationId)}/ucapan${includeHidden ? '?semua=1' : ''}`
+      );
+    } catch (err) {
+      if (err instanceof ApiError && (err.status === 404 || err.status === 403)) return [];
+      throw err;
+    }
   },
 
   async submitWish(payload: Omit<Wish, 'id' | 'waktu' | 'tampil'>): Promise<Wish> {
-    ensureSeeded();
-    await delay();
-    const list = storage.get<Wish[]>('wishes', mockWishes);
-    const created: Wish = {
-      ...payload,
-      id: `wsh-${Date.now()}`,
-      tampil: true,
-      waktu: new Date().toISOString(),
-    };
-    storage.set('wishes', [created, ...list]);
-    return created;
+    const local: Wish = { ...payload, id: `pratinjau-${Date.now()}`, tampil: true, waktu: new Date().toISOString() };
+    if (isSample(payload.invitationId)) return local;
+    try {
+      return await api<Wish>('POST', `/invitations/${encodeURIComponent(payload.invitationId)}/ucapan`, payload);
+    } catch (err) {
+      if (isPreviewRejection(err)) return local;
+      throw err;
+    }
   },
 
   async hideWish(wishId: string, tampil = false): Promise<Wish | null> {
-    ensureSeeded();
-    await delay(120, 220);
-    const list = storage.get<Wish[]>('wishes', mockWishes);
-    const idx = list.findIndex((w) => w.id === wishId);
-    if (idx === -1) return null;
-    list[idx] = { ...list[idx], tampil };
-    storage.set('wishes', list);
-    return list[idx];
+    return api<Wish>('PATCH', `/wishes/${encodeURIComponent(wishId)}`, { tampil });
   },
 
   async deleteWish(wishId: string): Promise<boolean> {
-    ensureSeeded();
-    await delay(120, 220);
-    const list = storage.get<Wish[]>('wishes', mockWishes);
-    const next = list.filter((w) => w.id !== wishId);
-    storage.set('wishes', next);
-    return next.length < list.length;
+    await api('DELETE', `/wishes/${encodeURIComponent(wishId)}`);
+    return true;
   },
 
   // ==========================================================================
   // ORDERS & CHECKOUT
   // ==========================================================================
-  async listOrders(userId?: string): Promise<Order[]> {
-    ensureSeeded();
-    await delay();
-    const list = storage.get<Order[]>('orders', mockOrders);
-    if (!userId) return list;
-    return list.filter((o) => o.userId === userId);
+
+  /** Pesanan milik pengguna yang sedang masuk. */
+  async listOrders(_userId?: string): Promise<Order[]> {
+    return api<Order[]>('GET', '/orders');
+  },
+
+  async adminListOrders(): Promise<Order[]> {
+    return api<Order[]>('GET', '/orders?semua=1');
   },
 
   async getOrder(orderId: string): Promise<Order | null> {
-    ensureSeeded();
-    await delay();
-    const list = storage.get<Order[]>('orders', mockOrders);
-    return list.find((o) => o.id === orderId) || null;
+    try {
+      return await api<Order>('GET', `/orders/${encodeURIComponent(orderId)}`);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 404) return null;
+      throw err;
+    }
   },
 
-  async createOrder(payload: Omit<Order, 'id' | 'waktu' | 'status'>): Promise<Order> {
-    ensureSeeded();
-    await delay();
-    const list = storage.get<Order[]>('orders', mockOrders);
-    const created: Order = {
-      ...payload,
-      id: `ord-${Math.floor(1000 + Math.random() * 9000)}`,
-      status: 'menunggu',
-      waktu: new Date().toISOString(),
-    };
-    storage.set('orders', [created, ...list]);
-    return created;
+  /** Buat (atau pakai ulang) pesanan paket untuk satu undangan. Harga dihitung server. */
+  async createOrder(payload: { invitationId: string; planId: PlanTier; metode?: string }): Promise<Order> {
+    return api<Order>('POST', '/orders', payload);
   },
 
-  async updateOrder(orderId: string, patch: Partial<Order>): Promise<Order | null> {
-    ensureSeeded();
-    await delay(120, 220);
-    const list = storage.get<Order[]>('orders', mockOrders);
-    const idx = list.findIndex((o) => o.id === orderId);
-    if (idx === -1) return null;
-    list[idx] = { ...list[idx], ...patch };
-    storage.set('orders', list);
-    return list[idx];
+  async updateOrder(
+    orderId: string,
+    patch: { planId?: PlanTier; metode?: string; kodePromo?: string | null }
+  ): Promise<Order | null> {
+    return api<Order>('PATCH', `/orders/${encodeURIComponent(orderId)}`, patch);
   },
 
+  /** Mode simulasi: langsung lunas. Mode manual: tercatat "sudah transfer", menunggu verifikasi admin. */
   async markOrderPaid(orderId: string): Promise<Order | null> {
-    ensureSeeded();
-    await delay();
-    const list = storage.get<Order[]>('orders', mockOrders);
-    const idx = list.findIndex((o) => o.id === orderId);
-    if (idx === -1) return null;
-    list[idx] = {
-      ...list[idx],
-      status: 'lunas',
-      waktu: new Date().toISOString(),
-    };
-    storage.set('orders', list);
-    return list[idx];
+    return api<Order>('POST', `/orders/${encodeURIComponent(orderId)}/bayar`);
+  },
+
+  /** Admin: terima (lunas) atau tolak pembayaran manual. */
+  async verifyOrder(orderId: string, terima: boolean): Promise<Order> {
+    return api<Order>('POST', `/orders/${encodeURIComponent(orderId)}/verifikasi`, { terima });
   },
 
   // ==========================================================================
   // USERS & MODERATION (ADMIN)
   // ==========================================================================
   async listUsers(): Promise<User[]> {
-    ensureSeeded();
-    await delay();
-    return storage.get<User[]>('users', mockUsers);
+    return api<User[]>('GET', '/admin/users');
   },
 
   async updateUserStatus(userId: string, status: UserStatus): Promise<User | null> {
-    ensureSeeded();
-    await delay(150, 250);
-    const list = storage.get<User[]>('users', mockUsers);
-    const idx = list.findIndex((u) => u.id === userId);
-    if (idx === -1) return null;
-    list[idx] = { ...list[idx], status };
-    storage.set('users', list);
-    return list[idx];
+    return api<User>('PATCH', `/admin/users/${encodeURIComponent(userId)}`, { status });
   },
 
   async listModerationReports(): Promise<ModerationReport[]> {
-    ensureSeeded();
-    await delay(150, 250);
-    return storage.get<ModerationReport[]>('moderationReports', DEFAULT_MODERATION_REPORTS);
+    return api<ModerationReport[]>('GET', '/admin/moderation-reports');
+  },
+
+  async reportContent(params: {
+    tipe: 'ucapan' | 'undangan';
+    targetId: string;
+    targetRingkasan: string;
+    alasan: string;
+  }): Promise<ModerationReport> {
+    return api<ModerationReport>('POST', '/admin/moderation-reports', params);
   },
 
   async resolveModerationReport(
@@ -837,41 +444,13 @@ export const dataLayer = {
     status: 'ditindak' | 'diabaikan',
     catatanTindakan?: string
   ): Promise<ModerationReport | null> {
-    ensureSeeded();
-    await delay(150, 250);
-    const list = storage.get<ModerationReport[]>('moderationReports', DEFAULT_MODERATION_REPORTS);
-    const idx = list.findIndex((r) => r.id === reportId);
-    if (idx === -1) return null;
-    list[idx] = { ...list[idx], status, catatanTindakan };
-    storage.set('moderationReports', list);
-    return list[idx];
+    return api<ModerationReport>('PATCH', `/admin/moderation-reports/${encodeURIComponent(reportId)}`, {
+      status,
+      catatanTindakan,
+    });
   },
 
-  async takedownInvitation(
-    invitationId: string,
-    alasan: string,
-    reportId?: string
-  ): Promise<Invitation | null> {
-    ensureSeeded();
-    await delay(200, 350);
-    const invs = storage.get<Invitation[]>('invitations', [sampleInvitation]);
-    const idx = invs.findIndex((i) => i.id === invitationId);
-    if (idx === -1) return null;
-    invs[idx] = {
-      ...invs[idx],
-      status: 'kedaluwarsa',
-    };
-    storage.set('invitations', invs);
-
-    if (reportId) {
-      await this.resolveModerationReport(reportId, 'ditindak', `Takedown: ${alasan}`);
-    }
-    return invs[idx];
-  },
-
-  async resetToSeed(): Promise<void> {
-    storage.clearAll();
-    ensureSeeded();
-    await delay(200, 300);
+  async takedownInvitation(invitationId: string, alasan: string, reportId?: string): Promise<Invitation | null> {
+    return api<Invitation>('POST', `/invitations/${encodeURIComponent(invitationId)}/takedown`, { alasan, reportId });
   },
 };

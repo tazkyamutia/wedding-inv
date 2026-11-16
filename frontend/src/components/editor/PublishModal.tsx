@@ -189,30 +189,27 @@ export const PublishModal: React.FC<PublishModalProps> = ({
             ) : (
               <div className="space-y-2.5">
                 <p className="text-xs text-ink-muted">
-                  Draf dapat dipratinjau gratis. Untuk publikasi penuh ke tamu, aktifkan paket terlebih dahulu.
+                  Draf bisa dipratinjau gratis. Agar tamu bisa membuka undangan, bayar paket terlebih dahulu —
+                  setelah lunas Anda kembali ke sini untuk menerbitkan.
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
                   <Button
                     type="button"
                     size="sm"
                     leftIcon={<CreditCard className="w-3.5 h-3.5" />}
-                    onClick={() => {
-                      onClose();
-                      navigate(
-                        `/harga?invitationId=${encodeURIComponent(
-                          invitationId
-                        )}&slug=${encodeURIComponent(slug)}`
-                      );
-                    }}
+                    onClick={onActivateDemoPlan}
                   >
-                    Pilih Paket di /harga
+                    Bayar Paket {activePlanTier.charAt(0).toUpperCase() + activePlanTier.slice(1)}
                   </Button>
                   <button
                     type="button"
-                    onClick={onActivateDemoPlan}
-                    className="text-xs font-medium text-rose-clay hover:underline cursor-pointer"
+                    onClick={() => {
+                      onClose();
+                      navigate('/harga');
+                    }}
+                    className="text-xs font-semibold text-rose-clay hover:underline cursor-pointer"
                   >
-                    Simulasikan Paket Aktif (Demo)
+                    Bandingkan paket
                   </button>
                 </div>
               </div>

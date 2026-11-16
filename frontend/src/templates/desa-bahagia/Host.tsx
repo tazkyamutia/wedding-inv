@@ -8,6 +8,8 @@
  */
 import React, { useEffect, useMemo, useRef } from 'react';
 import { InvitationConfig } from '../../types';
+import { useIframeGreeting } from '../../engine/greetingBridge';
+import { DESA_BAHAGIA_SLUG } from '../../themes/desa-bahagia-3d/theme';
 import { configToSKData } from '../sekar-kencana/adapter';
 import { DesaBahagiaInvitation } from './DesaBahagiaInvitation';
 
@@ -30,6 +32,13 @@ const DesaBahagiaHost: React.FC<DesaBahagiaHostProps> = ({ config, mode = 'previ
   dataRef.current = data;
 
   const direct = mode === 'live' && !embedded;
+  const iframeGreeting = useIframeGreeting(frameRef, {
+    sambutan: data.sambutan,
+    namaPasangan: `${data.wanita.namaPanggilan} & ${data.pria.namaPanggilan}`,
+    foto: data.fotoSampul || data.wanita.foto,
+    themeSlug: DESA_BAHAGIA_SLUG,
+    guestName: guest,
+  });
 
   const src = useMemo(() => {
     const q = new URLSearchParams({ embed: '1', to: guest });
@@ -50,10 +59,18 @@ const DesaBahagiaHost: React.FC<DesaBahagiaHostProps> = ({ config, mode = 'previ
     return () => window.removeEventListener('message', onMsg);
   }, [direct, data]);
 
-  if (direct) return <DesaBahagiaInvitation data={data} guest={guest} autoPlayMusic={config.musik?.mulaiOtomatis ?? true} />;
+  if (direct)
+    return (
+      <DesaBahagiaInvitation
+        data={data}
+        guest={guest}
+        autoPlayMusic={config.musik?.mulaiOtomatis ?? true}
+      />
+    );
 
   return (
-    <iframe
+    <>
+      <iframe
       ref={frameRef}
       src={src}
       title={`Pratinjau undangan ${data.wanita.namaPanggilan} & ${data.pria.namaPanggilan}`}
@@ -61,6 +78,8 @@ const DesaBahagiaHost: React.FC<DesaBahagiaHostProps> = ({ config, mode = 'previ
       style={{ minHeight: 480 }}
       allow="autoplay; clipboard-write"
     />
+      {iframeGreeting}
+    </>
   );
 };
 

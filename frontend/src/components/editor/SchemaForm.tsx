@@ -61,6 +61,7 @@ import {
   stopMusicPreview,
 } from '../../lib/audioPreview';
 import { Badge, Button, SafeImage, useToast } from '../ui';
+import { VoiceGreetingField } from './VoiceGreetingField';
 
 export interface SchemaFormProps {
   schema: InvitationSchema;
@@ -1005,6 +1006,19 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
           </div>
         );
       }
+
+      case 'voiceGreeting':
+        return (
+          <VoiceGreetingField
+            key={field.key}
+            label={field.label}
+            bantuan={field.bantuan}
+            value={value.sambutan}
+            onChange={(next) => updateField('sambutan', next)}
+            formValue={value}
+            theme={activeTheme}
+          />
+        );
 
       case 'music': {
         const musicVal = value.musik;

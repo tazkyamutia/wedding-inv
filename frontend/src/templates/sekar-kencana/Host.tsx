@@ -10,6 +10,8 @@
  */
 import React, { useEffect, useMemo, useRef } from 'react';
 import { InvitationConfig } from '../../types';
+import { useIframeGreeting } from '../../engine/greetingBridge';
+import { SEKAR_KENCANA_SLUG } from '../../themes/sekar-kencana/theme';
 import { configToSKData } from './adapter';
 import { SekarKencanaInvitation } from './SekarKencanaInvitation';
 
@@ -38,6 +40,13 @@ const SekarKencanaHost: React.FC<SekarKencanaHostProps> = ({
   dataRef.current = data;
 
   const direct = mode === 'live' && !embedded;
+  const iframeGreeting = useIframeGreeting(frameRef, {
+    sambutan: data.sambutan,
+    namaPasangan: `${data.wanita.namaPanggilan} & ${data.pria.namaPanggilan}`,
+    foto: data.fotoSampul || data.wanita.foto,
+    themeSlug: SEKAR_KENCANA_SLUG,
+    guestName: guest,
+  });
 
   const src = useMemo(() => {
     const q = new URLSearchParams({ embed: '1', to: guest });
@@ -61,11 +70,16 @@ const SekarKencanaHost: React.FC<SekarKencanaHostProps> = ({
 
   if (direct)
     return (
-      <SekarKencanaInvitation data={data} guest={guest} autoPlayMusic={config.musik?.mulaiOtomatis ?? true} />
+      <SekarKencanaInvitation
+        data={data}
+        guest={guest}
+        autoPlayMusic={config.musik?.mulaiOtomatis ?? true}
+      />
     );
 
   return (
-    <iframe
+    <>
+      <iframe
       ref={frameRef}
       src={src}
       title={`Pratinjau undangan ${data.wanita.namaPanggilan} & ${data.pria.namaPanggilan}`}
@@ -73,6 +87,8 @@ const SekarKencanaHost: React.FC<SekarKencanaHostProps> = ({
       style={{ minHeight: 480 }}
       allow="autoplay; clipboard-write"
     />
+      {iframeGreeting}
+    </>
   );
 };
 

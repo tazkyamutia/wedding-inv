@@ -8,6 +8,8 @@ export interface User {
   peran: UserRole;
   status: UserStatus;
   dibuatPada?: string;
+  /** Nomor WhatsApp (format +628…), opsional — diisi saat daftar. */
+  whatsapp?: string;
 }
 
 export type TemplateCategory =
@@ -105,6 +107,24 @@ export interface MusikConfig {
   posisiTombol?: 'top-right' | 'top-left' | 'bottom-right';
 }
 
+/** Satu baris subtitle sambutan: mulai tampil pada detik `mulai`. */
+export interface SubtitleSegmen {
+  mulai: number;
+  teks: string;
+}
+
+export interface SambutanSuara {
+  aktif: boolean;
+  /** Alamat file audio di server, mis. /api/media/aud-xxx.webm */
+  audioUrl: string;
+  /** Durasi dalam detik (untuk tampilan). */
+  durasi?: number;
+  /** Teks pendamping singkat, ditampilkan bila tidak ada subtitle (opsional). */
+  teks?: string;
+  /** Subtitle yang tampil bergantian mengikuti suara (opsional). */
+  subtitle?: SubtitleSegmen[];
+}
+
 export interface InvitationConfig {
   schemaVersion: number;
   bahasa: 'id' | 'en';
@@ -132,6 +152,8 @@ export interface InvitationConfig {
     jenisSampul: string;
     efek3D: boolean;
   };
+  /** Sambutan suara pengantin yang diputar setelah sampul dibuka (opsional). */
+  sambutan?: SambutanSuara;
   teksKustom: {
     salamPembuka: string;
     kutipan: string;
@@ -226,4 +248,9 @@ export interface Order {
   status: OrderStatus;
   metode: string;
   waktu: string;
+  diskon?: number;
+  kodePromo?: string;
+  /** Diisi saat pengguna menekan "Saya sudah bayar" (mode pembayaran manual). */
+  konfirmasiPada?: string;
+  dibayarPada?: string;
 }

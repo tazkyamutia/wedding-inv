@@ -1,15 +1,17 @@
 {
   "name": "backend",
   "version": "1.0.0",
-  "description": "Backend REST API server for Dendang Wedding Invitation Platform",
-  "main": "src/server.ts",
+  "description": "REST API Undangin (Express + SQLite bawaan Node)",
+  "main": "dist/server.js",
   "type": "module",
+  "engines": {
+    "node": ">=22.5"
+  },
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
-    "lint": "tsc --noEmit",
-    "sync:templates": "tsx scripts/sync-templates.ts"
+    "lint": "tsc --noEmit"
   },
   "dependencies": {
     "cors": "^2.8.5",

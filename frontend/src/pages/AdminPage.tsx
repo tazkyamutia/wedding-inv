@@ -358,6 +358,17 @@ export const AdminPage: React.FC = () => {
     showToast({ judul: `Paket ${updated.nama} berhasil diperbarui.`, tipe: 'success' });
   });
 
+  /** Label status pesanan; "Sudah transfer" bila pengguna sudah konfirmasi pembayaran. */
+  const orderStatusLabel = (ord: Order) =>
+    ord.status === 'lunas' ? 'Lunas' : ord.status === 'menunggu' ? (ord.konfirmasiPada ? 'Sudah transfer' : 'Menunggu') : 'Gagal';
+
+  /** Verifikasi pembayaran manual: lunas (pengguna bisa menerbitkan) atau tolak. */
+  const handleVerifyOrder = safely(async (ord: Order, terima: boolean) => {
+    const updated = await adminData.verifyOrder(ord.id, terima);
+    setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
+    showToast({ judul: terima ? `Pesanan ${ord.id} ditandai lunas` : `Pesanan ${ord.id} ditolak`, tipe: 'success' });
+  });
+
   const handleCreatePromo = safely(async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanCode = newPromoKode.trim().toUpperCase().replace(/\s+/g, '');
@@ -624,7 +635,7 @@ export const AdminPage: React.FC = () => {
             {/* Penanda sumber data: backend (API) atau data lokal browser */}
             <span
               className="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-[#7A6455]"
-              title={dataSource === 'api' ? `Tersambung ke ${API_URL}` : `Backend ${API_URL} tidak terjangkau — perubahan hanya tersimpan di browser ini`}
+              title={dataSource === 'api' ? `Tersambung ke ${API_URL}` : `Backend ${API_URL} tidak terjangkau — periksa server backend`}
             >
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
@@ -632,7 +643,7 @@ export const AdminPage: React.FC = () => {
                 }`}
                 aria-hidden="true"
               />
-              {dataSource === 'api' ? 'Backend tersambung' : dataSource === 'lokal' ? 'Data lokal' : 'Menghubungkan…'}
+              {dataSource === 'api' ? 'Backend tersambung' : dataSource === 'lokal' ? 'Backend tidak terjangkau' : 'Menghubungkan…'}
             </span>
             <Badge tone="gold">Mode Administrator</Badge>
           </div>
@@ -1448,7 +1459,8 @@ export const AdminPage: React.FC = () => {
                               <th className={TH}>Metode</th>
                               <th className={TH}>Tanggal</th>
                               <th className={`${TH} text-right`}>Nominal</th>
-                              <th className={`${TH} pr-6`}>Status</th>
+                              <th className={TH}>Status</th>
+                              <th className={`${TH} pr-6 text-right`}>Aksi</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-[#EBE0D3]/60">
@@ -1462,11 +1474,29 @@ export const AdminPage: React.FC = () => {
                                 <td className={`${TD} text-[#7A6455]`}>{ord.metode}</td>
                                 <td className={`${TD} text-[#7A6455]`}>{formatTanggalSingkat(ord.waktu)}</td>
                                 <td className={`${TD} text-right text-[#2B1A11] tabular-nums`}>{formatRupiah(ord.jumlah)}</td>
-                                <td className={`${TD} pr-6`}>
+                                <td className={TD}>
                                   <span className="inline-flex items-center gap-1.5 text-[#7A6455]">
                                     <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${statusDot(ord.status === 'lunas' ? 'ok' : ord.status === 'menunggu' ? 'wait' : 'bad')}`} />
-                                    {ord.status === 'lunas' ? 'Lunas' : ord.status === 'menunggu' ? 'Menunggu' : 'Gagal'}
+                                    {orderStatusLabel(ord)}
                                   </span>
+                                </td>
+                                <td className={`${TD} pr-6 text-right whitespace-nowrap`}>
+                                  {ord.status === 'menunggu' ? (
+                                    <>
+                                      <button type="button" onClick={() => handleVerifyOrder(ord, true)} className={LINK}>
+                                        Tandai lunas
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleVerifyOrder(ord, false)}
+                                        className="tap-target ml-4 text-xs text-[#7A6455] hover:text-[#3B2418] hover:underline cursor-pointer"
+                                      >
+                                        Tolak
+                                      </button>
+                                    </>
+                                  ) : (
+                                    <span className="text-xs text-[#A8968A]">—</span>
+                                  )}
                                 </td>
                               </tr>
                             ))}
@@ -1482,7 +1512,17 @@ export const AdminPage: React.FC = () => {
                                   {ord.planId} · {ord.metode}
                                 </p>
                               </div>
-                              <span className="text-[13px] text-[#2B1A11] tabular-nums shrink-0">{formatRupiah(ord.jumlah)}</span>
+                              <div className="text-right shrink-0">
+                                <p className="text-[13px] text-[#2B1A11] tabular-nums">{formatRupiah(ord.jumlah)}</p>
+                                {ord.status === 'menunggu' ? (
+                                  <span className="inline-flex gap-3">
+                                    <button type="button" onClick={() => handleVerifyOrder(ord, true)} className={LINK}>Lunas</button>
+                                    <button type="button" onClick={() => handleVerifyOrder(ord, false)} className="tap-target text-xs text-[#7A6455] hover:underline cursor-pointer">Tolak</button>
+                                  </span>
+                                ) : (
+                                  <p className="text-[11px] text-[#A8968A]">{orderStatusLabel(ord)}</p>
+                                )}
+                              </div>
                             </li>
                           ))}
                         </ul>

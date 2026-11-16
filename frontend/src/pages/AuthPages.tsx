@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { ArrowLeft, ArrowRight, Eye, EyeOff, Mail, X } from 'lucide-react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { dataLayer } from '../lib/dataLayer';
-import { DEMO_ACCOUNTS } from '../data/users';
+import { startInvitationPath } from '../lib/flow';
 import { Button, Modal, SafeImage } from '../components/ui';
 import { LottiePlayer, preloadLottie } from '../components/marketing/LottiePlayer';
 
@@ -48,6 +48,23 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 /** Nomor setelah +62: 8xx… (9–12 digit). Awalan 0 / 62 / +62 yang ikut diketik dibuang dulu. */
 const WA_RE = /^8\d{7,11}$/;
 const normalizeWa = (v: string) => v.replace(/[\s-]/g, '').replace(/^(?:\+?62|0)/, '');
+
+/** Hanya izinkan redirect internal (mencegah open redirect ke situs lain). */
+function safeRedirect(value: string | null): string | null {
+  return value && value.startsWith('/') && !value.startsWith('//') ? value : null;
+}
+
+/** Tujuan setelah masuk/daftar: redirect eksplisit > template dipilih > dasbor. */
+function nextPath(params: URLSearchParams, isAdmin = false): string {
+  const redirect = safeRedirect(params.get('redirect'));
+  if (redirect) return redirect;
+  const template = params.get('template');
+  if (template) return startInvitationPath(template);
+  return isAdmin ? '/admin' : '/app';
+}
+
+/** Alamat tim untuk pemulihan kata sandi (belum ada reset otomatis di backend). */
+const SUPPORT_EMAIL = 'halo@undangin.id';
 
 const RingsLoader = () => <LottiePlayer name={LOTTIE.loading} loop className="w-6 h-6 shrink-0" />;
 
@@ -257,31 +274,6 @@ const StrengthMeter: React.FC<{ id: string; password: string }> = ({ id, passwor
   );
 };
 
-const GoogleButton: React.FC<{ onClick: () => void; disabled?: boolean }> = ({ onClick, disabled }) => (
-  <button
-    type="button"
-    onClick={onClick}
-    disabled={disabled}
-    className="w-full h-[42px] rounded-[11px] bg-white border border-[#E6DACB] hover:border-[#3B2418]/35 hover:bg-[#FFFDF9] text-[13.5px] font-medium text-[#2B1A11] flex items-center justify-center gap-2.5 transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B2418]/40"
-  >
-    <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-      <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z" />
-      <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z" />
-      <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.9z" />
-      <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.9C3.5 21.4 7.4 24 12 24z" />
-    </svg>
-    Lanjutkan dengan Google
-  </button>
-);
-
-const OrDivider = () => (
-  <div className="flex items-center gap-3 text-[10.5px] uppercase tracking-[0.18em] text-[#A8968A]">
-    <span className="h-px flex-1 bg-[#EAE0D3]" />
-    atau lanjutkan dengan
-    <span className="h-px flex-1 bg-[#EAE0D3]" />
-  </div>
-);
-
 const BackLink: React.FC<{ onClick: () => void; children: React.ReactNode }> = ({ onClick, children }) => (
   <button
     type="button"
@@ -416,9 +408,8 @@ export const AuthPage: React.FC = () => {
 
   // Tab mengikuti URL: #/masuk atau #/daftar (query redirect/template/plan dipertahankan).
   const tab: Tab = location.pathname.startsWith('/daftar') ? 'register' : 'login';
-  const redirect = searchParams.get('redirect');
   const templateSlug = searchParams.get('template');
-  const planId = searchParams.get('plan');
+  const fromCreate = Boolean(templateSlug) || (searchParams.get('redirect') || '').includes('buat=');
 
   const [view, setView] = useState<View>('form');
   const [loading, setLoading] = useState(false);
@@ -427,7 +418,6 @@ export const AuthPage: React.FC = () => {
   const [announce, setAnnounce] = useState('');
   const [successName, setSuccessName] = useState('');
   const [registerTarget, setRegisterTarget] = useState('/app');
-  const [googleOpen, setGoogleOpen] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
 
   // Form Masuk
@@ -488,12 +478,7 @@ export const AuthPage: React.FC = () => {
     setSuccessName(nama);
     setView('login-success');
     setAnnounce(`Berhasil masuk. Selamat datang, ${nama}. Mengarahkan ke dasbor.`);
-    redirectTimer.current = window.setTimeout(() => navigate(target), LOGIN_SUCCESS_MS);
-  };
-
-  const loginTarget = (peran: string) => {
-    const r = redirect || '/app';
-    return peran === 'admin' && r === '/app' ? '/admin' : r;
+    redirectTimer.current = window.setTimeout(() => navigate(target, { replace: true }), LOGIN_SUCCESS_MS);
   };
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -508,22 +493,13 @@ export const AuthPage: React.FC = () => {
     setLoading(true);
     preloadLottie(LOTTIE.loginSuccess); // dimuat sambil menunggu respons
     try {
-      const user = await dataLayer.loginWithEmail(email, password);
+      const user = await dataLayer.loginWithEmail(email.trim(), password);
       setLoading(false);
-      finishLogin(user.nama, loginTarget(user.peran));
+      finishLogin(user.nama, nextPath(searchParams, user.peran === 'admin'));
     } catch (err) {
       setLoading(false);
       fail({ 'login-password': err instanceof Error ? err.message : 'Gagal masuk ke akun.' });
     }
-  };
-
-  const handleGoogle = async (peran: 'pasangan' | 'admin') => {
-    setGoogleOpen(false);
-    setLoading(true);
-    preloadLottie(LOTTIE.loginSuccess);
-    const user = await dataLayer.loginDemoAccount(peran);
-    setLoading(false);
-    finishLogin(user.nama, peran === 'admin' ? '/admin' : redirect || '/app');
   };
 
   /* ---------- Daftar ---------- */
@@ -545,19 +521,15 @@ export const AuthPage: React.FC = () => {
     setLoading(true);
     preloadLottie(LOTTIE.registerSuccess);
     try {
-      const user = await dataLayer.registerAccount({ nama: regNama.trim(), email: regEmail.trim(), password: regPassword });
-      let target = redirect || (templateSlug ? `/app/undangan/inv-laras-bima/editor?template=${encodeURIComponent(templateSlug)}` : '/app');
-      if (planId === 'basic' || planId === 'premium' || planId === 'eksklusif') {
-        const order = await dataLayer.createOrder({
-          userId: user.id,
-          invitationId: 'inv-laras-bima',
-          planId,
-          jumlah: planId === 'eksklusif' ? 299000 : planId === 'premium' ? 179000 : 99000,
-          metode: 'QRIS',
-        });
-        target = `/app/checkout/${order.id}`;
-      }
-      setRegisterTarget(target);
+      const user = await dataLayer.registerAccount({
+        nama: regNama.trim(),
+        email: regEmail.trim(),
+        password: regPassword,
+        whatsapp: `+62${wa}`,
+      });
+      // Dasbor polos → buka langsung form buat undangan.
+      const target = nextPath(searchParams);
+      setRegisterTarget(target === '/app' ? '/app?buat=' : target);
       setSuccessName(user.nama);
       setView('register-success');
       setAnnounce(`Akun berhasil dibuat. Selamat datang, ${user.nama}.`);
@@ -581,12 +553,13 @@ export const AuthPage: React.FC = () => {
     if (!forgotEmail.trim()) return fail({ 'forgot-email': 'Email wajib diisi.' });
     if (!EMAIL_RE.test(forgotEmail.trim())) return fail({ 'forgot-email': 'Format email belum benar, contoh: nama@email.com.' });
     setErrors({});
-    setLoading(true);
     preloadLottie(LOTTIE.emailSent);
-    await new Promise((r) => setTimeout(r, 600)); // simulasi pengiriman email
-    setLoading(false);
+    // Belum ada reset otomatis: buka draf email ke tim dengan data akun terisi.
+    const subject = encodeURIComponent('Bantuan atur ulang kata sandi');
+    const body = encodeURIComponent(`Halo tim Undangin,\n\nMohon bantu atur ulang kata sandi untuk akun: ${forgotEmail.trim()}\n\nTerima kasih.`);
+    window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
     setView('forgot-sent');
-    setAnnounce(`Tautan pemulihan dikirim ke ${forgotEmail.trim()}.`);
+    setAnnounce(`Draf email ke ${SUPPORT_EMAIL} dibuka. Kirim draf itu dari alamat ${forgotEmail.trim()}.`);
   };
 
   const backToLogin = () => {
@@ -599,9 +572,8 @@ export const AuthPage: React.FC = () => {
 
   const isForm = view === 'form';
   const title = tab === 'login' ? 'Masuk ke Akun Anda' : 'Buat Akun Baru';
-  // Keterangan hanya bila ada konteks (datang dari template/paket); selain itu cukup judul.
-  const context =
-    tab === 'register' && templateSlug ? `Untuk tema ${templateSlug}` : tab === 'register' && planId ? `Untuk Paket ${planId.toUpperCase()}` : '';
+  // Keterangan hanya bila ada konteks (datang dari "Pakai template"); selain itu cukup judul.
+  const context = fromCreate ? 'Masuk atau daftar dulu agar undangan Anda tersimpan.' : '';
 
   return (
     // Model modal: satu kartu ringkas di tengah, di atas foto penuh (HP: foto jadi banner, kartu menumpuk ke atasnya).
@@ -773,33 +745,6 @@ export const AuthPage: React.FC = () => {
                           </form>
                         )}
 
-                        <div className="mt-3.5 space-y-3">
-                          <OrDivider />
-                          <GoogleButton onClick={() => setGoogleOpen(true)} disabled={loading} />
-                        </div>
-
-                        {/* Akun demo hanya untuk development; tidak ikut ke build production. */}
-                        {import.meta.env.DEV && tab === 'login' && (
-                          <div className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-[#A8968A]">
-                            <span className="uppercase tracking-wider mr-1">Dev</span>
-                            {DEMO_ACCOUNTS.map((acc) => (
-                              <button
-                                key={acc.email}
-                                type="button"
-                                disabled={loading}
-                                onClick={() => {
-                                  setEmail(acc.email);
-                                  setPassword(acc.password);
-                                  setErrors({});
-                                }}
-                                title={`Isi ${acc.email} / ${acc.password}`}
-                                className="px-2.5 py-1 rounded-full border border-dashed border-[#DCCDBB] text-[#7A6455] hover:text-[#3B2418] hover:border-[#B5A598] transition-colors cursor-pointer disabled:opacity-60"
-                              >
-                                Demo {acc.label}
-                              </button>
-                            ))}
-                          </div>
-                        )}
                       </div>
                     </div>
                   )}
@@ -813,7 +758,7 @@ export const AuthPage: React.FC = () => {
                       <div className="space-y-1.5">
                         <CardOrnament />
                         <h1 className={HEADING}>Lupa kata sandi</h1>
-                        <p className={LEAD}>Kami kirim tautan untuk membuat kata sandi baru.</p>
+                        <p className={LEAD}>Tim kami membantu mengatur ulang kata sandi lewat email.</p>
                       </div>
                       <form onSubmit={handleForgot} className="space-y-3" noValidate>
                         <AuthField
@@ -830,7 +775,7 @@ export const AuthPage: React.FC = () => {
                           shake={shake}
                           onFocus={warmLoader}
                         />
-                        <SubmitButton loading={loading}>Kirim Tautan Pemulihan</SubmitButton>
+                        <SubmitButton loading={loading}>Kirim Permintaan</SubmitButton>
                       </form>
                     </div>
                   )}
@@ -840,7 +785,7 @@ export const AuthPage: React.FC = () => {
                       {/* Digeser 12px agar centang (x=46 dari 120, skala 104px) sejajar tengah judul. */}
                       <ResultView lottie={LOTTIE.emailSent} size="w-[104px] h-[104px]" lottieClassName="-mb-1 translate-x-[12px]" title="Cek email Anda">
                         <p className={`${LEAD} max-w-sm mx-auto`}>
-                          Tautan pemulihan dikirim ke <strong className="text-[#2B1A11]">{forgotEmail.trim()}</strong>.
+                          Kirim draf email yang terbuka ke <strong className="text-[#2B1A11]">{SUPPORT_EMAIL}</strong>. Balasan kami akan masuk ke <strong className="text-[#2B1A11]">{forgotEmail.trim()}</strong>.
                         </p>
                       </ResultView>
                       <SubmitButton loading={false} type="button" onClick={backToLogin}>Kembali ke Masuk</SubmitButton>
@@ -858,7 +803,6 @@ export const AuthPage: React.FC = () => {
                       <ResultView lottie={LOTTIE.registerSuccess} size="w-[128px] h-[128px]" title="Akun berhasil dibuat">
                         <p className={LEAD}>
                           Selamat datang, {successName}.
-                          {planId ? ` Lanjutkan pembayaran Paket ${planId.toUpperCase()}.` : ''}
                         </p>
                       </ResultView>
                       <SubmitButton loading={false} type="button" onClick={() => navigate(registerTarget)}>
@@ -873,38 +817,6 @@ export const AuthPage: React.FC = () => {
           </motion.div>
       </div>
 
-      {/* Simulasi pemilih akun Google */}
-      <Modal
-        open={googleOpen}
-        onClose={() => setGoogleOpen(false)}
-        judul="Pilih Akun Google"
-        deskripsi="Pilih akun untuk melanjutkan ke Undangin Wedding Atelier."
-        ukuran="sm"
-      >
-        <div className="space-y-2">
-          {[
-            { email: 'laras.bima@contoh.id', peran: 'pasangan' as const, initials: 'LB', name: 'Laras & Bima', role: 'Pasangan Pengantin', color: 'bg-[#3B2418]' },
-            { email: 'admin.utama@undangin.id', peran: 'admin' as const, initials: 'RP', name: 'Rani Prameswari', role: 'Wedding Organizer', color: 'bg-[#2B1A11]' },
-          ].map((a) => (
-            <button
-              key={a.email}
-              type="button"
-              onClick={() => handleGoogle(a.peran)}
-              className="w-full p-3 rounded-[1.25rem] bg-[#FFFDF9] border border-[#EBE0D3] hover:border-[#3B2418] hover:bg-[#FCEBDD]/50 flex items-center gap-3 text-left transition-colors cursor-pointer group"
-            >
-              <div className={`w-9 h-9 rounded-full ${a.color} text-[#FCF6EE] font-medium text-xs flex items-center justify-center shrink-0`}>
-                {a.initials}
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-[#2B1A11] group-hover:text-[#3B2418] transition-colors">{a.name}</p>
-                <p className="text-xs text-[#7A6455] truncate">
-                  {a.email} • {a.role}
-                </p>
-              </div>
-            </button>
-          ))}
-        </div>
-      </Modal>
 
       {/* Syarat & Ketentuan (isi sama dengan footer) */}
       <Modal open={termsOpen} onClose={() => setTermsOpen(false)} judul="Syarat & Ketentuan Layanan" deskripsi="Transparansi & komitmen bebas iklan" ukuran="sm">

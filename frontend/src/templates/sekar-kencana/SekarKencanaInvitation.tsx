@@ -9,6 +9,8 @@ import { CountdownSection, CoupleSection, EventsSection, HeroSection, QuoteSecti
 import { ClosingSection, GallerySection, GiftSection, RsvpSection, WishesSection } from './SectionsCelebrate';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { dataLayer } from '../../lib/dataLayer';
+import { useVoiceGreetingSlot } from '../../engine/useVoiceGreetingSlot';
+import { SEKAR_KENCANA_SLUG } from '../../themes/sekar-kencana/theme';
 
 const WISH_KEY = 'sekar-kencana:ucapan';
 
@@ -38,9 +40,21 @@ export const SekarKencanaInvitation: React.FC<{
    * di editor/pratinjau musik baru berbunyi saat tombol piringan diklik.
    */
   autoPlayMusic?: boolean;
-}> = ({ data = sekarKencanaData, guest, autoPlayMusic = false }) => {
+  /** Layar sambutan suara pengantin, tampil setelah amplop terbuka (opsional). */
+  greeting?: (onDone: () => void) => React.ReactNode;
+}> = ({ data = sekarKencanaData, guest, autoPlayMusic = false, greeting: greetingProp }) => {
   const reducedMotion = useReducedMotion();
+  // Sambutan ikut data undangan, jadi juga tampil di pratinjau (iframe).
+  const dataGreeting = useVoiceGreetingSlot({
+    sambutan: data.sambutan,
+    namaPasangan: `${data.wanita.namaPanggilan} & ${data.pria.namaPanggilan}`,
+    foto: data.fotoSampul || data.wanita.foto,
+    themeSlug: SEKAR_KENCANA_SLUG,
+    guestName: guest,
+  });
+  const greeting = greetingProp ?? dataGreeting;
   const [opened, setOpened] = useState(false);
+  const [showGreeting, setShowGreeting] = useState(false);
   const [playing, setPlaying] = useState(false);
   const invitationId = data.invitationId;
   const [wishes, setWishes] = useState<SKWish[]>(() => (invitationId ? [] : loadLocalWishes(data.ucapanAwal)));
@@ -137,11 +151,19 @@ export const SekarKencanaInvitation: React.FC<{
               data={data}
               guest={guest}
               reducedMotion={reducedMotion}
-              onStart={autoPlayMusic ? play : () => undefined}
-              onOpened={() => setOpened(true)}
+              // Dengan sambutan suara, musik latar baru mulai setelah sambutan selesai.
+              onStart={autoPlayMusic && !greeting ? play : () => undefined}
+              onOpened={() => (greeting ? setShowGreeting(true) : setOpened(true))}
             />
           )}
         </AnimatePresence>
+
+        {showGreeting &&
+          greeting?.(() => {
+            setShowGreeting(false);
+            setOpened(true);
+            if (autoPlayMusic) play();
+          })}
 
         {opened && (
           <motion.main initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.2 }}>

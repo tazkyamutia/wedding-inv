@@ -12,7 +12,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { Invitation, Template } from '../types';
-import { dataLayer } from '../lib/dataLayer';
+import { dataLayer, PublicInvitation } from '../lib/dataLayer';
 import { sanitizeGuestName } from '../lib/date';
 import { AVAILABLE_THEME_LIST, getThemeBySlug } from '../themes';
 import { listRegisteredCoverVariants } from '../engine/covers/registry';
@@ -36,36 +36,63 @@ export const PublicInvitationPage: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true);
 
   const [passwordInput, setPasswordInput] = useState<string>('');
-  const unlockKey = `undangan-unlocked:${slug ?? ''}`;
-  const [passwordUnlocked, setPasswordUnlocked] = useState<boolean>(() => {
-    try {
-      return sessionStorage.getItem(unlockKey) === '1';
-    } catch {
-      return false;
-    }
-  });
   const [passwordError, setPasswordError] = useState<string | undefined>(undefined);
+  const [unlocking, setUnlocking] = useState(false);
+  const [locked, setLocked] = useState(false);
+  const [coupleLabel, setCoupleLabel] = useState('');
   const [switcherOpen, setSwitcherOpen] = useState<boolean>(false);
   const [desktopDeviceView, setDesktopDeviceView] = useState<'phone' | 'desktop'>('phone');
+
+  // Alat uji tema/sampul hanya untuk pemilik undangan, bukan untuk tamu.
+  const viewer = dataLayer.getSessionSync();
+  const isOwnerView = Boolean(viewer && invitation && (viewer.id === invitation.ownerId || viewer.peran === 'admin'));
+
+  const applyPublic = (pub: PublicInvitation) => {
+    setCoupleLabel(pub.namaPasangan || '');
+    if (pub.privasi.terkunci || !pub.config) {
+      setLocked(true);
+      return;
+    }
+    setLocked(false);
+    setInvitation({ ...pub, config: pub.config, privasi: { kedaluwarsa: pub.privasi.kedaluwarsa } });
+  };
 
   useEffect(() => {
     let mounted = true;
     setLoading(true);
 
-    dataLayer.getInvitation(slug || 'laras-bima').then(async (inv) => {
-      if (!mounted) return;
-      setInvitation(inv);
-      if (inv) {
-        const tpl = await dataLayer.getTemplateBySlug(inv.templateId);
-        if (mounted) setTemplate(tpl);
-      }
-      setLoading(false);
-    });
+    dataLayer
+      .getPublicInvitation(slug || '')
+      .then(async (pub) => {
+        if (!mounted) return;
+        if (pub) {
+          applyPublic(pub);
+          const tpl = await dataLayer.getTemplateBySlug(pub.templateId).catch(() => null);
+          if (mounted) setTemplate(tpl);
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => mounted && setLoading(false));
 
     return () => {
       mounted = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug]);
+
+  const handleUnlock = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setUnlocking(true);
+    setPasswordError(undefined);
+    try {
+      const pub = await dataLayer.getPublicInvitation(slug || '', passwordInput.trim());
+      if (pub) applyPublic(pub);
+    } catch (err) {
+      setPasswordError(err instanceof Error ? err.message : 'Kata sandi undangan tidak sesuai.');
+    } finally {
+      setUnlocking(false);
+    }
+  };
 
   const effectiveThemeSlug = useMemo(() => {
     if (temaParam) return temaParam;
@@ -132,6 +159,55 @@ export const PublicInvitationPage: React.FC = () => {
           <Skeleton className="h-8 w-2/3 mx-auto" />
           <Skeleton className="h-24 w-full" />
         </div>
+      </div>
+    );
+  }
+
+  if (locked) {
+    return (
+      <div
+        style={{ backgroundColor: activeTheme.colors.background, color: activeTheme.colors.text }}
+        className="min-h-screen flex items-center justify-center p-4"
+      >
+        <form
+          onSubmit={handleUnlock}
+          style={{
+            backgroundColor: activeTheme.colors.surface,
+            borderColor: activeTheme.colors.border,
+            borderRadius: activeTheme.radius.card,
+          }}
+          className="max-w-sm w-full border p-6 sm:p-8 space-y-5 text-center"
+        >
+          <div
+            style={{ backgroundColor: activeTheme.colors.accentSoft, color: activeTheme.colors.accent }}
+            className="w-12 h-12 rounded-full mx-auto flex items-center justify-center"
+          >
+            <Lock className="w-5 h-5" aria-hidden="true" />
+          </div>
+          <div className="space-y-1.5">
+            <h1 style={{ fontFamily: activeTheme.fonts.heading }} className="text-2xl font-semibold">
+              Undangan Terkunci
+            </h1>
+            <p style={{ color: activeTheme.colors.textMuted }} className="text-xs leading-relaxed">
+              Masukkan kata sandi untuk membuka undangan pernikahan {coupleLabel}. Kata sandi biasanya dikirim bersama
+              tautan undangan.
+            </p>
+          </div>
+          <div className="text-left">
+            <Input
+              label="Kata Sandi Undangan"
+              type="password"
+              required
+              value={passwordInput}
+              onChange={(e) => setPasswordInput(e.target.value)}
+              error={passwordError}
+              placeholder="Masukkan kata sandi..."
+            />
+          </div>
+          <Button type="submit" fullWidth loading={unlocking}>
+            Buka Undangan
+          </Button>
+        </form>
       </div>
     );
   }
@@ -205,84 +281,6 @@ export const PublicInvitationPage: React.FC = () => {
     );
   }
 
-  const requiredPassword = invitation.privasi?.kataSandi;
-  if (requiredPassword && !passwordUnlocked) {
-    const handleUnlock = (e: React.FormEvent) => {
-      e.preventDefault();
-      if (passwordInput.trim() === requiredPassword) {
-        setPasswordUnlocked(true);
-        try {
-          sessionStorage.setItem(unlockKey, '1');
-        } catch {
-          /* abaikan */
-        }
-        setPasswordError(undefined);
-      } else {
-        setPasswordError('Kata sandi undangan tidak sesuai. Silakan periksa kembali.');
-      }
-    };
-
-    return (
-      <div
-        style={{
-          backgroundColor: activeTheme.colors.background,
-          color: activeTheme.colors.text,
-        }}
-        className="min-h-screen flex items-center justify-center p-4"
-      >
-        <form
-          onSubmit={handleUnlock}
-          style={{
-            backgroundColor: activeTheme.colors.surface,
-            borderColor: activeTheme.colors.border,
-            borderRadius: activeTheme.radius.card,
-          }}
-          className="max-w-sm w-full border p-6 sm:p-8 space-y-5 text-center"
-        >
-          <div
-            style={{
-              backgroundColor: activeTheme.colors.accentSoft,
-              color: activeTheme.colors.accent,
-            }}
-            className="w-12 h-12 rounded-full mx-auto flex items-center justify-center"
-          >
-            <Lock className="w-5 h-5" aria-hidden="true" />
-          </div>
-
-          <div className="space-y-1.5">
-            <h1
-              style={{ fontFamily: activeTheme.fonts.heading }}
-              className="text-2xl font-medium"
-            >
-              Undangan Terkunci
-            </h1>
-            <p style={{ color: activeTheme.colors.textMuted }} className="text-xs leading-relaxed">
-              Masukkan kode akses / kata sandi untuk membuka undangan pernikahan{' '}
-              {effectiveConfig.mempelai.wanita.namaPanggilan} &amp;{' '}
-              {effectiveConfig.mempelai.pria.namaPanggilan}.
-            </p>
-          </div>
-
-          <div className="text-left">
-            <Input
-              label="Kata Sandi Undangan"
-              type="password"
-              required
-              value={passwordInput}
-              onChange={(e) => setPasswordInput(e.target.value)}
-              error={passwordError}
-              placeholder="Masukkan kata sandi..."
-            />
-          </div>
-
-          <Button type="submit" fullWidth>
-            Buka Akses Undangan
-          </Button>
-        </form>
-      </div>
-    );
-  }
-
   const allCovers = listRegisteredCoverVariants();
 
   if (isFrame) {
@@ -345,8 +343,8 @@ export const PublicInvitationPage: React.FC = () => {
         </button>
       </div>
 
-      {/* Quick Theme, 3D Cover & Language Switcher (Fixed Bottom-Left to avoid Music Button conflict) */}
-      <div className="fixed bottom-4 left-4 z-40">
+      {/* Panel tema cepat, sampul 3D & bahasa: hanya untuk pemilik (kiri bawah agar tidak bentrok dengan tombol musik) */}
+      <div className={`fixed bottom-4 left-4 z-40 ${isOwnerView ? '' : 'hidden'}`}>
         {!switcherOpen ? (
           <button
             type="button"

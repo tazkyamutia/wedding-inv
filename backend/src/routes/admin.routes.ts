@@ -1,39 +1,72 @@
 import { Router } from 'express';
-import { requireAdmin } from '../middleware/auth.js';
-import * as admin from '../controllers/admin.controller.js';
+import { requireAdmin, requireAuth, toPublicUser } from '../auth.js';
+import { badRequest, handle, newId, notFound, optionalString, requireString } from '../http.js';
+import { db } from '../store.js';
+import type { ModerationReport, UserStatus } from '../types.js';
 
 const router = Router();
 
-// Semua rute admin wajib token admin aktif.
-router.use(requireAdmin);
+// -------------------------------------------------------------------- Users
+router.get(
+  '/users',
+  handle((req, res) => {
+    requireAdmin(req);
+    res.json(db.users.all().map(toPublicUser));
+  })
+);
 
-// Statistik Platform
-router.get('/stats', admin.getStats);
+router.patch(
+  '/users/:id',
+  handle((req, res) => {
+    const admin = requireAdmin(req);
+    const record = db.users.get(req.params.id);
+    if (!record) throw notFound('Pengguna tidak ditemukan');
+    const status = req.body?.status as UserStatus;
+    if (status !== 'aktif' && status !== 'ditangguhkan') throw badRequest('Status tidak valid');
+    if (record.id === admin.id) throw badRequest('Anda tidak bisa menangguhkan akun sendiri');
+    res.json(toPublicUser(db.users.put({ ...record, status })));
+  })
+);
 
-// Template & Paket Tema
-router.get('/templates', admin.listTemplates);
-router.post('/templates', admin.createTemplate);
-router.put('/templates/:id', admin.updateTemplate);
-router.patch('/templates/:id/status', admin.setTemplateStatus);
+// --------------------------------------------------------------- Moderation
+router.get(
+  '/moderation-reports',
+  handle((req, res) => {
+    requireAdmin(req);
+    res.json(db.reports.all());
+  })
+);
 
-// Paket & Kode Promo
-router.get('/plans', admin.listPlans);
-router.put('/plans/:id', admin.updatePlan);
-router.get('/promo-codes', admin.listPromoCodes);
-router.post('/promo-codes', admin.savePromoCode);
-router.patch('/promo-codes/:kode/status', admin.setPromoStatus);
+/** Laporan dari pengguna yang masuk (mis. ucapan tidak pantas). */
+router.post(
+  '/moderation-reports',
+  handle((req, res) => {
+    const user = requireAuth(req);
+    const tipe = req.body?.tipe === 'undangan' ? 'undangan' : 'ucapan';
+    const report: ModerationReport = {
+      id: newId('rep'),
+      tipe,
+      targetId: requireString(req.body?.targetId, 'Target', 80),
+      targetRingkasan: requireString(req.body?.targetRingkasan, 'Ringkasan', 300),
+      pelapor: user.email,
+      alasan: requireString(req.body?.alasan, 'Alasan', 500),
+      waktu: new Date().toISOString(),
+      status: 'menunggu',
+    };
+    res.status(201).json(db.reports.put(report));
+  })
+);
 
-// Pengguna & Transaksi
-router.get('/users', admin.listUsers);
-router.patch('/users/:id/status', admin.setUserStatus);
-router.get('/orders', admin.listOrders);
-
-// Moderasi Konten
-router.get('/reports', admin.listReports);
-router.patch('/reports/:id', admin.resolveReport);
-router.get('/wishes', admin.listAllWishes);
-router.patch('/wishes/:id/visibility', admin.setWishVisibility);
-router.get('/invitations', admin.listInvitations);
-router.post('/invitations/:id/takedown', admin.takedownInvitation);
+router.patch(
+  '/moderation-reports/:id',
+  handle((req, res) => {
+    requireAdmin(req);
+    const report = db.reports.get(req.params.id);
+    if (!report) throw notFound('Laporan tidak ditemukan');
+    const status = req.body?.status;
+    if (status !== 'ditindak' && status !== 'diabaikan') throw badRequest('Status tidak valid');
+    res.json(db.reports.put({ ...report, status, catatanTindakan: optionalString(req.body?.catatanTindakan, 500) }));
+  })
+);
 
 export default router;

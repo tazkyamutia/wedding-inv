@@ -8,13 +8,8 @@ import {
   X,
 } from 'lucide-react';
 import { Plan } from '../types';
-import {
-  MOCK_PROMO_CODES,
-  PRICING_COMPARISON_ROWS,
-  PRICING_FAQ_ITEMS,
-  PromoCodeItem,
-} from '../data/marketingContent';
-import { dataLayer } from '../lib/dataLayer';
+import { PRICING_COMPARISON_ROWS, PRICING_FAQ_ITEMS } from '../data/marketingContent';
+import { dataLayer, PromoCodeRecord } from '../lib/dataLayer';
 import { formatRupiah } from '../lib/date';
 import {
   Accordion,
@@ -105,7 +100,7 @@ export const PricingPage: React.FC = () => {
   const [showAllFeatures, setShowAllFeatures] = useState<boolean>(true);
 
   const [promoInput, setPromoInput] = useState<string>('');
-  const [appliedPromo, setAppliedPromo] = useState<PromoCodeItem | null>(null);
+  const [appliedPromo, setAppliedPromo] = useState<PromoCodeRecord | null>(null);
   const [promoError, setPromoError] = useState<string | undefined>(undefined);
 
   useEffect(() => {
@@ -115,7 +110,7 @@ export const PricingPage: React.FC = () => {
     });
   }, []);
 
-  const handleApplyPromo = (e: React.FormEvent) => {
+  const handleApplyPromo = async (e: React.FormEvent) => {
     e.preventDefault();
     setPromoError(undefined);
     const normalized = promoInput.trim().toUpperCase();
@@ -124,10 +119,10 @@ export const PricingPage: React.FC = () => {
       return;
     }
 
-    const found = MOCK_PROMO_CODES[normalized];
+    const found = await dataLayer.checkPromoCode(normalized).catch(() => null);
     if (!found) {
       setAppliedPromo(null);
-      setPromoError('Kode promo tidak valid. Coba kode: HEMAT10');
+      setPromoError('Kode promo tidak ditemukan atau sudah berakhir.');
       return;
     }
 
@@ -150,37 +145,14 @@ export const PricingPage: React.FC = () => {
     return Math.round(basePrice * (1 - appliedPromo.diskonPersen / 100));
   };
 
-  const handleChoosePlan = async (planId: string) => {
+  const handleChoosePlan = (planId: string) => {
     if (contextInvitationId) {
       navigate(`/app/undangan/${encodeURIComponent(contextInvitationId)}/editor?plan=${planId}`);
       return;
     }
-
-    const user = dataLayer.getSessionSync();
-    if (user) {
-      // Sudah masuk: jangan arahkan ke pendaftaran lagi.
-      // Punya undangan → langsung checkout; belum → pilih desain dulu.
-      const plan = plans.find((p) => p.id === planId);
-      const [latest] = await dataLayer.listInvitations(user.id);
-      if (!plan || !latest) {
-        navigate(`/template?paket=${planId}`);
-        return;
-      }
-      const order = await dataLayer.createOrder({
-        userId: user.id,
-        invitationId: latest.id,
-        planId: plan.id,
-        jumlah: getDiscountedPrice(plan.harga),
-        metode: 'QRIS',
-      });
-      navigate(`/app/checkout/${order.id}`);
-    } else {
-      navigate(
-        `/daftar?plan=${planId}${
-          appliedPromo ? `&promo=${appliedPromo.kode}` : ''
-        }`
-      );
-    }
+    // Paket dipilih & dibayar saat menerbitkan; sekarang cukup mulai buat undangan.
+    // Belum masuk → ProtectedRoute mengarahkan ke /masuk lalu kembali ke sini.
+    navigate('/app?buat=');
   };
 
   const visibleComparisonRows = showAllFeatures
@@ -276,12 +248,17 @@ export const PricingPage: React.FC = () => {
           {!appliedPromo && !promoError && (
             <button
               type="button"
-              onClick={() => {
+              onClick={async () => {
                 setPromoInput('HEMAT10');
-                setAppliedPromo(MOCK_PROMO_CODES['HEMAT10']);
+                const found = await dataLayer.checkPromoCode('HEMAT10').catch(() => null);
+                if (!found) {
+                  setPromoError('Kode promo tidak ditemukan atau sudah berakhir.');
+                  return;
+                }
+                setAppliedPromo(found);
                 showToast({
-                  judul: 'Kode promo HEMAT10 aktif',
-                  deskripsi: 'Diskon 10% untuk seluruh paket.',
+                  judul: `Kode promo ${found.kode} aktif`,
+                  deskripsi: `Diskon ${found.diskonPersen}% untuk seluruh paket.`,
                   tipe: 'success',
                 });
               }}

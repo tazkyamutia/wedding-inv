@@ -1,39 +1,114 @@
+import type { User } from '../types';
+
 /**
- * Alamat backend dan pemanggil endpoint publik (tanpa login).
- *
- * `fetchPublic` dipakai dataLayer untuk data katalog. Bila backend tidak bisa
- * dihubungi (mati, timeout, CORS), ia melempar galat dan pemanggil kembali ke
- * data lokal. Kegagalan diingat sebentar agar halaman tidak menunggu timeout
- * berulang kali saat backend memang tidak jalan.
+ * Klien HTTP tipis untuk backend Node (folder backend/).
+ * Saat dev, Vite meneruskan /api ke http://localhost:5000 (lihat vite.config.ts).
+ * Untuk produksi dengan domain API terpisah, isi VITE_API_URL.
  */
-export const API_URL: string = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') || '/api';
 
-const TIMEOUT_MS = 3000;
-const RETRY_AFTER_MS = 30_000;
-let offlineUntil = 0;
+/**
+ * Ubah alamat media dari server ("/api/media/...") menjadi URL yang bisa diputar,
+ * termasuk saat API berada di domain lain (VITE_API_URL).
+ */
+export function resolveMediaUrl(url: string | undefined): string | undefined {
+  if (!url) return undefined;
+  return url.startsWith('/api/') ? `${API_BASE}${url.slice(4)}` : url;
+}
 
-export class PublicApiError extends Error {
-  constructor(message: string, readonly status: number) {
+const TOKEN_KEY = 'undangin_token';
+const USER_KEY = 'undangin_user';
+export const AUTH_EVENT = 'undangin:auth-change';
+
+export class ApiError extends Error {
+  constructor(public readonly status: number, message: string) {
     super(message);
   }
 }
 
-export async function fetchPublic<T>(path: string): Promise<T> {
-  if (Date.now() < offlineUntil) throw new PublicApiError('Backend sedang tidak tersedia', 0);
-  const ctrl = new AbortController();
-  const timer = window.setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+// ---------------------------------------------------------------- sesi lokal
+
+function read<T>(key: string): T | null {
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+export const session = {
+  token(): string | null {
+    return read<string>(TOKEN_KEY);
+  },
+  user(): User | null {
+    return session.token() ? read<User>(USER_KEY) : null;
+  },
+  save(token: string, user: User) {
+    try {
+      window.localStorage.setItem(TOKEN_KEY, JSON.stringify(token));
+      window.localStorage.setItem(USER_KEY, JSON.stringify(user));
+    } catch {
+      // penyimpanan diblokir: sesi hanya bertahan sampai tab ditutup
+    }
+    window.dispatchEvent(new CustomEvent(AUTH_EVENT));
+  },
+  updateUser(user: User) {
+    try {
+      window.localStorage.setItem(USER_KEY, JSON.stringify(user));
+    } catch {
+      // abaikan
+    }
+    window.dispatchEvent(new CustomEvent(AUTH_EVENT));
+  },
+  clear() {
+    try {
+      window.localStorage.removeItem(TOKEN_KEY);
+      window.localStorage.removeItem(USER_KEY);
+    } catch {
+      // abaikan
+    }
+    window.dispatchEvent(new CustomEvent(AUTH_EVENT));
+  },
+};
+
+// ---------------------------------------------------------------- request
+
+export async function api<T>(
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+  path: string,
+  body?: unknown,
+  extraHeaders: Record<string, string> = {}
+): Promise<T> {
+  const token = session.token();
   let res: Response;
   try {
-    res = await fetch(`${API_URL}${path}`, { signal: ctrl.signal });
+    res = await fetch(`${API_BASE}${path}`, {
+      method,
+      headers: {
+        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...extraHeaders,
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
   } catch {
-    offlineUntil = Date.now() + RETRY_AFTER_MS;
-    throw new PublicApiError('Backend tidak dapat dihubungi', 0);
-  } finally {
-    window.clearTimeout(timer);
+    throw new ApiError(0, 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda lalu coba lagi.');
   }
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok || json.success === false) {
-    throw new PublicApiError(json.message || `Permintaan gagal (${res.status})`, res.status);
+
+  // Proxy Vite mengembalikan 502/504 bila backend (port 5000) belum dijalankan.
+  if (res.status === 502 || res.status === 503 || res.status === 504) {
+    throw new ApiError(
+      res.status,
+      'Server sedang tidak dapat dihubungi. Coba lagi beberapa saat. (Pengembang: pastikan backend berjalan — `npm run dev` di folder utama.)'
+    );
   }
-  return json.data as T;
+  if (res.status === 204) return undefined as T;
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    // Token kedaluwarsa / akun ditangguhkan: keluarkan sesi supaya diarahkan ke halaman masuk.
+    if (res.status === 401 && token && !path.startsWith('/auth/login')) session.clear();
+    throw new ApiError(res.status, (data as { message?: string }).message || 'Terjadi kesalahan. Silakan coba lagi.');
+  }
+  return data as T;
 }

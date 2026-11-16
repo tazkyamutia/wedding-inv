@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { ChevronDown, LayoutDashboard, LogOut, ShieldCheck } from 'lucide-react';
+import { ChevronDown, LayoutDashboard, LogOut } from 'lucide-react';
 import { dataLayer } from '../../lib/dataLayer';
 import type { User } from '../../types';
 
@@ -45,7 +45,6 @@ export function useLogout() {
 export const AccountMenu: React.FC<{ user: User }> = ({ user }) => {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const navigate = useNavigate();
   const logout = useLogout();
   const isAdmin = user.peran === 'admin';
 
@@ -98,21 +97,6 @@ export const AccountMenu: React.FC<{ user: User }> = ({ user }) => {
               <LayoutDashboard className="w-4 h-4 text-[#3B2418]" />
               {isAdmin ? 'Panel Admin' : 'Dasbor Saya'}
             </Link>
-            {!isAdmin && (
-              <button
-                role="menuitem"
-                type="button"
-                onClick={async () => {
-                  setOpen(false);
-                  await dataLayer.loginDemoAccount('admin');
-                  navigate('/admin');
-                }}
-                className={MENU_ITEM}
-              >
-                <ShieldCheck className="w-4 h-4 text-[#3B2418]" />
-                Coba Mode Admin
-              </button>
-            )}
             <div className="h-px bg-[#EBE0D3]/70 my-1" />
             <button
               role="menuitem"

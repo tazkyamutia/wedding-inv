@@ -49,12 +49,14 @@ export const Navbar: React.FC = () => {
     return () => window.removeEventListener('scroll', checkScrollPosition);
   }, [location.pathname]);
 
+  const dashboardPath = user?.peran === 'admin' ? '/admin' : '/app';
+
   const navLinks = [
     { label: 'Beranda', path: '/' },
     { label: 'Katalog Desain', path: '/template' },
     { label: 'Paket & Biaya', path: '/harga' },
-    // Dasbor hanya relevan setelah masuk.
-    ...(user ? [{ label: 'Dasbor Tamu', path: '/dashboard' }] : []),
+    // Dasbor hanya relevan setelah masuk (admin → panel admin).
+    ...(user ? [{ label: 'Dasbor', path: dashboardPath }] : []),
   ];
 
   const isLinkActive = (path: string) => {
@@ -67,8 +69,8 @@ export const Navbar: React.FC = () => {
     if (path === '/template') {
       return location.pathname.startsWith('/template');
     }
-    if (path === '/dashboard') {
-      return location.pathname.startsWith('/dashboard') || location.pathname.startsWith('/app');
+    if (path === '/app' || path === '/admin') {
+      return location.pathname.startsWith(path);
     }
     return location.pathname === path;
   };

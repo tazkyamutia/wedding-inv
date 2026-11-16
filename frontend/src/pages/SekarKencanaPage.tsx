@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { sanitizeGuestName } from '../lib/date';
+import { ParentGreetingBridge } from '../engine/greetingBridge';
+import { hasPlayableGreeting } from '../engine/VoiceGreeting';
 import { SekarKencanaInvitation } from '../templates/sekar-kencana/SekarKencanaInvitation';
 import { SKData, sekarKencanaData } from '../templates/sekar-kencana/data';
 import { SK_MSG_DATA, SK_MSG_READY } from '../templates/sekar-kencana/Host';
@@ -43,7 +45,12 @@ export const SekarKencanaPage: React.FC = () => {
   }, [data]);
 
   if (!data) return <div className="min-h-screen" style={{ background: '#fbf7ef' }} aria-busy="true" />;
-  return <SekarKencanaInvitation data={data} guest={guest} />;
+  // Di iframe pratinjau, sambutan suara ditampilkan layar penuh oleh halaman induk.
+  const greeting =
+    embed && hasPlayableGreeting(data.sambutan)
+      ? (onDone: () => void) => <ParentGreetingBridge onDone={onDone} />
+      : undefined;
+  return <SekarKencanaInvitation data={data} guest={guest} greeting={greeting} />;
 };
 
 export default SekarKencanaPage;

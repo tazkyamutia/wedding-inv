@@ -5,7 +5,7 @@ import { Template } from '../../types';
 import { Badge, Button } from '../ui';
 import { DepthLayer3D, TiltCard } from '../three-d';
 import { ThemeMiniRender } from './ThemeMiniRender';
-import { dataLayer } from '../../lib/dataLayer';
+import { startInvitationPath } from '../../lib/flow';
 
 // Buat base URL absolut agar window.open bisa buka tab baru dengan HashRouter
 const makeAbsoluteUrl = (path: string) => {
@@ -30,18 +30,10 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
 }) => {
   const navigate = useNavigate();
 
-  const handleUseTemplate = async (e: React.MouseEvent) => {
+  const handleUseTemplate = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    const session = dataLayer.getSessionSync();
-    if (!session) {
-      await dataLayer.loginDemoAccount('pasangan');
-    }
-    window.open(
-      makeAbsoluteUrl(`/app/undangan/inv-laras-bima/editor?template=${encodeURIComponent(template.slug)}`),
-      '_blank',
-      'noopener,noreferrer'
-    );
+    navigate(startInvitationPath(template.slug));
   };
 
   return (
