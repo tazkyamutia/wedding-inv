@@ -14,7 +14,9 @@
 import { Invitation, Order, Plan, Template, User, UserStatus, Wish } from '../types';
 import { dataLayer, ModerationReport, PromoCodeRecord } from './dataLayer';
 
-export const API_URL: string = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+import { API_URL } from './api';
+
+export { API_URL };
 
 export type AdminSource = 'api' | 'lokal';
 
@@ -182,7 +184,7 @@ export const adminData = {
 
   // --- Template ---
   getTemplates: (): Promise<Template[]> =>
-    source === 'api' ? request<Template[]>('GET', '/admin/templates') : dataLayer.getTemplates(),
+    source === 'api' ? request<Template[]>('GET', '/admin/templates') : dataLayer.getLocalTemplates(),
 
   /** Simpan template: perbarui bila sudah ada di backend, selain itu buat baru. */
   async saveTemplate(t: Template): Promise<Template> {

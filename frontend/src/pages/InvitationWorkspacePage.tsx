@@ -904,8 +904,7 @@ export const InvitationWorkspacePage: React.FC = () => {
               <ShieldAlert className="w-4 h-4 text-rose-clay shrink-0 mt-0.5" />
               <p className="text-xs text-ink-muted leading-relaxed">
                 <strong className="text-ink">Privasi Data Pribadi Tamu:</strong> Nama dan nomor
-                WhatsApp tamu hanya digunakan untuk membuat tautan undangan personal (
-                <code>?to=Nama</code>) dan tidak pernah dibagikan ke pihak ketiga. Anda dapat
+                WhatsApp tamu hanya digunakan untuk membuat tautan undangan personal dan tidak pernah dibagikan ke pihak ketiga. Anda dapat
                 menghapus seluruh data tamu kapan saja setelah acara selesai.
               </p>
             </div>
@@ -1068,8 +1067,8 @@ export const InvitationWorkspacePage: React.FC = () => {
                         <tr key={guest.id} className="hover:bg-ivory/60 transition-colors">
                           <td className="py-3 px-4">
                             <p className="font-medium text-ink">{guest.nama}</p>
-                            <p className="text-[11px] text-ink-muted font-mono truncate max-w-xs">
-                              ?to={guest.kodeLink}
+                            <p className="text-[11px] text-ink-muted truncate max-w-xs">
+                              Kode tautan: {guest.kodeLink}
                             </p>
                           </td>
                           <td className="py-3 px-4">
@@ -1549,7 +1548,7 @@ export const InvitationWorkspacePage: React.FC = () => {
         open={addGuestModalOpen}
         onClose={() => setAddGuestModalOpen(false)}
         judul="Tambah Tamu Undangan"
-        deskripsi="Tautan personal (?to=Nama+Tamu) akan dibuat otomatis setelah disimpan."
+        deskripsi="Tautan personal untuk tamu ini akan dibuat otomatis setelah disimpan."
         ukuran="sm"
       >
         <form onSubmit={handleAddGuestManual} className="space-y-4">

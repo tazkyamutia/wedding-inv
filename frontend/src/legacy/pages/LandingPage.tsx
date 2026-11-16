@@ -119,7 +119,7 @@ export const LandingPage: React.FC = () => {
           <ProofRow label="Sapaan" value="Nama tamu" />
           <ProofRow
             label="Link"
-            value={<span className="font-mono text-[11px]">?to=NamaTamu</span>}
+            value="Satu per tamu"
             accent
           />
         </>

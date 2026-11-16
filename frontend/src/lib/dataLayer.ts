@@ -23,6 +23,7 @@ import {
 } from '../data';
 import { getThemeBySlug } from '../themes';
 import { storage } from './storage';
+import { fetchPublic } from './api';
 
 export interface PromoCodeRecord {
   kode: string;
@@ -163,6 +164,21 @@ function ensureSeeded(): void {
     const missing = mockTemplates.filter((t) => !ids.has(t.id));
     if (missing.length) storage.set('templates', [...missing, ...stored]);
     storage.set('templates_merge_sekar_v1', true);
+  }
+
+  // Nama fitur paket lama memuat istilah teknis "(?to=)"; samakan dengan teks baru.
+  if (!storage.get<boolean>('plans_tanpa_param_v1', false)) {
+    const renamed: Record<string, string> = {
+      'Hingga 100 nama tamu khusus (?to=)': 'Hingga 100 tautan nama tamu personal',
+      'Hingga 500 nama tamu khusus (?to=)': 'Hingga 500 tautan nama tamu personal',
+      'Nama tamu khusus (?to=) tak terbatas': 'Tautan nama tamu personal tak terbatas',
+    };
+    const plans = storage.get<Plan[]>('plans', mockPlans).map((p) => ({
+      ...p,
+      fitur: p.fitur.map((f) => (renamed[f.nama] ? { ...f, nama: renamed[f.nama] } : f)),
+    }));
+    storage.set('plans', plans);
+    storage.set('plans_tanpa_param_v1', true);
   }
 
   // Pastikan musik bawaan di localStorage tidak menyala otomatis terus-menerus
@@ -369,17 +385,40 @@ export const dataLayer = {
     return storage.get<Template[]>('templates', mockTemplates);
   },
 
+  /**
+   * Daftar template untuk katalog & pemilih tema: diambil dari backend
+   * (`GET /api/templates`, hanya yang aktif). Bila backend tidak bisa
+   * dihubungi, kembali ke data lokal agar halaman tetap jalan.
+   */
   async getTemplates(): Promise<Template[]> {
+    try {
+      return await fetchPublic<Template[]>('/templates');
+    } catch {
+      return dataLayer.getLocalTemplates();
+    }
+  },
+
+  /** Data template lokal (localStorage/mock), termasuk yang nonaktif. */
+  async getLocalTemplates(): Promise<Template[]> {
     ensureSeeded();
     await delay();
     return storage.get<Template[]>('templates', mockTemplates);
   },
 
+  /**
+   * Satu template dari backend. Template nonaktif (404 di backend) atau backend
+   * mati → cari di data lokal, supaya undangan lama yang memakai template yang
+   * sudah dinonaktifkan tetap bisa dibuka.
+   */
   async getTemplateBySlug(slug: string): Promise<Template | null> {
-    ensureSeeded();
-    await delay();
-    const list = storage.get<Template[]>('templates', mockTemplates);
-    return list.find((t) => t.slug === slug || t.id === slug) || null;
+    try {
+      return await fetchPublic<Template>(`/templates/${encodeURIComponent(slug)}`);
+    } catch {
+      ensureSeeded();
+      await delay();
+      const list = storage.get<Template[]>('templates', mockTemplates);
+      return list.find((t) => t.slug === slug || t.id === slug) || null;
+    }
   },
 
   async saveTemplate(template: Template): Promise<Template> {

@@ -9,7 +9,8 @@ export const getAllTemplates = (req: Request, res: Response) => {
 
 export const getTemplateBySlug = (req: Request, res: Response) => {
   const { slug } = req.params;
-  const tpl = db.getTemplateBySlug(slug);
+  // Terima slug maupun id (undangan menyimpan templateId).
+  const tpl = db.getTemplateBySlug(slug) || db.getTemplateById(slug);
   if (!tpl || !tpl.aktif) {
     return res.status(404).json({ success: false, message: 'Template tidak ditemukan' });
   }

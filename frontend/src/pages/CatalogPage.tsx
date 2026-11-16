@@ -67,12 +67,12 @@ const KATEGORI_TO_FACET: Record<TemplateCategory, string> = {
   'Animasi & Game': 'animasi-3d',
 };
 
-const pill = (active: boolean) =>
+/** Tab gaya: teks saja, garis apricot di bawah untuk yang aktif. */
+const tab = (active: boolean) =>
   [
-    'inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[13px] transition-colors',
-    active
-      ? 'border-[#3B2418] bg-[#3B2418] font-medium text-white'
-      : 'border-[#EDE3D8] bg-white text-[#3A2A20] hover:border-[#3B2418]/45 hover:text-[#3B2418]',
+    'relative inline-flex h-full shrink-0 items-center whitespace-nowrap text-[13px] tracking-[0.02em] transition-colors',
+    "after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:rounded-full after:bg-[#D9773A] after:transition-transform after:content-['']",
+    active ? 'font-medium text-[#2B1A11] after:scale-x-100' : 'text-[#8A7565] after:scale-x-0 hover:text-[#2B1A11]',
   ].join(' ');
 
 const PAKET_OPTIONS = [
@@ -175,15 +175,13 @@ export const CatalogPage: React.FC = () => {
   const hasActiveFilter =
     qParam !== '' || kategoriParam !== 'Semua' || gayaParam !== 'semua' || paketParam !== 'all' || warnaParam !== 'all' || tigaDParam;
 
-  // Unggulan carousel: 3D / eksklusif paling populer dulu.
-  const featured = useMemo(
-    () =>
-      [...templates]
-        .sort((a, b) => Number(b.punya3D) - Number(a.punya3D) || b.populer - a.populer)
-        .filter((t) => t.paketMinimal !== 'basic')
-        .slice(0, 4),
-    [templates]
-  );
+  // Unggulan carousel: satu desain terpopuler per kategori (3D didahulukan).
+  const featured = useMemo(() => {
+    const ranked = [...templates].sort((a, b) => Number(b.punya3D) - Number(a.punya3D) || b.populer - a.populer);
+    return (KATEGORI_LIST.filter((k) => k !== 'Semua') as TemplateCategory[])
+      .map((k) => ranked.find((t) => t.kategori === k))
+      .filter((t): t is Template => Boolean(t));
+  }, [templates]);
   const terbaru = useMemo(
     () => [...templates].sort((a, b) => new Date(b.dibuatPada).getTime() - new Date(a.dibuatPada).getTime()).slice(0, 10),
     [templates]
@@ -204,54 +202,49 @@ export const CatalogPage: React.FC = () => {
         <HeroShowcase templates={featured} onInfo={setInfo} />
       )}
 
-      {/* ================= Indeks koleksi (sticky mulai layar sm) =================
-          Pita selebar layar di bawah navbar, gaya editorial: tab teks bergaris
-          bawah + jumlah, pencarian bergaris, sakelar 3D, swatch warna bulat. */}
-      <div className="relative z-30 border-y border-[#EBE0D3] bg-[#FFFDF9]/95 backdrop-blur-md sm:sticky sm:top-[72px]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-3 pt-4 sm:flex-row sm:items-center sm:justify-end">
-            <div className="flex w-full items-center justify-end gap-5 sm:w-auto">
-              <label className="relative block w-full sm:w-72">
-                <Search className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-[#3B2418]" aria-hidden="true" />
-                <input
-                  type="search"
-                  value={qParam}
-                  onChange={(e) => updateFilter('q', e.target.value)}
-                  placeholder="Cari tema, adat, atau warna…"
-                  aria-label="Cari desain"
-                  className="h-10 w-full border-0 border-b border-[#EDE3D8] bg-transparent pl-6 pr-7 text-sm text-[#2B1A11] outline-none placeholder:text-[#B2A091] focus:border-[#3B2418]"
-                />
-                {qParam && (
-                  <button
-                    type="button"
-                    onClick={() => updateFilter('q', '')}
-                    className="absolute right-0 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center text-[#7A6455]"
-                    aria-label="Hapus pencarian"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                )}
-              </label>
-            </div>
-          </div>
+      {/* ================= Bar filter (sticky mulai layar sm) =================
+          Satu baris di desktop: tab gaya (bisa digeser) di kiri, cari di kanan.
+          Di HP: cari di atas, tab gaya di bawah. */}
+      <div className="relative z-30 border-y border-[#EFE6DC] bg-[#FFFDF9]/95 backdrop-blur-md sm:sticky sm:top-[72px]">
+        <div className="mx-auto flex max-w-7xl flex-col px-4 sm:px-6 md:h-14 md:flex-row md:items-stretch md:gap-8 lg:px-8">
+          <label className="relative order-1 mt-3 block md:order-2 md:mt-0 md:flex md:w-64 md:shrink-0 md:items-center">
+            <Search className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A7565]" aria-hidden="true" />
+            <input
+              type="search"
+              value={qParam}
+              onChange={(e) => updateFilter('q', e.target.value)}
+              placeholder="Cari tema, adat, atau warna"
+              aria-label="Cari desain"
+              className="h-10 w-full border-0 border-b border-transparent bg-transparent pl-6 pr-7 text-[13px] text-[#2B1A11] outline-none transition-colors placeholder:text-[#B2A091] focus:border-[#D9773A] [&::-webkit-search-cancel-button]:hidden"
+            />
+            {qParam && (
+              <button
+                type="button"
+                onClick={() => updateFilter('q', '')}
+                className="absolute right-0 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-[#7A6455] hover:bg-[#FCEBDD]"
+                aria-label="Hapus pencarian"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </label>
 
-          {/* Chip gaya. Ujung kanan memudar agar terlihat bisa digeser. */}
-          <div className="relative -mx-4 mt-3 pb-4 sm:-mx-6 lg:-mx-8">
+          {/* Tab gaya. Ujung kanan memudar di layar kecil agar terlihat bisa digeser. */}
+          <div className="relative order-2 -mx-4 h-12 min-w-0 sm:-mx-6 md:order-1 md:mx-0 md:h-auto md:flex-1">
             <div
-              className="flex items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:px-6 lg:px-8 [&::-webkit-scrollbar]:hidden"
-              style={{ maskImage: 'linear-gradient(90deg, #000 calc(100% - 48px), transparent)', WebkitMaskImage: 'linear-gradient(90deg, #000 calc(100% - 48px), transparent)' }}
+              className="flex h-full items-stretch gap-7 overflow-x-auto px-4 [scrollbar-width:none] sm:px-6 md:px-0 [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(90deg,#000_calc(100%-40px),transparent)] lg:[mask-image:none]"
               role="group"
               aria-label="Saring gaya"
             >
               {visibleFacets.map((f) => {
                 const active = gayaParam === f.id;
                 return (
-                  <button key={f.id} type="button" onClick={() => updateFilter('gaya', f.id)} aria-pressed={active} className={pill(active)}>
+                  <button key={f.id} type="button" onClick={() => updateFilter('gaya', f.id)} aria-pressed={active} className={tab(active)}>
                     {f.label}
                   </button>
                 );
               })}
-              <span className="w-8 shrink-0" aria-hidden="true" />
+              <span className="w-4 shrink-0 lg:hidden" aria-hidden="true" />
             </div>
           </div>
         </div>
@@ -291,7 +284,7 @@ export const CatalogPage: React.FC = () => {
             </div>
             {filteredTemplates.length === 0 ? (
               <div className="space-y-3 rounded-3xl border border-[#EBE0D3] bg-white p-12 text-center">
-                <h2 className="text-xl font-medium text-[#2B1A11]">Belum ada desain yang cocok</h2>
+                <h2 className="type-elegant text-[#2B1A11]">Belum ada desain yang cocok</h2>
                 <p className="mx-auto max-w-md text-sm text-[#7A6455]">Coba kata kunci lain atau longgarkan filter.</p>
               </div>
             ) : (

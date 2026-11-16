@@ -143,11 +143,11 @@ export const SCROLL_STORY_STEPS: ScrollStoryStep[] = [
   {
     id: 'story-share',
     langkah: 'Langkah 03',
-    badge: 'Tautan Personal ?to=',
+    badge: 'Tautan Personal',
     judul: 'Bagikan link bernama khusus untuk setiap tamu',
     deskripsi:
       'Impor daftar tamu dari Excel/CSV, hasilkan ratusan tautan personal dengan nama tamu tertera rapi di sampul, lalu kirimkan lewat WhatsApp dalam sekali sentuh.',
-    sorotanLayar: 'Tautan personal ?to=Bapak+Ir.+Budi+Santoso+&+Ibu beserta lokasi peta',
+    sorotanLayar: 'Tautan personal untuk Bapak Ir. Budi Santoso & Ibu beserta lokasi peta',
     poin: [
       'Deteksi duplikat otomatis saat impor daftar tamu CSV/Excel',
       'Template pesan WhatsApp sopan yang dapat disesuaikan',
@@ -243,7 +243,7 @@ export const TRUST_STATS_PLACEHOLDER: TrustStatItem[] = [
     id: 'stat-tamu',
     angka: '620.000+',
     label: 'Undangan Terkirim (Contoh)',
-    keterangan: 'Tautan personal ?to= dibuka dengan lancar di HP',
+    keterangan: 'Tautan personal dengan nama tamu dibuka lancar di HP',
   },
   {
     id: 'stat-waktu',
@@ -504,7 +504,7 @@ export const LANDING_FAQ_ITEMS: FaqItem[] = [
 export const PRICING_COMPARISON_ROWS: PlanComparisonRow[] = [
   {
     id: 'cmp-tamu',
-    fitur: 'Jumlah Tamu Khusus (?to=)',
+    fitur: 'Jumlah Tamu Khusus',
     keterangan: 'Tautan personal dengan nama masing-masing tamu di sampul',
     basic: '100 Tamu',
     premium: '500 Tamu',
@@ -518,7 +518,7 @@ export const PRICING_COMPARISON_ROWS: PlanComparisonRow[] = [
     basic: '6 Foto',
     premium: '12 Foto',
     eksklusif: '24 Foto',
-    utama: true,
+    utama: false,
   },
   {
     id: 'cmp-template',
@@ -536,7 +536,7 @@ export const PRICING_COMPARISON_ROWS: PlanComparisonRow[] = [
     basic: false,
     premium: 'Parallax Dasar',
     eksklusif: 'Penuh (Gerbang, Amplop, Parallax)',
-    utama: true,
+    utama: false,
   },
   {
     id: 'cmp-musik',
@@ -545,7 +545,7 @@ export const PRICING_COMPARISON_ROWS: PlanComparisonRow[] = [
     basic: 'Koleksi Standar',
     premium: 'Bebas Pilih & Kustom',
     eksklusif: 'Bebas Pilih & Kustom',
-    utama: true,
+    utama: false,
   },
   {
     id: 'cmp-amplop',
@@ -582,6 +582,51 @@ export const PRICING_COMPARISON_ROWS: PlanComparisonRow[] = [
     premium: '6 Bulan',
     eksklusif: '12 Bulan',
     utama: true,
+  },
+  {
+    id: 'cmp-rsvp',
+    fitur: 'Konfirmasi Kehadiran (RSVP) & Ucapan',
+    keterangan: 'Tamu mengisi kehadiran dan menulis ucapan langsung di undangan',
+    basic: 'Tersedia',
+    premium: 'Dengan Moderasi',
+    eksklusif: 'Dengan Moderasi',
+    utama: false,
+  },
+  {
+    id: 'cmp-countdown',
+    fitur: 'Hitung Mundur & Google Maps',
+    keterangan: 'Penghitung waktu menuju acara dan tautan lokasi',
+    basic: true,
+    premium: true,
+    eksklusif: true,
+    utama: false,
+  },
+  {
+    id: 'cmp-kisah',
+    fitur: 'Bagian Kisah Cinta',
+    keterangan: 'Linimasa perjalanan cinta pasangan',
+    basic: false,
+    premium: true,
+    eksklusif: true,
+    utama: false,
+  },
+  {
+    id: 'cmp-kalender',
+    fitur: 'Simpan ke Kalender (.ics)',
+    keterangan: 'Tamu menyimpan jadwal acara ke kalender HP',
+    basic: false,
+    premium: true,
+    eksklusif: true,
+    utama: false,
+  },
+  {
+    id: 'cmp-versi',
+    fitur: 'Riwayat Versi Undangan',
+    keterangan: 'Kembalikan undangan ke versi sebelumnya',
+    basic: false,
+    premium: false,
+    eksklusif: true,
+    utama: false,
   },
 ];
 

@@ -213,7 +213,7 @@ export const INITIAL_PLANS: Plan[] = [
     batas: { tamu: 100, foto: 6, masaAktif: '3 Bulan' },
     fitur: [
       { nama: 'Akses tema kategori Basic', termasuk: true },
-      { nama: 'Hingga 100 nama tamu khusus (?to=)', termasuk: true },
+      { nama: 'Hingga 100 tautan nama tamu personal', termasuk: true },
       { nama: 'Galeri hingga 6 foto', termasuk: true },
       { nama: 'Konfirmasi kehadiran (RSVP) & ucapan', termasuk: true },
       { nama: 'Hitung mundur & tautan Google Maps', termasuk: true },
@@ -232,7 +232,7 @@ export const INITIAL_PLANS: Plan[] = [
     batas: { tamu: 'Tanpa Batas', foto: 12, masaAktif: '1 Tahun' },
     fitur: [
       { nama: 'Akses tema Basic & Premium', termasuk: true },
-      { nama: 'Hingga 500 nama tamu khusus (?to=)', termasuk: true },
+      { nama: 'Hingga 500 tautan nama tamu personal', termasuk: true },
       { nama: 'Galeri hingga 12 foto + Kisah Cinta', termasuk: true },
       { nama: 'Konfirmasi kehadiran (RSVP) & moderasi ucapan', termasuk: true },
       { nama: 'Musik latar kustom & simpan kalender (.ics)', termasuk: true },
@@ -251,7 +251,7 @@ export const INITIAL_PLANS: Plan[] = [
     batas: { tamu: 'Tanpa Batas', foto: 24, masaAktif: 'Selamanya' },
     fitur: [
       { nama: 'Akses seluruh tema termasuk Luxury & Adat 3D', termasuk: true },
-      { nama: 'Nama tamu khusus (?to=) tak terbatas', termasuk: true },
+      { nama: 'Tautan nama tamu personal tak terbatas', termasuk: true },
       { nama: 'Galeri hingga 24 foto + Kisah Cinta', termasuk: true },
       { nama: 'Konfirmasi kehadiran (RSVP) & moderasi ucapan', termasuk: true },
       { nama: 'Musik latar kustom & simpan kalender (.ics)', termasuk: true },

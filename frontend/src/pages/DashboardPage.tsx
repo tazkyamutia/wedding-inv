@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Ornament } from '../legacy/components/Reveal';
 import {
+  ArrowRight,
   Box,
   Calendar,
   Copy,
@@ -162,7 +163,7 @@ export const DashboardPage: React.FC = () => {
           {user && <p className="text-xs text-ink-muted">{user.email}</p>}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center justify-center gap-2.5 shrink-0">
           <Button
             type="button"
             size="md"
@@ -177,34 +178,30 @@ export const DashboardPage: React.FC = () => {
       {/* ==================================================================== */}
       {/* DESKTOP & TABLET SECTION SWITCHER                                    */}
       {/* ==================================================================== */}
-      <div className="flex items-center justify-between gap-4 border-b border-border-warm pb-3">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setActiveSection('invitations')}
-            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium inline-flex items-center gap-2 transition-colors cursor-pointer ${
-              activeSection === 'invitations'
-                ? 'bg-[#3B2418] text-[#FCF6EE] shadow-xs'
-                : 'bg-white border border-[#EBE0D3] text-[#7A6455] hover:text-[#3B2418]'
-            }`}
-          >
-            <LayoutGrid className="w-4 h-4" />
-            <span>Daftar Undangan ({invitations.length})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveSection('orders')}
-            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium inline-flex items-center gap-2 transition-colors cursor-pointer ${
-              activeSection === 'orders'
-                ? 'bg-[#3B2418] text-[#FCF6EE] shadow-xs'
-                : 'bg-white border border-[#EBE0D3] text-[#7A6455] hover:text-[#3B2418]'
-            }`}
-          >
-            <Receipt className="w-4 h-4" />
-            <span>Riwayat Transaksi ({userOrders.length})</span>
-          </button>
-        </div>
+      <div className="-mt-4 flex items-stretch gap-7 border-b border-[#EFE6DC]" role="tablist" aria-label="Bagian dasbor">
+        {(
+          [
+            { id: 'invitations', label: 'Undangan', count: invitations.length },
+            { id: 'orders', label: 'Riwayat transaksi', count: userOrders.length },
+          ] as const
+        ).map((tab) => {
+          const active = activeSection === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setActiveSection(tab.id)}
+              className={`relative inline-flex h-11 items-center gap-1.5 whitespace-nowrap text-[13px] tracking-[0.02em] transition-colors cursor-pointer after:absolute after:inset-x-0 after:bottom-[-1px] after:h-[2px] after:rounded-full after:bg-[#D9773A] after:transition-transform after:content-[''] ${
+                active ? 'font-medium text-[#2B1A11] after:scale-x-100' : 'text-[#8A7565] after:scale-x-0 hover:text-[#2B1A11]'
+              }`}
+            >
+              {tab.label}
+              <span className="text-[12px] text-[#B2A091]">({tab.count})</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* ==================================================================== */}
@@ -240,7 +237,7 @@ export const DashboardPage: React.FC = () => {
               </Button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {invitations.map((inv) => {
                 const tpl = templates.find(
                   (t) => t.id === inv.templateId || t.slug === inv.templateId
@@ -264,184 +261,157 @@ export const DashboardPage: React.FC = () => {
                 const rsvpCount = isPrimarySample ? allRsvps.length : 5;
                 const wishCount = isPrimarySample ? allWishes.length : 3;
 
+                const paketLabel = paidOrder
+                  ? `Paket ${paidOrder.planId.charAt(0).toUpperCase()}${paidOrder.planId.slice(1)}`
+                  : null;
+                const stats = [
+                  { label: 'Tamu', value: guestCount },
+                  { label: 'Hadir (RSVP)', value: rsvpCount },
+                  { label: 'Ucapan', value: wishCount },
+                ];
+
                 return (
-                  <div
+                  <article
                     key={inv.id}
-                    className="rounded-[1.5rem] bg-surface border border-border-warm overflow-hidden flex flex-col justify-between hover:border-rose-clay/50 transition-all"
+                    className="group flex flex-col overflow-hidden rounded-[18px] border border-[#EBE0D3] bg-white transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-24px_rgba(43,26,17,0.35)]"
                   >
-                    <div>
-                      {/* Mini-Render Thumbnail Header */}
+                    {/* Sampul mini: warna & pola tema undangan */}
+                    <div
+                      style={{
+                        backgroundColor: theme.colors.background,
+                        backgroundImage: theme.assets.backgroundPatternCss,
+                        color: theme.colors.text,
+                      }}
+                      className="relative flex h-32 flex-col items-center justify-center overflow-hidden px-4 text-center"
+                    >
+                      {/* bingkai tipis seperti kartu katalog */}
+                      <span className="pointer-events-none absolute inset-2 rounded-[13px] border border-[#D9773A]/30" aria-hidden="true" />
+
+                      <span className="absolute left-3.5 top-3.5 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-medium tracking-wide text-[#3B2418] backdrop-blur">
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${inv.status === 'terbit' ? 'bg-[#5E8B6B]' : 'bg-[#D9773A]'}`}
+                          aria-hidden="true"
+                        />
+                        {inv.status === 'terbit' ? 'Terbit' : 'Draf'}
+                      </span>
+                      {inv.config.tampilan.efek3D && (
+                        <span
+                          className="absolute right-3.5 top-3.5 z-10 grid h-7 w-7 place-items-center rounded-full border border-[#F7C9A3]/60 bg-[#2B1A11]/85 text-[10.5px] font-medium tracking-tight text-[#F7C9A3] backdrop-blur"
+                          title="Sampul 3D"
+                        >
+                          3D
+                        </span>
+                      )}
+
                       <div
-                        style={{
-                          backgroundColor: theme.colors.background,
-                          backgroundImage: theme.assets.backgroundPatternCss,
-                          color: theme.colors.text,
-                        }}
-                        className="h-36 relative p-4 flex flex-col items-center justify-between text-center border-b border-border-warm overflow-hidden"
+                        style={{ borderColor: inv.config.tampilan.warnaAksen || theme.colors.accent }}
+                        className="h-12 w-10 shrink-0 overflow-hidden rounded-t-full rounded-b-lg border-2 shadow-[0_10px_20px_-12px_rgba(43,26,17,0.5)]"
                       >
-                        <div className="w-full flex items-center justify-between z-10">
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${
-                              inv.status === 'terbit'
-                                ? 'bg-sage text-white'
-                                : 'bg-ink/80 text-ivory'
-                            }`}
-                          >
-                            {inv.status === 'terbit' ? 'Terbit Aktif' : 'Draf'}
-                          </span>
-
-                          {inv.config.tampilan.efek3D && (
-                            <span className="px-2 py-0.5 rounded-full bg-ink/85 text-ivory text-[10px] font-medium inline-flex items-center gap-1">
-                              <Box className="w-3 h-3 text-champagne" />
-                              Sampul {inv.config.tampilan.jenisSampul}
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Mini Couple Card Render */}
-                        <div className="z-10 flex items-center gap-3 my-auto">
-                          <div
-                            style={{ borderColor: inv.config.tampilan.warnaAksen || theme.colors.accent }}
-                            className="w-11 h-14 rounded-t-full rounded-b-xl overflow-hidden border-2 shrink-0"
-                          >
-                            <SafeImage
-                              src={coverPhoto}
-                              alt={coupleNames}
-                              className="w-full h-full object-cover"
-                            />
-                          </div>
-                          <div className="text-left min-w-0">
-                            <p
-                              style={{ color: theme.colors.textMuted }}
-                              className="text-[9px] uppercase tracking-[0.2em]"
-                            >
-                              The Wedding Of
-                            </p>
-                            <p
-                              style={{
-                                fontFamily: inv.config.tampilan.fontJudul || theme.fonts.heading,
-                              }}
-                              className="text-lg font-medium leading-tight truncate"
-                            >
-                              {coupleNames}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="w-full text-[10px] z-10 opacity-70 truncate">{tpl?.nama || theme.nama}</div>
+                        <SafeImage src={coverPhoto} alt={coupleNames} className="h-full w-full object-cover" />
                       </div>
-
-                      {/* Body Details & Quick Metrics */}
-                      <div className="p-4 space-y-3">
-                        <div className="space-y-2">
-                          <div className="min-w-0">
-                            <h2 className="font-serif-elegant text-[1.1rem] leading-tight font-medium text-[#2B1A11]">
-                              {coupleNames}
-                            </h2>
-                            <p className="text-xs text-ink-muted flex items-center gap-1.5 mt-0.5 whitespace-nowrap">
-                              <Calendar className="w-3.5 h-3.5 text-rose-clay" />
-                              <span>
-                                {inv.config.acara[0]
-                                  ? formatTanggalLengkap(inv.config.acara[0].tanggal, 'id')
-                                  : 'Tanggal belum diatur'}
-                              </span>
-                            </p>
-                          </div>
-
-                          {paidOrder ? (
-                            <Badge tone="sage">
-                              Paket {paidOrder.planId.toUpperCase()}
-                            </Badge>
-                          ) : pendingOrder ? (
-                            <Link
-                              to={`/app/checkout/${pendingOrder.id}`}
-                              className="text-xs font-medium text-rose-clay hover:underline"
-                            >
-                              Selesaikan Bayar &rarr;
-                            </Link>
-                          ) : (
-                            <Badge tone="gold">Paket Gratis / Draf</Badge>
-                          )}
-                        </div>
-
-                        {/* Quick Tabular Stats Strip */}
-                        <div className="grid grid-cols-3 gap-2 py-2 px-3 rounded-xl bg-ivory border border-border-warm text-center text-xs">
-                          <div>
-                            <span className="text-ink-muted block text-[11px]">Tamu</span>
-                            <strong className="text-ink font-mono tabular-nums">
-                              {guestCount}
-                            </strong>
-                          </div>
-                          <div>
-                            <span className="text-ink-muted block text-[11px]">RSVP</span>
-                            <strong className="text-sage font-mono tabular-nums">
-                              {rsvpCount}
-                            </strong>
-                          </div>
-                          <div>
-                            <span className="text-ink-muted block text-[11px]">Ucapan</span>
-                            <strong className="text-rose-clay font-mono tabular-nums">
-                              {wishCount}
-                            </strong>
-                          </div>
-                        </div>
-                      </div>
+                      <p style={{ color: theme.colors.textMuted }} className="mt-2 text-[8.5px] uppercase tracking-[0.28em]">
+                        The wedding of
+                      </p>
+                      <p
+                        style={{ fontFamily: inv.config.tampilan.fontJudul || theme.fonts.heading }}
+                        className="max-w-full truncate text-[1rem] font-medium leading-tight"
+                      >
+                        {coupleNames}
+                      </p>
                     </div>
 
-                    {/* Action Bar: Kelola, Edit, Lihat, Duplikat, Hapus */}
-                    <div className="px-4 pb-4 pt-3 border-t border-border-warm space-y-2">
-                      <div className="grid grid-cols-2 gap-2">
-                        <Button
-                          type="button"
-                          size="sm"
-                          leftIcon={<FolderKanban className="w-3.5 h-3.5" />}
-                          onClick={() => navigate(`/app/undangan/${inv.id}`)}
-                        >
-                          Kelola
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          leftIcon={<FileEdit className="w-3.5 h-3.5" />}
-                          onClick={() => navigate(`/app/undangan/${inv.id}/editor`)}
-                        >
-                          Desain
-                        </Button>
+                    {/* Detail */}
+                    <div className="flex flex-1 flex-col px-4 pb-4 pt-3">
+                      <p className="truncate text-[10.5px] font-medium uppercase tracking-[0.16em] text-[#C4652A]">
+                        {tpl?.nama || theme.nama}
+                      </p>
+                      <h2 className="font-serif-elegant mt-0.5 truncate text-[1.1rem] font-medium leading-tight text-[#2B1A11]">
+                        {coupleNames}
+                      </h2>
+                      <p className="mt-1 flex items-center gap-1.5 text-[12px] text-[#7A6455]">
+                        <Calendar className="h-3.5 w-3.5 text-[#D9773A]" aria-hidden="true" />
+                        {inv.config.acara[0]
+                          ? formatTanggalLengkap(inv.config.acara[0].tanggal, 'id')
+                          : 'Tanggal belum diatur'}
+                      </p>
+
+                      <div className="mt-2 text-[11.5px]">
+                        {paketLabel ? (
+                          <span className="inline-flex items-center rounded-full border border-[#EBE0D3] bg-[#FFFDF9] px-2.5 py-0.5 font-medium text-[#3B2418]">
+                            {paketLabel}
+                          </span>
+                        ) : pendingOrder ? (
+                          <Link
+                            to={`/app/checkout/${pendingOrder.id}`}
+                            className="inline-flex items-center gap-1 font-medium text-[#C4652A] underline-offset-4 hover:underline"
+                          >
+                            Selesaikan pembayaran <ArrowRight className="h-3.5 w-3.5" />
+                          </Link>
+                        ) : (
+                          <span className="inline-flex items-center rounded-full border border-[#EBE0D3] bg-[#FFFDF9] px-2.5 py-0.5 text-[#7A6455]">
+                            Belum memilih paket
+                          </span>
+                        )}
                       </div>
 
-                      <div className="flex items-center justify-between gap-2 pt-1">
+                      {/* Ringkasan angka */}
+                      <dl className="mt-3 grid grid-cols-3 divide-x divide-[#EFE6DC] border-y border-[#EFE6DC] py-2 text-center">
+                        {stats.map((st) => (
+                          <div key={st.label} className="flex flex-col-reverse">
+                            <dt className="mt-0.5 text-[10px] text-[#8A7565]">{st.label}</dt>
+                            <dd className="font-serif-elegant text-[1.15rem] font-medium leading-none text-[#2B1A11] [font-variant-numeric:lining-nums_tabular-nums]">
+                              {st.value}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+
+                      {/* Aksi */}
+                      <div className="mt-3 grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/app/undangan/${inv.id}`)}
+                          className="inline-flex min-h-[36px] cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#3B2418] px-3 text-[12.5px] font-medium text-[#FCF6EE] transition-colors hover:bg-[#2E1C12]"
+                        >
+                          <FolderKanban className="h-3.5 w-3.5" /> Kelola
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/app/undangan/${inv.id}/editor`)}
+                          className="inline-flex min-h-[36px] cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#EBE0D3] bg-white px-3 text-[12.5px] font-medium text-[#3B2418] transition-colors hover:bg-[#FCEBDD]"
+                        >
+                          <FileEdit className="h-3.5 w-3.5" /> Desain
+                        </button>
+                      </div>
+                      <div className="mt-2 flex items-center justify-between text-[11.5px]">
                         <Link
                           to={`/u/${inv.slug}?to=Tamu+Kehormatan`}
-                          className="text-xs font-medium text-rose-clay hover:underline inline-flex items-center gap-1"
+                          className="inline-flex items-center gap-1.5 text-[#7A6455] transition-colors hover:text-[#3B2418]"
                         >
-                          <ExternalLink className="w-3.5 h-3.5" />
-                          <span>Lihat</span>
+                          <ExternalLink className="h-3.5 w-3.5" /> Lihat undangan
                         </Link>
-
                         <div className="flex items-center gap-1">
                           <button
                             type="button"
                             onClick={() => handleDuplicate(inv)}
-                            className="px-2.5 py-1.5 rounded-xl bg-ivory border border-border-warm text-xs font-medium text-ink hover:border-rose-clay inline-flex items-center gap-1 cursor-pointer"
+                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-[#7A6455] transition-colors hover:bg-[#FCEBDD] hover:text-[#3B2418]"
                             title="Duplikat undangan"
                           >
-                            <Copy className="w-3.5 h-3.5" />
-                            <span>Duplikat</span>
+                            <Copy className="h-3.5 w-3.5" /> Duplikat
                           </button>
                           <button
                             type="button"
                             onClick={() => setDeleteTarget(inv)}
-                            className="p-1.5 rounded-xl text-danger hover:bg-danger/10 cursor-pointer"
+                            className="grid h-7 w-7 cursor-pointer place-items-center rounded-full text-[#A8968A] transition-colors hover:bg-danger/10 hover:text-danger"
                             title="Hapus undangan"
                             aria-label="Hapus undangan"
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         </div>
                       </div>
                     </div>
-                  </div>
+                  </article>
                 );
               })}
             </div>
