@@ -81,4 +81,26 @@ export function seedDatabase(): void {
     });
     console.log(`[seed] Akun pasangan pengujian dibuat: ${testUserEmail}`);
   }
+
+  // Akun demo bawaan (Laras & Bima dan Admin Utama)
+  const legacyAccounts = [
+    { email: 'laras.bima@contoh.id', nama: 'Laras & Bima', password: 'demo1234', peran: 'pasangan' as const },
+    { email: 'admin.utama@undangin.id', nama: 'Admin Utama', password: 'admin1234', peran: 'admin' as const },
+    { email: 'admin@undangin.id', nama: 'Administrator', password: 'admin1234', peran: 'admin' as const },
+  ];
+  for (const acc of legacyAccounts) {
+    if (!db.users.findOne('email', acc.email)) {
+      db.users.put({
+        id: newId('usr'),
+        email: acc.email,
+        nama: acc.nama,
+        peran: acc.peran,
+        status: 'aktif',
+        whatsapp: '+6281234567890',
+        dibuatPada: new Date().toISOString(),
+        passwordHash: hashPassword(acc.password),
+      });
+      console.log(`[seed] Akun demo kemarin dibuat: ${acc.email}`);
+    }
+  }
 }
