@@ -65,4 +65,20 @@ export function seedDatabase(): void {
     });
     console.log(`[seed] Akun admin dibuat: ${adminEmail}`);
   }
+
+  const testUserEmail = (process.env.TEST_USER_EMAIL || '').trim().toLowerCase();
+  const testUserPassword = process.env.TEST_USER_PASSWORD || '';
+  if (testUserEmail && testUserPassword && !db.users.findOne('email', testUserEmail)) {
+    db.users.put({
+      id: newId('usr'),
+      email: testUserEmail,
+      nama: 'Laras & Bima',
+      peran: 'pasangan',
+      status: 'aktif',
+      whatsapp: '+6281234567890',
+      dibuatPada: new Date().toISOString(),
+      passwordHash: hashPassword(testUserPassword),
+    });
+    console.log(`[seed] Akun pasangan pengujian dibuat: ${testUserEmail}`);
+  }
 }

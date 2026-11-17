@@ -45,5 +45,9 @@ desktop.ini
 .impeccable/live/
 .impeccable/critique/
 
+# Local databases & uploads
+data/
+backend/data/
+
 # Impeccable binaries
 .agent/skills/impeccable/scripts/bin/
