@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { BrandLogo } from './BrandLogo';
@@ -8,7 +8,6 @@ import { AccountMenu, MENU_ITEM, initials, useLogout, useSessionUser } from './A
 export const Navbar: React.FC = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
-  const navigate = useNavigate();
   const [activeSection, setActiveSection] = useState<'beranda' | 'harga' | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const user = useSessionUser();
@@ -84,18 +83,8 @@ export const Navbar: React.FC = () => {
       setActiveSection('beranda');
       return;
     }
-
-    if (path === '/harga' && location.pathname === '/') {
-      e.preventDefault();
-      const el = document.getElementById('harga');
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
-        setActiveSection('harga');
-      } else {
-        navigate('/harga');
-      }
-      return;
-    }
+    // "Paket & Biaya" selalu membuka halaman harga lengkap (/harga) yang berisi
+    // kolom kode promo & FAQ, bukan hanya menggulir ke ringkasan harga di beranda.
   };
 
   return (
