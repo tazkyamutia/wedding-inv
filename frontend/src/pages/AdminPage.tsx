@@ -319,10 +319,11 @@ export const AdminPage: React.FC = () => {
 
   // --- 3. PAKET & HARGA + KODE PROMO ---
   const [editingPlan, setEditingPlan] = useState<Plan | null>(null);
-  const [planHarga, setPlanHarga] = useState(0);
-  const [planHargaCoret, setPlanHargaCoret] = useState(0);
+  // Disimpan sebagai teks agar kolom angka bisa dikosongkan saat mengetik
+  const [planHarga, setPlanHarga] = useState('0');
+  const [planHargaCoret, setPlanHargaCoret] = useState('0');
   const [planDeskripsi, setPlanDeskripsi] = useState('');
-  const [planMaksFoto, setPlanMaksFoto] = useState(10);
+  const [planMaksFoto, setPlanMaksFoto] = useState('10');
   const [planMasaAktif, setPlanMasaAktif] = useState('6 Bulan');
 
   const [newPromoKode, setNewPromoKode] = useState('');
@@ -331,10 +332,10 @@ export const AdminPage: React.FC = () => {
 
   const openEditPlan = (plan: Plan) => {
     setEditingPlan(plan);
-    setPlanHarga(plan.harga);
-    setPlanHargaCoret(plan.hargaCoret);
+    setPlanHarga(String(plan.harga));
+    setPlanHargaCoret(String(plan.hargaCoret));
     setPlanDeskripsi(plan.deskripsi || '');
-    setPlanMaksFoto(plan.batas.foto);
+    setPlanMaksFoto(String(plan.batas.foto));
     setPlanMasaAktif(plan.batas.masaAktif);
   };
 
@@ -1838,22 +1839,25 @@ export const AdminPage: React.FC = () => {
             <Input
               label="Harga Jual (Rp)"
               type="number"
-              value={String(planHarga)}
-              onChange={(e) => setPlanHarga(Number(e.target.value))}
+              min={0}
+              value={planHarga}
+              onChange={(e) => setPlanHarga(e.target.value)}
             />
             <Input
               label="Harga Coret / Asli (Rp)"
               type="number"
-              value={String(planHargaCoret)}
-              onChange={(e) => setPlanHargaCoret(Number(e.target.value))}
+              min={0}
+              value={planHargaCoret}
+              onChange={(e) => setPlanHargaCoret(e.target.value)}
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input
               label="Maksimal Foto Galeri"
               type="number"
-              value={String(planMaksFoto)}
-              onChange={(e) => setPlanMaksFoto(Number(e.target.value))}
+              min={1}
+              value={planMaksFoto}
+              onChange={(e) => setPlanMaksFoto(e.target.value)}
             />
             <Input
               label="Masa Aktif"

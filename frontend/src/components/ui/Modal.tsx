@@ -35,6 +35,11 @@ export const Modal: React.FC<ModalProps> = ({
 }) => {
   const modalRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
+  // onClose sering berupa fungsi inline yang berubah tiap render. Disimpan di ref
+  // supaya efek fokus di bawah tidak berjalan ulang setiap kali isi form diketik
+  // (dulu ini membuat fokus lompat keluar dari input setelah tiap ketukan).
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   const effectiveTitle = title || judul || '';
   const effectiveDescription = description || deskripsi;
@@ -54,7 +59,7 @@ export const Modal: React.FC<ModalProps> = ({
     }, 50);
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      handleEscapeKey(e, onClose);
+      handleEscapeKey(e, () => onCloseRef.current());
       if (modalRef.current) {
         handleTabFocusTrap(e, modalRef.current);
       }
@@ -66,7 +71,7 @@ export const Modal: React.FC<ModalProps> = ({
       clearTimeout(timer);
       triggerRef.current?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
