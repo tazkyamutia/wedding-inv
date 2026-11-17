@@ -1,4 +1,5 @@
 import React from 'react';
+import { primaryButtonStyle } from '../../themes/button';
 import { motion } from 'motion/react';
 import { MailOpen } from 'lucide-react';
 import { CoverProps } from './registry';
@@ -378,11 +379,7 @@ export const ClassicCover: React.FC<CoverProps> = ({
           <button
             type="button"
             onClick={onOpen}
-            style={{
-              backgroundColor: accentColor,
-              color: theme.colors.accentContrast,
-              borderRadius: theme.radius.button,
-            }}
+            style={primaryButtonStyle(theme, accentColor)}
             className="w-full min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-2 transition-opacity hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-current"
           >
             <MailOpen className="w-4 h-4 shrink-0" aria-hidden="true" />

@@ -125,9 +125,9 @@
     "kategori": "Luxury",
     "paketMinimal": "eksklusif",
     "warnaDominan": [
-      "#0D1322",
-      "#D4AF37",
-      "#F7F3E9"
+      "#0A0F1C",
+      "#C9AD72",
+      "#F4EEE2"
     ],
     "schemaVersion": 1,
     "thumbnail": "https://picsum.photos/seed/midnight-luxe-gold/800/1000",
@@ -272,7 +272,7 @@
     "populer": 119,
     "dibuatPada": "2026-02-18",
     "deskripsi": "Lembaran puisi bernuansa coklat sepia dengan bingkai klasik tipis.",
-    "themeSlug": "vintage-parchment"
+    "themeSlug": "sepia-sonnet"
   },
   {
     "id": "tpl-10",
@@ -303,7 +303,7 @@
     "populer": 260,
     "dibuatPada": "2026-03-15",
     "deskripsi": "Nuansa ballroom malam berbintang dengan tipografi serif kontras tinggi.",
-    "themeSlug": "midnight-luxe"
+    "themeSlug": "palais-dor"
   },
   {
     "id": "tpl-11",
@@ -333,7 +333,7 @@
     "populer": 231,
     "dibuatPada": "2026-03-22",
     "deskripsi": "Kemewahan mutiara dan sutra putih dengan detail garis emas yang sangat halus.",
-    "themeSlug": "minimal-ivory"
+    "themeSlug": "pearl-atelier"
   },
   {
     "id": "tpl-12",
@@ -424,7 +424,7 @@
     "populer": 177,
     "dibuatPada": "2026-04-18",
     "deskripsi": "Hangatnya warna terakota Mediterania berpadu dengan lekuk kubah arsitektural.",
-    "themeSlug": "rosewood-garden"
+    "themeSlug": "terracotta-sol"
   },
   {
     "id": "tpl-adat-01",
@@ -1073,8 +1073,8 @@
     "kategori": "Adat Nusantara",
     "paketMinimal": "eksklusif",
     "warnaDominan": [
-      "#1A1512",
-      "#C8541F",
+      "#211814",
+      "#C0563A",
       "#F4EADC"
     ],
     "schemaVersion": 1,
@@ -1095,7 +1095,7 @@
     "aktif": true,
     "populer": 170,
     "dibuatPada": "2026-05-02",
-    "deskripsi": "Cokelat kayu dan oranye tanah Papua dengan ukiran Asmat yang khas dan kuat.",
+    "deskripsi": "Cokelat kayu dengan merah oker dan putih kapur khas ukiran Asmat: spiral, gerigi, dan rumah jew.",
     "themeSlug": "adat-papua-asmat"
   }
 ]

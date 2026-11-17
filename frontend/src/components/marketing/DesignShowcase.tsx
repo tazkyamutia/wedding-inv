@@ -10,6 +10,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, Heart, Info } from 'lucide-react
 import { AnimatePresence, motion } from 'motion/react';
 import { Template } from '../../types';
 import { getThemeBySlug } from '../../themes';
+import { primaryButtonStyle } from '../../themes/button';
 import { getSampleCouple } from '../../data/sampleCouples';
 import { ThemeMiniRender } from './ThemeMiniRender';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
@@ -77,13 +78,13 @@ const PhotoScreen: React.FC<{ template: Template }> = ({ template }) => {
       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 p-4 text-center text-white">
         <p className="text-[9px] uppercase tracking-[0.3em] opacity-90">{couple.salam}</p>
-        <p style={{ fontFamily: theme.fonts.heading }} className="mt-1 text-2xl font-medium leading-tight">
+        <p style={{ fontFamily: theme.fonts.heading }} className={`mt-1 text-2xl leading-tight ${theme.finish === 'hairline' ? 'font-normal' : 'font-medium'}`}>
           {couple.wanita}
         </p>
         <p style={{ fontFamily: theme.fonts.script }} className="text-lg leading-none opacity-90">
           &amp;
         </p>
-        <p style={{ fontFamily: theme.fonts.heading }} className="text-2xl font-medium leading-tight">
+        <p style={{ fontFamily: theme.fonts.heading }} className={`text-2xl leading-tight ${theme.finish === 'hairline' ? 'font-normal' : 'font-medium'}`}>
           {couple.pria}
         </p>
       </div>
@@ -95,6 +96,13 @@ const DetailScreen: React.FC<{ template: Template }> = ({ template }) => {
   const theme = getThemeBySlug(template.themeSlug || 'minimal-ivory');
   const bg = template.warnaDominan[0] || theme.colors.background;
   const accent = template.warnaDominan[1] || theme.colors.accent;
+  // Tema berlapis "hairline" (Luxury) memakai garis rambut, bukan kotak berisi.
+  const hair = theme.finish === 'hairline';
+  const box = hair
+    ? { borderColor: accent, borderRadius: 0 }
+    : { borderColor: theme.colors.border, background: theme.colors.surface, borderRadius: theme.radius.card };
+  const boxCls = hair ? 'w-full border-t px-1 pt-2.5' : 'w-full border p-2.5';
+  const weight = hair ? 'font-normal' : 'font-medium';
   return (
     <div
       className="relative flex aspect-[9/16] w-full flex-col items-center gap-3 overflow-hidden px-4 pt-7 text-center"
@@ -103,25 +111,29 @@ const DetailScreen: React.FC<{ template: Template }> = ({ template }) => {
       <p style={{ fontFamily: theme.fonts.script, color: accent }} className="text-3xl leading-none">
         Save the Date
       </p>
-      <div className="grid w-full grid-cols-4 gap-1.5">
+      <div className={hair ? 'grid w-full grid-cols-4 divide-x' : 'grid w-full grid-cols-4 gap-1.5'} style={hair ? { borderColor: accent } : undefined}>
         {[
           ['32', 'Hari'],
           ['08', 'Jam'],
           ['15', 'Menit'],
           ['40', 'Detik'],
         ].map(([n, l]) => (
-          <div key={l} className="rounded-md border py-1.5" style={{ borderColor: theme.colors.border, background: theme.colors.surface }}>
-            <p style={{ fontFamily: theme.fonts.heading }} className="text-base font-medium leading-none">
+          <div
+            key={l}
+            className={hair ? 'py-1' : 'border py-1.5'}
+            style={hair ? { borderColor: accent } : { borderColor: theme.colors.border, background: theme.colors.surface, borderRadius: theme.radius.badge === '9999px' ? '6px' : theme.radius.badge }}
+          >
+            <p style={{ fontFamily: theme.fonts.heading }} className={`text-base leading-none ${weight}`}>
               {n}
             </p>
-            <p className="mt-0.5 text-[7px] uppercase tracking-wider" style={{ color: theme.colors.textMuted }}>
+            <p className={`mt-0.5 text-[7px] uppercase ${hair ? 'tracking-[0.2em]' : 'tracking-wider'}`} style={{ color: theme.colors.textMuted }}>
               {l}
             </p>
           </div>
         ))}
       </div>
-      <div className="w-full rounded-lg border p-2.5" style={{ borderColor: theme.colors.border, background: theme.colors.surface }}>
-        <p style={{ fontFamily: theme.fonts.heading, color: accent }} className="text-sm font-medium">
+      <div className={boxCls} style={box}>
+        <p style={{ fontFamily: theme.fonts.heading, color: accent }} className={`text-sm ${weight}`}>
           Akad Nikah
         </p>
         <p className="mt-1 text-[9px] leading-snug" style={{ color: theme.colors.textMuted }}>
@@ -130,15 +142,18 @@ const DetailScreen: React.FC<{ template: Template }> = ({ template }) => {
           08.00 – 10.00 WIB
         </p>
       </div>
-      <div className="w-full rounded-lg border p-2.5" style={{ borderColor: theme.colors.border, background: theme.colors.surface }}>
-        <p style={{ fontFamily: theme.fonts.heading, color: accent }} className="text-sm font-medium">
+      <div className={boxCls} style={box}>
+        <p style={{ fontFamily: theme.fonts.heading, color: accent }} className={`text-sm ${weight}`}>
           Resepsi
         </p>
         <p className="mt-1 text-[9px] leading-snug" style={{ color: theme.colors.textMuted }}>
           11.00 – 14.00 WIB
         </p>
       </div>
-      <span className="mt-auto mb-6 rounded-full px-4 py-1.5 text-[9px] font-medium" style={{ background: accent, color: theme.colors.accentContrast }}>
+      <span
+        className={`mt-auto mb-6 px-4 py-1.5 ${hair ? 'border text-[7.5px]' : 'text-[9px] font-medium'}`}
+        style={primaryButtonStyle(theme, accent)}
+      >
         Konfirmasi Kehadiran
       </span>
     </div>
@@ -176,67 +191,108 @@ export const PhoneTrio: React.FC<{ template: Template; size?: 'card' | 'hero' }>
 };
 
 /* ------------------------------------------------------------------ */
-/* Kartu desain — bingkai "passe-partout" ala galeri, bukan kotak polos */
+/* Kartu desain                                                        */
 /* ------------------------------------------------------------------ */
 
+const EASE = 'ease-[cubic-bezier(.2,.8,.2,1)]';
+
+/**
+ * Panggung kartu: sampul besar di depan yang menembus tepi bawah seperti foto
+ * produk, dua layar lain mengintip di belakang. Saat kartu disorot, layar depan
+ * naik dan dua layar belakang membuka seperti kipas.
+ */
+const PhoneStage: React.FC<{ template: Template }> = ({ template }) => (
+  <div className="absolute inset-0">
+    {/* sorot cahaya di belakang layar depan */}
+    <span
+      aria-hidden="true"
+      className="pointer-events-none absolute left-1/2 top-[8%] h-[85%] w-[70%] -translate-x-1/2 rounded-[50%] bg-white/45 blur-2xl"
+    />
+    <Phone
+      className={`left-[12%] top-[20%] w-[29%] origin-bottom -rotate-[7deg] transition-transform duration-500 ${EASE} group-hover:-translate-x-[6%] group-hover:-rotate-[12deg]`}
+    >
+      <PhotoScreen template={template} />
+    </Phone>
+    <Phone
+      className={`right-[12%] top-[20%] w-[29%] origin-bottom rotate-[7deg] transition-transform duration-500 ${EASE} group-hover:translate-x-[6%] group-hover:rotate-[12deg]`}
+    >
+      <DetailScreen template={template} />
+    </Phone>
+    <Phone
+      className={`left-1/2 top-[9%] z-10 w-[41%] -translate-x-1/2 shadow-[0_30px_50px_-20px_rgba(43,26,17,0.55)] transition-transform duration-500 ${EASE} group-hover:-translate-y-[4%]`}
+    >
+      <ThemeMiniRender template={template} />
+    </Phone>
+  </div>
+);
+
 export const DesignCard: React.FC<{ template: Template; className?: string; rank?: number }> = ({ template, className = '', rank }) => {
-  const accent = template.warnaDominan[1] || '#3B2418';
+  const swatches = template.warnaDominan.slice(0, 3);
   return (
     <article className={`group relative ${className}`}>
       <button
         type="button"
         onClick={() => openInNewTab(`/template/${template.slug}`)}
-        className="relative block aspect-[4/3] w-full overflow-hidden rounded-[22px] text-left outline-none ring-[#3B2418] ring-offset-2 transition-transform duration-300 group-hover:-translate-y-1 focus-visible:ring-2"
+        className={`relative block aspect-[4/3] w-full overflow-hidden rounded-[22px] text-left outline-none ring-[#3B2418] ring-offset-2 transition-[transform,box-shadow] duration-500 ${EASE} group-hover:-translate-y-0.5 group-hover:shadow-[0_24px_40px_-24px_rgba(43,26,17,0.55)] focus-visible:ring-2`}
         style={{ background: 'linear-gradient(160deg, #FAF2E9 0%, #EBD5BF 55%, #DCBB9B 100%)' }}
-        aria-label={`Lihat desain ${template.nama}`}
+        aria-label={`Lihat pratinjau ${template.nama}`}
       >
-        {/* bingkai emas tipis di dalam kartu */}
-        <span className="pointer-events-none absolute inset-2 z-20 rounded-[16px] border border-[#D9773A]/45" aria-hidden="true" />
-        <div className="absolute inset-x-0 bottom-0 top-[4%]">
-          <PhoneTrio template={template} />
-        </div>
-        {/* pantulan lantai */}
-        <span className="pointer-events-none absolute inset-x-6 bottom-3 z-0 h-6 rounded-[50%] bg-[#2B1A11]/10 blur-md" aria-hidden="true" />
+        <PhoneStage template={template} />
 
         {rank !== undefined && (
-          <span className="absolute left-0 top-5 z-30 flex items-baseline gap-1 rounded-r-full border border-l-0 border-[#F7C9A3]/40 bg-[#2B1A11] py-1 pl-3 pr-3.5 text-[#F7C9A3] shadow-md">
-            <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#F7C9A3]/80">No.</span>
-            <span className="font-serif-elegant text-lg font-medium italic leading-none">
-              {String(rank).padStart(2, '0')}
-            </span>
+          <span className="absolute left-3.5 top-3.5 z-30 inline-flex items-baseline gap-1 rounded-full bg-[#2B1A11]/90 px-2.5 py-1 text-[#F7C9A3] backdrop-blur-sm">
+            <span className="text-[10px] font-medium tracking-[0.12em] text-[#F7C9A3]/75">#</span>
+            <span className="font-serif-elegant text-base font-medium italic leading-none">{rank}</span>
           </span>
         )}
         {rank === undefined && isBaru(template) && (
-          <span className="absolute left-4 top-4 z-30 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[10.5px] font-medium uppercase tracking-wider text-[#3B2418] backdrop-blur">
+          <span className="absolute left-3.5 top-3.5 z-30 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-medium text-[#3B2418] backdrop-blur-sm">
             <span className="h-1.5 w-1.5 rounded-full bg-[#D9773A]" /> Baru
           </span>
         )}
         {template.punya3D && (
           <span
-            className="absolute right-4 top-4 z-30 grid h-9 w-9 place-items-center rounded-full border border-[#F7C9A3]/60 bg-[#2B1A11]/85 text-[11px] font-medium tracking-tight text-[#F7C9A3] backdrop-blur"
-            title="Animasi 3D"
+            className="absolute right-3.5 top-3.5 z-30 rounded-full bg-[#2B1A11]/85 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-[#F7C9A3] backdrop-blur-sm"
+            title="Dilengkapi animasi 3D"
           >
             3D
           </span>
         )}
+
+        {/* ajakan muncul saat kartu disorot (pointer) atau difokuskan (keyboard) */}
+        <span
+          className={`pointer-events-none absolute inset-x-0 bottom-4 z-30 flex justify-center opacity-0 translate-y-2 transition duration-300 ${EASE} group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100`}
+        >
+          <span className="inline-flex items-center gap-2 rounded-full bg-[#2B1A11] px-4 py-2 text-[13px] font-medium text-[#FDF3E8] shadow-[0_10px_24px_-10px_rgba(43,26,17,0.8)]">
+            Lihat pratinjau <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </span>
+        </span>
       </button>
 
-      <div className="mt-3 flex items-start justify-between gap-3 px-1">
-        <div className="min-w-0">
-          <p className="truncate text-[10.5px] font-medium uppercase tracking-[0.16em] text-[#C4652A]">{template.kategori}</p>
-          <h3 className="font-serif-elegant truncate text-[1.2rem] font-medium leading-tight text-[#2B1A11]">
-            {template.nama}
-          </h3>
-          <p className="mt-0.5 flex items-center gap-1.5 text-[12px] text-[#8A6573]">
-            <Heart className="h-3 w-3 fill-[#D9773A] text-[#D9773A]" aria-hidden="true" /> {template.populer} pasangan
-          </p>
+      <div className="mt-3.5 px-1">
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="font-serif-elegant min-w-0 truncate text-[1.3rem] font-medium leading-tight text-[#2B1A11]">{template.nama}</h3>
+          <span className="mt-0.5 shrink-0 rounded-full border border-[#E5D3C2] bg-white px-2.5 py-0.5 text-[11.5px] font-medium text-[#3B2418]">
+            {PAKET_LABEL[template.paketMinimal]}
+          </span>
         </div>
-        <span
-          className="mt-1 shrink-0 rounded-md border px-2 py-0.5 text-[11px] font-medium"
-          style={{ borderColor: `${accent}55`, color: '#24150D', background: `${accent}12` }}
-        >
-          {PAKET_LABEL[template.paketMinimal]}
-        </span>
+        <div className="mt-1.5 flex min-w-0 items-center gap-2 text-[12.5px] text-[#7A5B4E]">
+          {swatches.length > 0 && (
+            <span className="flex shrink-0 -space-x-1" aria-label="Palet warna">
+              {swatches.map((c, i) => (
+                <span key={i} className="h-3.5 w-3.5 rounded-full ring-2 ring-[#FFFDF9]" style={{ background: c }} />
+              ))}
+            </span>
+          )}
+          <span className="truncate">{template.kategori}</span>
+          <span aria-hidden="true" className="text-[#D2BBAA]">
+            ·
+          </span>
+          <span className="inline-flex shrink-0 items-center gap-1">
+            <Heart className="h-3 w-3 fill-[#D9773A] text-[#D9773A]" aria-hidden="true" />
+            {template.populer.toLocaleString('id-ID')} pasangan
+          </span>
+        </div>
       </div>
     </article>
   );

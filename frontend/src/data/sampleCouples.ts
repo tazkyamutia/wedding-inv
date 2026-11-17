@@ -301,7 +301,7 @@ const ADAT_COUPLES: Record<string, SampleCouple> = {
     pria: 'Yosef Wamebu',
     salam: 'Pesta Perkawinan',
     deskripsiAdat: 'Busana Pengantin Adat Papua dengan Rumbai Serat Kayu Alami, Mahkota Kasuari & Kalung Taring',
-    fotoSampul: 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=1600&q=85',
+    fotoSampul: 'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?auto=format&fit=crop&w=1600&q=85',
     fotoWanita: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=85',
     fotoPria: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=85',
     galeri: [
@@ -380,6 +380,34 @@ const THEME_COUPLES: Record<string, SampleCouple> = {
     salam: 'Our Story Begins',
     deskripsiAdat: 'Busana Pengantin Fairy Tale Padang Rumput dengan Bunga Liar Indah',
     fotoSampul: 'https://images.unsplash.com/photo-1532712938310-34cb3982ef74?auto=format&fit=crop&w=1600&q=85',
+  },
+  'palais-dor': {
+    wanita: 'Adeline',
+    pria: 'Rafael',
+    salam: 'Le Mariage de',
+    deskripsiAdat: 'Busana Pengantin Ballroom Art-Deco Hitam & Emas',
+    fotoSampul: 'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=1600&q=85',
+  },
+  'pearl-atelier': {
+    wanita: 'Kirana',
+    pria: 'Dimas',
+    salam: 'Bersatu dalam Cinta',
+    deskripsiAdat: 'Busana Pengantin Sutra Putih dengan Untaian Mutiara',
+    fotoSampul: 'https://images.unsplash.com/photo-1525258946800-98cfd641d0de?auto=format&fit=crop&w=1600&q=85',
+  },
+  'terracotta-sol': {
+    wanita: 'Laras',
+    pria: 'Arya',
+    salam: 'Sotto il Sole',
+    deskripsiAdat: 'Pernikahan Taman Mediterania Bernuansa Terakota Hangat',
+    fotoSampul: 'https://images.unsplash.com/photo-1591604466107-ec97de577aff?auto=format&fit=crop&w=1600&q=85',
+  },
+  'sepia-sonnet': {
+    wanita: 'Senja',
+    pria: 'Bagas',
+    salam: 'Sebuah Soneta',
+    deskripsiAdat: 'Pernikahan Klasik Bernuansa Sepia & Lembar Puisi',
+    fotoSampul: 'https://images.unsplash.com/photo-1544078751-58fee2d8a03b?auto=format&fit=crop&w=1600&q=85',
   },
   'pixel-quest': {
     wanita: 'Nara',

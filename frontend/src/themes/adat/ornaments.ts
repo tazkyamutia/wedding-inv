@@ -59,6 +59,21 @@ export const BORDERS: Record<MotifKey, string> = {
 <path d="M276 150h12v12h-12zM276 220h12v12h-12zM276 290h12v12h-12zM276 360h12v12h-12z"/>
 </g>
 </svg>`,
+  // Ukiran Asmat: pita gerigi di atas & bawah, gerigi tegak di sisi, spiral di keempat sudut.
+  asmat: `<svg viewBox="0 0 300 520" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+<rect x="10" y="10" width="280" height="500" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.7"/>
+<rect x="17" y="17" width="266" height="486" stroke="currentColor" stroke-width="0.7" stroke-opacity="0.4"/>
+<g stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-opacity="0.6">
+<path d="M60 30 L68 23 L76 30 L84 23 L92 30 L100 23 L108 30 L116 23 L124 30 L132 23 L140 30 L148 23 L156 30 L164 23 L172 30 L180 23 L188 30 L196 23 L204 30 L212 23 L220 30 L228 23 L236 30 L244 23"/>
+<path d="M60 497 L68 490 L76 497 L84 490 L92 497 L100 490 L108 497 L116 490 L124 497 L132 490 L140 497 L148 490 L156 497 L164 490 L172 497 L180 490 L188 497 L196 490 L204 497 L212 490 L220 497 L228 490 L236 497 L244 490"/>
+<path d="M24 90 L30 100 L24 110 L30 120 L24 130 L30 140 L24 150 L30 160 L24 170 L30 180 L24 190 L30 200 L24 210 L30 220 L24 230 L30 240 L24 250 L30 260 L24 270 L30 280 L24 290 L30 300 L24 310 L30 320 L24 330 L30 340 L24 350 L30 360 L24 370 L30 380 L24 390 L30 400 L24 410 L30 420 L24 430"/>
+<path d="M270 90 L276 100 L270 110 L276 120 L270 130 L276 140 L270 150 L276 160 L270 170 L276 180 L270 190 L276 200 L270 210 L276 220 L270 230 L276 240 L270 250 L276 260 L270 270 L276 280 L270 290 L276 300 L270 310 L276 320 L270 330 L276 340 L270 350 L276 360 L270 370 L276 380 L270 390 L276 400 L270 410 L276 420 L270 430"/>
+</g>
+<path d="M50.6 40c0-8.399999999999999-5.6-14-14-14s-12.6 5.6-12.6 12.6 4.199999999999999 9.799999999999999 9.799999999999999 9.799999999999999 7-2.8 7-7-2.8-5.6-5.6-5.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.75"/>
+<path d="M274.6 40c0-8.399999999999999-5.6-14-14-14s-12.6 5.6-12.6 12.6 4.199999999999999 9.799999999999999 9.799999999999999 9.799999999999999 7-2.8 7-7-2.8-5.6-5.6-5.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.75"/>
+<path d="M50.6 482c0-8.399999999999999-5.6-14-14-14s-12.6 5.6-12.6 12.6 4.199999999999999 9.799999999999999 9.799999999999999 9.799999999999999 7-2.8 7-7-2.8-5.6-5.6-5.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.75"/>
+<path d="M274.6 482c0-8.399999999999999-5.6-14-14-14s-12.6 5.6-12.6 12.6 4.199999999999999 9.799999999999999 9.799999999999999 9.799999999999999 7-2.8 7-7-2.8-5.6-5.6-5.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.75"/>
+</svg>`,
   bintang: `<svg viewBox="0 0 300 520" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
 <rect x="14" y="14" width="272" height="492" rx="10" stroke="currentColor" stroke-width="1.4" stroke-opacity="0.6"/>
 <rect x="24" y="24" width="252" height="472" rx="6" stroke="currentColor" stroke-width="0.7" stroke-opacity="0.32"/>
@@ -84,6 +99,7 @@ export type LandmarkKey =
   | 'joglo'
   | 'tongkonan'
   | 'honai'
+  | 'rumah-jew'
   | 'candi-bentar'
   | 'rumah-panggung'
   | 'masjid-kubah'
@@ -128,6 +144,18 @@ export const LANDMARKS: Record<LandmarkKey, string> = {
 <path d="M46 66h108v38H46z" stroke="currentColor" stroke-width="2.2" fill="currentColor" fill-opacity="0.06"/>
 <path d="M90 104V82h20v22" stroke="currentColor" stroke-width="2"/>
 <path d="M28 104h144" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+</svg>`,
+  // Rumah jew Asmat: rumah panjang di atas tiang, atap pelana jerami panjang, diapit tiang bisj berukir.
+  'rumah-jew': `<svg viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M34 62L52 36H148L166 62Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" fill="currentColor" fill-opacity="0.14"/>
+<path d="M60 40L50 60M80 38L74 60M100 38V60M120 38L126 60M140 40L150 60" stroke="currentColor" stroke-width="1" stroke-opacity="0.45"/>
+<path d="M40 62H160V80H40Z" stroke="currentColor" stroke-width="2.1" fill="currentColor" fill-opacity="0.07"/>
+<path d="M92 80V66H108V80" stroke="currentColor" stroke-width="1.8"/>
+<path d="M46 80V100M66 80V100M86 80V100M114 80V100M134 80V100M154 80V100" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+<path d="M18 104V28M182 104V28" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+<path d="M18 34c8-4 14-2 16 6M182 34c-8-4-14-2-16 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+<path d="M14 54l8 6-8 6 8 6-8 6M186 54l-8 6 8 6-8 6 8 6" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-opacity="0.7"/>
+<path d="M8 104H192" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
 </svg>`,
   // Gerbang terbelah dua.
   'candi-bentar': `<svg viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">

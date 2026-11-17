@@ -137,13 +137,16 @@ export const TemplateDetailPage: React.FC = () => {
       tampilan: {
         ...sampleInv.config.tampilan,
         warnaAksen: template.warnaDominan[1] || sampleInv.config.tampilan.warnaAksen,
+        // Pratinjau memakai huruf tema itu sendiri, bukan Playfair bawaan contoh.
+        fontJudul: theme.fonts.heading,
+        fontIsi: theme.fonts.body,
         jenisSampul: activeCover,
         efek3D: template.punya3D ? efek3DAktif : false,
       },
       // Sambutan contoh dari pasangan contoh: tampil setelah "Buka Undangan" di pratinjau.
       sambutan: sampleSambutan(couple.wanita.split(' ').slice(-1)[0], couple.pria.split(' ').slice(-1)[0]),
     };
-  }, [sampleInv, template, couple, efek3DAktif, selectedCoverId, customHeroPhoto]);
+  }, [sampleInv, template, theme, couple, efek3DAktif, selectedCoverId, customHeroPhoto]);
 
   const handleUploadHeroPhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
