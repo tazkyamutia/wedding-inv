@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, Sparkles } from 'lucide-react';
 import { Template } from '../../types';
+import { tampilkanLabel3D } from '../../lib/templateBadges';
 import { Badge, Button } from '../ui';
 import { DepthLayer3D, TiltCard } from '../three-d';
 import { ThemeMiniRender } from './ThemeMiniRender';
@@ -105,7 +106,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
               <span className="font-medium text-[#3B2418]">
                 {paketLabelMap[template.paketMinimal]}
               </span>
-              {template.punya3D && (
+              {tampilkanLabel3D(template) && (
                 <>
                   <span className="text-[#A8968A]" aria-hidden="true">
                     ·

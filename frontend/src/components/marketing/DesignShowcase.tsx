@@ -9,6 +9,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, Heart, Info } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Template } from '../../types';
+import { tampilkanLabel3D } from '../../lib/templateBadges';
 import { getThemeBySlug } from '../../themes';
 import { getSampleCouple } from '../../data/sampleCouples';
 import { ThemeMiniRender } from './ThemeMiniRender';
@@ -212,7 +213,7 @@ export const DesignCard: React.FC<{ template: Template; className?: string; rank
             <span className="h-1.5 w-1.5 rounded-full bg-[#D9773A]" /> Baru
           </span>
         )}
-        {template.punya3D && (
+        {tampilkanLabel3D(template) && (
           <span
             className="absolute right-4 top-4 z-30 grid h-9 w-9 place-items-center rounded-full border border-[#F7C9A3]/60 bg-[#2B1A11]/85 text-[11px] font-medium tracking-tight text-[#F7C9A3] backdrop-blur"
             title="Animasi 3D"

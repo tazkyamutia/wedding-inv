@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { AlertTriangle, Box, Check, CheckCircle2, Sparkles } from 'lucide-react';
 import { InvitationConfig, PlanTier, Template } from '../../types';
 import { mapConfigToNewTemplate } from '../../engine/schema/validators';
+import { tampilkanLabel3D } from '../../lib/templateBadges';
 import { Badge, Button, Modal, SafeImage } from '../ui';
 
 export interface TemplateSwitchModalProps {
@@ -71,7 +72,7 @@ export const TemplateSwitchModal: React.FC<TemplateSwitchModalProps> = ({
                     fallbackColors={tpl.warnaDominan}
                     className="w-full h-full object-cover"
                   />
-                  {tpl.punya3D && (
+                  {tampilkanLabel3D(tpl) && (
                     <span className="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-[#2B1A11]/85 text-[#FCF6EE] text-[11px] sm:text-[9.5px] font-medium inline-flex items-center gap-1 shadow-xs">
                       <Box className="w-2.5 h-2.5 text-[#D9773A]" />
                       3D
