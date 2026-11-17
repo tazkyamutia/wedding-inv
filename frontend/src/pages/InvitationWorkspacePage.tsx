@@ -586,7 +586,7 @@ export const InvitationWorkspacePage: React.FC = () => {
             </div>
             <p className="text-xs sm:text-sm text-ink-muted">
               Tema: <strong>{currentTemplate?.nama || activeTheme.nama}</strong> • Tautan:{' '}
-              <span className="font-mono">undangin.id/#/u/{invitation.slug}</span>
+              <span className="font-mono">sakralin.id/#/u/{invitation.slug}</span>
             </p>
           </div>
         </div>
@@ -1461,7 +1461,7 @@ export const InvitationWorkspacePage: React.FC = () => {
             </div>
 
             <Input
-              label="Slug Tautan Publik (undangin.id/#/u/...)"
+              label="Slug Tautan Publik (sakralin.id/#/u/...)"
               required
               value={slugInput}
               onChange={(e) => setSlugInput(e.target.value)}

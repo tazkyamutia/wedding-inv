@@ -152,7 +152,7 @@ export const TemplateDetailPage: React.FC = () => {
   useEffect(() => {
     if (!template) return;
     const prev = document.title;
-    document.title = `Pratinjau ${template.nama} — Undangin`;
+    document.title = `Pratinjau ${template.nama} — Sakralin`;
     return () => {
       document.title = prev;
     };

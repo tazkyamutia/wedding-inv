@@ -71,7 +71,7 @@ type GoogleTokenInfo = { aud?: string; azp?: string; email?: string; email_verif
 type GoogleUserInfo = { email?: string; email_verified?: boolean; name?: string };
 
 /**
- * Tukar access token Google (dari popup Google Identity Services) dengan sesi Undangin.
+ * Tukar access token Google (dari popup Google Identity Services) dengan sesi Sakralin.
  * Token diverifikasi ke Google: harus diterbitkan untuk Client ID kita dan emailnya terverifikasi.
  * Email yang sudah terdaftar langsung masuk; email baru dibuatkan akun pasangan.
  */

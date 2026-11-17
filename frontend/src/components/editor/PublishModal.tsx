@@ -225,7 +225,7 @@ export const PublishModal: React.FC<PublishModalProps> = ({
                 Siap menerbitkan undangan {coupleNames}?
               </p>
               <p className="text-xs text-ink-muted">
-                Tautan publik: <strong>undangin.id/#/u/{slug}</strong>
+                Tautan publik: <strong>sakralin.id/#/u/{slug}</strong>
               </p>
             </div>
             <Button

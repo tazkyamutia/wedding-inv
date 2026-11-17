@@ -530,7 +530,7 @@ export const ClosingSection: React.FC<{ data: SKData }> = ({ data }) => (
       </Reveal>
     </Stagger>
     <p className="relative mt-16 text-[0.65rem] uppercase tracking-[0.3em]" style={{ color: 'var(--sk-ink-soft)' }}>
-      Sekar Kencana · Undangin
+      Sekar Kencana · Sakralin
     </p>
   </section>
 );

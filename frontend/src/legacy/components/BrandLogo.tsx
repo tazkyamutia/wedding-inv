@@ -10,126 +10,70 @@ interface BrandLogoProps {
   subtitleText?: string;
 }
 
+/**
+ * Logo Sakralin: medali bulat bergaris tipis dengan monogram "S" serif miring,
+ * dipadu wordmark serif (Cormorant Garamond) dan tagline huruf kapital renggang.
+ */
 export const BrandLogo: React.FC<BrandLogoProps> = ({
   className = '',
   size = 'md',
   variant = 'light',
   withTagline = true,
   brandText = APP_CONFIG.BRAND_NAME,
-  subtitleText = 'WEDDING ATELIER',
+  subtitleText = 'Wedding Atelier',
 }) => {
-  const iconDimensions = {
-    sm: 'w-7 h-7',
-    md: 'w-9 h-9',
-    lg: 'w-11 h-11',
-    xl: 'w-14 h-14',
-  }[size];
-
-  const serifSizes = {
-    sm: 'text-[7.5px] tracking-[0.22em]',
-    md: 'text-[9px] tracking-[0.25em]',
-    lg: 'text-[10.5px] tracking-[0.28em]',
-    xl: 'text-xs tracking-[0.3em]',
+  const dims = {
+    sm: { emblem: 'w-8 h-8', mono: 'text-[19px]', word: 'text-[1.2rem]', tag: 'text-[7px] tracking-[0.34em]' },
+    md: { emblem: 'w-10 h-10', mono: 'text-[24px]', word: 'text-[1.5rem]', tag: 'text-[8px] tracking-[0.38em]' },
+    lg: { emblem: 'w-12 h-12', mono: 'text-[29px]', word: 'text-[1.8rem]', tag: 'text-[9px] tracking-[0.4em]' },
+    xl: { emblem: 'w-16 h-16', mono: 'text-[38px]', word: 'text-[2.3rem]', tag: 'text-[10.5px] tracking-[0.42em]' },
   }[size];
 
   const isDark = variant === 'dark';
   const isOnWine = variant === 'on-wine';
+  const light = isDark || isOnWine;
+
+  const ink = light ? '#FCF6EE' : '#3B2418';
+  const gold = light ? '#F7C9A3' : '#C98A5B';
+  const medallionFill = isOnWine ? '#24150D' : isDark ? '#1A0F09' : '#FCF6EE';
 
   return (
     <div className={`flex items-center gap-3 select-none ${className}`}>
-      {/* Bespoke Emblem: Wine & Rose Blossom Knot Monogram */}
-      <div className={`relative ${iconDimensions} shrink-0 group`}>
-        <svg
-          viewBox="0 0 100 100"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="w-full h-full drop-shadow-sm transition-transform duration-300 group-hover:scale-105"
-        >
-          <defs>
-            <linearGradient id="wineGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#5A3826" />
-              <stop offset="100%" stopColor="#3B2418" />
-            </linearGradient>
-            <linearGradient id="roseGradient" x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#D9773A" />
-              <stop offset="100%" stopColor="#F7C9A3" />
-            </linearGradient>
-            <linearGradient id="ivoryGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#FCF6EE" />
-              <stop offset="100%" stopColor="#EBE0D3" />
-            </linearGradient>
-            <filter id="glowSubtle" x="-10%" y="-10%" width="120%" height="120%">
-              <feDropShadow dx="0" dy="1" stdDeviation="1.5" floodColor="#3B2418" floodOpacity="0.3" />
-            </filter>
-          </defs>
-
-          {/* Outer Rounded-Hexagon Crest / Petal Medallion */}
-          <rect
-            x="4"
-            y="4"
-            width="92"
-            height="92"
-            rx="28"
-            fill={isOnWine ? '#24150D' : isDark ? '#1A0F09' : '#FCF6EE'}
-            stroke={isOnWine ? '#F7C9A3' : isDark ? '#3B2418' : '#EBE0D3'}
-            strokeWidth="2.5"
-          />
-
-          {/* Wine Atelier Ribbon Loop (forming the majestic 'U' silhouette) */}
-          <path
-            d="M26 30 C 26 66, 42 78, 50 78 C 58 78, 74 66, 74 30"
-            stroke={isOnWine ? '#FCF6EE' : isDark ? '#FCF6EE' : 'url(#wineGradient)'}
-            strokeWidth="8"
-            strokeLinecap="round"
-            filter="url(#glowSubtle)"
-          />
-
-          {/* Apricot Cross Blossom Ribbon */}
-          <path
-            d="M34 24 C 34 50, 66 50, 66 24"
-            stroke="url(#roseGradient)"
-            strokeWidth="5.5"
-            strokeLinecap="round"
-          />
-
-          {/* Central Petal Heart Embrace Silhouette */}
-          <path
-            d="M50 42 C 45 35, 38 38, 38 46 C 38 56, 50 64, 50 64 C 50 64, 62 56, 62 46 C 62 38, 55 35, 50 42 Z"
-            fill={isOnWine ? '#F7C9A3' : '#3B2418'}
-            opacity="0.95"
-          />
-
-          {/* Radiant Solitaire Starlet ✦ (Symbolizing the Wedding Gem) */}
-          <path
-            d="M50 14 L52.5 20 L58.5 22.5 L52.5 25 L50 31 L47.5 25 L41.5 22.5 L47.5 20 Z"
-            fill={isOnWine ? '#FCF6EE' : isDark ? '#F7C9A3' : '#3B2418'}
-          />
-
-          {/* Micro Pearl Accent */}
-          <circle cx="50" cy="51" r="2.5" fill="#FCF6EE" />
+      {/* Medali monogram */}
+      <div className={`relative ${dims.emblem} shrink-0 group`} aria-hidden="true">
+        <svg viewBox="0 0 100 100" fill="none" className="absolute inset-0 w-full h-full overflow-visible">
+          <circle cx="50" cy="50" r="47" fill={medallionFill} stroke={gold} strokeWidth="1.6" />
+          <circle cx="50" cy="50" r="41" stroke={gold} strokeWidth="0.8" opacity="0.55" />
+          {/* bintang kecil di puncak lingkaran */}
+          <circle cx="50" cy="3" r="5" fill={medallionFill} />
+          <path d="M50 -1.5 L51.3 1.7 L54.5 3 L51.3 4.3 L50 7.5 L48.7 4.3 L45.5 3 L48.7 1.7 Z" fill={gold} />
         </svg>
+        <span
+          className={`absolute inset-0 grid place-items-center font-serif-elegant italic font-semibold leading-none ${dims.mono} transition-transform duration-300 group-hover:scale-105`}
+          style={{ color: ink, paddingRight: '0.06em', paddingTop: '0.02em' }}
+        >
+          S
+        </span>
       </div>
 
-      {/* Brand Typography Lockup (Crisp, High-Fashion Editorial) */}
+      {/* Wordmark */}
       <div className="flex flex-col justify-center">
-        <div className="flex items-center gap-1.5 leading-none">
-          <span
-            className={`font-display text-lg sm:text-[1.2rem] font-medium tracking-tight ${
-              isOnWine ? 'text-[#FCF6EE]' : isDark ? 'text-white' : 'text-[#3B2418]'
-            }`}
-          >
-            {brandText}
-          </span>
-          <span className="w-1.5 h-1.5 rounded-full bg-[#D9773A] inline-block shadow-2xs mb-0.5" />
-        </div>
+        <span
+          className={`font-serif-elegant font-semibold leading-[0.95] tracking-[0.015em] ${dims.word}`}
+          style={{ color: ink }}
+        >
+          {brandText}
+        </span>
 
         {withTagline && (
-          <span
-            className={`font-sans ${serifSizes} font-medium uppercase mt-0.5 ${
-              isOnWine ? 'text-[#F7C9A3]' : isDark ? 'text-[#F7C9A3]' : 'text-[#3B2418]/80'
-            }`}
-          >
-            {subtitleText}
+          <span className="flex items-center gap-1.5 mt-1">
+            <span className="h-px w-3" style={{ backgroundColor: gold }} />
+            <span
+              className={`font-sans font-medium uppercase leading-none whitespace-nowrap ${dims.tag}`}
+              style={{ color: light ? '#F7C9A3' : '#8A6A55' }}
+            >
+              {subtitleText}
+            </span>
           </span>
         )}
       </div>

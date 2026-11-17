@@ -427,7 +427,7 @@ export const MOCK_TESTIMONIALS: TestimonialItem[] = [
     kotaDanTanggal: 'Bandung · Menikah September 2026',
     temaDipakai: 'Botanical Whisper',
     kutipan:
-      'Awalnya kami khawatir orang tua kesulitan membagikan link undangan ke grup keluarga. Ternyata fitur daftar tamu dan kirim WhatsApp otomatis di Undangin sangat membantu.',
+      'Awalnya kami khawatir orang tua kesulitan membagikan link undangan ke grup keluarga. Ternyata fitur daftar tamu dan kirim WhatsApp otomatis di Sakralin sangat membantu.',
     hasilKonkret: '340 tautan tamu terkirim dalam 1 sore, 92% mengisi RSVP',
   },
   {
@@ -445,7 +445,7 @@ export const MOCK_TESTIMONIALS: TestimonialItem[] = [
     kotaDanTanggal: 'Surabaya · Menikah Agustus 2026',
     temaDipakai: 'Serenity Ivory',
     kutipan:
-      'Sempat ada perubahan jam resepsi H-7 acara. Untung pakai Undangin, kami cukup ubah jam di editor dan detik itu juga seluruh link tamu menampilkan jadwal terbaru.',
+      'Sempat ada perubahan jam resepsi H-7 acara. Untung pakai Sakralin, kami cukup ubah jam di editor dan detik itu juga seluruh link tamu menampilkan jadwal terbaru.',
     hasilKonkret: 'Selesai diedit dalam 12 menit, 0 biaya cetak ulang',
   },
 ];
@@ -491,13 +491,13 @@ export const LANDING_FAQ_ITEMS: FaqItem[] = [
     id: 'lfaq-7',
     pertanyaan: 'Apakah undangan mendukung Bahasa Inggris untuk tamu mancanegara?',
     jawaban:
-      'Ya. Setiap tema di Undangin telah mendukung pengaturan dwibahasa (Bahasa Indonesia & Bahasa Inggris) serta pilihan zona waktu WIB, WITA, dan WIT.',
+      'Ya. Setiap tema di Sakralin telah mendukung pengaturan dwibahasa (Bahasa Indonesia & Bahasa Inggris) serta pilihan zona waktu WIB, WITA, dan WIT.',
   },
   {
     id: 'lfaq-8',
     pertanyaan: 'Apakah bisa menggunakan domain sendiri (custom domain)?',
     jawaban:
-      'Tautan standar berbentuk undangin.id/#/u/nama-pasangan yang sudah rapi dan mudah diingat. Untuk penggunaan domain pribadi, fitur pengaturan domain kustom tersedia pada paket Eksklusif.',
+      'Tautan standar berbentuk sakralin.id/#/u/nama-pasangan yang sudah rapi dan mudah diingat. Untuk penggunaan domain pribadi, fitur pengaturan domain kustom tersedia pada paket Eksklusif.',
   },
 ];
 

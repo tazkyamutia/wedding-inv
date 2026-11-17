@@ -62,7 +62,7 @@ const PLAN_DETAILS: Record<
       { text: 'Semua fitur paket Premium' },
       { text: 'Buku Tamu Digital & QR Check-in venue', highlight: true, tag: 'VIP Venue' },
       { text: 'Custom link / subdomain nama mempelai' },
-      { text: 'Bebas watermark brand Undangin' },
+      { text: 'Bebas watermark brand Sakralin' },
       { text: 'Dukungan prioritas tim desainer' },
     ],
     ctaText: 'Pilih Eksklusif',
@@ -243,29 +243,6 @@ export const PricingPage: React.FC = () => {
             <p className="text-[11px] text-rose-700 font-medium">
               {promoError}
             </p>
-          )}
-
-          {!appliedPromo && !promoError && (
-            <button
-              type="button"
-              onClick={async () => {
-                setPromoInput('HEMAT10');
-                const found = await dataLayer.checkPromoCode('HEMAT10').catch(() => null);
-                if (!found) {
-                  setPromoError('Kode promo tidak ditemukan atau sudah berakhir.');
-                  return;
-                }
-                setAppliedPromo(found);
-                showToast({
-                  judul: `Kode promo ${found.kode} aktif`,
-                  deskripsi: `Diskon ${found.diskonPersen}% untuk seluruh paket.`,
-                  tipe: 'success',
-                });
-              }}
-              className="tap-target text-[11px] text-[#7A6455] hover:text-[#3B2418] transition-colors cursor-pointer"
-            >
-              Coba <span className="text-[#3B2418] underline">HEMAT10</span>
-            </button>
           )}
         </div>
       </div>

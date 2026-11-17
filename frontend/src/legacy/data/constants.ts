@@ -8,7 +8,7 @@
  * 5. Ivory Cream (#FCF6EE)
  */
 export const APP_CONFIG = {
-  BRAND_NAME: 'Undangin',
+  BRAND_NAME: 'Sakralin',
   BRAND_TAG: 'Wedding Atelier',
   TAGLINE: 'Atelier Undangan Pernikahan Digital Eksklusif',
   SUBTITLE: 'Desain undangan digital berestetika editorial haute couture dengan palet Deep Cocoa (#3B2418), Apricot, dan Ivory Cream. Elegan, bebas iklan, dan siap dibagikan ke ribuan tamu.',
@@ -38,9 +38,9 @@ export const APP_CONFIG = {
     borderStrong: '#D4BFAA',
   },
   CONTACT: {
-    email: 'halo@undangin.id',
+    email: 'halo@sakralin.id',
     whatsapp: '+62 812-3456-7890',
-    instagram: '@undangin.atelier',
+    instagram: '@sakralin.atelier',
     address: 'Bandung & Jakarta, Indonesia',
   },
 };

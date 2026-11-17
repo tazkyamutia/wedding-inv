@@ -49,7 +49,7 @@ export const OgPreviewCard: React.FC<OgPreviewCardProps> = ({
             {eventDate} · {config.acara[0]?.lokasi || 'Undangan Pernikahan Digital'}
           </p>
           <p className="text-[10px] text-neutral-400 truncate mt-0.5">
-            undangin.id/#/u/{slug}
+            sakralin.id/#/u/{slug}
           </p>
         </div>
       </div>

@@ -68,7 +68,7 @@ export const PRICING_PACKAGES: PricingPackage[] = [
       { text: 'Semua fitur paket Premium', included: true },
       { text: 'Buku Tamu Digital & QR Check-in venue', included: true, highlight: true, tag: 'VIP Venue' },
       { text: 'Custom link / subdomain nama mempelai', included: true },
-      { text: 'Bebas watermark brand Undangin', included: true },
+      { text: 'Bebas watermark brand Sakralin', included: true },
       { text: 'Dukungan prioritas tim desainer', included: true },
     ],
     ctaText: 'Pilih Eksklusif',

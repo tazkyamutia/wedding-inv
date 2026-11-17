@@ -18,7 +18,7 @@ export function buatFileIcs(
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Undangin//Undangan Pernikahan Digital//ID',
+    'PRODID:-//Sakralin//Undangan Pernikahan Digital//ID',
     'BEGIN:VEVENT',
     `SUMMARY:${judulUndangan} - ${acara.nama}`,
     `DTSTART:${dtStart}`,

@@ -31,7 +31,7 @@ export const Footer: React.FC = () => {
               target="_blank"
               rel="noreferrer"
               className="hover:text-white transition-colors p-1"
-              aria-label="Instagram Undangin"
+              aria-label="Instagram Sakralin"
             >
               <Instagram className="w-4 h-4" />
             </a>
@@ -40,14 +40,14 @@ export const Footer: React.FC = () => {
               target="_blank"
               rel="noreferrer"
               className="hover:text-white transition-colors p-1"
-              aria-label="WhatsApp CS Undangin"
+              aria-label="WhatsApp CS Sakralin"
             >
               <Phone className="w-4 h-4" />
             </a>
             <a
-              href="mailto:halo@undangin.id"
+              href="mailto:halo@sakralin.id"
               className="hover:text-white transition-colors p-1"
-              aria-label="Email Resmi Undangin"
+              aria-label="Email Resmi Sakralin"
             >
               <Mail className="w-4 h-4" />
             </a>
@@ -88,7 +88,7 @@ export const Footer: React.FC = () => {
       >
         <div className="space-y-3 text-xs text-[#4A4A48] leading-relaxed">
           <p>
-            <strong>1. Bebas Iklan:</strong> Undangin menjamin seluruh undangan Anda bebas dari banner promosi pihak ketiga dan video sponsor.
+            <strong>1. Bebas Iklan:</strong> Sakralin menjamin seluruh undangan Anda bebas dari banner promosi pihak ketiga dan video sponsor.
           </p>
           <p>
             <strong>2. 0% Potongan Hadiah:</strong> Seluruh amplop digital dan transfer masuk 100% langsung ke rekening bank atau QRIS pribadi calon pengantin tanpa potongan platform.

@@ -50,7 +50,7 @@ export const ClosingSection: React.FC<SectionCommonProps> = ({
             style={{ fontFamily: headingFont, color: theme.colors.textMuted }}
             className="text-xs tracking-widest uppercase pt-2"
           >
-            Undangin Digital
+            Sakralin Digital
           </p>
         </div>
       </motion.div>

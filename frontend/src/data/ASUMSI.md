@@ -1,6 +1,6 @@
 # Daftar Angka, Harga, & Asumsi Placeholder (`ASUMSI.md`)
 
-Seluruh angka statistik kepercayaan, harga paket, kuota fitur, biaya layanan checkout, dan kode promo pada platform **Undangin** disimpan secara terpusat agar mudah diganti oleh tim produk/bisnis tanpa harus menelusuri komponen UI.
+Seluruh angka statistik kepercayaan, harga paket, kuota fitur, biaya layanan checkout, dan kode promo pada platform **Sakralin** disimpan secara terpusat agar mudah diganti oleh tim produk/bisnis tanpa harus menelusuri komponen UI.
 
 ---
 

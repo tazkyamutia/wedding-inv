@@ -220,7 +220,7 @@ export const PublicInvitationPage: React.FC = () => {
           Tautan undangan yang Anda tuju tidak ditemukan atau belum dipublikasikan.
         </p>
         <Link to="/" className="text-xs font-medium text-[#3B2418] hover:underline pt-1">
-          Kembali ke Beranda Undangin →
+          Kembali ke Beranda Sakralin →
         </Link>
       </div>
     );
@@ -273,7 +273,7 @@ export const PublicInvitationPage: React.FC = () => {
               style={{ color: activeTheme.colors.accent }}
               className="text-xs font-medium underline"
             >
-              Kembali ke Beranda Undangin
+              Kembali ke Beranda Sakralin
             </Link>
           </div>
         </div>

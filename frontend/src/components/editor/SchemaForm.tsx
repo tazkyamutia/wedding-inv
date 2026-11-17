@@ -1056,7 +1056,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
           updateField('musik', {
             ...musicVal,
             judul: track.judul,
-            penyanyi: track.penyanyi || 'Undangin Orchestra',
+            penyanyi: track.penyanyi || 'Sakralin Orchestra',
             url: track.url,
             mulaiDetik: trackMulai,
             mulaiDariDetik: trackMulai,
@@ -1926,7 +1926,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
 
             <div className="flex items-stretch rounded-xl border border-border-warm bg-surface overflow-hidden focus-within:border-rose-clay">
               <span className="px-3 py-2.5 bg-ivory-dark text-ink-muted text-xs flex items-center border-r border-border-warm select-none">
-                undangin.id/#/u/
+                sakralin.id/#/u/
               </span>
               <input
                 type="text"

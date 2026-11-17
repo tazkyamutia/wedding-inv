@@ -23,7 +23,7 @@ export function canAccessCoverVariant(userPlan: PlanTier, variantId: string): bo
 }
 
 /**
- * Daftar paket harga Undangin.
+ * Daftar paket harga Sakralin.
  * CATATAN: Seluruh nominal harga & hargaCoret di bawah ini adalah CONTOH placeholder.
  */
 export const mockPlans: Plan[] = [

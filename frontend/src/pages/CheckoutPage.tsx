@@ -364,7 +364,7 @@ export const CheckoutPage: React.FC = () => {
           <div className="rounded-[1.75rem] bg-surface border border-border-warm p-8 sm:p-10 space-y-8 print:shadow-none print:border print:border-black/20 print:p-6">
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 border-b border-border-warm">
               <div>
-                <p className="font-display text-2xl font-medium text-ink">Undangin</p>
+                <p className="font-display text-2xl font-medium text-ink">Sakralin</p>
                 <p className="text-xs text-ink-muted mt-0.5">Platform Undangan Pernikahan Digital Indonesia</p>
               </div>
               <div className="sm:text-right space-y-1">
@@ -444,7 +444,7 @@ export const CheckoutPage: React.FC = () => {
             </div>
 
             <p className="pt-4 border-t border-border-warm text-xs text-ink-muted">
-              Terima kasih telah mempercayakan momen bahagia Anda bersama Undangin.
+              Terima kasih telah mempercayakan momen bahagia Anda bersama Sakralin.
             </p>
           </div>
         </div>

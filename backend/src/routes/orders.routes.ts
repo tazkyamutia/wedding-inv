@@ -13,7 +13,7 @@ const router = Router();
  */
 export const paymentMode = () => (process.env.PAYMENT_MODE === 'manual' ? 'manual' : 'simulasi');
 
-/** Rekening tujuan transfer (mode manual). Format env: "BCA|1234567890|PT Undangin;Mandiri|...". */
+/** Rekening tujuan transfer (mode manual). Format env: "BCA|1234567890|PT Sakralin;Mandiri|...". */
 export const paymentAccounts = () =>
   (process.env.PAYMENT_ACCOUNTS || '')
     .split(';')

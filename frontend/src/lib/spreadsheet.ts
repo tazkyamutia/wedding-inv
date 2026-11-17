@@ -188,5 +188,5 @@ export function downloadGuestImportTemplate(): void {
       'Nomor WhatsApp': '085611223344',
     },
   ];
-  exportRowsToSpreadsheet(sampleRows, 'template-impor-tamu-undangin', 'xlsx');
+  exportRowsToSpreadsheet(sampleRows, 'template-impor-tamu-sakralin', 'xlsx');
 }

@@ -22,7 +22,7 @@ export const PhoneMockup: React.FC<PhoneMockupProps> = ({
   children,
   deviceMode = 'mobile',
   className = '',
-  urlBarText = 'undangin.id/laras-bima',
+  urlBarText = 'sakralin.id/laras-bima',
   fluid = false,
   style,
   screenStyle,

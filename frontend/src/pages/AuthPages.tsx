@@ -65,7 +65,7 @@ function nextPath(params: URLSearchParams, isAdmin = false): string {
 }
 
 /** Alamat tim untuk pemulihan kata sandi (belum ada reset otomatis di backend). */
-const SUPPORT_EMAIL = 'halo@undangin.id';
+const SUPPORT_EMAIL = 'halo@sakralin.id';
 
 const RingsLoader = () => <LottiePlayer name={LOTTIE.loading} loop className="w-6 h-6 shrink-0" />;
 
@@ -623,7 +623,7 @@ export const AuthPage: React.FC = () => {
     preloadLottie(LOTTIE.emailSent);
     // Belum ada reset otomatis: buka draf email ke tim dengan data akun terisi.
     const subject = encodeURIComponent('Bantuan atur ulang kata sandi');
-    const body = encodeURIComponent(`Halo tim Undangin,\n\nMohon bantu atur ulang kata sandi untuk akun: ${forgotEmail.trim()}\n\nTerima kasih.`);
+    const body = encodeURIComponent(`Halo tim Sakralin,\n\nMohon bantu atur ulang kata sandi untuk akun: ${forgotEmail.trim()}\n\nTerima kasih.`);
     window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
     setView('forgot-sent');
     setAnnounce(`Draf email ke ${SUPPORT_EMAIL} dibuka. Kirim draf itu dari alamat ${forgotEmail.trim()}.`);

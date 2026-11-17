@@ -52,7 +52,7 @@ export const LandingPage: React.FC = () => {
   const [selectedPackageId, setSelectedPackageId] = useState<string | null>(null);
   const { showToast } = useToast();
 
-  const guestLink = `https://undangin.id/laras-bima?to=${encodeURIComponent(demoGuestName)}`;
+  const guestLink = `https://sakralin.id/laras-bima?to=${encodeURIComponent(demoGuestName)}`;
 
   const handleCopyWaText = () => {
     const message = `Kepada Yth. ${demoGuestName},\n\nTanpa mengurangi rasa hormat, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk menghadiri perayaan pernikahan kami:\n\nLaras & Bima\nSabtu, 20 Desember 2026\nBandung, Jawa Barat\n\nUntuk info lengkap agenda acara & konfirmasi kehadiran, silakan buka tautan undangan resmi berikut:\n${guestLink}\n\nMerupakan suatu kehormatan dan kebahagiaan bagi kami atas kehadiran dan doa restu Anda.\n\nSalam hangat,\nLaras & Bima`;
@@ -240,7 +240,7 @@ export const LandingPage: React.FC = () => {
                     />
                   </div>
                   <TiltCard3D maxTiltDeg={2.5} className="w-full flex justify-center">
-                    <PhoneMockup urlBarText={`undangin.id/laras-bima?to=${encodeURIComponent(demoGuestName)}`}>
+                    <PhoneMockup urlBarText={`sakralin.id/laras-bima?to=${encodeURIComponent(demoGuestName)}`}>
                       <InvitationLiveRenderer
                         data={{ guestName: demoGuestName }}
                         isOpened={activePreviewTab !== 'sampul'}
@@ -259,7 +259,7 @@ export const LandingPage: React.FC = () => {
         <section className={`${SECTION} bg-[#FBF5EF]`}>
           <div className={CONTAINER}>
             <SectionHeader
-              title="Kenapa Undangin"
+              title="Kenapa Sakralin"
             />
 
             <div ref={pillarsRef}>

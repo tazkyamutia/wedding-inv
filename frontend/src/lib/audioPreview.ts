@@ -30,7 +30,7 @@ export const MOCK_MUSIC_TRACKS: MockMusicTrack[] = [
     durasi: '03:18',
     url: 'https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3',
     paketMinimal: 'basic',
-    penyanyi: 'Undangin Romantic Ensemble',
+    penyanyi: 'Sakralin Romantic Ensemble',
     notes: [261.63, 329.63, 392.0, 523.25, 392.0, 329.63],
   },
   {
@@ -80,7 +80,7 @@ export const MOCK_MUSIC_TRACKS: MockMusicTrack[] = [
     durasi: '03:30',
     url: 'https://cdn.pixabay.com/download/audio/2022/11/06/audio_c1c4a004eb.mp3',
     paketMinimal: 'basic',
-    penyanyi: 'Undangin Islamic Ensemble',
+    penyanyi: 'Sakralin Islamic Ensemble',
     notes: [293.66, 329.63, 369.99, 440.0, 493.88, 440.0],
   },
   {

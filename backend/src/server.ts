@@ -6,5 +6,5 @@ const PORT = Number(process.env.PORT) || 5000;
 
 seedDatabase();
 createApp().listen(PORT, () => {
-  console.log(`Undangin API berjalan di http://localhost:${PORT}  (health: /health, API: /api)`);
+  console.log(`Sakralin API berjalan di http://localhost:${PORT}  (health: /health, API: /api)`);
 });
