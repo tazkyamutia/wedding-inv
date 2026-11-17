@@ -180,7 +180,6 @@ export const PhoneTrio: React.FC<{ template: Template; size?: 'card' | 'hero' }>
 /* ------------------------------------------------------------------ */
 
 export const DesignCard: React.FC<{ template: Template; className?: string; rank?: number }> = ({ template, className = '', rank }) => {
-  const tint = template.warnaDominan[0] || '#F5EFEA';
   const accent = template.warnaDominan[1] || '#3B2418';
   return (
     <article className={`group relative ${className}`}>
@@ -188,7 +187,7 @@ export const DesignCard: React.FC<{ template: Template; className?: string; rank
         type="button"
         onClick={() => openInNewTab(`/template/${template.slug}`)}
         className="relative block aspect-[4/3] w-full overflow-hidden rounded-[22px] text-left outline-none ring-[#3B2418] ring-offset-2 transition-transform duration-300 group-hover:-translate-y-1 focus-visible:ring-2"
-        style={{ background: `radial-gradient(120% 90% at 50% 0%, ${tint} 0%, #F6EEE9 70%, #EFE4DE 100%)` }}
+        style={{ background: 'linear-gradient(160deg, #FAF2E9 0%, #EBD5BF 55%, #DCBB9B 100%)' }}
         aria-label={`Lihat desain ${template.nama}`}
       >
         {/* bingkai emas tipis di dalam kartu */}
@@ -200,7 +199,7 @@ export const DesignCard: React.FC<{ template: Template; className?: string; rank
         <span className="pointer-events-none absolute inset-x-6 bottom-3 z-0 h-6 rounded-[50%] bg-[#2B1A11]/10 blur-md" aria-hidden="true" />
 
         {rank !== undefined && (
-          <span className="absolute left-0 top-5 z-30 flex items-baseline gap-1 rounded-r-full bg-[#2B1A11] py-1 pl-3 pr-3.5 text-[#F7C9A3] shadow-md">
+          <span className="absolute left-0 top-5 z-30 flex items-baseline gap-1 rounded-r-full border border-l-0 border-[#F7C9A3]/40 bg-[#2B1A11] py-1 pl-3 pr-3.5 text-[#F7C9A3] shadow-md">
             <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#F7C9A3]/80">No.</span>
             <span className="font-serif-elegant text-lg font-medium italic leading-none">
               {String(rank).padStart(2, '0')}

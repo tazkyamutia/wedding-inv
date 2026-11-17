@@ -84,7 +84,7 @@ Kartu undangan di Dasbor menampilkan jumlah **Tamu / RSVP / Ucapan** asli dari d
 ## 6. Tamu membuka undangan
 
 - Tautan: `/#/u/<slug>?to=Nama+Tamu`. Nama tamu tampil di sampul dan otomatis terisi di form.
-- Bila pengantin merekam sambutan, setelah tamu menekan **Buka Undangan** muncul layar sambutan: foto pasangan dengan cincin progres, tulisan "Pesan suara untuk <nama tamu>", dan suara pengantin langsung diputar. Undangan terbuka otomatis saat sambutan selesai, atau lebih cepat lewat **Lanjut ke undangan**. Musik latar baru mulai setelahnya. Berlaku di semua template; di Sekar Kencana sambutan muncul setelah animasi amplop terbuka, di Desa Bahagia setelah tombol **Masuk ke Desa**. Subtitle tampil bergantian mengikuti suara.
+- Bila pengantin merekam sambutan, setelah tamu menekan **Buka Undangan** muncul layar sambutan: foto pasangan dengan cincin progres, tulisan "Pesan suara untuk <nama tamu>", dan suara pengantin langsung diputar. Undangan terbuka otomatis saat sambutan selesai, atau lebih cepat lewat **Lanjut ke undangan**. Musik latar baru mulai setelahnya. Berlaku di semua template; di Sekar Kencana sambutan muncul setelah animasi amplop terbuka, di Nusa 3D setelah tombol **Masuk ke Desa**. Subtitle tampil bergantian mengikuti suara.
 - Tamu tidak perlu akun. Mereka bisa **RSVP** (hadir / tidak / ragu + jumlah orang) dan **mengirim ucapan**, dan keduanya langsung masuk ke database.
 - Bila undangan diberi **kata sandi**, tamu harus memasukkannya dulu. Kata sandi dicek di server dan tidak pernah dikirim ke peramban.
 - Undangan yang masih **draf** tidak bisa dibuka tamu; pemiliknya tetap bisa melihat pratinjau.

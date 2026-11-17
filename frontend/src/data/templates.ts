@@ -24,7 +24,7 @@ const baseTemplates: Template[] = [
   {
     id: 'tpl-desa-bahagia-3d',
     slug: 'desa-bahagia-3d',
-    nama: 'Desa Bahagia 3D',
+    nama: 'Nusa 3D',
     kategori: 'Animasi & Game',
     paketMinimal: 'eksklusif',
     warnaDominan: ['#8BC45A', '#C9572E', '#F8EFD6'],
@@ -236,7 +236,7 @@ const baseTemplates: Template[] = [
     populer: 153,
     dibuatPada: '2026-04-10',
     deskripsi: 'Tema kasual yang menyenangkan untuk menceritakan perjalanan cinta secara bertahap.',
-    themeSlug: 'storybook-meadow',
+    themeSlug: 'pixel-quest',
   },
   {
     id: 'tpl-14',

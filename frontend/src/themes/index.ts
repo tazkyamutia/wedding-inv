@@ -9,6 +9,7 @@ import { storybookMeadowTheme } from './storybook-meadow/theme';
 import { ADAT_THEMES } from './adat';
 import { sekarKencanaTheme } from './sekar-kencana/theme';
 import { desaBahagia3DTheme } from './desa-bahagia-3d/theme';
+import { pixelQuestTheme } from './pixel-quest/theme';
 
 export * from './types';
 
@@ -25,6 +26,8 @@ export const themesRegistry: Record<string, ThemeDefinition> = {
   'sekar-kencana': sekarKencanaTheme,
   // Template desa isometrik 3D (dirender oleh src/templates/desa-bahagia)
   'desa-bahagia-3d': desaBahagia3DTheme,
+  // Template game 8-bit (dirender oleh src/templates/pixel-quest)
+  'pixel-quest': pixelQuestTheme,
   // Keluarga tema Adat Nusantara (lihat ./adat)
   ...Object.fromEntries(ADAT_THEMES.map(t => [t.slug, t])),
   // Legacy/alias mappings for other catalog templates
@@ -42,6 +45,7 @@ export const AVAILABLE_THEME_LIST: ThemeDefinition[] = [
   storybookMeadowTheme,
   sekarKencanaTheme,
   desaBahagia3DTheme,
+  pixelQuestTheme,
   ...ADAT_THEMES,
 ];
 

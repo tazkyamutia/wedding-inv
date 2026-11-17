@@ -379,7 +379,14 @@ const THEME_COUPLES: Record<string, SampleCouple> = {
     pria: 'Adam',
     salam: 'Our Story Begins',
     deskripsiAdat: 'Busana Pengantin Fairy Tale Padang Rumput dengan Bunga Liar Indah',
-    fotoSampul: 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=1600&q=85',
+    fotoSampul: 'https://images.unsplash.com/photo-1532712938310-34cb3982ef74?auto=format&fit=crop&w=1600&q=85',
+  },
+  'pixel-quest': {
+    wanita: 'Nara',
+    pria: 'Dimas',
+    salam: 'A Love Quest',
+    deskripsiAdat: 'Petualangan Cinta Bergaya Game 8-Bit dengan Level, Quest & Peti Harta',
+    fotoSampul: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1600&q=85',
   },
   ...ADAT_COUPLES,
 };
