@@ -25,6 +25,7 @@ import {
   useStoryInvitation,
 } from '../shared/useStoryInvitation';
 import { Diorama, StoryIcon } from './diorama';
+import { googleCalendarUrl } from '../sekar-kencana/format';
 
 export const MEADOW_SLUG = 'storybook-meadow';
 const FONT_HREF =
@@ -229,7 +230,76 @@ const Countdown: React.FC<{ data: SKData; n: number }> = ({ data, n }) => {
           </div>
         ))}
       </div>
+      <CalendarCard data={data} />
     </section>
+  );
+};
+
+const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const HARI_PENDEK = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+
+/** Lembar kalender bulan acara: tanggalnya dilingkari tangan, plus tombol simpan ke kalender. */
+const CalendarCard: React.FC<{ data: SKData }> = ({ data }) => {
+  const ev = data.acara[0];
+  // ambil tanggal apa adanya dari teks (tanpa geser zona waktu)
+  const iso = ev?.tanggal || data.waktuUtama.slice(0, 10);
+  const [y, m, d] = iso.split('-').map(Number);
+  const lead = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7; // Senin = 0
+  const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const cells: (number | null)[] = [...Array(lead).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
+  while (cells.length % 7) cells.push(null);
+
+  const jam = (s?: string) => {
+    const [h, mm] = (s || '').split(/[.:]/).map(Number);
+    return Number.isFinite(h) ? h + (mm || 0) / 60 : NaN;
+  };
+  const durasi = jam(ev?.jamSelesai) - jam(ev?.jamMulai);
+  const calUrl = googleCalendarUrl(
+    `Pernikahan ${data.wanita.namaPanggilan} & ${data.pria.namaPanggilan}`,
+    data.waktuUtama,
+    durasi > 0 ? durasi : 3,
+    ev ? `${ev.lokasi}, ${ev.alamat}` : '',
+    `${ev?.nama || 'Acara'} · ${ev?.jamMulai || ''} ${data.zonaWaktu}`,
+  );
+
+  return (
+    <div className="md-card md-cal">
+      <span className="md-tape" aria-hidden="true" />
+      <div className="md-cal-head">
+        <p className="md-cal-month">
+          {BULAN[m - 1]} <span>{y}</span>
+        </p>
+        <p className="md-cal-note" aria-hidden="true">
+          hari kita!
+        </p>
+      </div>
+      <div className="md-cal-grid" role="img" aria-label={`Kalender ${BULAN[m - 1]} ${y}, tanggal ${d} dilingkari`}>
+        {HARI_PENDEK.map((h, i) => (
+          <span key={h} className={`md-cal-dow ${i === 6 ? 'is-sun' : ''}`}>
+            {h}
+          </span>
+        ))}
+        {cells.map((c, i) => (
+          <span key={i} className={`md-cal-day ${c === d ? 'is-day' : ''} ${i % 7 === 6 ? 'is-sun' : ''}`}>
+            {c ?? ''}
+            {c === d && (
+              <svg viewBox="0 0 48 44" className="md-cal-ring" aria-hidden="true">
+                <path d="M26 5 C40 4 46 16 43 26 C40 37 26 41 16 38 C6 35 2 24 6 15 C10 7 20 4 30 6" />
+              </svg>
+            )}
+          </span>
+        ))}
+      </div>
+      <div className="md-cal-foot">
+        <p className="md-cal-when">
+          {ev?.jamMulai ? `Pukul ${ev.jamMulai} ${data.zonaWaktu}` : tanggalPanjang(iso)}
+          {ev?.lokasi && <span> · {ev.lokasi}</span>}
+        </p>
+        <a className="md-btn md-btn-small" href={calUrl} target="_blank" rel="noreferrer">
+          Simpan ke Kalender
+        </a>
+      </div>
+    </div>
   );
 };
 
