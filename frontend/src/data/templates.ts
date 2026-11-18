@@ -24,7 +24,7 @@ const baseTemplates: Template[] = [
   {
     id: 'tpl-desa-bahagia-3d',
     slug: 'desa-bahagia-3d',
-    nama: 'Desa Bahagia 3D',
+    nama: 'Nusa 3D',
     kategori: 'Animasi & Game',
     paketMinimal: 'eksklusif',
     warnaDominan: ['#8BC45A', '#C9572E', '#F8EFD6'],
@@ -82,7 +82,7 @@ const baseTemplates: Template[] = [
     nama: 'Midnight Luxe',
     kategori: 'Luxury',
     paketMinimal: 'eksklusif',
-    warnaDominan: ['#0D1322', '#D4AF37', '#F7F3E9'],
+    warnaDominan: ['#0A0F1C', '#C9AD72', '#F4EEE2'],
     schemaVersion: 1,
     thumbnail: 'https://picsum.photos/seed/midnight-luxe-gold/800/1000',
     fitur: ['Sampul Parallax 3D & Amplop 3D', 'Partikel Kilau Emas', 'Transisi Sinematik', 'QRIS & Kado'],
@@ -164,7 +164,7 @@ const baseTemplates: Template[] = [
     populer: 119,
     dibuatPada: '2026-02-18',
     deskripsi: 'Lembaran puisi bernuansa coklat sepia dengan bingkai klasik tipis.',
-    themeSlug: 'vintage-parchment',
+    themeSlug: 'sepia-sonnet',
   },
   {
     id: 'tpl-10',
@@ -182,7 +182,7 @@ const baseTemplates: Template[] = [
     populer: 260,
     dibuatPada: '2026-03-15',
     deskripsi: 'Nuansa ballroom malam berbintang dengan tipografi serif kontras tinggi.',
-    themeSlug: 'midnight-luxe',
+    themeSlug: 'palais-dor',
   },
   {
     id: 'tpl-11',
@@ -200,7 +200,7 @@ const baseTemplates: Template[] = [
     populer: 231,
     dibuatPada: '2026-03-22',
     deskripsi: 'Kemewahan mutiara dan sutra putih dengan detail garis emas yang sangat halus.',
-    themeSlug: 'minimal-ivory',
+    themeSlug: 'pearl-atelier',
   },
   {
     id: 'tpl-12',
@@ -236,7 +236,7 @@ const baseTemplates: Template[] = [
     populer: 153,
     dibuatPada: '2026-04-10',
     deskripsi: 'Tema kasual yang menyenangkan untuk menceritakan perjalanan cinta secara bertahap.',
-    themeSlug: 'storybook-meadow',
+    themeSlug: 'pixel-quest',
   },
   {
     id: 'tpl-14',
@@ -254,7 +254,7 @@ const baseTemplates: Template[] = [
     populer: 177,
     dibuatPada: '2026-04-18',
     deskripsi: 'Hangatnya warna terakota Mediterania berpadu dengan lekuk kubah arsitektural.',
-    themeSlug: 'rosewood-garden',
+    themeSlug: 'terracotta-sol',
   },
 ];
 

@@ -16,6 +16,7 @@ import { Cover3DErrorBoundary } from '../components/system/ErrorBoundary';
 import { useInkAccent } from './contrastInk';
 import { SEKAR_KENCANA_SLUG } from '../themes/sekar-kencana/theme';
 import { DESA_BAHAGIA_SLUG } from '../themes/desa-bahagia-3d/theme';
+import { STORY_TEMPLATE_SLUGS } from '../templates/shared/storySlugs';
 
 // Code-split sections for fast initial render
 const CoupleSection = React.lazy(() => import('./sections/CoupleSection'));
@@ -55,7 +56,7 @@ export interface InvitationRendererProps {
   scrollRequest?: { id: SectionId; nonce: number } | null;
   /**
    * Pratinjau template: sampul tetap menampilkan tombol "Buka Undangan"; setiap diklik,
-   * sambutan suara pengantin tampil layar penuh, lalu tombol "Selesai" kembali ke pratinjau.
+   * sambutan suara pengantin tampil layar penuh, lalu undangan terbuka seperti di halaman tamu.
    */
   greetingPreview?: boolean;
 }
@@ -87,7 +88,11 @@ const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
   const { canUse3D, report, toggleUser3D } = useCapability3D(config.tampilan.efek3D);
 
   // In 'live' mode, scroll is locked until user clicks "Buka Undangan"
-  const [opened, setOpened] = useState<boolean>(mode === 'preview' || embedded);
+  // Pratinjau biasanya langsung terbuka. Pratinjau template dengan sambutan suara mulai
+  // dari sampul ("Buka Undangan" → sambutan → isi undangan), seperti yang dialami tamu.
+  const [opened, setOpened] = useState<boolean>(
+    () => (mode === 'preview' || embedded) && !(greetingPreview && hasPlayableGreeting(config.sambutan)),
+  );
   const [activeSection, setActiveSection] = useState<SectionId>(initialSection || 'cover');
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const userInteractedRef = useRef<boolean>(false);
@@ -123,8 +128,7 @@ const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
   const revealInvitation = () => {
     greetingDoneRef.current = true;
     setShowGreeting(false);
-    // Pratinjau: "Selesai" kembali ke tampilan pratinjau apa adanya.
-    if (greetingPreview) return;
+    // Setelah sambutan (juga di pratinjau template) langsung masuk ke isi undangan.
     setOpened(true);
     const firstNonCover = config.sections.find((s) => s.aktif && s.id !== 'cover');
     if (firstNonCover) {
@@ -280,8 +284,7 @@ const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
           theme,
           guestName: sanitizedGuest,
           onOpen: handleOpenInvitation,
-          // Pratinjau template tetap menampilkan tombol "Buka Undangan" di sampul.
-          opened: greetingPreview && hasVoiceGreeting ? false : opened,
+          opened,
           reducedMotion,
           disableWebGL,
           embedded,
@@ -401,10 +404,8 @@ const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
             guestName={sanitizedGuest}
             reducedMotion={reducedMotion}
             onDone={revealInvitation}
-            // Pratinjau template: layar penuh + tombol "Selesai"; editor: di dalam bingkai ponsel.
+            // Pratinjau template: layar penuh; editor: di dalam bingkai ponsel.
             contained={!greetingPreview}
-            autoContinue={!greetingPreview}
-            doneLabel={greetingPreview ? 'Selesai' : undefined}
           />
         )}
 
@@ -593,6 +594,7 @@ const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
 // Template berilustrasi khusus yang punya renderer sendiri (bukan section engine).
 const SekarKencanaHost = React.lazy(() => import('../templates/sekar-kencana/Host'));
 const DesaBahagiaHost = React.lazy(() => import('../templates/desa-bahagia/Host'));
+const StoryTemplateHost = React.lazy(() => import('../templates/shared/storyTemplates'));
 
 /**
  * Titik masuk renderer undangan. Tema dengan template khusus (Sekar Kencana)
@@ -624,6 +626,22 @@ export const InvitationRenderer: React.FC<InvitationRendererProps> = (props) => 
           embedded={props.embedded}
           guestName={props.guestName}
           invitationId={props.invitationId}
+        />
+      </Suspense>
+    );
+  }
+  if (STORY_TEMPLATE_SLUGS.includes(theme.slug)) {
+    return (
+      <Suspense fallback={<div className="h-full min-h-[60vh] w-full" style={{ background: theme.colors.background }} aria-busy="true" />}>
+        <StoryTemplateHost
+          slug={theme.slug}
+          config={props.config}
+          mode={props.mode}
+          embedded={props.embedded}
+          guestName={props.guestName}
+          invitationId={props.invitationId}
+          onSection={props.onActiveSectionChange}
+          sectionRequest={props.scrollRequest}
         />
       </Suspense>
     );

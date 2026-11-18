@@ -1,0 +1,43 @@
+/* Panel samping pratinjau Desa Bahagia 3D: desa isometrik + nama bergaya sampul. */
+.dbs-root {
+  --dbs-ink: #3a2415;
+  --dbs-paper: #f8efd6;
+  --dbs-gold: #e8b954;
+  --dbs-display: 'Fredoka', 'Plus Jakarta Sans', system-ui, sans-serif;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #4e8fa6;
+}
+.dbs-village { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* sedikit gelap di tengah-atas supaya nama terbaca, seperti sampul di kanan */
+.dbs-shade {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 55% 34% at 50% 24%, rgba(14, 30, 40, 0.38), rgba(14, 30, 40, 0) 72%);
+}
+.dbs-text {
+  position: absolute; z-index: 2; top: max(96px, 10%); left: 0; right: 0;
+  display: grid; justify-items: center; gap: 14px; padding: 0 32px; text-align: center;
+}
+.dbs-names { margin: 0; line-height: 0.92; }
+.dbs-names span {
+  display: block;
+  font-family: var(--dbs-display);
+  font-weight: 700;
+  font-size: clamp(3.6rem, 6.4vw, 5.4rem);
+  color: var(--dbs-paper);
+  -webkit-text-stroke: 3px var(--dbs-ink);
+  paint-order: stroke fill;
+  text-shadow: 0 8px 0 rgba(58, 36, 21, 0.6), 0 20px 30px rgba(18, 10, 4, 0.5);
+}
+.dbs-names .amp { font-size: clamp(2rem, 3.6vw, 2.8rem); color: var(--dbs-gold); margin: 0.2rem 0; }
+.dbs-date {
+  margin: 0;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  font-weight: 700;
+  font-size: 1.4rem;
+  letter-spacing: 0.18em;
+  color: var(--dbs-paper);
+  text-shadow: 0 2px 0 rgba(28, 16, 7, 0.75);
+}
+.dbs-date b { color: var(--dbs-gold); }

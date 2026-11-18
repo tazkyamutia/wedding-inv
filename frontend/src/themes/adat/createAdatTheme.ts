@@ -14,7 +14,7 @@ import { BORDERS, LANDMARKS, LandmarkKey } from './ornaments';
  * Representasi adat spesifik untuk produksi wajib ditinjau narasumber daerah terkait.
  */
 
-export type MotifKey = 'tenun' | 'ukir' | 'sulur' | 'geometris' | 'tanduk' | 'bintang';
+export type MotifKey = 'tenun' | 'ukir' | 'sulur' | 'geometris' | 'tanduk' | 'bintang' | 'asmat';
 
 const MOTIFS: Record<MotifKey, Pick<ThemeAssets, 'dividerSvg' | 'cornerSvg'>> = {
   tenun: {
@@ -37,6 +37,11 @@ const MOTIFS: Record<MotifKey, Pick<ThemeAssets, 'dividerSvg' | 'cornerSvg'>> = 
   tanduk: {
     dividerSvg: `<svg viewBox="0 0 320 36" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M18 20H118M202 20H302" stroke="currentColor" stroke-width="1" stroke-opacity="0.45"/><path d="M160 10c-14-8-30-8-40 2 10 4 18 6 26 4M160 10c14-8 30-8 40 2-10 4-18 6-26 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="currentColor" fill-opacity="0.14"/><path d="M160 10v10M150 24h20" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="118" cy="20" r="2.4" fill="currentColor"/><circle cx="202" cy="20" r="2.4" fill="currentColor"/></svg>`,
     cornerSvg: `<svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 76V4H76" stroke="currentColor" stroke-width="1.3" stroke-opacity="0.6"/><path d="M14 58V14H58" stroke="currentColor" stroke-width="0.8" stroke-opacity="0.4"/><path d="M20 34c-8-6-8-16 0-20 4 6 6 14 0 20M20 34c8-6 8-16 0-20" stroke="currentColor" stroke-width="1.2" fill="currentColor" fill-opacity="0.16"/></svg>`,
+  },
+  // Ukiran Asmat: spiral berpasangan dan gerigi zigzag (pola perisai & tiang ukir).
+  asmat: {
+    dividerSvg: `<svg viewBox="0 0 320 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 16H100M220 16H304" stroke="currentColor" stroke-width="1" stroke-opacity="0.45"/><path d="M100 16l5-6 5 12 5-12 5 12 5-6" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M220 16l-5-6-5 12-5-12-5 12-5-6" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M158 16c0-6-4-10-10-10s-9 4-9 9 3 7 7 7 5-2 5-5-2-4-4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M162 16c0 6 4 10 10 10s9-4 9-9-3-7-7-7-5 2-5 5 2 4 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+    cornerSvg: `<svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 76V4H76" stroke="currentColor" stroke-width="1.4" stroke-opacity="0.65"/><path d="M14 12l4 6 4-6 4 6 4-6 4 6 4-6 4 6 4-6 4 6 4-6" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" stroke-opacity="0.7"/><path d="M12 22l6 4-6 4 6 4-6 4 6 4-6 4 6 4-6 4" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" stroke-opacity="0.7"/><path d="M40 34c0-6-4-10-9-10s-8 4-8 8 3 6 6 6 4-2 4-4-2-3-3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`,
   },
   // Bintang kejora / pancaran delapan arah.
   bintang: {

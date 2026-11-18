@@ -68,6 +68,12 @@ export interface ThemeDefinition {
   animationPreset: AnimationPreset;
   /** Arketipe komposisi sampul; default 'medallion' bila tema belum menentukan. */
   coverLayout?: CoverLayout;
+  /**
+   * Karakter garis & tombol. `bold` (default): tombol berisi warna aksen dan pita
+   * aksen padat. `hairline`: tombol bergaris tipis berhuruf kapital renggang dan
+   * pita bergaris rambut — dipakai tema Luxury agar terasa eksklusif, bukan ramai.
+   */
+  finish?: 'bold' | 'hairline';
   defaultCover: string;
   supportedCovers: string[];
   defaultParticles: 'none' | 'petals' | 'sparkles' | 'leaves';

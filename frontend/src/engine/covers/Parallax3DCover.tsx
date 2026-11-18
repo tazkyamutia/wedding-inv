@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { primaryButtonStyle } from '../../themes/button';
 import { Compass, MailOpen } from 'lucide-react';
 import { CoverProps } from './registry';
 import { engineDictionaries } from '../i18n';
@@ -39,6 +40,8 @@ export const Parallax3DCover: React.FC<CoverProps> = ({
   // Aksen tema dipilih demi karakter budaya, bukan keterbacaan; varian ini untuk TEKS.
   const inkAccent = useInkAccent(accentColor, theme.colors.background);
   const headingFont = config.tampilan.fontJudul || theme.fonts.heading;
+  // Token finish "hairline": siluet jadi garis rambut, bingkai & huruf lebih ringan.
+  const hair = theme.finish === 'hairline';
   const coverPhoto =
     config.fotoSampul || config.galeri[0]?.url || config.mempelai.wanita.foto || config.mempelai.pria.foto;
 
@@ -174,17 +177,19 @@ export const Parallax3DCover: React.FC<CoverProps> = ({
         <div
           style={{
             transform: layerTransform(-22, -45),
-            color: theme.colors.textMuted,
+            color: hair ? inkAccent : theme.colors.textMuted,
           }}
-          className="absolute inset-x-0 bottom-0 h-2/3 opacity-20 transition-transform duration-75"
+          className={`absolute inset-x-0 bottom-0 h-2/3 transition-transform duration-75 ${hair ? 'opacity-30' : 'opacity-20'}`}
         >
           <svg
             viewBox="0 0 800 500"
-            fill="currentColor"
+            fill={hair ? 'none' : 'currentColor'}
+            stroke={hair ? 'currentColor' : undefined}
+            strokeWidth={hair ? 1 : undefined}
             preserveAspectRatio="none"
             className="w-full h-full"
           >
-            <path d="M0 500V320L140 210L290 310L440 160L610 290L720 220L800 280V500H0Z" />
+            <path vectorEffect="non-scaling-stroke" d="M0 500V320L140 210L290 310L440 160L610 290L720 220L800 280V500H0Z" />
           </svg>
         </div>
 
@@ -223,7 +228,7 @@ export const Parallax3DCover: React.FC<CoverProps> = ({
             <path
               d="M0 120C90 140 160 95 220 30"
               stroke="currentColor"
-              strokeWidth="2.5"
+              strokeWidth={hair ? 1 : 2.5}
               strokeLinecap="round"
             />
             <circle cx="145" cy="95" r="10" fill="currentColor" fillOpacity="0.4" />
@@ -231,7 +236,7 @@ export const Parallax3DCover: React.FC<CoverProps> = ({
             <path
               d="M800 120C710 140 640 95 580 30"
               stroke="currentColor"
-              strokeWidth="2.5"
+              strokeWidth={hair ? 1 : 2.5}
               strokeLinecap="round"
             />
             <circle cx="655" cy="95" r="10" fill="currentColor" fillOpacity="0.4" />
@@ -270,8 +275,9 @@ export const Parallax3DCover: React.FC<CoverProps> = ({
               backgroundColor: theme.colors.surface,
               borderColor: theme.colors.border,
               color: theme.colors.text,
+              borderRadius: theme.radius.badge,
             }}
-            className="mt-1 min-h-[36px] px-3.5 py-1.5 rounded-full border text-[11px] inline-flex items-center gap-1.5 shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-current"
+            className="mt-1 min-h-[36px] px-3.5 py-1.5 border text-[11px] inline-flex items-center gap-1.5 shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-current"
           >
             <Compass className="w-3 h-3" style={{ color: inkAccent }} />
             <span>Aktifkan Sensor Gerak 3D</span>
@@ -289,20 +295,20 @@ export const Parallax3DCover: React.FC<CoverProps> = ({
             borderColor: accentColor,
             boxShadow: theme.shadow.floating,
           }}
-          className="w-36 h-48 sm:w-48 sm:h-60 mx-auto rounded-t-full rounded-b-3xl border-2 p-1.5 overflow-hidden bg-black/10"
+          className={`w-36 h-48 sm:w-48 sm:h-60 mx-auto rounded-t-full overflow-hidden bg-black/10 ${hair ? 'rounded-b-none border p-2' : 'rounded-b-3xl border-2 p-1.5'}`}
         >
           <SafeImage
             src={coverPhoto}
             alt={`${config.mempelai.wanita.namaPanggilan} & ${config.mempelai.pria.namaPanggilan}`}
             fallbackColors={[theme.colors.background, accentColor, theme.colors.text]}
-            className="w-full h-full object-cover rounded-t-full rounded-b-2xl"
+            className={`w-full h-full object-cover rounded-t-full ${hair ? 'rounded-b-none' : 'rounded-b-2xl'}`}
           />
         </div>
 
         <div className="space-y-1.5 px-2">
           <h1
             style={{ fontFamily: headingFont }}
-            className="text-3xl sm:text-5xl font-medium tracking-tight leading-tight break-words"
+            className={`text-3xl sm:text-5xl leading-tight break-words ${hair ? 'font-normal tracking-normal' : 'font-medium tracking-tight'}`}
           >
             {config.mempelai.wanita.namaPanggilan}{' '}
             <span
@@ -339,7 +345,7 @@ export const Parallax3DCover: React.FC<CoverProps> = ({
         <p style={{ color: theme.colors.textMuted }} className="text-xs">
           {dict.kepadaYth}
         </p>
-        <p className="text-base sm:text-lg font-medium break-words leading-snug">
+        <p style={{ fontFamily: hair ? headingFont : undefined }} className={`break-words leading-snug ${hair ? 'text-lg sm:text-xl font-normal' : 'text-base sm:text-lg font-medium'}`}>
           {guestName}
         </p>
 
@@ -347,11 +353,7 @@ export const Parallax3DCover: React.FC<CoverProps> = ({
           <button
             type="button"
             onClick={onOpen}
-            style={{
-              backgroundColor: accentColor,
-              color: theme.colors.accentContrast,
-              borderRadius: theme.radius.button,
-            }}
+            style={primaryButtonStyle(theme, accentColor)}
             className="w-full min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-2 transition-opacity hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-current"
           >
             <MailOpen className="w-4 h-4 shrink-0" aria-hidden="true" />

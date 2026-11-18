@@ -1,12 +1,17 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { motion } from 'motion/react';
 import { ArrowLeft, Camera, Maximize, Minimize, Sparkles, Wand2 } from 'lucide-react';
 import { sampleSambutan } from '../data/sampleGreeting';
 import { Invitation, SectionId, Template } from '../types';
-import { FloatingNav } from '../engine/FloatingNav';
-import { SEKAR_KENCANA_SLUG } from '../themes/sekar-kencana/theme';
 import { DESA_BAHAGIA_SLUG } from '../themes/desa-bahagia-3d/theme';
+import { ThemedSidePanel } from '../components/preview/ThemedSidePanel';
+import { flatten, readableOn } from '../themes/contrast';
+
+// Panel kiri khusus template bergambar (Meadow, Pixel Quest, Desa Bahagia), dimuat hanya bila dipakai.
+const MeadowSidePanel = React.lazy(() => import('../templates/meadow-diorama/SidePanel'));
+const PixelSidePanel = React.lazy(() => import('../templates/pixel-quest/SidePanel'));
+const DesaSidePanel = React.lazy(() => import('../templates/desa-bahagia/SidePanel'));
+const SIDE_PANEL_SLUGS = ['storybook-meadow', 'pixel-quest', DESA_BAHAGIA_SLUG];
 import { dataLayer } from '../lib/dataLayer';
 import { startInvitationPath } from '../lib/flow';
 import { formatTanggalLengkap } from '../lib/date';
@@ -29,70 +34,6 @@ import { useReducedMotion } from '../hooks/useReducedMotion';
 
 const glass =
   'bg-white/70 backdrop-blur-md border border-white/60 shadow-[0_8px_24px_-12px_rgba(43, 26, 17,0.35)]';
-
-// ---------------------------------------------------------------------------
-// Variasi tata letak judul di hero pratinjau, supaya tiap desain terasa berbeda.
-// ---------------------------------------------------------------------------
-type HeroLayoutId = 'kiri-bawah' | 'tengah' | 'tengah-atas' | 'kanan-bawah';
-
-interface HeroLayout {
-  /** Posisi pembungkus teks di dalam panel foto. */
-  wrapper: string;
-  /** Perataan teks. */
-  text: string;
-  /** Tirai gelap mengikuti posisi teks agar tetap terbaca. */
-  overlay: string;
-  centered: boolean;
-  /** Nama ditumpuk tiga baris (wanita / & / pria). */
-  stacked: boolean;
-  /** Teks berada di bawah, jadi perlu ruang untuk menu section. */
-  bottom: boolean;
-}
-
-const SHADE = '24,14,12';
-const HERO_LAYOUTS: Record<HeroLayoutId, HeroLayout> = {
-  'kiri-bawah': {
-    wrapper: 'inset-x-0 bottom-0',
-    text: 'text-left',
-    overlay: `linear-gradient(to top, rgba(${SHADE},.82) 0%, rgba(${SHADE},.38) 40%, transparent 72%)`,
-    centered: false,
-    stacked: false,
-    bottom: true,
-  },
-  'kanan-bawah': {
-    wrapper: 'inset-x-0 bottom-0',
-    text: 'text-right ml-auto max-w-[85%]',
-    overlay: `linear-gradient(to top left, rgba(${SHADE},.85) 0%, rgba(${SHADE},.4) 38%, transparent 70%)`,
-    centered: false,
-    stacked: false,
-    bottom: true,
-  },
-  tengah: {
-    wrapper: 'inset-0 flex flex-col justify-center',
-    text: 'text-center',
-    overlay: `radial-gradient(ellipse at center, rgba(${SHADE},.6) 0%, rgba(${SHADE},.35) 55%, rgba(${SHADE},.55) 100%)`,
-    centered: true,
-    stacked: true,
-    bottom: false,
-  },
-  'tengah-atas': {
-    wrapper: 'inset-x-0 top-0 pt-32',
-    text: 'text-center',
-    overlay: `linear-gradient(to bottom, rgba(${SHADE},.8) 0%, rgba(${SHADE},.35) 40%, transparent 65%), linear-gradient(to top, rgba(${SHADE},.45) 0%, transparent 25%)`,
-    centered: true,
-    stacked: false,
-    bottom: false,
-  },
-};
-
-const HERO_LAYOUT_ORDER: HeroLayoutId[] = ['kiri-bawah', 'tengah', 'tengah-atas', 'kanan-bawah'];
-
-/** Tata letak tetap per desain (berdasarkan slug), jadi pratinjau tiap template selalu konsisten. */
-function heroLayoutFor(slug: string): HeroLayoutId {
-  let h = 0;
-  for (const ch of slug) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return HERO_LAYOUT_ORDER[h % HERO_LAYOUT_ORDER.length];
-}
 
 export const TemplateDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -196,13 +137,16 @@ export const TemplateDetailPage: React.FC = () => {
       tampilan: {
         ...sampleInv.config.tampilan,
         warnaAksen: template.warnaDominan[1] || sampleInv.config.tampilan.warnaAksen,
+        // Pratinjau memakai huruf tema itu sendiri, bukan Playfair bawaan contoh.
+        fontJudul: theme.fonts.heading,
+        fontIsi: theme.fonts.body,
         jenisSampul: activeCover,
         efek3D: template.punya3D ? efek3DAktif : false,
       },
       // Sambutan contoh dari pasangan contoh: tampil setelah "Buka Undangan" di pratinjau.
       sambutan: sampleSambutan(couple.wanita.split(' ').slice(-1)[0], couple.pria.split(' ').slice(-1)[0]),
     };
-  }, [sampleInv, template, couple, efek3DAktif, selectedCoverId, customHeroPhoto]);
+  }, [sampleInv, template, theme, couple, efek3DAktif, selectedCoverId, customHeroPhoto]);
 
   const handleUploadHeroPhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -256,21 +200,12 @@ export const TemplateDetailPage: React.FC = () => {
   const namaWanita = previewConfig.mempelai.wanita.namaPanggilan;
   const namaPria = previewConfig.mempelai.pria.namaPanggilan;
 
-  const heroLayout = HERO_LAYOUTS[heroLayoutFor(template.slug)];
-
-  // Sekar Kencana punya navigasi sendiri di dalam iframe-nya; tema engine
-  // memakai satu menu yang diletakkan di hero (desktop) / bawah layar (mobile).
-  const usesEngineNav = theme.slug !== SEKAR_KENCANA_SLUG && theme.slug !== DESA_BAHAGIA_SLUG;
-  const heroNav = usesEngineNav ? (
-    <FloatingNav
-      config={previewConfig}
-      theme={theme}
-      activeSection={activeSection}
-      onSelectSection={(id) => setScrollRequest({ id, nonce: Date.now() })}
-      variant="glass"
-      className="relative w-fit max-w-full"
-    />
-  ) : null;
+  const hasSidePanel = SIDE_PANEL_SLUGS.includes(theme.slug);
+  // Warna aksen sama dengan undangan di kanan, diturunkan agar terbaca sebagai teks.
+  const sideAccent = readableOn(
+    flatten(previewConfig.tampilan.warnaAksen || theme.colors.accent, theme.colors.background),
+    theme.colors.background,
+  );
 
   return (
     <div
@@ -278,79 +213,32 @@ export const TemplateDetailPage: React.FC = () => {
       style={{ backgroundColor: theme.colors.background, color: theme.colors.text }}
     >
       {/* ================= Panel hero (desktop) ================= */}
-      <section className="relative hidden min-w-0 flex-1 overflow-hidden lg:block" aria-label={`Sampul ${template.nama}`}>
-        <motion.img
-          src={heroPhoto}
-          alt={`Foto ${namaWanita} & ${namaPria}`}
-          className="absolute inset-0 h-full w-full object-cover"
-          initial={{ scale: 1.08, opacity: 0 }}
-          animate={{ scale: reducedMotion ? 1.02 : [1.08, 1.02], opacity: 1 }}
-          transition={{ duration: reducedMotion ? 0.4 : 14, ease: 'easeOut', opacity: { duration: 1.2 } }}
-        />
-        {/* tirai warna tema agar teks terbaca di atas foto (mengikuti posisi teks) */}
-        <div className="absolute inset-0" style={{ background: heroLayout.overlay }} aria-hidden="true" />
-
-        <div className={`absolute ${heroLayout.wrapper} ${heroNav && heroLayout.bottom ? 'pb-32' : 'pb-10'}`}>
-          <motion.div
-            className={`px-12 xl:px-16 ${heroLayout.text}`}
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.4, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            style={{ color: '#FFFDF7', textShadow: '0 2px 18px rgba(0,0,0,.25)' }}
-          >
-            <p
-              className={`text-xs font-medium uppercase tracking-[0.35em] opacity-85 ${
-                heroLayout.centered ? 'inline-flex items-center gap-3' : ''
-              }`}
-            >
-              {heroLayout.centered && <span className="h-px w-8 bg-current opacity-60" aria-hidden="true" />}
-              {couple.salam}
-              {heroLayout.centered && <span className="h-px w-8 bg-current opacity-60" aria-hidden="true" />}
-            </p>
-            <h1 className="mt-3 text-6xl leading-[1.05] xl:text-7xl" style={{ fontFamily: theme.fonts.script }}>
-              {heroLayout.stacked ? (
-                <>
-                  <span className="block">{namaWanita}</span>
-                  <span className="block text-4xl xl:text-5xl opacity-80 my-1">&amp;</span>
-                  <span className="block">{namaPria}</span>
-                </>
-              ) : (
-                <>
-                  {namaWanita} <span className="opacity-80">&amp;</span> {namaPria}
-                </>
-              )}
-            </h1>
-            {firstDate && (
-              <p className="mt-4 text-lg tracking-wide opacity-90" style={{ fontFamily: theme.fonts.heading }}>
-                {formatTanggalLengkap(firstDate)}
-              </p>
+      {hasSidePanel ? (
+        // Template khusus: panel kiri melanjutkan dunia visual undangan di kanan.
+        <section className="relative hidden min-w-0 flex-1 overflow-hidden lg:block" aria-label={`Sampul ${template.nama}`}>
+          <Suspense fallback={<div className="absolute inset-0" style={{ background: theme.colors.background }} />}>
+            {theme.slug === 'pixel-quest' ? (
+              <PixelSidePanel config={previewConfig} reducedMotion={reducedMotion} />
+            ) : theme.slug === DESA_BAHAGIA_SLUG ? (
+              <DesaSidePanel config={previewConfig} />
+            ) : (
+              <MeadowSidePanel config={previewConfig} active={activeSection} reducedMotion={reducedMotion} />
             )}
-            {customHeroPhoto && (
-              <button
-                type="button"
-                onClick={() => setCustomHeroPhoto(null)}
-                className={`mt-5 text-[11px] font-medium text-amber-200 underline opacity-85 hover:opacity-100 cursor-pointer ${
-                  heroLayout.centered ? 'inline-block' : 'block'
-                } ${heroLayout.text.includes('text-right') ? 'ml-auto' : ''}`}
-              >
-                ↺ Kembalikan ke Foto Adat Asli
-              </button>
-            )}
-          </motion.div>
-        </div>
-
-        {/* Menu section undangan — selalu di bawah tengah area foto */}
-        {heroNav && (
-          <motion.div
-            className="absolute inset-x-0 bottom-8 flex justify-center px-6"
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.2, delay: 0.9, ease: [0.22, 1, 0.36, 1] }}
-          >
-            {heroNav}
-          </motion.div>
-        )}
-      </section>
+          </Suspense>
+        </section>
+      ) : (
+        // Semua template lain: panel kiri dibangun dari token tema, jadi satu dunia dengan undangan di kanan.
+        <section className="relative hidden min-w-0 flex-1 overflow-hidden lg:block" aria-label={`Sampul ${template.nama}`}>
+          <ThemedSidePanel
+            theme={theme}
+            photo={heroPhoto}
+            namaWanita={namaWanita}
+            namaPria={namaPria}
+            tanggal={firstDate ? formatTanggalLengkap(firstDate) : undefined}
+            accent={sideAccent}
+          />
+        </section>
+      )}
 
       {/* ================= Undangan (kolom ponsel di desktop, penuh di mobile) ================= */}
       <section
@@ -367,18 +255,11 @@ export const TemplateDetailPage: React.FC = () => {
           embedded={true}
           disableWebGL={!efek3DAktif}
           hide3DToggle
-          externalNav={usesEngineNav}
           onActiveSectionChange={setActiveSection}
           scrollRequest={scrollRequest}
           greetingPreview
         />
 
-        {/* Mobile: panel hero tidak tampil, jadi menu yang sama mengambang di bawah undangan */}
-        {heroNav && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-4 z-40 flex justify-center pl-2 pr-[4.25rem] lg:hidden">
-            <div className="pointer-events-auto min-w-0 max-w-full">{heroNav}</div>
-          </div>
-        )}
       </section>
 
       {/* ================= Kontrol mengambang ================= */}

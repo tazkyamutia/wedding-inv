@@ -13,7 +13,7 @@ export const DESA_BAHAGIA_SLUG = 'desa-bahagia-3d';
 
 export const desaBahagia3DTheme: ThemeDefinition = {
   slug: DESA_BAHAGIA_SLUG,
-  nama: 'Desa Bahagia 3D',
+  nama: 'Nusa 3D',
   kategori: 'Animasi & Game',
   colors: {
     background: '#F6EBCF',

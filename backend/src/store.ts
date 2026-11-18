@@ -38,6 +38,44 @@ export function seedDatabase(): void {
     (seedTemplates as Template[]).forEach((t) => db.templates.put(t));
     console.log(`[seed] ${seedTemplates.length} template katalog dimuat`);
   }
+  // Pindahkan template ke tema khususnya bila database dibuat sebelum tema itu ada.
+  const THEME_MOVES: { id: string; from: string; to: string }[] = [
+    { id: 'tpl-13', from: 'storybook-meadow', to: 'pixel-quest' },
+    { id: 'tpl-10', from: 'midnight-luxe', to: 'palais-dor' },
+    { id: 'tpl-11', from: 'minimal-ivory', to: 'pearl-atelier' },
+    { id: 'tpl-14', from: 'rosewood-garden', to: 'terracotta-sol' },
+    { id: 'tpl-07', from: 'vintage-parchment', to: 'sepia-sonnet' },
+  ];
+  for (const m of THEME_MOVES) {
+    const t = db.templates.get(m.id);
+    if (t && t.themeSlug === m.from) {
+      db.templates.put({ ...t, themeSlug: m.to });
+      console.log(`[seed] Template ${m.id} dipindah ke tema ${m.to}`);
+    }
+  }
+  // Palet lama yang diganti (hanya bila belum diubah admin): emas mustard -> champagne.
+  const COLOR_MOVES: { id: string; from: string; to: string[] }[] = [
+    { id: 'tpl-03', from: '#D4AF37', to: ['#0A0F1C', '#C9AD72', '#F4EEE2'] },
+  ];
+  for (const m of COLOR_MOVES) {
+    const t = db.templates.get(m.id);
+    if (t && t.warnaDominan?.[1] === m.from) {
+      db.templates.put({ ...t, warnaDominan: m.to });
+      console.log(`[seed] Palet template ${m.id} diperbarui`);
+    }
+  }
+  // Ganti nama tampilan template lama (hanya bila belum diubah admin).
+  const NAME_MOVES: { id: string; from: string; to: string }[] = [
+    { id: 'tpl-desa-bahagia-3d', from: 'Desa Bahagia 3D', to: 'Nusa 3D' },
+    { id: 'tpl-desa-bahagia-3d', from: 'Pulau Janji 3D', to: 'Nusa 3D' },
+  ];
+  for (const m of NAME_MOVES) {
+    const t = db.templates.get(m.id);
+    if (t && t.nama === m.from) {
+      db.templates.put({ ...t, nama: m.to });
+      console.log(`[seed] Template ${m.id} berganti nama menjadi ${m.to}`);
+    }
+  }
   if (db.plans.count() === 0) {
     (seedPlans as Plan[]).forEach((p) => db.plans.put(p));
     console.log(`[seed] ${seedPlans.length} paket harga dimuat`);

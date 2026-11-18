@@ -49,11 +49,12 @@ const Names: React.FC<PartProps & { size?: string; align?: string; stacked?: boo
   size = 'text-base sm:text-lg',
   align = 'text-center',
   stacked = false,
-}) =>
-  stacked ? (
+}) => {
+  const weight = theme.finish === 'hairline' ? 'font-normal tracking-[0.01em]' : 'font-medium tracking-tight';
+  return stacked ? (
     <p
       style={{ fontFamily: theme.fonts.heading, color: theme.colors.text }}
-      className={`${size} ${align} font-medium leading-[1.15] tracking-tight text-balance`}
+      className={`${size} ${align} ${weight} leading-[1.15] text-balance`}
     >
       {couple.wanita}
       <span
@@ -67,18 +68,19 @@ const Names: React.FC<PartProps & { size?: string; align?: string; stacked?: boo
   ) : (
     <p
       style={{ fontFamily: theme.fonts.heading, color: theme.colors.text }}
-      className={`${size} ${align} font-medium leading-tight tracking-tight text-balance`}
+      className={`${size} ${align} ${weight} leading-tight text-balance`}
     >
       {couple.wanita}{' '}
       <span style={{ fontFamily: theme.fonts.script, color: inkAccent }}>&amp;</span>{' '}
       {couple.pria}
     </p>
   );
+};
 
-const Salam: React.FC<PartProps & { className?: string }> = ({ muted, couple, className = '' }) => (
+const Salam: React.FC<PartProps & { className?: string }> = ({ theme, muted, couple, className = '' }) => (
   <span
     style={{ color: muted }}
-    className={`block text-[9px] uppercase tracking-[0.22em] font-medium ${className}`}
+    className={`block uppercase font-medium ${theme.finish === 'hairline' ? 'text-[8px] tracking-[0.34em]' : 'text-[9px] tracking-[0.22em]'} ${className}`}
   >
     {couple.salam}
   </span>
@@ -90,7 +92,15 @@ const Tanggal: React.FC<PartProps & { className?: string }> = ({ muted, classNam
   </p>
 );
 
-const Cta: React.FC<PartProps & { className?: string }> = ({ theme, accent, className = '' }) => (
+const Cta: React.FC<PartProps & { className?: string }> = ({ theme, accent, className = '' }) =>
+  theme.finish === 'hairline' ? (
+    <div
+      style={{ borderColor: accent, color: theme.colors.text, backgroundColor: theme.colors.accentSoft }}
+      className={`inline-flex items-center justify-center border px-4 py-1.5 text-[7.5px] uppercase tracking-[0.32em] font-medium ${className}`}
+    >
+      Buka Undangan
+    </div>
+  ) : (
   <div
     style={{ backgroundColor: accent, color: readableOn(theme.colors.accentContrast, accent) }}
     className={`inline-flex items-center justify-center px-3 py-1 rounded-full text-[9px] font-medium tracking-wide ${className}`}
@@ -175,8 +185,12 @@ const MedallionLayout: React.FC<PartProps> = (p) => (
       </div>
     </div>
     <div
-      style={{ backgroundColor: p.theme.colors.surfaceElevated, borderColor: p.theme.colors.border }}
-      className="rounded-xl border px-2.5 py-2 space-y-1"
+      style={
+        p.theme.finish === 'hairline'
+          ? { borderColor: p.accent }
+          : { backgroundColor: p.theme.colors.surfaceElevated, borderColor: p.theme.colors.border }
+      }
+      className={p.theme.finish === 'hairline' ? 'border-t pt-2.5 mx-4 space-y-1.5' : 'rounded-xl border px-2.5 py-2 space-y-1'}
     >
       <p style={{ color: p.muted }} className="text-[8px] uppercase tracking-wider">
         Kepada Yth. Tamu Undangan
@@ -191,17 +205,27 @@ const BannerLayout: React.FC<PartProps> = (p) => (
     <div className="pt-3 space-y-1.5">
       <Names {...p} size="text-xl sm:text-2xl" stacked />
     </div>
-    <div
-      style={{ backgroundColor: p.accent, color: readableOn(p.theme.colors.accentContrast, p.accent) }}
-      className="relative my-4 -mx-1 py-2.5 flex flex-col items-center gap-1 rounded-lg"
-    >
-      <Ornament
-        svg={p.theme.assets.dividerSvg}
-        color={readableOn(p.theme.colors.accentContrast, p.accent)}
-        className="w-24 h-3 opacity-90"
-      />
-      <span className="text-[9px] uppercase tracking-[0.3em] font-medium">{p.couple.salam}</span>
-    </div>
+    {p.theme.finish === 'hairline' ? (
+      <div
+        style={{ borderColor: p.accent, color: p.inkAccent }}
+        className="relative my-4 mx-3 py-2 flex flex-col items-center gap-1.5 border-y"
+      >
+        <Ornament svg={p.theme.assets.dividerSvg} color={p.accent} className="w-24 h-3 opacity-90" />
+        <span className="text-[8px] uppercase tracking-[0.36em] font-medium">{p.couple.salam}</span>
+      </div>
+    ) : (
+      <div
+        style={{ backgroundColor: p.accent, color: readableOn(p.theme.colors.accentContrast, p.accent) }}
+        className="relative my-4 -mx-1 py-2.5 flex flex-col items-center gap-1 rounded-lg"
+      >
+        <Ornament
+          svg={p.theme.assets.dividerSvg}
+          color={readableOn(p.theme.colors.accentContrast, p.accent)}
+          className="w-24 h-3 opacity-90"
+        />
+        <span className="text-[9px] uppercase tracking-[0.3em] font-medium">{p.couple.salam}</span>
+      </div>
+    )}
     <div className="mt-auto space-y-1.5 pb-1">
       <Landmark theme={p.theme} color={p.inkAccent} className="mx-auto w-32 h-20 opacity-85" />
       <Tanggal {...p} />
@@ -245,8 +269,8 @@ const PillarLayout: React.FC<PartProps> = (p) => (
 const FrameLayout: React.FC<PartProps> = (p) => (
   <div className="relative z-10 h-full p-3">
     <div
-      style={{ borderColor: p.accent, backgroundColor: p.theme.colors.surface }}
-      className="relative h-full border rounded-[inherit] flex flex-col items-center gap-2 px-4 pt-4 text-center"
+      style={p.theme.finish === 'hairline' ? undefined : { borderColor: p.accent, backgroundColor: p.theme.colors.surface }}
+      className={`relative h-full rounded-[inherit] flex flex-col items-center gap-2 px-4 pt-4 text-center ${p.theme.finish === 'hairline' ? '' : 'border'}`}
     >
       <Ornament svg={p.theme.assets.cornerSvg} color={p.accent} className="absolute top-1 left-1 w-10 h-10 opacity-60" />
       <Ornament svg={p.theme.assets.cornerSvg} color={p.accent} flipX className="absolute top-1 right-1 w-10 h-10 opacity-60" />
