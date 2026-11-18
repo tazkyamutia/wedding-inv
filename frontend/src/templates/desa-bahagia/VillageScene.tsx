@@ -477,6 +477,47 @@ const Chibi = React.forwardRef<THREE.Group, { o: Outfit; legL?: MutableRefObject
 );
 Chibi.displayName = 'Chibi';
 
+/** Chibi berputar pelan; yang sedang dipilih melompat kecil dan menghadap pemain. */
+const PreviewSpin: React.FC<{ o: Outfit; on: boolean; still: boolean }> = ({ o, on, still }) => {
+  const ref = useRef<THREE.Group>(null);
+  useFrame(({ clock }, dt) => {
+    const g = ref.current;
+    if (!g || still) return;
+    const t = clock.elapsedTime;
+    const target = on ? Math.sin(t * 1.4) * 0.35 : 0.55;
+    g.rotation.y += (target - g.rotation.y) * Math.min(1, dt * 4);
+    g.position.y = on ? Math.abs(Math.sin(t * 4)) * 0.12 : 0;
+  });
+  return (
+    <group ref={ref} rotation={[0, still ? 0.3 : 0.55, 0]}>
+      <Chibi o={o} />
+    </group>
+  );
+};
+
+/** Pratinjau satu karakter untuk layar pilih karakter (kanvas kecil transparan). */
+export const CharacterPreview: React.FC<{ outfit: Outfit; selected: boolean; reducedMotion?: boolean }> = ({ outfit, selected, reducedMotion }) => (
+  <Canvas
+    orthographic
+    dpr={[1, 2]}
+    // kamera menatap titik asal; karakter digeser turun supaya badannya di tengah bingkai
+    camera={{ position: [0, 1.4, 6], zoom: 58, near: 0.1, far: 20 }}
+    gl={{ antialias: true, alpha: true }}
+    frameloop={reducedMotion ? 'demand' : 'always'}
+    style={{ pointerEvents: 'none' }}
+  >
+    <hemisphereLight args={['#FFF4D6', '#8A6A4A', 1.1]} />
+    <directionalLight position={[3, 6, 5]} intensity={1.7} color="#FFF1D0" />
+    <group position={[0, -0.98, 0]}>
+      <PreviewSpin o={outfit} on={selected} still={!!reducedMotion} />
+      <mesh position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.55, 24]} />
+        <meshBasicMaterial color="#000000" transparent opacity={0.14} />
+      </mesh>
+    </group>
+  </Canvas>
+);
+
 /* ------------------------------------------------------------------ */
 /* Stasiun interaktif                                                  */
 /* ------------------------------------------------------------------ */

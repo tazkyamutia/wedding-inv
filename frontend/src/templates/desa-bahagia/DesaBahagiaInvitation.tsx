@@ -1,6 +1,6 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { CalendarDays, Camera, ClipboardCheck, Gift, Heart, Mail, Music, ScrollText, Shirt, VolumeX, X } from 'lucide-react';
+import { CalendarDays, Camera, Check, ClipboardCheck, Gift, Heart, Mail, Music, ScrollText, Shirt, VolumeX, X } from 'lucide-react';
 import './village.css';
 import { SKData, SKSectionKey, SKWish, sekarKencanaData } from '../sekar-kencana/data';
 import { STATIONS, StationDef, StationId } from './world';
@@ -14,9 +14,108 @@ import { DESA_BAHAGIA_SLUG } from '../../themes/desa-bahagia-3d/theme';
 import { formatTanggalLengkap } from '../../lib/date';
 
 const VillageCanvas = React.lazy(() => import('./VillageScene'));
+const CharacterPreview = React.lazy(() => import('./VillageScene').then(m => ({ default: m.CharacterPreview })));
 
 const WISH_KEY = 'desa-bahagia:ucapan';
 const COACH_KEY = 'desa-bahagia:coach';
+const AVATAR_KEY = 'desa-bahagia:karakter';
+
+type Avatar = 'pria' | 'wanita';
+
+/* ------------------------------------------------------------------ */
+/* Pilih karakter                                                      */
+/* ------------------------------------------------------------------ */
+const CHARACTERS: { id: Avatar; label: string; note: string }[] = [
+  { id: 'pria', label: 'Laki-laki', note: 'Kemeja biru' },
+  { id: 'wanita', label: 'Perempuan', note: 'Kebaya merah muda' },
+];
+
+const CharacterSelect: React.FC<{
+  initial: Avatar;
+  reducedMotion: boolean;
+  /** Teks tombol konfirmasi: "Mulai Jelajah" saat pertama, "Pakai Karakter" saat diganti dari HUD. */
+  confirmLabel: string;
+  onPick: (a: Avatar) => void;
+  onClose?: () => void;
+}> = ({ initial, reducedMotion, confirmLabel, onPick, onClose }) => {
+  const [sel, setSel] = useState<Avatar>(initial);
+  const refs = useRef<Record<Avatar, HTMLButtonElement | null>>({ pria: null, wanita: null });
+  useEffect(() => {
+    refs.current[initial]?.focus();
+  }, [initial]);
+  const onKey = (e: React.KeyboardEvent) => {
+    const k = e.key;
+    if (k === 'ArrowRight' || k === 'ArrowLeft' || k === 'ArrowUp' || k === 'ArrowDown') {
+      e.preventDefault();
+      e.stopPropagation();
+      const next: Avatar = sel === 'pria' ? 'wanita' : 'pria';
+      setSel(next);
+      refs.current[next]?.focus();
+    } else if (k === 'Escape' && onClose) {
+      e.stopPropagation();
+      onClose();
+    }
+  };
+  return (
+    <motion.section
+      className="dbv-select"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="dbv-select-title"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: 0.35 } }}
+      onKeyDown={onKey}
+    >
+      <motion.div
+        className="dbv-select-board"
+        initial={{ y: 28, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <div className="dbv-select-sign">
+          <h2 id="dbv-select-title">Pilih Karakter</h2>
+        </div>
+        <div className="dbv-select-cards" role="radiogroup" aria-labelledby="dbv-select-title">
+          {CHARACTERS.map(c => (
+            <button
+              key={c.id}
+              ref={el => {
+                refs.current[c.id] = el;
+              }}
+              type="button"
+              role="radio"
+              aria-checked={sel === c.id}
+              tabIndex={sel === c.id ? 0 : -1}
+              className={`dbv-select-card ${sel === c.id ? 'is-on' : ''}`}
+              onClick={() => setSel(c.id)}
+              onDoubleClick={() => onPick(c.id)}
+            >
+              <span className="dbv-select-stage" aria-hidden="true">
+                <Suspense fallback={null}>
+                  <CharacterPreview outfit={OUTFITS[c.id]} selected={sel === c.id} reducedMotion={reducedMotion} />
+                </Suspense>
+              </span>
+              <span className="dbv-select-name">{c.label}</span>
+              <span className="dbv-select-note">{c.note}</span>
+              <span className="dbv-select-check" aria-hidden="true">
+                <Check size={16} strokeWidth={3} />
+              </span>
+            </button>
+          ))}
+        </div>
+        <button type="button" className="dbv-btn dbv-btn-lg dbv-select-go" onClick={() => onPick(sel)}>
+          {confirmLabel}
+        </button>
+        {onClose && (
+          <button type="button" className="dbv-close dbv-select-close" onClick={onClose} aria-label="Tutup">
+            <X size={18} />
+          </button>
+        )}
+      </motion.div>
+    </motion.section>
+  );
+};
 
 const ICONS: Record<StationId, React.ComponentType<{ size?: number }>> = {
   sambutan: ScrollText,
@@ -122,7 +221,17 @@ export const DesaBahagiaInvitation: React.FC<{
   const greetingDoneRef = useRef(false);
   const [panel, setPanel] = useState<StationId | null>(null);
   const [near, setNear] = useState<StationId | null>(null);
-  const [avatar, setAvatar] = useState<'pria' | 'wanita'>('pria');
+  // Karakter terakhir yang dipilih tamu diingat di perangkat ini.
+  const [avatar, setAvatar] = useState<Avatar>(() => {
+    try {
+      return localStorage.getItem(AVATAR_KEY) === 'wanita' ? 'wanita' : 'pria';
+    } catch {
+      return 'pria';
+    }
+  });
+  /** Layar pilih karakter: 'start' sebelum masuk desa, 'change' dari tombol baju di HUD. */
+  const [choosing, setChoosing] = useState<'start' | 'change' | null>(null);
+  const pickedRef = useRef(false);
   const [playing, setPlaying] = useState(false);
   const [coach, setCoach] = useState(false);
   const [visited, setVisited] = useState<Set<StationId>>(() => new Set());
@@ -180,6 +289,10 @@ export const DesaBahagiaInvitation: React.FC<{
   };
 
   const open = () => {
+    if (!pickedRef.current) {
+      setChoosing('start');
+      return;
+    }
     if (greeting && !greetingDoneRef.current) {
       setShowGreeting(true);
       return;
@@ -195,6 +308,21 @@ export const DesaBahagiaInvitation: React.FC<{
     }
     if (!seen) setCoach(true);
   };
+  const pickAvatar = (a: Avatar) => {
+    setAvatar(a);
+    try {
+      localStorage.setItem(AVATAR_KEY, a);
+    } catch {
+      /* abaikan */
+    }
+    const first = choosing === 'start';
+    setChoosing(null);
+    if (first) {
+      pickedRef.current = true;
+      open();
+    }
+  };
+
   const dismissCoach = useCallback(() => {
     setCoach(false);
     try {
@@ -263,7 +391,7 @@ export const DesaBahagiaInvitation: React.FC<{
         setPanel(null);
         return;
       }
-      if (panel) return;
+      if (panel || choosing) return;
       if (MAP[k]) {
         e.preventDefault();
         keys.current.add(k);
@@ -290,7 +418,7 @@ export const DesaBahagiaInvitation: React.FC<{
       window.removeEventListener('keyup', up);
       window.removeEventListener('blur', blur);
     };
-  }, [opened, panel, near, coach, dismissCoach, openPanel]);
+  }, [opened, panel, choosing, near, coach, dismissCoach, openPanel]);
 
   /* ---------- ucapan & RSVP ---------- */
   const saveLocal = (w: SKWish) => {
@@ -353,7 +481,7 @@ export const DesaBahagiaInvitation: React.FC<{
 
       {/* ---------------- Sampul ---------------- */}
       <AnimatePresence>
-        {!opened && (
+        {!opened && choosing !== 'start' && !showGreeting && (
           <motion.section
             key="cover"
             className="dbv-cover"
@@ -392,6 +520,20 @@ export const DesaBahagiaInvitation: React.FC<{
         )}
       </AnimatePresence>
 
+      {/* ---------------- Pilih karakter ---------------- */}
+      <AnimatePresence>
+        {choosing && (
+          <CharacterSelect
+            key="select"
+            initial={avatar}
+            reducedMotion={reducedMotion}
+            confirmLabel={choosing === 'start' ? 'Mulai Jelajah' : 'Pakai Karakter'}
+            onPick={pickAvatar}
+            onClose={choosing === 'change' ? () => setChoosing(null) : undefined}
+          />
+        )}
+      </AnimatePresence>
+
       {/* ---------------- HUD ---------------- */}
       {opened && (
         <>
@@ -417,7 +559,11 @@ export const DesaBahagiaInvitation: React.FC<{
             <button
               type="button"
               className="dbv-round"
-              onClick={() => setAvatar(a => (a === 'pria' ? 'wanita' : 'pria'))}
+              onClick={() => {
+                controls.current.input = { x: 0, y: 0 };
+                keys.current.clear();
+                setChoosing('change');
+              }}
               aria-label="Ganti karakter"
               title="Ganti karakter"
             >
@@ -425,7 +571,7 @@ export const DesaBahagiaInvitation: React.FC<{
             </button>
           </div>
 
-          {!panel && (
+          {!panel && !choosing && (
             <Joystick
               onMove={(x, y) => {
                 controls.current.input = { x, y };
