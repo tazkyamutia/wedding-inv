@@ -128,6 +128,73 @@ const StartScreen: React.FC<{ data: SKData; guest: string; onStart: () => void }
 );
 
 /* ------------------------------------------------------------------ */
+/* Player Select: tamu memilih datang dari pihak siapa                 */
+/* ------------------------------------------------------------------ */
+
+export type Side = 'wanita' | 'pria';
+
+const PlayerSelect: React.FC<{ data: SKData; initial: Side | null; onPick: (s: Side | null) => void }> = ({ data, initial, onPick }) => {
+  const opts = [
+    { side: 'wanita' as Side, tag: 'P1', name: data.wanita.namaPanggilan, role: 'Pihak mempelai wanita', Sprite: BrideSprite, tone: 'coral' },
+    { side: 'pria' as Side, tag: 'P2', name: data.pria.namaPanggilan, role: 'Pihak mempelai pria', Sprite: GroomSprite, tone: 'sky' },
+  ];
+  const [cursor, setCursor] = useState(initial === 'pria' ? 1 : 0);
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  useEffect(() => {
+    refs.current[cursor]?.focus();
+  }, [cursor]);
+  const onKey = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') setCursor(1);
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') setCursor(0);
+    else return;
+    e.preventDefault();
+  };
+  return (
+    <div className="pq-select" role="dialog" aria-modal="true" aria-labelledby="pq-select-title">
+      <PixelScene className="pq-select-scene" />
+      <div className="pq-select-inner" onKeyDown={onKey}>
+        <p className="pq-select-kicker">PLAYER SELECT</p>
+        <h2 id="pq-select-title" className="pq-select-title">
+          Kamu tamu dari pihak siapa?
+        </h2>
+        <div className="pq-select-cards" role="radiogroup" aria-labelledby="pq-select-title">
+          {opts.map((o, i) => (
+            <button
+              key={o.side}
+              ref={(el) => {
+                refs.current[i] = el;
+              }}
+              type="button"
+              role="radio"
+              aria-checked={cursor === i}
+              tabIndex={cursor === i ? 0 : -1}
+              className={`pq-box pq-select-card pq-tone-${o.tone} ${cursor === i ? 'is-on' : ''}`}
+              onMouseEnter={() => setCursor(i)}
+              onFocus={() => setCursor(i)}
+              onClick={() => onPick(o.side)}
+            >
+              <span className="pq-badge">{o.tag}</span>
+              <span className="pq-select-cursor" aria-hidden="true">
+                <PxIcon name="play" />
+              </span>
+              <o.Sprite className="pq-select-sprite" />
+              <span className="pq-select-name">{o.name}</span>
+              <span className="pq-select-role">{o.role}</span>
+            </button>
+          ))}
+        </div>
+        <button type="button" className="pq-btn pq-btn-start" onClick={() => onPick(opts[cursor].side)}>
+          <PxIcon name="play" /> Pilih {opts[cursor].name}
+        </button>
+        <button type="button" className="pq-select-skip" onClick={() => onPick(null)}>
+          Lewati
+        </button>
+      </div>
+    </div>
+  );
+};
+
+/* ------------------------------------------------------------------ */
 /* Bagian-bagian undangan                                              */
 /* ------------------------------------------------------------------ */
 
@@ -156,10 +223,12 @@ const NextStage: React.FC<{ label: string; onClick: () => void; className?: stri
   </button>
 );
 
-const Intro: React.FC<{ data: SKData; reduced: boolean; root: HTMLElement | null }> = ({ data, reduced, root }) => (
+const Intro: React.FC<{ data: SKData; reduced: boolean; root: HTMLElement | null; side: Side | null }> = ({ data, reduced, root, side }) => (
   <section className="pq-section pq-intro">
-    <div className="pq-box pq-dialog">
-      <span className="pq-dialog-name">{data.salam ? 'SALAM' : 'NARRATOR'}</span>
+    <div className={`pq-box pq-dialog ${side ? `pq-dialog-${side}` : ''}`}>
+      <span className="pq-dialog-name">
+        {side ? `HALO, TIM ${(side === 'wanita' ? data.wanita : data.pria).namaPanggilan.toUpperCase()}!` : data.salam ? 'SALAM' : 'NARRATOR'}
+      </span>
       {data.salam && <p className="pq-salam">{data.salam}</p>}
       <TypeText text={data.pembuka} reduced={reduced} root={root} />
     </div>
@@ -172,18 +241,19 @@ const Intro: React.FC<{ data: SKData; reduced: boolean; root: HTMLElement | null
   </section>
 );
 
-const Couple: React.FC<{ data: SKData }> = ({ data }) => (
+const Couple: React.FC<{ data: SKData; side: Side | null }> = ({ data, side }) => (
   <section data-stage="couple" className="pq-section">
     <StageTitle title="Kedua Mempelai" />
     <div className="pq-players">
       {([
-        ['P1', data.wanita, BrideSprite, 'coral', 'Mempelai Wanita'],
-        ['P2', data.pria, GroomSprite, 'sky', 'Mempelai Pria'],
-      ] as const).map(([tag, p, Sprite, tone, role]) => (
-        <article key={tag} className={`pq-box pq-player pq-tone-${tone}`}>
+        ['P1', data.wanita, BrideSprite, 'coral', 'Mempelai Wanita', 'wanita'],
+        ['P2', data.pria, GroomSprite, 'sky', 'Mempelai Pria', 'pria'],
+      ] as const).map(([tag, p, Sprite, tone, role, s]) => (
+        <article key={tag} className={`pq-box pq-player pq-tone-${tone} ${side === s ? 'is-mine' : ''}`}>
           <div className="pq-player-photo">
             <img src={p.foto} alt={`Foto ${p.namaPanggilan}`} loading="lazy" />
             <span className="pq-badge">{tag}</span>
+            {side === s && <span className="pq-mine-tag">Tim kamu</span>}
             <Sprite className="pq-player-sprite" />
           </div>
           <p className="pq-player-role">{role}</p>
@@ -609,10 +679,39 @@ export const PixelQuestInvitation: React.FC<{
     }, 520);
   };
 
+  // Pilihan pihak tamu diingat per undangan di perangkat ini (bila penyimpanan tersedia).
+  const sideKey = `pixel-quest:pihak:${data.wanita.namaPanggilan}-${data.pria.namaPanggilan}`;
+  const [side, setSide] = useState<Side | null>(() => {
+    try {
+      const v = window.localStorage.getItem(sideKey);
+      return v === 'wanita' || v === 'pria' ? v : null;
+    } catch {
+      return null;
+    }
+  });
+  const [selecting, setSelecting] = useState(false);
+
   const start = () => {
     if (autoPlayMusic && !greeting) play();
-    transition(() => (greeting ? setShowGreeting(true) : setOpened(true)));
+    transition(() => setSelecting(true));
   };
+
+  const pick = (s: Side | null) => {
+    setSide(s);
+    try {
+      if (s) window.localStorage.setItem(sideKey, s);
+      else window.localStorage.removeItem(sideKey);
+    } catch {
+      /* penyimpanan tidak tersedia: pilihan hanya berlaku sesi ini */
+    }
+    transition(() => {
+      setSelecting(false);
+      if (opened) return; // dipanggil ulang dari menu: kembali ke stage yang sama
+      if (greeting) setShowGreeting(true);
+      else setOpened(true);
+    });
+  };
+  const sideName = side ? (side === 'wanita' ? data.wanita : data.pria).namaPanggilan : null;
 
   /** Pindah ke stage ke-`to`: stage lama bergeser keluar, stage baru masuk dari arah gerak. */
   const goIndex = useCallback(
@@ -683,9 +782,9 @@ export const PixelQuestInvitation: React.FC<{
       case 'hero':
         return <Hero data={data} next={cur === 0 && last > 0 ? <NextStage label={STAGE_LABEL[stages[1]]} onClick={next} className="pq-next-hero" /> : null} />;
       case 'intro':
-        return <Intro data={data} reduced={reduced} root={null} />;
+        return <Intro data={data} reduced={reduced} root={null} side={side} />;
       case 'couple':
-        return <Couple data={data} />;
+        return <Couple data={data} side={side} />;
       case 'loveStory':
         return <Story data={data} />;
       case 'events':
@@ -762,11 +861,18 @@ export const PixelQuestInvitation: React.FC<{
             <button type="button" className="pq-hud-btn pq-hud-nav" onClick={prev} disabled={cur === 0} aria-label={cur > 0 ? `Stage sebelumnya: ${STAGE_LABEL[stages[cur - 1]]}` : 'Stage sebelumnya'}>
               <PxIcon name="back" />
             </button>
-            <span className="pq-hud-hearts" aria-hidden="true">
-              <PxIcon name="heart" />
-              <PxIcon name="heart" />
-              <PxIcon name="heart" />
-            </span>
+            {side ? (
+              <span className={`pq-hud-player pq-hud-player-${side}`} title={`Tim ${sideName}`}>
+                {side === 'wanita' ? <BrideSprite className="pq-hud-sprite" /> : <GroomSprite className="pq-hud-sprite" />}
+                <span className="pq-hud-player-tag">{side === 'wanita' ? 'P1' : 'P2'}</span>
+              </span>
+            ) : (
+              <span className="pq-hud-hearts" aria-hidden="true">
+                <PxIcon name="heart" />
+                <PxIcon name="heart" />
+                <PxIcon name="heart" />
+              </span>
+            )}
             <div className="pq-hud-info">
               <span className="pq-hud-level">
                 LV {level}
@@ -816,11 +922,22 @@ export const PixelQuestInvitation: React.FC<{
             <button type="button" className="pq-btn pq-btn-small" onClick={() => setMenu(false)}>
               <PxIcon name="play" /> Lanjut
             </button>
+            <button
+              type="button"
+              className="pq-btn pq-btn-small pq-btn-ghost"
+              onClick={() => {
+                setMenu(false);
+                transition(() => setSelecting(true));
+              }}
+            >
+              <PxIcon name="user" /> {side ? `Ganti Tim (${sideName})` : 'Pilih Tim'}
+            </button>
           </div>
         </div>
       )}
 
-      {!opened && !showGreeting && <StartScreen data={data} guest={guest} onStart={start} />}
+      {!opened && !showGreeting && !selecting && <StartScreen data={data} guest={guest} onStart={start} />}
+      {selecting && <PlayerSelect data={data} initial={side} onPick={pick} />}
 
       {showGreeting &&
         greeting?.(() => {
