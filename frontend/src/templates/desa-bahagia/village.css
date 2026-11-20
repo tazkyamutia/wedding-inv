@@ -801,3 +801,135 @@
     animation: none;
   }
 }
+
+/* ---------- pilih karakter ---------- */
+.dbv-select {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  display: grid;
+  place-items: center;
+  padding: 2.5rem 1rem 1.5rem;
+  overflow-y: auto;
+  background: radial-gradient(ellipse at center, rgba(20, 14, 8, 0.3), rgba(20, 14, 8, 0.68));
+}
+.dbv-select-board {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 420px;
+  padding: 2.6rem 1.1rem 1.1rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.9rem;
+  border: 2px solid var(--dbv-line);
+  border-radius: 20px;
+  background: repeating-linear-gradient(135deg, rgba(122, 77, 44, 0.045) 0 2px, transparent 2px 7px),
+    linear-gradient(180deg, var(--dbv-paper), #f2e4bf);
+  box-shadow: 0 0 0 5px var(--dbv-wood), 0 0 0 7px var(--dbv-line), 0 24px 40px -16px rgba(18, 10, 4, 0.8);
+}
+/* papan nama kayu yang tergantung di atas papan */
+.dbv-select-sign {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -55%);
+  width: max-content;
+  max-width: calc(100% - 1.5rem);
+  padding: 0.6rem 1.2rem;
+  border: 2px solid var(--dbv-line);
+  border-radius: 12px;
+  background: linear-gradient(180deg, var(--dbv-wood-2), var(--dbv-wood));
+  box-shadow: 0 4px 0 var(--dbv-line), inset 0 2px 0 rgba(255, 255, 255, 0.25);
+}
+.dbv-select-sign::before,
+.dbv-select-sign::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background: var(--dbv-line);
+  opacity: 0.55;
+}
+.dbv-select-sign::before { left: 7px; }
+.dbv-select-sign::after { right: 7px; }
+.dbv-select-sign h2 {
+  margin: 0;
+  font-family: var(--dbv-display);
+  font-weight: 600;
+  font-size: clamp(1rem, 4.6vw, 1.2rem);
+  line-height: 1.2;
+  color: #fff8e6;
+  text-align: center;
+  text-shadow: 0 1px 0 rgba(58, 36, 21, 0.7);
+}
+.dbv-select-cards {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.dbv-select-card {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  padding: 0.5rem 0.5rem 0.85rem;
+  border: 2px solid var(--dbv-line);
+  border-radius: 16px;
+  background: #fff8e6;
+  color: var(--dbv-ink);
+  font: inherit;
+  cursor: pointer;
+  box-shadow: 0 4px 0 rgba(58, 36, 21, 0.35);
+  transition: transform 0.15s, box-shadow 0.15s, background-color 0.15s;
+}
+.dbv-select-card:hover { transform: translateY(-2px); }
+.dbv-select-card:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(58, 36, 21, 0.35); }
+.dbv-select-card.is-on {
+  background: linear-gradient(180deg, #fff4cf, #fde7a6);
+  box-shadow: 0 0 0 3px var(--dbv-gold), 0 4px 0 var(--dbv-line);
+}
+.dbv-select-card:focus-visible { outline: 3px solid var(--dbv-accent); outline-offset: 3px; }
+.dbv-select-stage {
+  position: relative;
+  overflow: hidden;
+  display: block;
+  width: 100%;
+  height: 150px;
+  border-radius: 12px;
+  background: radial-gradient(ellipse 46% 16% at 50% 84%, #9cc96c 0 98%, transparent 100%), linear-gradient(180deg, #bfe6f0, #e3f3df 70%);
+}
+.dbv-select-name {
+  margin-top: 0.4rem;
+  font-family: var(--dbv-display);
+  font-weight: 600;
+  font-size: 1.1rem;
+  line-height: 1.1;
+}
+.dbv-select-note { font-size: 0.85rem; color: var(--dbv-muted); }
+.dbv-select-check {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--dbv-line);
+  border-radius: 50%;
+  background: var(--dbv-accent);
+  color: #fff8e6;
+  transform: scale(0);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.dbv-select-card.is-on .dbv-select-check { transform: scale(1); }
+.dbv-select-go { width: 100%; margin-top: 0.3rem; }
+.dbv-select-close { position: absolute; top: 0.6rem; right: 0.6rem; }
+@media (prefers-reduced-motion: reduce) {
+  .dbv-select-card, .dbv-select-check { transition: none; }
+}
