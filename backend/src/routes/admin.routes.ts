@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { requireAdmin, requireAuth, toPublicUser } from '../auth.js';
 import { badRequest, handle, newId, notFound, optionalString, requireString } from '../http.js';
 import { db } from '../store.js';
+import { issueResetLink } from './auth.routes.js';
 import type { ModerationReport, UserStatus } from '../types.js';
 
 const router = Router();
@@ -25,6 +26,17 @@ router.patch(
     if (status !== 'aktif' && status !== 'ditangguhkan') throw badRequest('Status tidak valid');
     if (record.id === admin.id) throw badRequest('Anda tidak bisa menangguhkan akun sendiri');
     res.json(toPublicUser(db.users.put({ ...record, status })));
+  })
+);
+
+/** Tautan reset sandi sekali pakai (1 jam) untuk dikirim admin secara manual, mis. lewat WhatsApp. */
+router.post(
+  '/users/:id/reset-sandi',
+  handle((req, res) => {
+    requireAdmin(req);
+    const record = db.users.get(req.params.id);
+    if (!record) throw notFound('Pengguna tidak ditemukan');
+    res.json(issueResetLink(record));
   })
 );
 

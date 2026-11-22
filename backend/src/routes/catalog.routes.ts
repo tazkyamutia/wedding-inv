@@ -89,6 +89,7 @@ router.put(
         diskonPersen: diskon,
         deskripsi: String(body.deskripsi || ''),
         aktif: Boolean(body.aktif),
+        ...(Number(body.batasPakai) > 0 ? { batasPakai: Math.floor(Number(body.batasPakai)) } : {}),
       })
     );
   })

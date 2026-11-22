@@ -140,7 +140,7 @@ interface PricingCardProps {
   onSelect?: (pkgId: string) => void;
 }
 
-/** Kartu paket untuk landing page (data statis `PRICING_PACKAGES`). */
+/** Kartu paket untuk landing page (data paket dari server, lihat lib/planCards.ts). */
 export const PricingCard: React.FC<PricingCardProps> = ({ pkg, index = 0, isSelected = false, onSelect }) => {
   const discountPercent = Math.round(((pkg.originalPrice - pkg.price) / pkg.originalPrice) * 100);
   return (

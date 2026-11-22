@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
+import { usePrefilledGuestName } from '../../hooks/usePrefilledGuestName';
 import { motion } from 'motion/react';
 import { MessageSquareHeart, Send } from 'lucide-react';
 import { getSectionMotionProps, SectionCommonProps } from './sectionMotion';
 import { engineDictionaries } from '../i18n';
-import { dataLayer } from '../../lib/dataLayer';
+import { ApiError, dataLayer } from '../../lib/dataLayer';
 import { escapeHtmlText, formatTanggalSingkat } from '../../lib/date';
 import { Wish } from '../../types';
 import { useToast } from '../../components/ui';
@@ -25,10 +26,10 @@ export const WishesSection: React.FC<SectionCommonProps> = ({
 
   const [wishes, setWishes] = useState<Wish[]>([]);
   const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
-  const [nama, setNama] = useState(
-    guestName && guestName !== dict.tamuDefault ? guestName : ''
-  );
+  const [nama, setNama] = usePrefilledGuestName(guestName, [dict.tamuDefault]);
   const [isi, setIsi] = useState('');
+  const [honeypot, setHoneypot] = useState(''); // kolom anti-spam tersembunyi
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -48,18 +49,30 @@ export const WishesSection: React.FC<SectionCommonProps> = ({
     if (!cleanNama || !cleanIsi) return;
 
     setSubmitting(true);
+    setErrorMsg(null);
     try {
       const created = await dataLayer.submitWish({
         invitationId,
         nama: cleanNama,
         isi: cleanIsi.slice(0, 400),
+        website: honeypot,
       });
-      setWishes((prev) => [created, ...prev]);
+      // Server bisa menjawab sukses tanpa data (honeypot terisi): jangan tambahkan ke daftar.
+      if (created && created.id) setWishes((prev) => [created, ...prev]);
       setIsi('');
       showToast({
         judul: config.bahasa === 'en' ? 'Wish submitted' : 'Ucapan berhasil dikirim',
         tipe: 'success',
       });
+    } catch (err) {
+      // 403 (kata sandi), 410 (undangan berakhir), 429 (terlalu banyak percobaan): tampilkan pesan server.
+      setErrorMsg(
+        err instanceof ApiError && err.status !== 0 && err.status < 500
+          ? err.message
+          : config.bahasa === 'en'
+          ? 'Failed to send your wish. Please try again.'
+          : 'Gagal mengirim ucapan. Silakan coba lagi.'
+      );
     } finally {
       setSubmitting(false);
     }
@@ -108,6 +121,19 @@ export const WishesSection: React.FC<SectionCommonProps> = ({
           }}
           className="p-4 sm:p-5 border space-y-4"
         >
+          {/* Honeypot: tersembunyi dari pengguna & pembaca layar, hanya diisi bot */}
+          <div className="hidden" aria-hidden="true">
+            <label htmlFor="wish-website-hp">Website</label>
+            <input
+              id="wish-website-hp"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
+            />
+          </div>
+
           <div className="space-y-1.5">
             <label htmlFor="wish-nama" className="block text-xs font-medium">
               {dict.namaAnda} *
@@ -146,6 +172,12 @@ export const WishesSection: React.FC<SectionCommonProps> = ({
               className="w-full p-3.5 rounded-xl border text-sm transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-current"
             />
           </div>
+
+          {errorMsg && (
+            <p className="text-xs text-red-600 font-medium" role="alert">
+              {errorMsg}
+            </p>
+          )}
 
           <button
             type="submit"

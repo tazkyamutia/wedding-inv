@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -11,7 +11,10 @@ import { PhoneMockup } from '../components/PhoneMockup';
 import { PricingCard } from '../components/PricingCard';
 import { Accordion, AccordionItem } from '../components/Accordion';
 import { InvitationLiveRenderer } from '../components/InvitationLiveRenderer';
-import { PRICING_PACKAGES } from '../data/packages';
+import type { PricingPackage } from '../data/packages';
+import { mockPlans } from '../../data/plans';
+import { dataLayer } from '../../lib/dataLayer';
+import { planToPricingPackage } from '../../lib/planCards';
 import { useToast } from '../components/Toast';
 import { mockTemplates } from '../../data/templates';
 import { TemplateCard } from '../../components/marketing/TemplateCard';
@@ -50,6 +53,18 @@ export const LandingPage: React.FC = () => {
   const [simulatedWaNumber, setSimulatedWaNumber] = useState('081234567890');
   const [copiedWaMessage, setCopiedWaMessage] = useState(false);
   const [selectedPackageId, setSelectedPackageId] = useState<string | null>(null);
+  // Harga & fitur paket dari server; cadangan lokal disamakan dengan data server.
+  const [pricingPackages, setPricingPackages] = useState<PricingPackage[]>(() => mockPlans.map(planToPricingPackage));
+  useEffect(() => {
+    let alive = true;
+    dataLayer
+      .getPlans()
+      .then((plans) => alive && plans.length > 0 && setPricingPackages(plans.map(planToPricingPackage)))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
   const { showToast } = useToast();
 
   const guestLink = `https://sakralin.id/laras-bima?to=${encodeURIComponent(demoGuestName)}`;
@@ -420,7 +435,7 @@ export const LandingPage: React.FC = () => {
             />
 
             <Stagger className="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-5 max-w-md lg:max-w-5xl mx-auto items-stretch pt-4" stagger={0.12}>
-              {PRICING_PACKAGES.map((pkg, idx) => (
+              {pricingPackages.map((pkg, idx) => (
                 <StaggerItem key={pkg.id} className="h-full">
                   <PricingCard
                     pkg={pkg}

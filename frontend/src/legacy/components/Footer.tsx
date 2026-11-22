@@ -4,6 +4,7 @@ import { Instagram, Mail, Phone } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import { APP_CONFIG } from '../data/constants';
 import { Modal } from './Modal';
+import { CONTACT, hasAnyContact } from '../../lib/contactConfig';
 
 export const Footer: React.FC = () => {
   const [activeModal, setActiveModal] = useState<'terms' | 'privacy' | null>(null);
@@ -24,34 +25,42 @@ export const Footer: React.FC = () => {
             </p>
           </div>
 
-          {/* Social Channels */}
-          <div className="flex items-center gap-3 text-[#F7C9A3]">
-            <a
-              href="https://instagram.com"
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-white transition-colors p-1"
-              aria-label="Instagram Sakralin"
-            >
-              <Instagram className="w-4 h-4" />
-            </a>
-            <a
-              href="https://wa.me/6281234567890"
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-white transition-colors p-1"
-              aria-label="WhatsApp CS Sakralin"
-            >
-              <Phone className="w-4 h-4" />
-            </a>
-            <a
-              href="mailto:halo@sakralin.id"
-              className="hover:text-white transition-colors p-1"
-              aria-label="Email Resmi Sakralin"
-            >
-              <Mail className="w-4 h-4" />
-            </a>
-          </div>
+          {/* Social Channels: dari VITE_CONTACT_*; yang belum diisi disembunyikan */}
+          {hasAnyContact && (
+            <div className="flex items-center gap-3 text-[#F7C9A3]">
+              {CONTACT.instagramUrl && (
+                <a
+                  href={CONTACT.instagramUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hover:text-white transition-colors p-1"
+                  aria-label="Instagram Sakralin"
+                >
+                  <Instagram className="w-4 h-4" />
+                </a>
+              )}
+              {CONTACT.whatsappUrl && (
+                <a
+                  href={CONTACT.whatsappUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hover:text-white transition-colors p-1"
+                  aria-label="WhatsApp CS Sakralin"
+                >
+                  <Phone className="w-4 h-4" />
+                </a>
+              )}
+              {CONTACT.emailUrl && (
+                <a
+                  href={CONTACT.emailUrl}
+                  className="hover:text-white transition-colors p-1"
+                  aria-label="Email Resmi Sakralin"
+                >
+                  <Mail className="w-4 h-4" />
+                </a>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Quiet Sub-bar: Copyright & Policies */}

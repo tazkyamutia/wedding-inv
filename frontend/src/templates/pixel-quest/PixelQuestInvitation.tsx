@@ -24,6 +24,7 @@ import './pixel-quest.css';
 import type { SKData, SKSectionKey } from '../sekar-kencana/data';
 import { sekarKencanaData } from '../sekar-kencana/data';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { usePrefilledGuestName } from '../../hooks/usePrefilledGuestName';
 import { useVoiceGreetingSlot } from '../../engine/useVoiceGreetingSlot';
 import {
   Kehadiran,
@@ -421,7 +422,7 @@ const Rsvp: React.FC<{
   guest: string;
   onSubmit: (v: { nama: string; hadir: Kehadiran; jumlah: number; pesan: string }) => Promise<void>;
 }> = ({ guest, onSubmit }) => {
-  const [nama, setNama] = useState(guest === 'Tamu Undangan' ? '' : guest);
+  const [nama, setNama] = usePrefilledGuestName(guest);
   const [hadir, setHadir] = useState<Kehadiran | null>(null);
   const [jumlah, setJumlah] = useState(1);
   const [pesan, setPesan] = useState('');

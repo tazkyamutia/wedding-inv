@@ -18,6 +18,7 @@ import { OgPreviewCard } from '../../engine/OgPreviewCard';
 import { salinTeks } from '../../lib/clipboard';
 import { downloadQrCodePng, generateQrMatrix } from '../../lib/qrCode';
 import { buatLinkWaMe, buatPesanWhatsApp } from '../../lib/whatsapp';
+import { shareUrl } from '../../lib/shareLink';
 import { formatTanggalLengkap } from '../../lib/date';
 import { Badge, Button, Modal, useToast } from '../ui';
 
@@ -58,10 +59,9 @@ export const PublishModal: React.FC<PublishModalProps> = ({
   const isDataValid = validationIssues.length === 0;
   const isPublished = status === 'terbit' && isDataValid && hasActivePaidPlan;
 
-  const publicUrl = useMemo(() => {
-    const base = window.location.origin + window.location.pathname;
-    return `${base}#/u/${encodeURIComponent(slug)}`;
-  }, [slug]);
+  // Tautan yang dibagikan ke tamu memakai rute /s/:slug agar pratinjau
+  // WhatsApp menampilkan nama pasangan (tag Open Graph dari backend).
+  const publicUrl = useMemo(() => shareUrl(slug), [slug]);
 
   const qrMatrix = useMemo(() => generateQrMatrix(publicUrl, 25), [publicUrl]);
 
@@ -75,10 +75,10 @@ export const PublishModal: React.FC<PublishModalProps> = ({
       namaTamu: 'Bapak/Ibu/Saudara/i',
       namaPasangan: coupleNames,
       tanggalAcara: eventDateFormatted,
-      linkUndangan: `${publicUrl}?to=Tamu+Kehormatan`,
+      linkUndangan: shareUrl(slug, 'Tamu Kehormatan'),
     });
     return buatLinkWaMe(undefined, pesan);
-  }, [coupleNames, eventDateFormatted, publicUrl]);
+  }, [coupleNames, eventDateFormatted, slug]);
 
   const handleCopyUrl = async () => {
     const ok = await salinTeks(publicUrl);
@@ -142,8 +142,8 @@ export const PublishModal: React.FC<PublishModalProps> = ({
                 <p className="text-xs text-danger font-medium">
                   Mohon lengkapi data berikut sebelum menerbitkan:
                 </p>
-                <ul className="space-y-1">
-                  {validationIssues.slice(0, 3).map((iss, idx) => (
+                <ul className="space-y-1 max-h-48 overflow-y-auto pr-1">
+                  {validationIssues.map((iss, idx) => (
                     <li key={idx}>
                       <button
                         type="button"
@@ -225,7 +225,7 @@ export const PublishModal: React.FC<PublishModalProps> = ({
                 Siap menerbitkan undangan {coupleNames}?
               </p>
               <p className="text-xs text-ink-muted">
-                Tautan publik: <strong>sakralin.id/#/u/{slug}</strong>
+                Tautan publik: <strong>sakralin.id/s/{slug}</strong>
               </p>
             </div>
             <Button

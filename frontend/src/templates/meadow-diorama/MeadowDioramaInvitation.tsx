@@ -13,6 +13,7 @@ import './meadow-diorama.css';
 import type { SKData, SKPerson, SKSectionKey } from '../sekar-kencana/data';
 import { sekarKencanaData } from '../sekar-kencana/data';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { usePrefilledGuestName } from '../../hooks/usePrefilledGuestName';
 import { useVoiceGreetingSlot } from '../../engine/useVoiceGreetingSlot';
 import type { SectionId } from '../../types';
 import {
@@ -357,7 +358,7 @@ const Rsvp: React.FC<{
   n: number;
   onSubmit: (v: { nama: string; hadir: Kehadiran; jumlah: number; pesan: string }) => Promise<void>;
 }> = ({ guest, n, onSubmit }) => {
-  const [nama, setNama] = useState(guest === 'Tamu Undangan' ? '' : guest);
+  const [nama, setNama] = usePrefilledGuestName(guest);
   const [hadir, setHadir] = useState<Kehadiran | null>(null);
   const [jumlah, setJumlah] = useState(1);
   const [pesan, setPesan] = useState('');

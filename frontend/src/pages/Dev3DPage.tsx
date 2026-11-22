@@ -136,7 +136,7 @@ export const Dev3DPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto min-w-0 max-w-full">
             {/* Pilihan Mode Capability */}
             <label htmlFor="dev3d-cap-mode" className="sr-only">
               Mode Kapabilitas 3D
@@ -149,7 +149,7 @@ export const Dev3DPage: React.FC = () => {
                   mode: e.target.value as Dev3DSimulationState['mode'],
                 })
               }
-              className="min-h-[38px] px-3 py-1.5 rounded-xl bg-ivory border border-border-warm text-xs font-medium text-ink focus:outline-none focus:ring-2 focus:ring-rose-clay/30"
+              className="min-h-[38px] w-full sm:w-auto max-w-full min-w-0 truncate px-3 py-1.5 rounded-xl bg-ivory border border-border-warm text-xs font-medium text-ink focus:outline-none focus:ring-2 focus:ring-rose-clay/30"
             >
               <option value="auto">Deteksi Otomatis Perangkat</option>
               <option value="force-all">Paksa Semua 3D Aktif (CSS 3D + WebGL)</option>
@@ -169,7 +169,7 @@ export const Dev3DPage: React.FC = () => {
                   simulatedInAppBrowser: e.target.value as SimulatedInAppBrowser,
                 })
               }
-              className="min-h-[38px] px-3 py-1.5 rounded-xl bg-ivory border border-border-warm text-xs font-medium text-ink focus:outline-none focus:ring-2 focus:ring-rose-clay/30"
+              className="min-h-[38px] w-full sm:w-auto max-w-full min-w-0 truncate px-3 py-1.5 rounded-xl bg-ivory border border-border-warm text-xs font-medium text-ink focus:outline-none focus:ring-2 focus:ring-rose-clay/30"
             >
               <option value="none">User-Agent: Browser Standar</option>
               <option value="whatsapp">Simulasi UA: WhatsApp In-App</option>

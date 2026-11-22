@@ -64,8 +64,12 @@ function nextPath(params: URLSearchParams, isAdmin = false): string {
   return isAdmin ? '/admin' : '/app';
 }
 
-/** Alamat tim untuk pemulihan kata sandi (belum ada reset otomatis di backend). */
+/** Alamat tim bila email reset kata sandi tidak kunjung diterima. */
 const SUPPORT_EMAIL = 'halo@sakralin.id';
+
+/** Pesan umum setelah meminta reset (sama untuk email terdaftar maupun tidak). */
+const FORGOT_GENERIC_MESSAGE =
+  'Jika email tersebut terdaftar, kami telah mengirim tautan untuk mengatur ulang kata sandi. Tautan berlaku 1 jam.';
 
 const RingsLoader = () => <LottiePlayer name={LOTTIE.loading} loop className="w-6 h-6 shrink-0" />;
 
@@ -435,10 +439,13 @@ export const AuthPage: React.FC = () => {
 
   // Tab mengikuti URL: #/masuk atau #/daftar (query redirect/template/plan dipertahankan).
   const tab: Tab = location.pathname.startsWith('/daftar') ? 'register' : 'login';
+  // #/lupa-sandi langsung membuka form lupa kata sandi.
+  const isForgotRoute = location.pathname.startsWith('/lupa-sandi');
   const templateSlug = searchParams.get('template');
   const fromCreate = Boolean(templateSlug) || (searchParams.get('redirect') || '').includes('buat=');
 
-  const [view, setView] = useState<View>('form');
+  const [view, setView] = useState<View>(isForgotRoute ? 'forgot' : 'form');
+  const [forgotMessage, setForgotMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [shake, setShake] = useState(0);
@@ -486,11 +493,11 @@ export const AuthPage: React.FC = () => {
 
   // Pindah tab lewat URL (navbar, CTA, tombol kembali browser) → kembali ke form.
   useEffect(() => {
-    setView('form');
+    setView(isForgotRoute ? 'forgot' : 'form');
     setErrors({});
     setAnnounce('');
     setGoogleError('');
-  }, [tab]);
+  }, [tab, isForgotRoute]);
 
   const changeTab = (next: Tab) => {
     if (next === tab || loading) return;
@@ -620,19 +627,26 @@ export const AuthPage: React.FC = () => {
     if (!forgotEmail.trim()) return fail({ 'forgot-email': 'Email wajib diisi.' });
     if (!EMAIL_RE.test(forgotEmail.trim())) return fail({ 'forgot-email': 'Format email belum benar, contoh: nama@email.com.' });
     setErrors({});
+    setLoading(true);
     preloadLottie(LOTTIE.emailSent);
-    // Belum ada reset otomatis: buka draf email ke tim dengan data akun terisi.
-    const subject = encodeURIComponent('Bantuan atur ulang kata sandi');
-    const body = encodeURIComponent(`Halo tim Sakralin,\n\nMohon bantu atur ulang kata sandi untuk akun: ${forgotEmail.trim()}\n\nTerima kasih.`);
-    window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
-    setView('forgot-sent');
-    setAnnounce(`Draf email ke ${SUPPORT_EMAIL} dibuka. Kirim draf itu dari alamat ${forgotEmail.trim()}.`);
+    try {
+      // Server selalu menjawab pesan umum yang sama (tidak membocorkan apakah email terdaftar).
+      const message = await dataLayer.requestPasswordReset(forgotEmail.trim());
+      setForgotMessage(message);
+      setView('forgot-sent');
+      setAnnounce(message || FORGOT_GENERIC_MESSAGE);
+    } catch (err) {
+      fail({ 'forgot-email': err instanceof Error ? err.message : 'Gagal mengirim permintaan. Coba lagi.' });
+    } finally {
+      setLoading(false);
+    }
   };
 
   const backToLogin = () => {
     setErrors({});
     setAnnounce('');
     setView('form');
+    if (isForgotRoute) navigate({ pathname: '/masuk', search: location.search }, { replace: true });
   };
 
   /* ---------- Render ---------- */
@@ -832,7 +846,9 @@ export const AuthPage: React.FC = () => {
                       <div className="space-y-1.5">
                         <CardOrnament />
                         <h1 className={HEADING}>Lupa kata sandi</h1>
-                        <p className={LEAD}>Tim kami membantu mengatur ulang kata sandi lewat email.</p>
+                        <p className={LEAD}>
+                          Masukkan email akun Anda. Kami akan mengirim tautan untuk membuat kata sandi baru (berlaku 1 jam).
+                        </p>
                       </div>
                       <form onSubmit={handleForgot} className="space-y-3" noValidate>
                         <AuthField
@@ -849,7 +865,7 @@ export const AuthPage: React.FC = () => {
                           shake={shake}
                           onFocus={warmLoader}
                         />
-                        <SubmitButton loading={loading}>Kirim Permintaan</SubmitButton>
+                        <SubmitButton loading={loading}>Kirim Tautan Reset</SubmitButton>
                       </form>
                     </div>
                   )}
@@ -858,8 +874,13 @@ export const AuthPage: React.FC = () => {
                     <div className="space-y-2">
                       {/* Digeser 12px agar centang (x=46 dari 120, skala 104px) sejajar tengah judul. */}
                       <ResultView lottie={LOTTIE.emailSent} size="w-[104px] h-[104px]" lottieClassName="-mb-1 translate-x-[12px]" title="Cek email Anda">
+                        <p className={`${LEAD} max-w-sm mx-auto`}>{forgotMessage || FORGOT_GENERIC_MESSAGE}</p>
                         <p className={`${LEAD} max-w-sm mx-auto`}>
-                          Kirim draf email yang terbuka ke <strong className="text-[#2B1A11]">{SUPPORT_EMAIL}</strong>. Balasan kami akan masuk ke <strong className="text-[#2B1A11]">{forgotEmail.trim()}</strong>.
+                          Tidak menerima email dalam beberapa menit? Periksa folder spam, atau hubungi{' '}
+                          <a className="font-medium text-[#3B2418] underline" href={`mailto:${SUPPORT_EMAIL}`}>
+                            {SUPPORT_EMAIL}
+                          </a>
+                          .
                         </p>
                       </ResultView>
                       <SubmitButton loading={false} type="button" onClick={backToLogin}>Kembali ke Masuk</SubmitButton>
@@ -901,6 +922,144 @@ export const AuthPage: React.FC = () => {
           <p><strong>4. Privasi Kontak:</strong> Nomor WhatsApp Anda dan tamu hanya dipakai untuk pengiriman undangan, tidak diperjualbelikan.</p>
         </div>
       </Modal>
+    </div>
+  );
+};
+
+/* ==========================================================================
+   Atur ulang kata sandi (#/reset-sandi?token=...)
+   ========================================================================== */
+
+export const ResetPasswordPage: React.FC = () => {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const token = searchParams.get('token') || '';
+
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [errors, setErrors] = useState<Errors>({});
+  const [shake, setShake] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [doneName, setDoneName] = useState<string | null>(null);
+  const [tokenInvalid, setTokenInvalid] = useState(!token);
+  const redirectTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(redirectTimer.current), []);
+
+  const fail = (errs: Errors) => {
+    setErrors(errs);
+    setShake((n) => n + 1);
+    document.getElementById(Object.keys(errs)[0])?.focus();
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const errs: Errors = {};
+    if (password.length < 8) errs['reset-password'] = 'Kata sandi minimal 8 karakter.';
+    if (!confirm) errs['reset-confirm'] = 'Ulangi kata sandi baru.';
+    else if (confirm !== password) errs['reset-confirm'] = 'Konfirmasi kata sandi tidak sama.';
+    if (Object.keys(errs).length) return fail(errs);
+
+    setErrors({});
+    setLoading(true);
+    preloadLottie(LOTTIE.loginSuccess);
+    try {
+      const user = await dataLayer.resetPassword(token, password);
+      setDoneName(user.nama);
+      redirectTimer.current = window.setTimeout(
+        () => navigate(user.peran === 'admin' ? '/admin' : '/app', { replace: true }),
+        1600
+      );
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Gagal mengatur ulang kata sandi.';
+      if (/tautan|token|kedaluwarsa/i.test(msg)) setTokenInvalid(true);
+      fail({ 'reset-password': msg });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="relative min-h-[calc(100dvh-73px)] flex flex-col lg:items-center lg:justify-center px-4 pb-8 lg:py-5 overflow-hidden">
+      <AuthBackdrop />
+      <div className="relative z-10 w-full max-w-[400px] mx-auto -mt-8 lg:mt-0">
+        <div className="relative w-full rounded-[24px] bg-[#FFFDF9] border border-[#EBE0D3] lg:border-white/60 shadow-[0_24px_60px_-28px_rgba(30,18,11,0.55)]">
+          <div className="px-5 py-5 sm:px-6">
+            {doneName ? (
+              <div role="status" aria-live="polite">
+                <ResultView lottie={LOTTIE.loginSuccess} size="w-[72px] h-[72px]" title="Kata sandi diperbarui">
+                  <p className={LEAD}>Selamat datang kembali, {doneName}. Mengarahkan ke dasbor…</p>
+                </ResultView>
+              </div>
+            ) : tokenInvalid ? (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-3">
+                  <BackLink onClick={() => navigate('/masuk')}>Kembali ke Masuk</BackLink>
+                  <CloseLink />
+                </div>
+                <div className="space-y-1.5">
+                  <CardOrnament />
+                  <h1 className={HEADING}>Tautan tidak valid</h1>
+                  <p className={LEAD}>
+                    Tautan reset tidak valid atau sudah kedaluwarsa (berlaku 1 jam dan hanya bisa dipakai sekali).
+                    Silakan minta tautan baru.
+                  </p>
+                </div>
+                <SubmitButton loading={false} type="button" onClick={() => navigate('/lupa-sandi')}>
+                  Minta Tautan Baru
+                </SubmitButton>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-3">
+                  <BackLink onClick={() => navigate('/masuk')}>Kembali ke Masuk</BackLink>
+                  <CloseLink />
+                </div>
+                <div className="space-y-1.5">
+                  <CardOrnament />
+                  <h1 className={HEADING}>Buat kata sandi baru</h1>
+                  <p className={LEAD}>
+                    Minimal 8 karakter. Setelah disimpan, Anda langsung masuk dan perangkat lain akan dikeluarkan.
+                  </p>
+                </div>
+                <form onSubmit={handleSubmit} className="space-y-2.5" noValidate>
+                  <AuthField
+                    id="reset-password"
+                    label="Kata Sandi Baru"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    autoFocus
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    error={errors['reset-password']}
+                    shake={shake}
+                    describedBy="reset-password-strength"
+                    below={<StrengthMeter id="reset-password-strength" password={password} />}
+                    trailing={
+                      <PasswordToggle
+                        shown={showPassword}
+                        controls="reset-password"
+                        onToggle={() => setShowPassword((v) => !v)}
+                      />
+                    }
+                  />
+                  <AuthField
+                    id="reset-confirm"
+                    label="Ulangi Kata Sandi Baru"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    value={confirm}
+                    onChange={(e) => setConfirm(e.target.value)}
+                    error={errors['reset-confirm']}
+                    shake={shake}
+                  />
+                  <SubmitButton loading={loading}>Simpan &amp; Masuk</SubmitButton>
+                </form>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

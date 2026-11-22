@@ -111,6 +111,7 @@ export const SubtitleEditor: React.FC<SubtitleEditorProps> = ({ value, onChange,
           <textarea
             value={bulk}
             onChange={(e) => setBulk(e.target.value)}
+            aria-label="Teks lengkap sambutan untuk dibagi menjadi subtitle"
             rows={4}
             placeholder="Tempel isi sambutan Anda di sini. Teks akan dibagi menjadi beberapa baris dengan waktu yang merata."
             className="w-full rounded-lg bg-ivory px-3 py-2 text-xs sm:text-sm text-ink border border-border-warm focus:border-rose-clay focus:outline-none"

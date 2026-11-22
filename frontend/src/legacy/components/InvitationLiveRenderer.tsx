@@ -412,14 +412,10 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
                 <p className="text-xs text-[#7A6455]">
                   {merged.brideParents}
                 </p>
-                <a
-                  href="https://instagram.com"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-[11px] text-[#3B2418] font-medium hover:underline pt-1"
-                >
+                {/* Akun contoh (demo): ditampilkan sebagai teks, bukan tautan ke instagram.com umum */}
+                <span className="inline-flex items-center gap-1.5 text-[11px] text-[#3B2418] font-medium pt-1">
                   <span>@laras.wulandari</span>
-                </a>
+                </span>
               </div>
             </div>
 
@@ -442,14 +438,9 @@ export const InvitationLiveRenderer: React.FC<InvitationLiveRendererProps> = ({
                 <p className="text-xs text-[#7A6455]">
                   {merged.groomParents}
                 </p>
-                <a
-                  href="https://instagram.com"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-[11px] text-[#3B2418] font-medium hover:underline pt-1"
-                >
+                <span className="inline-flex items-center gap-1.5 text-[11px] text-[#3B2418] font-medium pt-1">
                   <span>@bima.pratama</span>
-                </a>
+                </span>
               </div>
             </div>
           </div>

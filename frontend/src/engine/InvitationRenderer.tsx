@@ -1,4 +1,5 @@
-import React, { Suspense, useEffect, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { resolveConfigMediaUrls } from '../lib/api';
 import { Box, Music2 } from 'lucide-react';
 import { InvitationConfig, SectionId } from '../types';
 import { getThemeBySlug, ThemeDefinition } from '../themes';
@@ -602,7 +603,11 @@ const StoryTemplateHost = React.lazy(() => import('../templates/shared/storyTemp
  * Dipisah sebagai pembungkus supaya urutan hook tiap renderer tetap stabil
  * ketika tema diganti di editor.
  */
-export const InvitationRenderer: React.FC<InvitationRendererProps> = (props) => {
+export const InvitationRenderer: React.FC<InvitationRendererProps> = (rawProps) => {
+  // Foto & audio unggahan disimpan sebagai "/api/media/..."; ubah ke URL yang bisa dimuat
+  // (termasuk saat API berada di domain lain lewat VITE_API_URL) untuk semua template.
+  const resolvedConfig = useMemo(() => resolveConfigMediaUrls(rawProps.config), [rawProps.config]);
+  const props = resolvedConfig === rawProps.config ? rawProps : { ...rawProps, config: resolvedConfig };
   const theme = props.theme || getThemeBySlug(props.themeSlug || 'minimal-ivory');
   if (theme.slug === SEKAR_KENCANA_SLUG) {
     return (

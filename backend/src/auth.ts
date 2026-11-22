@@ -37,24 +37,25 @@ function secret(): string {
 
 const b64url = (input: Buffer | string) => Buffer.from(input).toString('base64url');
 
-export function signToken(userId: string): string {
+/** `ver` = tokenVersion pengguna; menaikkannya mencabut semua token lama. */
+export function signToken(userId: string, ver = 0): string {
   const header = b64url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
   const now = Math.floor(Date.now() / 1000);
-  const payload = b64url(JSON.stringify({ sub: userId, iat: now, exp: now + TOKEN_TTL_SECONDS }));
+  const payload = b64url(JSON.stringify({ sub: userId, ver, iat: now, exp: now + TOKEN_TTL_SECONDS }));
   const sig = createHmac('sha256', secret()).update(`${header}.${payload}`).digest('base64url');
   return `${header}.${payload}.${sig}`;
 }
 
-function verifyToken(token: string): string | null {
+function verifyToken(token: string): { sub: string; ver: number } | null {
   const [header, payload, sig] = token.split('.');
   if (!header || !payload || !sig) return null;
   const expected = createHmac('sha256', secret()).update(`${header}.${payload}`).digest();
   const given = Buffer.from(sig, 'base64url');
   if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null;
   try {
-    const data = JSON.parse(Buffer.from(payload, 'base64url').toString()) as { sub: string; exp: number };
+    const data = JSON.parse(Buffer.from(payload, 'base64url').toString()) as { sub: string; exp: number; ver?: number };
     if (data.exp < Math.floor(Date.now() / 1000)) return null;
-    return data.sub;
+    return { sub: data.sub, ver: Number(data.ver) || 0 };
   } catch {
     return null;
   }
@@ -75,9 +76,11 @@ export function createAuthenticate(findUser: (id: string) => UserRecord | undefi
   return (req: Request, _res: Response, next: NextFunction) => {
     const header = req.headers.authorization;
     if (header?.startsWith('Bearer ')) {
-      const userId = verifyToken(header.slice(7));
-      const record = userId ? findUser(userId) : undefined;
-      if (record && record.status === 'aktif') req.user = toPublicUser(record);
+      const claims = verifyToken(header.slice(7));
+      const record = claims ? findUser(claims.sub) : undefined;
+      if (record && record.status === 'aktif' && (record.tokenVersion || 0) === claims!.ver) {
+        req.user = toPublicUser(record);
+      }
     }
     next();
   };
@@ -95,6 +98,6 @@ export function requireAdmin(req: Request): User {
 }
 
 export function toPublicUser(record: UserRecord): User {
-  const { passwordHash: _omit, ...user } = record;
+  const { passwordHash: _p, tokenVersion: _v, resetTokenHash: _r, resetBerlakuSampai: _b, ...user } = record;
   return user;
 }

@@ -24,7 +24,8 @@ export function canAccessCoverVariant(userPlan: PlanTier, variantId: string): bo
 
 /**
  * Daftar paket harga Sakralin.
- * CATATAN: Seluruh nominal harga & hargaCoret di bawah ini adalah CONTOH placeholder.
+ * Cadangan sisi klien bila API paket tidak terjangkau. Harus sama dengan
+ * backend/src/seed/plans.json (sumber kebenaran ada di server).
  */
 export const mockPlans: Plan[] = [
   {
@@ -32,7 +33,7 @@ export const mockPlans: Plan[] = [
     nama: 'Basic',
     deskripsi: 'Cocok untuk acara akad atau pemberkatan intim bersama keluarga terdekat.',
     harga: 99000,
-    hargaCoret: 199000,
+    hargaCoret: 149000,
     populer: false,
     batas: {
       tamu: 100,
@@ -54,13 +55,13 @@ export const mockPlans: Plan[] = [
     id: 'premium',
     nama: 'Premium',
     deskripsi: 'Pilihan terpopuler dengan fitur lengkap untuk resepsi pernikahan modern.',
-    harga: 189000,
-    hargaCoret: 349000,
+    harga: 179000,
+    hargaCoret: 279000,
     populer: true,
     batas: {
-      tamu: 'Tanpa Batas',
+      tamu: 500,
       foto: 12,
-      masaAktif: '1 Tahun',
+      masaAktif: '6 Bulan',
     },
     fitur: [
       { nama: 'Akses tema Basic & Premium', termasuk: true },
@@ -77,13 +78,13 @@ export const mockPlans: Plan[] = [
     id: 'eksklusif',
     nama: 'Eksklusif',
     deskripsi: 'Pengalaman visual terbaik dengan sampul 3D interaktif dan tamu tanpa batas.',
-    harga: 349000,
-    hargaCoret: 599000,
+    harga: 299000,
+    hargaCoret: 449000,
     populer: false,
     batas: {
-      tamu: 'Tanpa Batas',
+      tamu: 'Tak Terbatas',
       foto: 24,
-      masaAktif: 'Selamanya',
+      masaAktif: '12 Bulan',
     },
     fitur: [
       { nama: 'Akses seluruh tema termasuk Luxury & Adat 3D', termasuk: true },

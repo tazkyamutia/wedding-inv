@@ -10,6 +10,7 @@ import { FallingPetals, Reveal, SILK, Stagger } from './motion';
 import { SectionHeading } from './SectionsStory';
 import { waktuRelatif } from './format';
 import { salinTeks } from '../../lib/clipboard';
+import { usePrefilledGuestName } from '../../hooks/usePrefilledGuestName';
 
 /* ------------------------------------------------------------------ */
 /* 8. Galeri + lightbox                                                */
@@ -161,7 +162,7 @@ const ATTEND: { v: NonNullable<SKWish['hadir']>; label: string }[] = [
 ];
 
 export const RsvpSection: React.FC<{ guest: string; onSubmit: (w: SKWish, jumlah: number) => void }> = ({ guest, onSubmit }) => {
-  const [nama, setNama] = useState(guest === 'Tamu Undangan' ? '' : guest);
+  const [nama, setNama] = usePrefilledGuestName(guest);
   const [hadir, setHadir] = useState<NonNullable<SKWish['hadir']>>('hadir');
   const [jumlah, setJumlah] = useState(1);
   const [pesan, setPesan] = useState('');

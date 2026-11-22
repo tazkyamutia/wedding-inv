@@ -1,6 +1,7 @@
 import { Collection } from './db.js';
-import { hashPassword } from './auth.js';
+import { hashPassword, verifyPassword } from './auth.js';
 import { newId } from './http.js';
+import { isSealed, sealSecret } from './secrets.js';
 import type {
   Guest,
   Invitation,
@@ -89,6 +90,17 @@ export function seedDatabase(): void {
     });
   }
 
+  // Kata sandi undangan lama tersimpan sebagai teks biasa: enkripsi sekali saat server menyala.
+  let sealed = 0;
+  for (const inv of db.invitations.all()) {
+    const kataSandi = inv.privasi?.kataSandi;
+    if (kataSandi && !isSealed(kataSandi)) {
+      db.invitations.put({ ...inv, privasi: { ...inv.privasi, kataSandi: sealSecret(kataSandi) } });
+      sealed++;
+    }
+  }
+  if (sealed) console.log(`[seed] ${sealed} kata sandi undangan dienkripsi`);
+
   const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
   const adminPassword = process.env.ADMIN_PASSWORD || '';
   if (adminEmail && adminPassword && !db.users.findOne('email', adminEmail)) {
@@ -120,12 +132,29 @@ export function seedDatabase(): void {
     console.log(`[seed] Akun pasangan pengujian dibuat: ${testUserEmail}`);
   }
 
-  // Akun demo bawaan (Laras & Bima dan Admin Utama)
+  // Akun demo dengan kata sandi yang tertulis di kode. Kata sandi ini publik bagi
+  // siapa pun yang membaca repo, jadi akun hanya dibuat bila diminta eksplisit
+  // (SEED_DEMO_ACCOUNTS=true) dan tidak pernah di produksi.
+  const isProduction = process.env.NODE_ENV === 'production';
   const legacyAccounts = [
     { email: 'laras.bima@contoh.id', nama: 'Laras & Bima', password: 'demo1234', peran: 'pasangan' as const },
     { email: 'admin.utama@undangin.id', nama: 'Admin Utama', password: 'admin1234', peran: 'admin' as const },
     { email: 'admin@undangin.id', nama: 'Administrator', password: 'admin1234', peran: 'admin' as const },
   ];
+
+  // Database lama mungkin sudah berisi akun-akun ini. Di produksi, tangguhkan akun
+  // yang masih memakai kata sandi bawaan agar tidak bisa dipakai masuk.
+  if (isProduction) {
+    for (const acc of legacyAccounts) {
+      const existing = db.users.findOne('email', acc.email);
+      if (existing && existing.status !== 'ditangguhkan' && verifyPassword(acc.password, existing.passwordHash)) {
+        db.users.put({ ...existing, status: 'ditangguhkan' });
+        console.warn(`[seed] Akun ${acc.email} memakai kata sandi bawaan dan telah ditangguhkan.`);
+      }
+    }
+  }
+
+  if (process.env.SEED_DEMO_ACCOUNTS !== 'true' || isProduction) return;
   for (const acc of legacyAccounts) {
     if (!db.users.findOne('email', acc.email)) {
       db.users.put({

@@ -32,6 +32,9 @@ const InvitationEditorPage = React.lazy(() =>
 const AuthPage = React.lazy(() =>
   import('../pages/AuthPages').then((m) => ({ default: m.AuthPage }))
 );
+const ResetPasswordPage = React.lazy(() =>
+  import('../pages/AuthPages').then((m) => ({ default: m.ResetPasswordPage }))
+);
 const DashboardPage = React.lazy(() =>
   import('../pages/DashboardPage').then((m) => ({ default: m.DashboardPage }))
 );
@@ -44,9 +47,10 @@ const CheckoutPage = React.lazy(() =>
 const AdminPage = React.lazy(() =>
   import('../pages/AdminPage').then((m) => ({ default: m.AdminPage }))
 );
-const Dev3DPage = React.lazy(() =>
-  import('../pages/Dev3DPage').then((m) => ({ default: m.Dev3DPage }))
-);
+// Hanya dev: di build produksi bernilai null sehingga halaman ikut dibuang dari bundel.
+const Dev3DPage = import.meta.env.DEV
+  ? React.lazy(() => import('../pages/Dev3DPage').then((m) => ({ default: m.Dev3DPage })))
+  : null;
 const SekarKencanaPage = React.lazy(() =>
   import('../pages/SekarKencanaPage').then((m) => ({ default: m.SekarKencanaPage }))
 );
@@ -117,7 +121,10 @@ export const AppRouter: React.FC = () => {
             <Route path="/harga" element={<PricingPage />} />
             <Route path="/masuk" element={<AuthPage />} />
             <Route path="/daftar" element={<AuthPage />} />
-            <Route path="/dev/3d" element={<Dev3DPage />} />
+            <Route path="/lupa-sandi" element={<AuthPage />} />
+            <Route path="/reset-sandi" element={<ResetPasswordPage />} />
+            {/* Halaman uji 3D khusus pengembang: tidak didaftarkan di build produksi */}
+            {Dev3DPage && <Route path="/dev/3d" element={<Dev3DPage />} />}
 
             {/* Rute Dasbor & Checkout terlindungi guard */}
             <Route

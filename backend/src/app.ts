@@ -1,7 +1,7 @@
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
 import cors from 'cors';
 import { createAuthenticate } from './auth.js';
-import { HttpError } from './http.js';
+import { HttpError, TooManyRequests } from './http.js';
 import { db } from './store.js';
 import authRoutes from './routes/auth.routes.js';
 import catalogRoutes from './routes/catalog.routes.js';
@@ -9,17 +9,38 @@ import invitationRoutes, { guestRouter, wishRouter } from './routes/invitations.
 import orderRoutes, { paymentAccounts, paymentMode } from './routes/orders.routes.js';
 import adminRoutes from './routes/admin.routes.js';
 import mediaRoutes from './routes/media.routes.js';
+import shareRoutes from './routes/share.routes.js';
 
 export const createApp = (): Express => {
   const app = express();
+  app.disable('x-powered-by');
+
+  // Di balik reverse proxy (Nginx, Railway, dll.) isi TRUST_PROXY (mis. 1) agar
+  // pembatas percobaan membaca IP asli tamu dari X-Forwarded-For.
+  const trustProxy = (process.env.TRUST_PROXY || '').trim();
+  if (trustProxy) app.set('trust proxy', /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy);
+
+  // Header keamanan dasar (setara helmet untuk API JSON).
+  app.use((_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+    res.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
+    if (process.env.NODE_ENV === 'production') {
+      res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
+    next();
+  });
 
   app.use(
     cors({
       origin: (process.env.CLIENT_URL || 'http://localhost:3000').split(',').map((s) => s.trim()),
     })
   );
-  // Foto undangan dikirim sebagai data URL terkompresi, jadi batasnya cukup longgar.
-  app.use(express.json({ limit: '15mb' }));
+  // Unggahan media (foto ≤5 MB, audio ≤8 MB) dikirim sebagai base64 (+33%).
+  // Foto di dalam undangan otomatis dipindah ke file media, lihat externalizeDataUrls.
+  app.use(express.json({ limit: '12mb' }));
   app.use(createAuthenticate((id) => db.users.get(id)));
 
   if (process.env.NODE_ENV !== 'production') {
@@ -44,12 +65,14 @@ export const createApp = (): Express => {
   api.use('/admin', adminRoutes);
   api.use('/media', mediaRoutes);
   app.use('/api', api);
+  app.use('/s', shareRoutes);
 
   app.use((_req: Request, res: Response) => {
     res.status(404).json({ message: 'Endpoint tidak ditemukan' });
   });
 
   app.use((err: Error & { type?: string }, _req: Request, res: Response, _next: NextFunction) => {
+    if (err instanceof TooManyRequests) res.setHeader('Retry-After', String(err.retryAfter));
     if (err instanceof HttpError) return res.status(err.status).json({ message: err.message });
     if (err.type === 'entity.too.large') {
       return res.status(413).json({ message: 'Data terlalu besar. Kurangi ukuran atau jumlah foto.' });

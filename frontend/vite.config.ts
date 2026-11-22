@@ -22,6 +22,9 @@ export default defineConfig(() => {
       // Semua panggilan /api diteruskan ke backend Node (backend/), jadi tidak perlu CORS saat dev.
       proxy: {
         '/api': process.env.API_PROXY_TARGET || 'http://localhost:5000',
+        // Tautan bagikan /s/:slug (tag Open Graph untuk pratinjau WhatsApp) dilayani backend.
+        // Pakai regex: kunci '/s' biasa adalah prefiks dan akan ikut menangkap '/src/...'.
+        '^/s/': process.env.API_PROXY_TARGET || 'http://localhost:5000',
       },
     },
   };

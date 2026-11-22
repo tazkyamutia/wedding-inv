@@ -43,6 +43,7 @@ import {
   Wish,
 } from '../types';
 import { formatRupiah, formatTanggalSingkat } from '../lib/date';
+import { salinTeks } from '../lib/clipboard';
 import { BrandLogo } from '../legacy/components/BrandLogo';
 import { TemplateThumb } from '../components/marketing/DesignShowcase';
 
@@ -140,17 +141,24 @@ export const AdminPage: React.FC = () => {
     const totalRevenue = paidOrders.reduce((acc, o) => acc + o.jumlah, 0);
 
     // Hitung frekuensi pemakaian template
+    // Kunci hitungan = id template; undangan lama yang menyimpan slug dipetakan ke id-nya.
     const usageCount: Record<string, number> = {};
     invitations.forEach((inv) => {
-      usageCount[inv.templateId] = (usageCount[inv.templateId] || 0) + 1;
+      const tpl = templates.find((t) => t.id === inv.templateId || t.slug === inv.templateId);
+      const key = tpl?.id || inv.templateId;
+      usageCount[key] = (usageCount[key] || 0) + 1;
     });
 
+    // Urutkan berdasarkan jumlah undangan nyata; angka "populer" (data katalog) hanya
+    // pemecah seri. Sebelumnya `usage || populer` dibandingkan langsung, sehingga
+    // template dengan populer tinggi tapi 0 undangan selalu mengalahkan yang benar-benar dipakai.
     const sortedTemplates = [...templates].sort(
-      (a, b) => (usageCount[b.id] || b.populer) - (usageCount[a.id] || a.populer)
+      (a, b) => (usageCount[b.id] || 0) - (usageCount[a.id] || 0) || b.populer - a.populer
     );
     const topTemplate = sortedTemplates[0];
     const topTemplates = sortedTemplates.slice(0, 5);
     const maxPopuler = Math.max(1, ...templates.map((t) => t.populer));
+    const maxUsage = Math.max(0, ...Object.values(usageCount));
 
     const pendingOrders = orders.filter((o) => o.status === 'menunggu').length;
     const pendingReports = reports.filter((r) => r.status === 'menunggu').length;
@@ -168,6 +176,7 @@ export const AdminPage: React.FC = () => {
       topTemplate,
       topTemplates,
       maxPopuler,
+      maxUsage,
       usageCount,
       pendingOrders,
       pendingReports,
@@ -428,6 +437,21 @@ export const AdminPage: React.FC = () => {
     });
   }, [invitations, dirSearch, dirFilterStatus]);
 
+  /**
+   * Label undangan untuk sebuah transaksi: judul pasangan dari undangan yang masih ada,
+   * atau cuplikan `judulUndangan` + "(undangan dihapus)"; tidak pernah id mentah.
+   */
+  const orderInvitationLabel = (ord: Order): string => {
+    const inv = invitations.find((i) => i.id === ord.invitationId);
+    if (inv) {
+      const w = inv.config?.mempelai?.wanita?.namaPanggilan;
+      const p = inv.config?.mempelai?.pria?.namaPanggilan;
+      return w || p ? `${w || '…'} & ${p || '…'}` : ord.judulUndangan || 'Undangan tanpa judul';
+    }
+    if (!ord.invitationId) return ord.judulUndangan || 'Tanpa undangan';
+    return ord.judulUndangan ? `${ord.judulUndangan} (undangan dihapus)` : 'Undangan dihapus';
+  };
+
   const filteredOrders = useMemo(() => {
     return orders.filter((ord) => {
       const q = dirSearch.toLowerCase();
@@ -435,13 +459,15 @@ export const AdminPage: React.FC = () => {
       const matchQuery =
         !q ||
         ord.id.toLowerCase().includes(q) ||
+        orderInvitationLabel(ord).toLowerCase().includes(q) ||
         ord.planId.toLowerCase().includes(q) ||
         !!owner?.nama.toLowerCase().includes(q) ||
         !!owner?.email.toLowerCase().includes(q);
       const matchStatus = dirFilterStatus === 'semua' || ord.status === dirFilterStatus;
       return matchQuery && matchStatus;
     });
-  }, [orders, users, dirSearch, dirFilterStatus]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [orders, users, invitations, dirSearch, dirFilterStatus]);
 
   /** Buka tab Pengguna & Transaksi langsung pada sub-tab & filter tertentu. */
   const openDirectory = (sub: DirectorySubTab, status = 'semua') => {
@@ -455,6 +481,29 @@ export const AdminPage: React.FC = () => {
   const [modFilter, setModFilter] = useState<'semua' | 'menunggu' | 'ditindak' | 'diabaikan'>('menunggu');
   const [wishFilter, setWishFilter] = useState<'semua' | 'tampil' | 'disembunyikan'>('semua');
   const [showAllWishes, setShowAllWishes] = useState(false);
+  // --- Tautan reset kata sandi (dibuat admin, dikirim manual ke pengguna) ---
+  const [resetLinkState, setResetLinkState] = useState<{
+    user: User;
+    loading: boolean;
+    url?: string;
+    berlakuSampai?: string;
+    error?: string;
+  } | null>(null);
+
+  const handleCreateResetLink = async (u: User) => {
+    setResetLinkState({ user: u, loading: true });
+    try {
+      const { url, berlakuSampai } = await adminData.createResetLink(u.id);
+      setResetLinkState({ user: u, loading: false, url, berlakuSampai });
+    } catch (err) {
+      setResetLinkState({
+        user: u,
+        loading: false,
+        error: err instanceof Error ? err.message : 'Gagal membuat tautan reset. Coba lagi.',
+      });
+    }
+  };
+
   const [takedownTarget, setTakedownTarget] = useState<{
     invitationId: string;
     invitationTitle: string;
@@ -713,7 +762,10 @@ export const AdminPage: React.FC = () => {
                   <ol className="divide-y divide-[#EBE0D3]/60">
                     {stats.topTemplates.map((tpl, idx) => {
                       const count = stats.usageCount[tpl.id] || 0;
-                      const pct = Math.max(6, Math.round((tpl.populer / stats.maxPopuler) * 100));
+                      const pct =
+                        stats.maxUsage > 0
+                          ? Math.max(count > 0 ? 6 : 0, Math.round((count / stats.maxUsage) * 100))
+                          : Math.max(6, Math.round((tpl.populer / stats.maxPopuler) * 100));
                       return (
                         <li key={tpl.id} className="py-3 flex items-center gap-4">
                           <span className="w-5 text-[13px] text-[#A8968A] tabular-nums">{idx + 1}</span>
@@ -779,9 +831,11 @@ export const AdminPage: React.FC = () => {
                           <li key={o.id} className="py-2.5 flex items-center justify-between gap-3">
                             <div className="min-w-0">
                               <p className="text-[13px] text-[#2B1A11] truncate">
-                                {users.find((u) => u.id === o.userId)?.nama || o.userId}
+                                {users.find((u) => u.id === o.userId)?.nama || 'Pengguna dihapus'}
                               </p>
-                              <p className="text-[11px] text-[#A8968A] uppercase tracking-[0.08em]">{o.planId}</p>
+                              <p className="text-[11px] text-[#A8968A] truncate">
+                                <span className="uppercase tracking-[0.08em]">{o.planId}</span> · {orderInvitationLabel(o)}
+                              </p>
                             </div>
                             <div className="text-right shrink-0">
                               <p className="text-[13px] text-[#2B1A11] tabular-nums">{formatRupiah(o.jumlah)}</p>
@@ -1348,9 +1402,12 @@ export const AdminPage: React.FC = () => {
                                     {u.status === 'aktif' ? 'Aktif' : 'Ditangguhkan'}
                                   </span>
                                 </td>
-                                <td className={`${TD} pr-6 text-right`}>
+                                <td className={`${TD} pr-6 text-right whitespace-nowrap`}>
+                                  <button type="button" onClick={() => handleCreateResetLink(u)} className={LINK}>
+                                    Buat tautan reset sandi
+                                  </button>
                                   {u.peran !== 'admin' && (
-                                    <button type="button" onClick={() => toggleUser(u)} className={LINK}>
+                                    <button type="button" onClick={() => toggleUser(u)} className={`${LINK} ml-4`}>
                                       {u.status === 'aktif' ? 'Tangguhkan' : 'Aktifkan'}
                                     </button>
                                   )}
@@ -1367,13 +1424,18 @@ export const AdminPage: React.FC = () => {
                                 <p className="text-[13px] text-[#2B1A11] truncate">{u.nama}</p>
                                 <p className="text-[11px] text-[#A8968A] truncate">{u.email}</p>
                               </div>
-                              {u.peran !== 'admin' ? (
-                                <button type="button" onClick={() => toggleUser(u)} className={`${LINK} shrink-0`}>
-                                  {u.status === 'aktif' ? 'Tangguhkan' : 'Aktifkan'}
+                              <div className="flex flex-col items-end gap-1 shrink-0">
+                                {u.peran !== 'admin' ? (
+                                  <button type="button" onClick={() => toggleUser(u)} className={LINK}>
+                                    {u.status === 'aktif' ? 'Tangguhkan' : 'Aktifkan'}
+                                  </button>
+                                ) : (
+                                  <span className="text-[11px] sm:text-[10px] uppercase tracking-[0.1em] text-[#A8968A]">Admin</span>
+                                )}
+                                <button type="button" onClick={() => handleCreateResetLink(u)} className={LINK}>
+                                  Tautan reset sandi
                                 </button>
-                              ) : (
-                                <span className="text-[11px] sm:text-[10px] uppercase tracking-[0.1em] text-[#A8968A]">Admin</span>
-                              )}
+                              </div>
                             </li>
                           ))}
                         </ul>
@@ -1468,8 +1530,10 @@ export const AdminPage: React.FC = () => {
                             {filteredOrders.map((ord) => (
                               <tr key={ord.id} className="hover:bg-[#FFFDF9]">
                                 <td className={`${TD} pl-6`}>
-                                  <p className="text-[#2B1A11]">{ownerOf(ord.userId)?.nama || ord.userId}</p>
-                                  <p className="text-[11px] text-[#A8968A] font-mono">{ord.id}</p>
+                                  <p className="text-[#2B1A11]">{ownerOf(ord.userId)?.nama || 'Pengguna dihapus'}</p>
+                                  <p className="text-[11px] text-[#A8968A]" title={`ID transaksi: ${ord.id}`}>
+                                    {orderInvitationLabel(ord)}
+                                  </p>
                                 </td>
                                 <td className={`${TD} text-[11px] uppercase tracking-[0.1em] text-[#7A6455]`}>{ord.planId}</td>
                                 <td className={`${TD} text-[#7A6455]`}>{ord.metode}</td>
@@ -1508,7 +1572,8 @@ export const AdminPage: React.FC = () => {
                             <li key={ord.id} className="flex items-center gap-3 px-4 py-3">
                               <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${statusDot(ord.status === 'lunas' ? 'ok' : ord.status === 'menunggu' ? 'wait' : 'bad')}`} />
                               <div className="flex-1 min-w-0">
-                                <p className="text-[13px] text-[#2B1A11] truncate">{ownerOf(ord.userId)?.nama || ord.userId}</p>
+                                <p className="text-[13px] text-[#2B1A11] truncate">{ownerOf(ord.userId)?.nama || 'Pengguna dihapus'}</p>
+                                <p className="text-[11px] text-[#7A6455] truncate">{orderInvitationLabel(ord)}</p>
                                 <p className="text-[11px] text-[#A8968A] truncate uppercase tracking-[0.06em]">
                                   {ord.planId} · {ord.metode}
                                 </p>
@@ -1936,6 +2001,70 @@ export const AdminPage: React.FC = () => {
             </Button>
           </div>
         </form>
+      </Modal>
+
+      {/* MODAL TAUTAN RESET KATA SANDI */}
+      <Modal
+        open={Boolean(resetLinkState)}
+        onClose={() => setResetLinkState(null)}
+        judul="Tautan Reset Kata Sandi"
+        deskripsi={resetLinkState ? `Untuk ${resetLinkState.user.nama} (${resetLinkState.user.email})` : undefined}
+        ukuran="md"
+      >
+        {resetLinkState && (
+          <div className="space-y-4 text-sm">
+            {resetLinkState.loading ? (
+              <p className="text-[#7A6455]" aria-live="polite">Membuat tautan…</p>
+            ) : resetLinkState.error ? (
+              <p role="alert" className="text-rose-700">{resetLinkState.error}</p>
+            ) : resetLinkState.url ? (
+              <>
+                <p className="text-[#7A6455] text-xs">
+                  Kirim tautan ini ke pengguna secara pribadi (mis. lewat WhatsApp). Tautan hanya bisa dipakai
+                  sekali; setelah dipakai, semua sesi lama pengguna akan keluar.
+                </p>
+                <div className="flex items-stretch gap-2">
+                  <input
+                    readOnly
+                    value={resetLinkState.url}
+                    aria-label="Tautan reset kata sandi"
+                    onFocus={(e) => e.currentTarget.select()}
+                    className="flex-1 min-w-0 rounded-xl bg-[#FFFDF9] border border-[#EBE0D3] px-3 py-2 text-xs font-mono text-[#2B1A11]"
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={async () => {
+                      const ok = await salinTeks(resetLinkState.url || '');
+                      showToast({
+                        judul: ok ? 'Tautan reset disalin.' : 'Gagal menyalin. Salin manual dari kolom tautan.',
+                        tipe: ok ? 'success' : 'error',
+                      });
+                    }}
+                  >
+                    Salin
+                  </Button>
+                </div>
+                {resetLinkState.berlakuSampai && (
+                  <p className="text-xs text-[#7A6455]">
+                    Berlaku sampai{' '}
+                    <strong className="text-[#2B1A11]">
+                      {new Date(resetLinkState.berlakuSampai).toLocaleString('id-ID', {
+                        dateStyle: 'medium',
+                        timeStyle: 'short',
+                      })}
+                    </strong>
+                  </p>
+                )}
+              </>
+            ) : null}
+            <div className="flex justify-end pt-2 border-t border-stone-200">
+              <Button type="button" variant="ghost" onClick={() => setResetLinkState(null)}>
+                Tutup
+              </Button>
+            </div>
+          </div>
+        )}
       </Modal>
     </div>
   );

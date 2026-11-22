@@ -253,4 +253,6 @@ export interface Order {
   /** Diisi saat pengguna menekan "Saya sudah bayar" (mode pembayaran manual). */
   konfirmasiPada?: string;
   dibayarPada?: string;
+  /** Cuplikan judul undangan saat pesanan dibuat (mis. "Sari & Bima"); tetap ada walau undangan dihapus. */
+  judulUndangan?: string;
 }

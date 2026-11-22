@@ -1,6 +1,15 @@
-import React, { useMemo, useState } from 'react';
-import { AlertTriangle, Box, Check, CheckCircle2, Sparkles } from 'lucide-react';
-import { InvitationConfig, PlanTier, Template } from '../../types';
+import React, { useId, useMemo, useState } from 'react';
+import { AlertTriangle, Box, Check, CheckCircle2, Search, Sparkles } from 'lucide-react';
+import { InvitationConfig, PlanTier, Template, TemplateCategory } from '../../types';
+
+const TEMPLATE_CATEGORIES: TemplateCategory[] = [
+  'Minimalis',
+  'Floral & Elegan',
+  'Vintage',
+  'Adat Nusantara',
+  'Luxury',
+  'Animasi & Game',
+];
 import { mapConfigToNewTemplate } from '../../engine/schema/validators';
 import { tampilkanLabel3D } from '../../lib/templateBadges';
 import { Badge, Button, Modal, SafeImage } from '../ui';
@@ -25,6 +34,18 @@ export const TemplateSwitchModal: React.FC<TemplateSwitchModalProps> = ({
   onConfirmSwitch,
 }) => {
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>(currentTemplateId);
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState<TemplateCategory | 'Semua'>('Semua');
+  const searchId = useId();
+
+  const filteredTemplates = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return templates.filter(
+      (t) =>
+        (category === 'Semua' || t.kategori === category) &&
+        (!q || t.nama.toLowerCase().includes(q))
+    );
+  }, [templates, query, category]);
 
   const selectedTemplate = useMemo(
     () => templates.find((t) => t.id === selectedTemplateId || t.slug === selectedTemplateId) || null,
@@ -48,9 +69,70 @@ export const TemplateSwitchModal: React.FC<TemplateSwitchModalProps> = ({
       ukuran="lg"
     >
       <div className="space-y-5">
+        {/* Pencarian & filter kategori */}
+        <div className="space-y-2.5">
+          <div className="relative">
+            <Search className="w-4 h-4 text-[#7A6455] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              id={searchId}
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Cari nama template..."
+              aria-label="Cari template berdasarkan nama"
+              className="w-full min-h-[40px] rounded-xl bg-[#FFFDF9] border border-[#EBE0D3] pl-9 pr-3 py-2 text-sm text-[#2B1A11] focus:outline-none focus:border-[#3B2418]"
+            />
+          </div>
+          <div
+            role="group"
+            aria-label="Filter kategori template"
+            className="flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]"
+          >
+            {(['Semua', ...TEMPLATE_CATEGORIES] as const).map((cat) => {
+              const active = category === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setCategory(cat)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#3B2418] text-white'
+                      : 'bg-[#FFFDF9] border border-[#EBE0D3] text-[#7A6455] hover:text-[#2B1A11] hover:border-[#3B2418]/40'
+                  }`}
+                >
+                  {cat}
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-[11px] text-[#7A6455]" aria-live="polite">
+            {filteredTemplates.length} dari {templates.length} template
+          </p>
+        </div>
+
         {/* Template Grid Picker */}
+        {filteredTemplates.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-[#EBE0D3] bg-[#FFFDF9] p-6 text-center space-y-2">
+            <p className="text-sm font-medium text-[#2B1A11]">Tidak ada template yang cocok</p>
+            <p className="text-xs text-[#7A6455]">
+              Coba kata kunci lain atau pilih kategori &ldquo;Semua&rdquo;.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setQuery('');
+                setCategory('Semua');
+              }}
+              className="text-xs font-medium text-[#3B2418] underline cursor-pointer"
+            >
+              Hapus pencarian &amp; filter
+            </button>
+          </div>
+        ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-[320px] overflow-y-auto pr-1">
-          {templates.map((tpl) => {
+          {filteredTemplates.map((tpl) => {
             const isSelected = tpl.id === selectedTemplate?.id;
             const isCurrent = tpl.id === currentTemplateId || tpl.slug === currentTemplateId;
 
@@ -59,6 +141,7 @@ export const TemplateSwitchModal: React.FC<TemplateSwitchModalProps> = ({
                 key={tpl.id}
                 type="button"
                 onClick={() => setSelectedTemplateId(tpl.id)}
+                aria-pressed={isSelected}
                 className={`text-left rounded-2xl border p-2.5 transition-all flex flex-col gap-2 cursor-pointer ${
                   isSelected
                     ? 'bg-[#FCEBDD] border-2 border-[#3B2418] ring-2 ring-[#3B2418]/20 shadow-2xs'
@@ -100,6 +183,7 @@ export const TemplateSwitchModal: React.FC<TemplateSwitchModalProps> = ({
             );
           })}
         </div>
+        )}
 
         {/* Compatibility & Non-Carried-Over Fields Inspection before Confirmation */}
         {selectedTemplate && migrationPreview && (

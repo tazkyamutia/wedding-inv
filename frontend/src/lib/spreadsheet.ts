@@ -4,9 +4,81 @@ export interface ParsedGuestCandidate {
   rowNumber: number;
   nama: string;
   kelompok: string;
+  /** Nomor yang sudah dinormalisasi; kosong bila tidak ada atau tidak valid. */
   kontak: string;
+  /** Nilai asli dari berkas bila nomornya tidak valid dan dibuang. */
+  kontakAsli?: string;
+  /** Peringatan per baris (mis. nomor WhatsApp tidak valid sehingga tidak diimpor). */
+  peringatanKontak?: string;
   isDuplicateInFile: boolean;
   isDuplicateExisting: boolean;
+}
+
+/**
+ * Normalisasi nomor telepon/WhatsApp dari spreadsheet.
+ * - "812…" (angka Excel yang kehilangan 0 di depan) → "0812…"
+ * - "62812…" / "+62 812-…" → "0812…"
+ * - nomor internasional lain ("+65…") dipertahankan dengan "+".
+ * Nilai yang bukan nomor (berisi huruf, terlalu pendek/panjang) ditolak dengan alasan.
+ */
+export function normalizeGuestPhone(input: string): { kontak: string; peringatan?: string } {
+  const raw = input.trim();
+  if (!raw) return { kontak: '' };
+
+  const hasPlus = raw.startsWith('+');
+  // Pemisah umum yang boleh dibuang: spasi, tanda hubung, titik, garis miring, kurung.
+  const compact = raw.replace(/[\s\-./()]/g, '').replace(/^\+/, '');
+  if (!/^\d+$/.test(compact)) {
+    return { kontak: '', peringatan: `"${raw}" bukan nomor telepon yang valid (hanya boleh angka).` };
+  }
+
+  let digits = compact;
+  if (digits.startsWith('62')) {
+    digits = `0${digits.slice(2)}`;
+  } else if (hasPlus) {
+    // Nomor luar negeri: cukup periksa panjang standar E.164 (8–15 digit).
+    if (digits.length < 8 || digits.length > 15) {
+      return { kontak: '', peringatan: `Nomor "${raw}" ${digits.length < 8 ? 'terlalu pendek' : 'terlalu panjang'}.` };
+    }
+    return { kontak: `+${digits}` };
+  } else if (digits.startsWith('8')) {
+    // Excel menyimpan 0812… sebagai angka 812…: kembalikan 0 di depan.
+    digits = `0${digits}`;
+  }
+
+  if (!digits.startsWith('0')) {
+    return {
+      kontak: '',
+      peringatan: `Format nomor "${raw}" tidak dikenali. Gunakan format 08xx atau +62xx.`,
+    };
+  }
+  if (digits.length < 10) {
+    return { kontak: '', peringatan: `Nomor "${raw}" terlalu pendek (minimal 10 digit, mis. 0812xxxxxxx).` };
+  }
+  if (digits.length > 14) {
+    return { kontak: '', peringatan: `Nomor "${raw}" terlalu panjang (maksimal 14 digit).` };
+  }
+  return { kontak: digits };
+}
+
+/**
+ * Baca lembar kerja sebagai teks. Angka bulat (mis. nomor telepon yang tersimpan sebagai
+ * angka di Excel) ditulis utuh tanpa notasi ilmiah; sel lain memakai teks terformat (`.w`).
+ */
+function sheetToTextRows(sheet: XLSX.WorkSheet): Array<Record<string, string>> {
+  const formatted = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: '', raw: false });
+  const rawValues = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: '', raw: true });
+  return formatted.map((row, idx) => {
+    const out: Record<string, string> = {};
+    for (const [key, val] of Object.entries(row)) {
+      const rawVal = rawValues[idx]?.[key];
+      out[key] =
+        typeof rawVal === 'number' && Number.isInteger(rawVal) && Math.abs(rawVal) >= 1e6
+          ? rawVal.toFixed(0)
+          : String(val ?? '').trim();
+    }
+    return out;
+  });
 }
 
 export interface SpreadsheetParseResult {
@@ -24,27 +96,22 @@ export async function parseGuestSpreadsheetFile(
   existingGuestNames: string[] = []
 ): Promise<SpreadsheetParseResult> {
   const arrayBuffer = await file.arrayBuffer();
-  const workbook = XLSX.read(arrayBuffer, { type: 'array' });
+  // raw: true → CSV/TSV dibaca sebagai teks apa adanya (0812… tidak berubah menjadi angka 812…).
+  const workbook = XLSX.read(arrayBuffer, { type: 'array', raw: true });
   const firstSheetName = workbook.SheetNames[0];
   if (!firstSheetName) {
     throw new Error('Berkas spreadsheet kosong atau tidak memiliki lembar kerja.');
   }
 
-  const sheet = workbook.Sheets[firstSheetName];
-  const jsonRows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, {
-    defval: '',
-  });
-
-  if (jsonRows.length === 0) {
+  const textRows = sheetToTextRows(workbook.Sheets[firstSheetName]);
+  if (textRows.length === 0) {
     return { headers: [], rawRows: [], candidates: [] };
   }
 
-  const headers = Object.keys(jsonRows[0]);
-  const rawRows: Array<Record<string, string>> = jsonRows.map((row) => {
+  const headers = Object.keys(textRows[0]);
+  const rawRows: Array<Record<string, string>> = textRows.map((row) => {
     const out: Record<string, string> = {};
-    for (const h of headers) {
-      out[h] = String(row[h] ?? '').trim();
-    }
+    for (const h of headers) out[h] = row[h] ?? '';
     return out;
   });
 
@@ -58,23 +125,17 @@ export function parseGuestCsvText(
   csvText: string,
   existingGuestNames: string[] = []
 ): SpreadsheetParseResult {
-  const workbook = XLSX.read(csvText, { type: 'string' });
+  const workbook = XLSX.read(csvText, { type: 'string', raw: true });
   const firstSheet = workbook.SheetNames[0];
   if (!firstSheet) return { headers: [], rawRows: [], candidates: [] };
 
-  const sheet = workbook.Sheets[firstSheet];
-  const jsonRows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, {
-    defval: '',
-  });
+  const textRows = sheetToTextRows(workbook.Sheets[firstSheet]);
+  if (textRows.length === 0) return { headers: [], rawRows: [], candidates: [] };
 
-  if (jsonRows.length === 0) return { headers: [], rawRows: [], candidates: [] };
-
-  const headers = Object.keys(jsonRows[0]);
-  const rawRows: Array<Record<string, string>> = jsonRows.map((row) => {
+  const headers = Object.keys(textRows[0]);
+  const rawRows: Array<Record<string, string>> = textRows.map((row) => {
     const out: Record<string, string> = {};
-    for (const h of headers) {
-      out[h] = String(row[h] ?? '').trim();
-    }
+    for (const h of headers) out[h] = row[h] ?? '';
     return out;
   });
 
@@ -110,7 +171,8 @@ export function mapRawRowsToCandidates(
     .map((row, idx) => {
       const nama = (row[namaCol] || '').trim();
       const kelompok = (row[kelompokCol] || 'Umum').trim() || 'Umum';
-      const kontak = (row[kontakCol] || '').trim();
+      const kontakAsli = (row[kontakCol] || '').trim();
+      const { kontak, peringatan } = normalizeGuestPhone(kontakAsli);
       const lower = nama.toLowerCase();
 
       const isDuplicateInFile = lower.length > 0 && seenInFile.has(lower);
@@ -125,6 +187,7 @@ export function mapRawRowsToCandidates(
         nama,
         kelompok,
         kontak,
+        ...(peringatan ? { kontakAsli, peringatanKontak: peringatan } : {}),
         isDuplicateInFile,
         isDuplicateExisting,
       };

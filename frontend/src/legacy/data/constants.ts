@@ -37,10 +37,8 @@ export const APP_CONFIG = {
     border: '#EBE0D3',
     borderStrong: '#D4BFAA',
   },
+  // Kontak resmi (WhatsApp/Instagram/email) diambil dari env VITE_CONTACT_* — lihat src/lib/contactConfig.ts.
   CONTACT: {
-    email: 'halo@sakralin.id',
-    whatsapp: '+62 812-3456-7890',
-    instagram: '@sakralin.atelier',
     address: 'Bandung & Jakarta, Indonesia',
   },
 };

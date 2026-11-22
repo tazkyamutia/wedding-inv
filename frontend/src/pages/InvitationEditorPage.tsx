@@ -37,6 +37,7 @@ import {
   Template,
 } from '../types';
 import { sampleInvitation } from '../data/sampleInvitation';
+import { PLAN_TIER_RANK } from '../data/plans';
 import { getSampleCouple } from '../data/sampleCouples';
 import { dataLayer } from '../lib/dataLayer';
 import { getThemeBySlug } from '../themes';
@@ -58,6 +59,7 @@ import { SchemaForm } from '../components/editor/SchemaForm';
 import { VersionHistoryModal } from '../components/editor/VersionHistoryModal';
 import { TemplateSwitchModal } from '../components/editor/TemplateSwitchModal';
 import { PublishModal } from '../components/editor/PublishModal';
+import { shareUrl } from '../lib/shareLink';
 import { Badge, Button, Skeleton, useToast } from '../components/ui';
 
 const AndroidIcon: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5' }) => (
@@ -201,9 +203,10 @@ export const InvitationEditorPage: React.FC = () => {
         }
       }
 
-      const paidOrder = ordList.find(
-        (o) => o.invitationId === baseInv.id && o.status === 'lunas'
-      );
+      // Paket lunas tertinggi (bisa lebih dari satu bila pernah naik paket).
+      const paidOrder = ordList
+        .filter((o) => o.invitationId === baseInv.id && o.status === 'lunas')
+        .sort((a, b) => PLAN_TIER_RANK[b.planId] - PLAN_TIER_RANK[a.planId])[0];
 
       setTemplates(tplList.filter((t) => t.aktif));
       setOrders(ordList);
@@ -243,6 +246,16 @@ export const InvitationEditorPage: React.FC = () => {
       null
     );
   }, [invitation, templates]);
+
+  /**
+   * Paket lunas hanya dianggap cukup bila tingkatnya setara/lebih tinggi dari
+   * kebutuhan template aktif (aturan yang sama ditegakkan server saat terbit).
+   * Bila kurang, tombol bayar menawarkan paket minimal template tersebut.
+   */
+  const requiredTier: PlanTier = currentTemplate?.paketMinimal || 'basic';
+  const planCoversTemplate =
+    hasActivePaidPlan && PLAN_TIER_RANK[activePlanTier] >= PLAN_TIER_RANK[requiredTier];
+  const tierToPay: PlanTier = planCoversTemplate ? activePlanTier : requiredTier;
 
   const activeTheme = useMemo(() => {
     const slug = currentTemplate?.themeSlug || currentTemplate?.slug || 'minimal-ivory';
@@ -517,7 +530,7 @@ export const InvitationEditorPage: React.FC = () => {
       setInvitation(saved);
       showToast({
         judul: 'Selamat! Undangan berhasil diterbitkan',
-        deskripsi: `Tautan publik aktif di ${window.location.origin}/#/u/${saved.slug}`,
+        deskripsi: `Tautan publik aktif di ${shareUrl(saved.slug)}`,
         tipe: 'success',
       });
     } catch (err) {
@@ -533,7 +546,7 @@ export const InvitationEditorPage: React.FC = () => {
   const handleStartPayment = async () => {
     if (!invitation) return;
     try {
-      const order = await dataLayer.createOrder({ invitationId: invitation.id, planId: activePlanTier });
+      const order = await dataLayer.createOrder({ invitationId: invitation.id, planId: tierToPay });
       setPublishModalOpen(false);
       navigate(`/app/checkout/${order.id}`);
     } catch (err) {
@@ -843,10 +856,10 @@ export const InvitationEditorPage: React.FC = () => {
               </span>
               <span
                 className={`px-2.5 py-0.5 rounded-md font-medium ${
-                  hasActivePaidPlan ? 'bg-sage/15 text-sage' : 'bg-warning/15 text-warning'
+                  planCoversTemplate ? 'bg-sage/15 text-sage' : 'bg-warning/15 text-warning'
                 }`}
               >
-                {hasActivePaidPlan ? 'Lunas — siap diterbitkan' : 'Draf — belum dibayar'}
+                {planCoversTemplate ? 'Lunas — siap diterbitkan' : hasActivePaidPlan ? 'Perlu naik paket untuk template ini' : 'Draf — belum dibayar'}
               </span>
             </div>
           </div>
@@ -1313,8 +1326,8 @@ export const InvitationEditorPage: React.FC = () => {
         status={invitation.status}
         config={formValue}
         validationIssues={validationIssues}
-        hasActivePaidPlan={hasActivePaidPlan}
-        activePlanTier={activePlanTier}
+        hasActivePaidPlan={planCoversTemplate}
+        activePlanTier={tierToPay}
         onJumpToIssue={handleJumpToValidationIssue}
         onPublishConfirm={handlePublishConfirm}
         onActivateDemoPlan={handleStartPayment}

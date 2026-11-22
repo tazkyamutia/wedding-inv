@@ -4,6 +4,7 @@ import { ArrowLeft, Building2, Check, CheckCircle2, Clock, Copy, FileEdit, Print
 import { Invitation, Order, Plan, PlanTier, User } from '../types';
 import { dataLayer, PaymentConfig } from '../lib/dataLayer';
 import { salinTeks } from '../lib/clipboard';
+import { PLAN_TIER_RANK } from '../data/plans';
 import { formatRupiah, formatTanggalLengkap } from '../lib/date';
 import { Badge, Button, Input, Skeleton, useToast } from '../components/ui';
 
@@ -18,7 +19,9 @@ export const CheckoutPage: React.FC = () => {
   const [invitation, setInvitation] = useState<Invitation | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [plans, setPlans] = useState<Plan[]>([]);
-  const [payment, setPayment] = useState<PaymentConfig>({ paymentMode: 'simulasi', rekening: [] });
+  const [payment, setPayment] = useState<PaymentConfig>({ paymentMode: 'manual', rekening: [] });
+  /** Paket minimal yang dibutuhkan template undangan; paket di bawahnya tidak bisa dipilih. */
+  const [minTier, setMinTier] = useState<PlanTier>('basic');
 
   const [promoCodeInput, setPromoCodeInput] = useState('');
   const [busy, setBusy] = useState(false);
@@ -32,8 +35,9 @@ export const CheckoutPage: React.FC = () => {
       dataLayer.getCurrentUser(),
       dataLayer.listInvitations(),
       dataLayer.getPaymentConfig(),
+      dataLayer.getTemplates().catch(() => []),
     ])
-      .then(([ord, planList, currentUser, invList, payCfg]) => {
+      .then(([ord, planList, currentUser, invList, payCfg, templateList]) => {
         if (!mounted) return;
         if (!ord) {
           setLoadError('Pesanan tidak ditemukan.');
@@ -42,7 +46,10 @@ export const CheckoutPage: React.FC = () => {
         setOrder(ord);
         setPlans(planList);
         setUser(currentUser);
-        setInvitation(invList.find((i) => i.id === ord.invitationId) || null);
+        const inv = invList.find((i) => i.id === ord.invitationId) || null;
+        setInvitation(inv);
+        const tpl = inv ? templateList.find((t) => t.id === inv.templateId || t.slug === inv.templateId) : undefined;
+        setMinTier(tpl?.paketMinimal || 'basic');
         setPayment(payCfg);
         setPromoCodeInput(ord.kodePromo || '');
       })
@@ -123,15 +130,19 @@ export const CheckoutPage: React.FC = () => {
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
-      <div className="print:hidden flex items-center justify-between gap-4">
+      <div className="print:hidden flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <Link
           to="/app"
-          className="text-xs sm:text-sm font-medium text-ink-muted hover:text-ink inline-flex items-center gap-1.5"
+          className="shrink-0 whitespace-nowrap text-xs sm:text-sm font-medium text-ink-muted hover:text-ink inline-flex items-center gap-1.5"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Kembali ke Dasbor</span>
         </Link>
-        <Badge tone={order.status === 'lunas' ? 'sage' : 'gold'}>
+        {/* Di layar sempit badge boleh turun baris & terbungkus agar tidak meluber */}
+        <Badge
+          tone={order.status === 'lunas' ? 'sage' : 'gold'}
+          className="min-w-0 shrink! whitespace-normal!"
+        >
           Pesanan #{order.id.toUpperCase()} •{' '}
           {order.status === 'lunas' ? 'LUNAS' : waitingVerification ? 'MENUNGGU VERIFIKASI' : 'MENUNGGU PEMBAYARAN'}
         </Badge>
@@ -237,22 +248,31 @@ export const CheckoutPage: React.FC = () => {
             <div className="space-y-1.5">
               <label className="block text-xs font-medium text-ink">Pilihan Paket</label>
               <div className="grid grid-cols-3 gap-2">
-                {plans.map((p) => (
+                {plans.map((p) => {
+                  const tooLow = PLAN_TIER_RANK[p.id] < PLAN_TIER_RANK[minTier];
+                  return (
                   <button
                     key={p.id}
                     type="button"
-                    disabled={busy || waitingVerification}
+                    disabled={busy || waitingVerification || tooLow}
+                    title={tooLow ? 'Template ini membutuhkan paket yang lebih tinggi' : undefined}
                     onClick={() => updateOrder({ planId: p.id })}
                     className={`py-2 px-2.5 rounded-xl text-xs font-medium uppercase border transition-colors cursor-pointer disabled:cursor-not-allowed ${
                       order.planId === p.id
                         ? 'bg-ink text-ivory border-ink'
                         : 'bg-ivory border-border-warm text-ink-muted hover:text-ink'
-                    }`}
+                    } ${tooLow ? 'opacity-40 line-through' : ''}`}
                   >
                     {p.id}
                   </button>
-                ))}
+                  );
+                })}
               </div>
+              {minTier !== 'basic' && (
+                <p className="text-[11px] text-ink-muted">
+                  Template ini membutuhkan paket minimal {plans.find((p) => p.id === minTier)?.nama || minTier}.
+                </p>
+              )}
             </div>
 
             <div className="rounded-2xl bg-ivory border border-border-warm p-4 space-y-2">

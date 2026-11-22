@@ -16,6 +16,41 @@ export function resolveMediaUrl(url: string | undefined): string | undefined {
   return url.startsWith('/api/') ? `${API_BASE}${url.slice(4)}` : url;
 }
 
+/**
+ * Salinan config di mana setiap string "/api/media/..." (foto, galeri, musik, dll.)
+ * sudah dilewatkan ke resolveMediaUrl. Mengembalikan objek yang sama bila tidak ada
+ * yang berubah (misalnya saat dev, API_BASE = "/api"), jadi aman dipakai di useMemo.
+ */
+export function resolveConfigMediaUrls<T>(config: T): T {
+  if (API_BASE === '/api') return config;
+  const walk = (node: unknown): unknown => {
+    if (typeof node === 'string') {
+      return node.startsWith('/api/media/') ? resolveMediaUrl(node) : node;
+    }
+    if (Array.isArray(node)) {
+      let changed = false;
+      const next = node.map((item) => {
+        const r = walk(item);
+        if (r !== item) changed = true;
+        return r;
+      });
+      return changed ? next : node;
+    }
+    if (node && typeof node === 'object') {
+      let changed = false;
+      const next: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(node as Record<string, unknown>)) {
+        const r = walk(v);
+        if (r !== v) changed = true;
+        next[k] = r;
+      }
+      return changed ? next : node;
+    }
+    return node;
+  };
+  return walk(config) as T;
+}
+
 const TOKEN_KEY = 'undangin_token';
 const USER_KEY = 'undangin_user';
 export const AUTH_EVENT = 'undangin:auth-change';
@@ -105,6 +140,18 @@ export async function api<T>(
   }
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => ({}));
+  if (res.status === 429) {
+    // Terlalu banyak percobaan: tampilkan pesan server apa adanya (tanpa mencoba ulang otomatis).
+    const serverMsg = (data as { message?: string }).message;
+    const retryAfter = Number(res.headers.get('Retry-After'));
+    const tunggu =
+      Number.isFinite(retryAfter) && retryAfter > 0
+        ? retryAfter >= 60
+          ? ` Coba lagi dalam ${Math.ceil(retryAfter / 60)} menit.`
+          : ` Coba lagi dalam ${Math.ceil(retryAfter)} detik.`
+        : ' Coba lagi beberapa saat lagi.';
+    throw new ApiError(429, serverMsg || `Terlalu banyak percobaan.${tunggu}`);
+  }
   if (!res.ok) {
     // Token kedaluwarsa / akun ditangguhkan: keluarkan sesi supaya diarahkan ke halaman masuk.
     if (res.status === 401 && token && !path.startsWith('/auth/login')) session.clear();

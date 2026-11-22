@@ -10,6 +10,7 @@
 import React from 'react';
 import type { ThemeDefinition } from '../../themes/types';
 import { SafeImage } from '../ui';
+import { resolveMediaUrl } from '../../lib/api';
 
 const FRAME_SHAPE: Record<ThemeDefinition['assets']['portraitFrameStyle'], React.CSSProperties> = {
   arch: { borderRadius: '999px 999px 20px 20px' },
@@ -110,7 +111,7 @@ export const ThemedSidePanel: React.FC<{
               }}
             >
               <SafeImage
-                src={photo}
+                src={resolveMediaUrl(photo)}
                 alt={`Foto ${namaWanita} & ${namaPria}`}
                 fallbackColors={[colors.background, accent, colors.text]}
                 className="h-full w-full object-cover"

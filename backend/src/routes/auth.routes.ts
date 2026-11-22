@@ -3,13 +3,32 @@ import { Router } from 'express';
 import { hashPassword, requireAuth, signToken, toPublicUser, verifyPassword } from '../auth.js';
 import { transaction } from '../db.js';
 import { badRequest, handle, HttpError, newId, requireString } from '../http.js';
+import { appUrl, sendMail } from '../mailer.js';
+import { assertNotBlocked, clearLimit, clientIp, hit, HOUR, MINUTE, rateLimit } from '../rateLimit.js';
+import { hashToken, newOneTimeToken } from '../secrets.js';
 import { db } from '../store.js';
+import type { UserRecord } from '../types.js';
 
 const router = Router();
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const RESET_TTL_MS = HOUR;
+
+const session = (record: UserRecord) => ({ token: signToken(record.id, record.tokenVersion || 0), user: toPublicUser(record) });
+
+/** Naikkan versi token: semua sesi lama (perangkat lain) langsung keluar. */
+const revokeSessions = (record: UserRecord): UserRecord => ({ ...record, tokenVersion: (record.tokenVersion || 0) + 1 });
+
+/** Buat tautan reset sekali pakai (berlaku 1 jam). Yang disimpan hanya hash token. */
+export function issueResetLink(record: UserRecord): { url: string; berlakuSampai: string } {
+  const { token, hash } = newOneTimeToken();
+  const berlakuSampai = new Date(Date.now() + RESET_TTL_MS).toISOString();
+  db.users.put({ ...record, resetTokenHash: hash, resetBerlakuSampai: berlakuSampai });
+  return { url: `${appUrl()}/#/reset-sandi?token=${token}`, berlakuSampai };
+}
 
 router.post(
   '/register',
+  rateLimit('register', 10, HOUR),
   handle((req, res) => {
     const nama = requireString(req.body?.nama, 'Nama', 80);
     const email = requireString(req.body?.email, 'Email', 120).toLowerCase();
@@ -34,23 +53,29 @@ router.post(
       ...(waRaw ? { whatsapp: `+62${waLokal}` } : {}),
       passwordHash: hashPassword(password),
     });
-    res.status(201).json({ token: signToken(record.id), user: toPublicUser(record) });
+    res.status(201).json(session(record));
   })
 );
 
 router.post(
   '/login',
+  rateLimit('login-ip', 50, 15 * MINUTE),
   handle((req, res) => {
     const email = requireString(req.body?.email, 'Email', 120).toLowerCase();
     const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    // Kegagalan dihitung per akun + IP: 10 kali salah → tunggu 15 menit.
+    const failKey = `login-gagal:${email}:${clientIp(req)}`;
+    assertNotBlocked(failKey, 10);
     const record = db.users.findOne('email', email);
     if (!record || !verifyPassword(password, record.passwordHash)) {
+      hit(failKey, 1_000, 15 * MINUTE);
       throw new HttpError(401, 'Email atau kata sandi salah');
     }
+    clearLimit(failKey);
     if (record.status === 'ditangguhkan') {
       throw new HttpError(403, 'Akun ini sedang ditangguhkan oleh administrator.');
     }
-    res.json({ token: signToken(record.id), user: toPublicUser(record) });
+    res.json(session(record));
   })
 );
 
@@ -77,6 +102,7 @@ type GoogleUserInfo = { email?: string; email_verified?: boolean; name?: string 
  */
 router.post(
   '/google',
+  rateLimit('google', 30, 15 * MINUTE),
   handle(async (req, res) => {
     const clientId = googleClientId();
     if (!clientId) throw new HttpError(503, 'Masuk dengan Google belum diaktifkan di server.');
@@ -117,7 +143,7 @@ router.post(
       });
       created = true;
     }
-    res.status(created ? 201 : 200).json({ token: signToken(record.id), user: toPublicUser(record), created });
+    res.status(created ? 201 : 200).json({ ...session(record), created });
   })
 );
 
@@ -136,6 +162,78 @@ router.patch(
     if (req.body?.nama !== undefined) record.nama = requireString(req.body.nama, 'Nama', 80);
     db.users.put(record);
     res.json({ user: toPublicUser(record) });
+  })
+);
+
+/* ---------- Lupa / reset / ganti kata sandi ---------- */
+
+/** Selalu menjawab sama, terdaftar atau tidak, agar email tidak bisa ditebak. */
+router.post(
+  '/lupa-sandi',
+  rateLimit('lupa-sandi', 5, HOUR),
+  handle(async (req, res) => {
+    const email = requireString(req.body?.email, 'Email', 120).toLowerCase();
+    if (!EMAIL_RE.test(email)) throw badRequest('Format email tidak valid');
+    const record = db.users.findOne('email', email);
+    if (record && record.status === 'aktif') {
+      try {
+        hit(`lupa-sandi-email:${email}`, 3, HOUR);
+        const { url } = issueResetLink(record);
+        await sendMail(
+          email,
+          'Atur ulang kata sandi Sakralin',
+          `Halo ${record.nama},\n\nKami menerima permintaan untuk mengatur ulang kata sandi akun Anda. Buka tautan berikut dalam 1 jam:\n\n${url}\n\nAbaikan email ini bila Anda tidak memintanya; kata sandi Anda tidak berubah.\n\nSalam,\nTim Sakralin`
+        );
+      } catch {
+        // batas per email terlampaui: tetap jawab sama
+      }
+    }
+    res.json({
+      message: 'Bila email tersebut terdaftar, tautan untuk mengatur ulang kata sandi sudah kami kirim. Periksa kotak masuk dan folder spam.',
+    });
+  })
+);
+
+router.post(
+  '/reset-sandi',
+  rateLimit('reset-sandi', 10, 15 * MINUTE),
+  handle((req, res) => {
+    const token = typeof req.body?.token === 'string' ? req.body.token.trim() : '';
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    if (password.length < 8) throw badRequest('Kata sandi minimal 8 karakter');
+    const invalid = badRequest('Tautan reset tidak valid atau sudah kedaluwarsa. Minta tautan baru.');
+    if (!token) throw invalid;
+    const record = db.users.findOne('resetTokenHash', hashToken(token));
+    if (!record || !record.resetBerlakuSampai || Date.parse(record.resetBerlakuSampai) < Date.now()) throw invalid;
+    if (record.status !== 'aktif') throw new HttpError(403, 'Akun ini sedang ditangguhkan oleh administrator.');
+    const { resetTokenHash: _h, resetBerlakuSampai: _b, ...rest } = revokeSessions(record);
+    const updated = db.users.put({ ...rest, passwordHash: hashPassword(password) });
+    res.json(session(updated));
+  })
+);
+
+router.post(
+  '/ganti-sandi',
+  rateLimit('ganti-sandi', 10, 15 * MINUTE),
+  handle((req, res) => {
+    const user = requireAuth(req);
+    const record = db.users.get(user.id)!;
+    const lama = typeof req.body?.sandiLama === 'string' ? req.body.sandiLama : '';
+    const baru = typeof req.body?.sandiBaru === 'string' ? req.body.sandiBaru : '';
+    if (!verifyPassword(lama, record.passwordHash)) throw badRequest('Kata sandi lama salah');
+    if (baru.length < 8) throw badRequest('Kata sandi baru minimal 8 karakter');
+    const updated = db.users.put({ ...revokeSessions(record), passwordHash: hashPassword(baru) });
+    res.json(session(updated));
+  })
+);
+
+/** Cabut semua sesi lain; perangkat ini mendapat token baru. */
+router.post(
+  '/keluar-semua',
+  handle((req, res) => {
+    const user = requireAuth(req);
+    const updated = db.users.put(revokeSessions(db.users.get(user.id)!));
+    res.json({ token: session(updated).token });
   })
 );
 

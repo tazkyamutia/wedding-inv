@@ -2,6 +2,7 @@ import { InvitationConfig, PlanTier, Template } from '../../types';
 import { canAccessCoverVariant, mockPlans } from '../../data/plans';
 import { getThemeBySlug } from '../../themes';
 import { EditorFormValue, SchemaGroupId } from './invitationSchema';
+import { sampleInvitation } from '../../data/sampleInvitation';
 
 export interface ValidationIssue {
   field: string;
@@ -24,8 +25,23 @@ export interface CompletionReport {
 
 export const TAKEN_MOCK_SLUGS = ['romeo-juliet', 'andi-siti', 'undangan-contoh', 'admin', 'test'];
 
+/** Aturan slug yang sama dengan backend: 3–60 karakter, huruf kecil, angka, dan tanda hubung. */
+export const SLUG_PATTERN = /^[a-z0-9](?:[a-z0-9-]{1,58}[a-z0-9])?$/;
+
 export function isSlugFormatValid(slug: string): boolean {
-  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug.trim()) && slug.trim().length >= 3;
+  const clean = slug.trim();
+  return clean.length >= 3 && clean.length <= 60 && SLUG_PATTERN.test(clean);
+}
+
+/** Pesan kesalahan format slug yang spesifik (untuk validasi saat mengetik); null bila valid. */
+export function slugFormatError(slug: string): string | null {
+  const clean = slug.trim();
+  if (!clean) return 'Slug tautan undangan wajib diisi.';
+  if (/[^a-z0-9-]/.test(clean)) return 'Hanya boleh huruf kecil (a–z), angka, dan tanda hubung (-).';
+  if (clean.length < 3) return `Minimal 3 karakter (sekarang ${clean.length}).`;
+  if (clean.length > 60) return `Maksimal 60 karakter (sekarang ${clean.length}).`;
+  if (clean.startsWith('-') || clean.endsWith('-')) return 'Tidak boleh diawali atau diakhiri tanda hubung.';
+  return SLUG_PATTERN.test(clean) ? null : 'Format slug tidak valid.';
 }
 
 export function isSlugAvailableMock(slug: string, currentInvitationSlug?: string): boolean {
@@ -35,6 +51,109 @@ export function isSlugAvailableMock(slug: string, currentInvitationSlug?: string
     return true;
   }
   return !TAKEN_MOCK_SLUGS.includes(clean);
+}
+
+/**
+ * Foto contoh berasal dari layanan stok (unsplash/picsum). Foto unggahan pengguna
+ * selalu berupa data URL hasil kompresi atau file di server, jadi tidak tertangkap.
+ */
+const SAMPLE_PHOTO_HOSTS = ['images.unsplash.com', 'picsum.photos'];
+export function isSamplePhoto(url: string | undefined): boolean {
+  if (!url) return false;
+  try {
+    return SAMPLE_PHOTO_HOSTS.includes(new URL(url).hostname);
+  } catch {
+    return false;
+  }
+}
+
+const SAMPLE = sampleInvitation.config;
+const SAMPLE_ACCOUNT_NUMBERS = new Set(SAMPLE.amplopDigital.rekening.map((r) => r.nomor.replace(/\D/g, '')));
+const SAMPLE_VENUES = new Set(SAMPLE.acara.map((a) => a.lokasi.trim().toLowerCase()).filter(Boolean));
+const SAMPLE_STORY_TITLES = new Set(SAMPLE.kisahCinta.map((k) => k.judul.trim().toLowerCase()));
+const SAMPLE_GIFT_ADDRESS = (SAMPLE.amplopDigital.alamatKado || '').trim().toLowerCase();
+
+/**
+ * Isi contoh yang tidak boleh ikut terbit. Rekening/QRIS contoh paling berbahaya
+ * (tamu bisa salah transfer), venue contoh menyesatkan, foto & kisah contoh bukan
+ * milik mempelai. Bagian yang dinonaktifkan tidak diperiksa.
+ */
+export function findSampleContentIssues(config: InvitationConfig): ValidationIssue[] {
+  const issues: ValidationIssue[] = [];
+  const aktif = (id: string) => config.sections?.find((s) => s.id === id)?.aktif !== false;
+  const amplop = config.amplopDigital || { rekening: [] };
+
+  if (aktif('gift')) {
+    (amplop.rekening || []).forEach((r, idx) => {
+      if (SAMPLE_ACCOUNT_NUMBERS.has(String(r.nomor || '').replace(/\D/g, ''))) {
+        issues.push({
+          field: `amplopDigital.rekening.${idx}.nomor`,
+          grup: 'amplopDigital',
+          pesan: `Rekening ke-${idx + 1} masih nomor contoh (a.n. ${r.atasNama}). Ganti dengan rekening Anda atau hapus.`,
+        });
+      }
+    });
+    if (isSamplePhoto(amplop.qris)) {
+      issues.push({
+        field: 'amplopDigital.qris',
+        grup: 'amplopDigital',
+        pesan: 'Gambar QRIS masih contoh. Unggah QRIS Anda atau kosongkan.',
+      });
+    }
+    if (SAMPLE_GIFT_ADDRESS && (amplop.alamatKado || '').trim().toLowerCase() === SAMPLE_GIFT_ADDRESS) {
+      issues.push({
+        field: 'amplopDigital.alamatKado',
+        grup: 'amplopDigital',
+        pesan: 'Alamat pengiriman kado masih alamat contoh. Ganti atau kosongkan.',
+      });
+    }
+  }
+
+  (config.acara || []).forEach((a, idx) => {
+    if (SAMPLE_VENUES.has((a.lokasi || '').trim().toLowerCase())) {
+      issues.push({
+        field: `acara.${idx}.lokasi`,
+        grup: 'acara',
+        pesan: `Lokasi acara "${a.nama || idx + 1}" masih lokasi contoh. Isi dengan tempat acara Anda.`,
+      });
+    }
+  });
+
+  if (isSamplePhoto(config.mempelai.wanita.foto)) {
+    issues.push({ field: 'mempelai.wanita.foto', grup: 'mempelai', pesan: 'Foto mempelai wanita masih foto contoh. Unggah foto Anda.' });
+  }
+  if (isSamplePhoto(config.mempelai.pria.foto)) {
+    issues.push({ field: 'mempelai.pria.foto', grup: 'mempelai', pesan: 'Foto mempelai pria masih foto contoh. Unggah foto Anda.' });
+  }
+  if (isSamplePhoto(config.fotoSampul)) {
+    issues.push({ field: 'fotoSampul', grup: 'galeri', pesan: 'Foto sampul masih foto contoh. Unggah foto Anda.' });
+  }
+
+  if (aktif('gallery')) {
+    const contoh = (config.galeri || []).filter((g) => isSamplePhoto(g.url)).length;
+    if (contoh > 0) {
+      issues.push({
+        field: 'galeri',
+        grup: 'galeri',
+        pesan: `Galeri masih berisi ${contoh} foto contoh. Ganti dengan foto Anda atau hapus.`,
+      });
+    }
+  }
+
+  if (aktif('loveStory')) {
+    const contoh = (config.kisahCinta || []).filter(
+      (k) => SAMPLE_STORY_TITLES.has((k.judul || '').trim().toLowerCase()) || isSamplePhoto(k.foto)
+    ).length;
+    if (contoh > 0) {
+      issues.push({
+        field: 'kisahCinta',
+        grup: 'kisahCinta',
+        pesan: `Kisah Cinta masih berisi ${contoh} cerita contoh. Tulis kisah Anda, hapus, atau nonaktifkan bagian ini.`,
+      });
+    }
+  }
+
+  return issues;
 }
 
 /**
@@ -156,7 +275,7 @@ export function validateInvitationConfig(
       issues.push({
         field: 'undanganMeta.slug',
         grup: 'pengaturanUndangan',
-        pesan: 'Slug hanya boleh berisi huruf kecil, angka, dan tanda hubung (minimal 3 karakter).',
+        pesan: `Slug tidak valid: ${slugFormatError(slug) ?? 'gunakan huruf kecil, angka, dan tanda hubung (3–60 karakter).'}`,
       });
     } else if (!isSlugAvailableMock(slug, currentOriginalSlug)) {
       issues.push({
@@ -166,6 +285,8 @@ export function validateInvitationConfig(
       });
     }
   }
+
+  issues.push(...findSampleContentIssues(config));
 
   if (!config.teksKustom.penutup.trim()) {
     issues.push({

@@ -497,7 +497,7 @@ export const LANDING_FAQ_ITEMS: FaqItem[] = [
     id: 'lfaq-8',
     pertanyaan: 'Apakah bisa menggunakan domain sendiri (custom domain)?',
     jawaban:
-      'Tautan standar berbentuk sakralin.id/#/u/nama-pasangan yang sudah rapi dan mudah diingat. Untuk penggunaan domain pribadi, fitur pengaturan domain kustom tersedia pada paket Eksklusif.',
+      'Tautan standar berbentuk sakralin.id/s/nama-pasangan yang sudah rapi dan mudah diingat. Untuk penggunaan domain pribadi, fitur pengaturan domain kustom tersedia pada paket Eksklusif.',
   },
 ];
 

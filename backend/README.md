@@ -27,8 +27,14 @@ Saat pertama kali jalan, server mengisi katalog template, paket harga, kode prom
 | `UPLOAD_DIR` | Folder file unggahan, mis. sambutan suara (bawaan `data/uploads`) |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Akun admin yang dibuat otomatis bila belum ada |
 | `GOOGLE_CLIENT_ID` | OAuth Client ID (Web) untuk tombol "Lanjutkan dengan Google"; tambahkan origin frontend ke *Authorized JavaScript origins* |
-| `PAYMENT_MODE` | `simulasi` (bayar langsung lunas) atau `manual` (diverifikasi admin) |
+| `PAYMENT_MODE` | `simulasi` (bayar langsung lunas) atau `manual` (diverifikasi admin). Kosong: `simulasi` hanya bila `NODE_ENV=development`. Produksi selalu `manual` |
+| `SEED_DEMO_ACCOUNTS` | `true` untuk membuat akun demo berkata sandi bawaan (bukan di produksi; di produksi akun lama berkata sandi bawaan ditangguhkan) |
 | `PAYMENT_ACCOUNTS` | Rekening tujuan transfer mode manual: `Bank\|Nomor\|Atas Nama;...` |
+| `DATA_SECRET` | Kunci enkripsi kata sandi undangan (bawaan: `JWT_SECRET`). Jangan diganti setelah dipakai |
+| `APP_URL` | Alamat aplikasi web untuk tautan reset sandi dan `/s/<slug>` (bawaan: alamat pertama `CLIENT_URL`) |
+| `PUBLIC_API_URL` | Alamat publik backend untuk `og:image` bila berbeda dari host yang menerima `/s/<slug>` |
+| `SMTP_URL`, `MAIL_FROM` | Pengiriman email reset sandi. Kosong: email tidak dikirim (dev: dicetak ke konsol) |
+| `TRUST_PROXY` | Isi (mis. `1`) bila di balik reverse proxy, agar batas percobaan memakai IP asli |
 
 ## Struktur
 
@@ -52,6 +58,10 @@ Header `Authorization: Bearer <token>` diperlukan kecuali ditandai **publik**.
 - `POST /api/auth/register` — `{ nama, email, password }` → `{ token, user }` (publik)
 - `POST /api/auth/login` — `{ email, password }` → `{ token, user }` (publik)
 - `GET /api/auth/me` · `PATCH /api/auth/me` · `DELETE /api/auth/me` (hapus akun + semua data)
+- `POST /api/auth/lupa-sandi` — `{ email }` → selalu 200 (tidak membocorkan email terdaftar); tautan `<APP_URL>/#/reset-sandi?token=…` berlaku 1 jam (publik)
+- `POST /api/auth/reset-sandi` — `{ token, password }` → `{ token, user }`; semua sesi lain dicabut (publik)
+- `POST /api/auth/ganti-sandi` — `{ sandiLama, sandiBaru }` → `{ token, user }` · `POST /api/auth/keluar-semua` → `{ token }`
+- Batas percobaan: masuk (10 kali salah per akun+IP / 15 menit), daftar, lupa sandi, RSVP, ucapan, unggahan, dan kata sandi undangan → 429 dengan header `Retry-After`
 
 **Katalog**
 - `GET /api/templates` · `GET /api/templates/:slugOrId` (publik) · `PUT /api/templates/:id` (admin)
@@ -63,8 +73,16 @@ Header `Authorization: Bearer <token>` diperlukan kecuali ditandai **publik**.
 - `GET /api/invitations` (`?semua=1` untuk admin) · `POST /api/invitations`
 - `GET|PUT|DELETE /api/invitations/:id` · `POST /api/invitations/:id/duplikat`
 - `GET /api/invitations/publik/:slug` — versi tamu, hanya undangan terbit; header `X-Kata-Sandi` bila dikunci (publik)
+- Kata sandi undangan disimpan terenkripsi (AES-256-GCM); 10 kali salah per IP → 429 selama 15 menit. RSVP, ucapan, dan daftar ucapan undangan terkunci juga butuh `X-Kata-Sandi`.
+- Undangan yang melewati `privasi.kedaluwarsa` tidak lagi disajikan ke tamu (410).
+- Isi `config` divalidasi bentuknya (400 bila rusak); foto/audio base64 di dalamnya otomatis dipindah menjadi file `/api/media/…`.
 - `POST /api/invitations/:id/takedown` (admin)
-- Mengubah status menjadi `terbit` ditolak (402) bila belum ada pesanan lunas.
+- `GET /s/:slug?to=Nama` — halaman bagikan berisi tag Open Graph (judul & foto undangan untuk pratinjau WhatsApp), lalu diarahkan ke `/#/u/:slug` (publik)
+- Mengubah status menjadi `terbit` ditolak (402) bila belum ada pesanan lunas, paket lunas di bawah `paketMinimal` template, atau masa aktif paket sudah habis; ditolak (400) bila rekening/QRIS amplop masih data contoh.
+- Kuota tamu mengikuti `batas.tamu` paket lunas (sebelum bayar: paket minimal template); melebihi kuota → 403.
+- Undangan yang masa aktif paketnya habis tidak lagi disajikan ke tamu (410).
+- Pesanan tidak bisa memakai paket di bawah `paketMinimal` template (400).
+- Kode promo hanya sekali per pengguna dan bisa diberi `batasPakai` total (400 bila habis).
 
 **Tamu, RSVP, ucapan**
 - `GET|POST|DELETE /api/invitations/:id/tamu` · `POST /api/invitations/:id/tamu/impor`
@@ -81,10 +99,11 @@ Header `Authorization: Bearer <token>` diperlukan kecuali ditandai **publik**.
 - `POST /api/orders/:id/verifikasi` — `{ terima: boolean }` (admin)
 
 **Media**
-- `POST /api/media` — `{ dataUrl }` audio base64 (maks. 3 MB; mp3/m4a/webm/ogg/wav) → `{ url }`
+- `POST /api/media` — `{ dataUrl }` foto (jpg/png/webp/gif, maks. 5 MB) atau audio (mp3/m4a/webm/ogg/wav/aac, maks. 8 MB) → `{ url }`; isi file dicek dari tanda tangan binernya, nama file = hash isi
 - `GET /api/media/:file` — menyajikan file yang diunggah (publik); disimpan di `UPLOAD_DIR` (bawaan `data/uploads`)
 
 **Admin**
 - `GET /api/admin/users` · `PATCH /api/admin/users/:id` — `{ status }`
+- `POST /api/admin/users/:id/reset-sandi` → `{ url, berlakuSampai }` — tautan reset sekali pakai untuk dikirim manual
 - `GET /api/admin/moderation-reports` · `PATCH /api/admin/moderation-reports/:id`
 - `POST /api/admin/moderation-reports` — laporan dari pengguna yang masuk

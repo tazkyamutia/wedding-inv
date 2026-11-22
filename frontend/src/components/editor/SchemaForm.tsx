@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -47,6 +47,7 @@ import {
 import {
   isSlugAvailableMock,
   isSlugFormatValid,
+  slugFormatError,
   TAKEN_MOCK_SLUGS,
   ValidationIssue,
 } from '../../engine/schema/validators';
@@ -54,6 +55,10 @@ import {
   compressImageToWebP,
   formatFileSize,
 } from '../../lib/imageCompression';
+import { dataLayer } from '../../lib/dataLayer';
+import { resolveMediaUrl } from '../../lib/api';
+
+const MAX_MUSIC_MB = 8;
 import {
   MOCK_MUSIC_TRACKS,
   MockMusicTrack,
@@ -120,6 +125,19 @@ function setByPath<T extends object>(obj: T, path: string, val: unknown): T {
 /**
  * Menjaga agar input yang sedang diketik di HP tidak tertutup keyboard virtual.
  */
+/** id DOM yang stabil untuk menghubungkan <label htmlFor> dengan input sebuah field. */
+function fieldDomId(key: string): string {
+  return `sf-${key.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+}
+
+/** Pesan galat unggah foto yang jelas untuk pengguna. */
+function uploadErrorMessage(err: unknown): string {
+  const msg = err instanceof Error ? err.message : '';
+  return msg
+    ? `Foto belum tersimpan: ${msg}`
+    : 'Foto belum tersimpan karena gagal diunggah ke server. Periksa koneksi lalu coba lagi.';
+}
+
 function handleMobileKeyboardVisibility(e: React.FocusEvent<HTMLElement>) {
   if (typeof window !== 'undefined' && window.innerWidth < 1024) {
     const target = e.currentTarget;
@@ -144,6 +162,9 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
   const [playingTrackId, setPlayingTrackId] = useState<string | null>(null);
   const [selectedMusicCategory, setSelectedMusicCategory] = useState<string>('Semua');
   const [compressingKey, setCompressingKey] = useState<string | null>(null);
+  // Tahap proses foto yang sedang berjalan: kompresi di perangkat lalu unggah ke server.
+  const [imageStage, setImageStage] = useState<'kompres' | 'unggah'>('kompres');
+  const [uploadErrors, setUploadErrors] = useState<Record<string, string>>({});
   const [compressionInfo, setCompressionInfo] = useState<Record<string, string>>({});
   const [draggedGalleryIndex, setDraggedGalleryIndex] = useState<number | null>(null);
   const [draggedSectionIndex, setDraggedSectionIndex] = useState<number | null>(null);
@@ -162,23 +183,49 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
     value.mempelai.pria.namaPanggilan || 'Bima'
   }`;
 
+  // Nilai terbaru untuk callback async (unggah foto) agar ketikan selama unggah tidak hilang.
+  const valueRef = useRef(value);
+  valueRef.current = value;
+
   const updateField = (key: string, nextFieldVal: unknown) => {
-    onChange(setByPath(value, key, nextFieldVal));
+    onChange(setByPath(valueRef.current, key, nextFieldVal));
   };
 
   const getFieldError = (key: string): string | undefined => {
     return errors.find((err) => err.field === key)?.pesan;
   };
 
+  const setUploadError = (key: string, msg: string | null) => {
+    setUploadErrors((prev) => {
+      const next = { ...prev };
+      if (msg) next[key] = msg;
+      else delete next[key];
+      return next;
+    });
+  };
+
+  /** Kompres foto di perangkat lalu unggah ke server; mengembalikan URL server (atau data URL tanpa sesi). */
+  const compressAndUpload = async (
+    file: File,
+    options: { maxDimension: number; quality?: number }
+  ) => {
+    setImageStage('kompres');
+    const result = await compressImageToWebP(file, { ...options, maxFileSizeMB });
+    setImageStage('unggah');
+    try {
+      const url = await dataLayer.uploadImage(result.dataUrl);
+      return { result, url };
+    } catch (err) {
+      throw new Error(uploadErrorMessage(err));
+    }
+  };
+
   const handleSingleImageUpload = async (fieldKey: string, file: File) => {
     setCompressingKey(fieldKey);
+    setUploadError(fieldKey, null);
     try {
-      const result = await compressImageToWebP(file, {
-        maxDimension: 1000,
-        quality: 0.82,
-        maxFileSizeMB,
-      });
-      updateField(fieldKey, result.dataUrl);
+      const { result, url } = await compressAndUpload(file, { maxDimension: 1000, quality: 0.82 });
+      updateField(fieldKey, url);
       setCompressionInfo((prev) => ({
         ...prev,
         [fieldKey]: `Dikompresi ke ${result.format}: ${formatFileSize(
@@ -186,18 +233,62 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
         )} → ${formatFileSize(result.compressedBytes)}`,
       }));
       showToast({
-        judul: 'Foto berhasil dikompresi ke WebP',
+        judul: 'Foto berhasil diunggah',
         deskripsi: `Ukuran hemat dari ${formatFileSize(result.originalBytes)} menjadi ${formatFileSize(
           result.compressedBytes
         )}.`,
         tipe: 'success',
       });
     } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Terjadi kesalahan saat memproses gambar.';
+      setUploadError(fieldKey, msg);
       showToast({
-        judul: 'Gagal mengunggah gambar',
-        deskripsi: err instanceof Error ? err.message : 'Terjadi kesalahan saat memproses gambar.',
+        judul: 'Gagal mengunggah foto',
+        deskripsi: msg,
         tipe: 'error',
       });
+    } finally {
+      setCompressingKey(null);
+    }
+  };
+
+  /** Unggah lagu kustom ke server (maks. 8 MB) dan simpan alamat /api/media/... di config. */
+  const handleMusicFileUpload = async (file: File) => {
+    const cleanTitle = file.name.replace(/\.[^/.]+$/, '');
+    setUploadError('musik', null);
+    if (file.size > MAX_MUSIC_MB * 1024 * 1024) {
+      const msg = `Ukuran lagu (${formatFileSize(file.size)}) melebihi batas ${MAX_MUSIC_MB} MB. Potong atau kompres lagunya terlebih dahulu.`;
+      setUploadError('musik', msg);
+      showToast({ judul: 'Berkas lagu terlalu besar', deskripsi: msg, tipe: 'error' });
+      return;
+    }
+    if (file.type && !file.type.startsWith('audio/') && file.type !== 'video/webm') {
+      const msg = 'Format tidak didukung. Pilih berkas MP3, M4A, WAV, OGG, AAC, atau WebM.';
+      setUploadError('musik', msg);
+      showToast({ judul: 'Gagal mengunggah lagu', deskripsi: msg, tipe: 'error' });
+      return;
+    }
+    setCompressingKey('musik');
+    try {
+      const url = await dataLayer.uploadAudio(file);
+      updateField('musik', {
+        ...valueRef.current.musik,
+        judul: cleanTitle,
+        penyanyi: 'Lagu Pilihan Pribadi',
+        url,
+      });
+      showToast({
+        judul: 'Lagu kustom tersimpan',
+        deskripsi: `"${cleanTitle}" berhasil diunggah ke undangan.`,
+        tipe: 'success',
+      });
+    } catch (err) {
+      const msg =
+        err instanceof Error && err.message
+          ? `Lagu belum tersimpan: ${err.message}`
+          : 'Lagu belum tersimpan karena gagal diunggah. Periksa koneksi lalu coba lagi.';
+      setUploadError('musik', msg);
+      showToast({ judul: 'Gagal mengunggah lagu', deskripsi: msg, tipe: 'error' });
     } finally {
       setCompressingKey(null);
     }
@@ -221,46 +312,58 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
 
     const filesToProcess = fileArray.slice(0, remainingSlots);
     setCompressingKey('galeri');
+    setUploadError('galeri', null);
+
+    const addedItems: GaleriItem[] = [];
+    let totalOrig = 0;
+    let totalComp = 0;
+    const failed: string[] = [];
+    let lastError = '';
 
     try {
-      const addedItems: GaleriItem[] = [];
-      let totalOrig = 0;
-      let totalComp = 0;
-
+      // Per foto: satu foto gagal tidak membatalkan foto lain yang sudah berhasil diunggah.
       for (const file of filesToProcess) {
-        const res = await compressImageToWebP(file, {
-          maxDimension: 1080,
-          quality: 0.8,
-          maxFileSizeMB,
-        });
-        totalOrig += res.originalBytes;
-        totalComp += res.compressedBytes;
-        addedItems.push({
-          url: res.dataUrl,
-          caption: file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' '),
+        try {
+          const { result, url } = await compressAndUpload(file, { maxDimension: 1080, quality: 0.8 });
+          totalOrig += result.originalBytes;
+          totalComp += result.compressedBytes;
+          addedItems.push({
+            url,
+            caption: file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' '),
+          });
+        } catch (err) {
+          failed.push(file.name);
+          lastError = err instanceof Error ? err.message : 'Pastikan format gambar valid.';
+        }
+      }
+
+      if (addedItems.length > 0) {
+        const latestGallery = valueRef.current.galeri || [];
+        updateField('galeri', [...latestGallery, ...addedItems].slice(0, maxGalleryPhotos));
+        setCompressionInfo((prev) => ({
+          ...prev,
+          galeri: `${addedItems.length} foto dikompresi & diunggah (${formatFileSize(
+            totalOrig
+          )} → ${formatFileSize(totalComp)})`,
+        }));
+        showToast({
+          judul: `${addedItems.length} foto ditambahkan ke galeri`,
+          deskripsi: `Otomatis dikompresi ke WebP (${formatFileSize(totalOrig)} → ${formatFileSize(
+            totalComp
+          )}).`,
+          tipe: 'success',
         });
       }
 
-      updateField('galeri', [...currentGallery, ...addedItems]);
-      setCompressionInfo((prev) => ({
-        ...prev,
-        galeri: `${addedItems.length} foto dikompresi ke WebP (${formatFileSize(
-          totalOrig
-        )} → ${formatFileSize(totalComp)})`,
-      }));
-      showToast({
-        judul: `${addedItems.length} foto ditambahkan ke galeri`,
-        deskripsi: `Otomatis dikompresi ke WebP (${formatFileSize(totalOrig)} → ${formatFileSize(
-          totalComp
-        )}).`,
-        tipe: 'success',
-      });
-    } catch (err) {
-      showToast({
-        judul: 'Gagal memproses foto galeri',
-        deskripsi: err instanceof Error ? err.message : 'Pastikan format gambar valid.',
-        tipe: 'error',
-      });
+      if (failed.length > 0) {
+        const msg = `${failed.length} foto gagal ditambahkan (${failed.join(', ')}). ${lastError}`;
+        setUploadError('galeri', msg);
+        showToast({
+          judul: 'Sebagian foto galeri gagal diunggah',
+          deskripsi: msg,
+          tipe: 'error',
+        });
+      }
     } finally {
       setCompressingKey(null);
     }
@@ -274,14 +377,16 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
   ) => {
     const rawVal = String(itemVal[sub.key] ?? '');
     const errMsg = getFieldError(subErrorKey);
+    const inputId = fieldDomId(subErrorKey);
 
     if (sub.tipe === 'textarea') {
       return (
         <div key={sub.key} data-field-key={subErrorKey} className="space-y-1.5">
-          <label className="block text-xs font-medium text-ink">
+          <label htmlFor={inputId} className="block text-xs font-medium text-ink">
             {sub.label} {sub.wajib && <span className="text-danger">*</span>}
           </label>
           <textarea
+            id={inputId}
             rows={2}
             value={rawVal}
             placeholder={sub.placeholder}
@@ -299,10 +404,11 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
     if (sub.tipe === 'select') {
       return (
         <div key={sub.key} data-field-key={subErrorKey} className="space-y-1.5">
-          <label className="block text-xs font-medium text-ink">
+          <label htmlFor={inputId} className="block text-xs font-medium text-ink">
             {sub.label} {sub.wajib && <span className="text-danger">*</span>}
           </label>
           <select
+            id={inputId}
             value={rawVal}
             onFocus={handleMobileKeyboardVisibility}
             onChange={(e) => onSubChange(sub.key, e.target.value)}
@@ -319,44 +425,63 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
     }
 
     if (sub.tipe === 'image') {
+      const isBusy = compressingKey === subErrorKey;
+      const uploadErr = uploadErrors[subErrorKey];
       return (
         <div key={sub.key} data-field-key={subErrorKey} className="space-y-1.5">
-          <label className="block text-xs font-medium text-ink">{sub.label}</label>
+          <label htmlFor={inputId} className="block text-xs font-medium text-ink">{sub.label}</label>
           <div className="flex items-center gap-3">
             {rawVal && (
               <div className="w-12 h-14 rounded-lg overflow-hidden border border-border-warm shrink-0 bg-ivory">
-                <SafeImage src={rawVal} alt={sub.label} className="w-full h-full object-cover" />
+                <SafeImage src={resolveMediaUrl(rawVal)} alt={sub.label} className="w-full h-full object-cover" />
               </div>
             )}
             <div className="flex-1 space-y-1.5">
               <input
+                id={inputId}
                 type="text"
-                value={rawVal}
+                value={rawVal.startsWith('data:') ? 'Data gambar terkompresi lokal' : rawVal}
+                readOnly={rawVal.startsWith('data:')}
                 placeholder="URL gambar atau unggah berkas..."
                 onFocus={handleMobileKeyboardVisibility}
                 onChange={(e) => onSubChange(sub.key, e.target.value)}
                 className="w-full rounded-xl bg-ivory px-3 py-1.5 text-xs text-ink border border-border-warm focus:outline-none focus:border-rose-clay"
               />
               <div className="flex items-center gap-2">
-                <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface border border-border-warm text-[11px] font-medium text-ink hover:border-rose-clay cursor-pointer">
+                <label
+                  aria-busy={isBusy}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface border border-border-warm text-[11px] font-medium text-ink hover:border-rose-clay ${
+                    isBusy ? 'opacity-60 cursor-wait' : 'cursor-pointer'
+                  }`}
+                >
                   <Upload className="w-3 h-3 text-rose-clay" />
-                  <span>Unggah WebP</span>
+                  <span>
+                    {isBusy ? (imageStage === 'unggah' ? 'Mengunggah...' : 'Mengompres...') : 'Unggah Foto'}
+                  </span>
                   <input
                     type="file"
                     accept="image/*"
                     className="hidden"
+                    disabled={isBusy}
                     onChange={async (e) => {
                       const file = e.target.files?.[0];
+                      e.target.value = '';
                       if (!file) return;
+                      setCompressingKey(subErrorKey);
+                      setUploadError(subErrorKey, null);
                       try {
-                        const res = await compressImageToWebP(file, { maxDimension: 900, maxFileSizeMB });
-                        onSubChange(sub.key, res.dataUrl);
+                        const { url } = await compressAndUpload(file, { maxDimension: 900 });
+                        onSubChange(sub.key, url);
                       } catch (err) {
+                        const msg = err instanceof Error ? err.message : 'Format tidak didukung.';
+                        setUploadError(subErrorKey, msg);
                         showToast({
-                          judul: 'Gagal mengunggah gambar',
-                          deskripsi: err instanceof Error ? err.message : 'Format tidak didukung.',
+                          judul: 'Gagal mengunggah foto',
+                          deskripsi: msg,
                           tipe: 'error',
                         });
+                      } finally {
+                        setCompressingKey(null);
                       }
                     }}
                   />
@@ -376,16 +501,22 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
               </div>
             </div>
           </div>
+          {uploadErr && (
+            <p role="alert" className="text-[11px] text-danger font-medium">
+              {uploadErr}
+            </p>
+          )}
         </div>
       );
     }
 
     return (
       <div key={sub.key} data-field-key={subErrorKey} className="space-y-1.5">
-        <label className="block text-xs font-medium text-ink">
+        <label htmlFor={inputId} className="block text-xs font-medium text-ink">
           {sub.label} {sub.wajib && <span className="text-danger">*</span>}
         </label>
         <input
+          id={inputId}
           type={sub.tipe}
           value={rawVal}
           placeholder={sub.placeholder}
@@ -403,6 +534,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
   const renderField = (field: SchemaFieldDefinition) => {
     const rawValue = getByPath(value, field.key);
     const errorMsg = getFieldError(field.key);
+    const inputId = fieldDomId(field.key);
 
     switch (field.tipe) {
       case 'text':
@@ -411,10 +543,11 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
         const strVal = String(rawValue ?? '');
         return (
           <div key={field.key} data-field-key={field.key} className="space-y-1.5">
-            <label className="block text-xs sm:text-sm font-medium text-ink">
+            <label htmlFor={inputId} className="block text-xs sm:text-sm font-medium text-ink">
               {field.label} {field.wajib && <span className="text-danger">*</span>}
             </label>
             <input
+              id={inputId}
               type={field.tipe}
               value={strVal}
               placeholder={field.placeholder}
@@ -436,10 +569,11 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
         const strVal = String(rawValue ?? '');
         return (
           <div key={field.key} data-field-key={field.key} className="space-y-1.5">
-            <label className="block text-xs sm:text-sm font-medium text-ink">
+            <label htmlFor={inputId} className="block text-xs sm:text-sm font-medium text-ink">
               {field.label} {field.wajib && <span className="text-danger">*</span>}
             </label>
             <textarea
+              id={inputId}
               rows={3}
               value={strVal}
               placeholder={field.placeholder}
@@ -461,10 +595,11 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
         const strVal = String(rawValue ?? '');
         return (
           <div key={field.key} data-field-key={field.key} className="space-y-1.5">
-            <label className="block text-xs sm:text-sm font-medium text-ink">
+            <label htmlFor={inputId} className="block text-xs sm:text-sm font-medium text-ink">
               {field.label} {field.wajib && <span className="text-danger">*</span>}
             </label>
             <select
+              id={inputId}
               value={strVal}
               onFocus={handleMobileKeyboardVisibility}
               onChange={(e) => updateField(field.key, e.target.value)}
@@ -490,13 +625,18 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
             className="rounded-2xl bg-surface border border-border-warm p-4 flex items-center justify-between gap-4"
           >
             <div className="space-y-0.5">
-              <p className="text-sm font-medium text-ink">{field.label}</p>
-              {field.bantuan && <p className="text-xs text-ink-muted">{field.bantuan}</p>}
+              <p id={`${inputId}-label`} className="text-sm font-medium text-ink">{field.label}</p>
+              {field.bantuan && (
+                <p id={`${inputId}-bantuan`} className="text-xs text-ink-muted">{field.bantuan}</p>
+              )}
             </div>
             <button
+              id={inputId}
               type="button"
               role="switch"
               aria-checked={boolVal}
+              aria-labelledby={`${inputId}-label`}
+              aria-describedby={field.bantuan ? `${inputId}-bantuan` : undefined}
               onClick={() => updateField(field.key, !boolVal)}
               className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
                 boolVal ? 'bg-rose-clay' : 'bg-border-warm'
@@ -517,7 +657,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
         const swatches = field.warnaSwatches || [];
         return (
           <div key={field.key} data-field-key={field.key} className="space-y-2.5">
-            <label className="block text-xs sm:text-sm font-medium text-ink">{field.label}</label>
+            <label htmlFor={inputId} className="block text-xs sm:text-sm font-medium text-ink">{field.label}</label>
             <div className="flex flex-wrap items-center gap-2">
               {swatches.map((hex) => {
                 const isSelected = colorVal.toLowerCase() === hex.toLowerCase();
@@ -546,6 +686,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                 aria-label="Pilih warna kustom"
               />
               <input
+                id={inputId}
                 type="text"
                 value={colorVal}
                 maxLength={7}
@@ -617,10 +758,11 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
         const imgUrl = String(rawValue ?? '');
         const isBusy = compressingKey === field.key;
         const compNote = compressionInfo[field.key];
+        const uploadErr = uploadErrors[field.key];
 
         return (
           <div key={field.key} data-field-key={field.key} className="space-y-2">
-            <label className="block text-xs sm:text-sm font-medium text-ink">{field.label}</label>
+            <label htmlFor={inputId} className="block text-xs sm:text-sm font-medium text-ink">{field.label}</label>
             <div
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => {
@@ -632,7 +774,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
             >
               <div className="w-20 h-24 rounded-xl overflow-hidden bg-ivory border border-border-warm shrink-0">
                 {imgUrl ? (
-                  <SafeImage src={imgUrl} alt={field.label} className="w-full h-full object-cover" />
+                  <SafeImage src={resolveMediaUrl(imgUrl)} alt={field.label} className="w-full h-full object-cover" />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-ink-muted text-[11px] text-center p-2">
                     Belum ada foto
@@ -642,15 +784,28 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
 
               <div className="flex-1 w-full space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-clay text-white text-xs font-medium hover:bg-rose-clay-dark transition-colors cursor-pointer">
+                  <label
+                    aria-busy={isBusy}
+                    className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-clay text-white text-xs font-medium hover:bg-rose-clay-dark transition-colors ${
+                      isBusy ? 'opacity-70 cursor-wait' : 'cursor-pointer'
+                    }`}
+                  >
                     <Upload className="w-3.5 h-3.5" />
-                    <span>{isBusy ? 'Mengompres WebP...' : 'Pilih / Drop Foto'}</span>
+                    <span>
+                      {isBusy
+                        ? imageStage === 'unggah'
+                          ? 'Mengunggah foto...'
+                          : 'Mengompres WebP...'
+                        : 'Pilih / Drop Foto'}
+                    </span>
                     <input
                       type="file"
                       accept="image/*"
                       className="hidden"
+                      disabled={isBusy}
                       onChange={(e) => {
                         const file = e.target.files?.[0];
+                        e.target.value = '';
                         if (file) handleSingleImageUpload(field.key, file);
                       }}
                     />
@@ -681,6 +836,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                 </div>
 
                 <input
+                  id={inputId}
                   type="text"
                   value={imgUrl.startsWith('data:') ? 'Data gambar WebP terkompresi lokal' : imgUrl}
                   readOnly={imgUrl.startsWith('data:')}
@@ -690,7 +846,9 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                   className="w-full rounded-xl bg-ivory px-3 py-1.5 text-xs text-ink-muted border border-border-warm focus:outline-none focus:border-rose-clay"
                 />
 
-                {compNote ? (
+                {uploadErr ? (
+                  <p role="alert" className="text-[11px] font-medium text-danger">{uploadErr}</p>
+                ) : compNote ? (
                   <p className="text-[11px] font-medium text-sage">{compNote}</p>
                 ) : (
                   field.bantuan && <p className="text-[11px] text-ink-muted">{field.bantuan}</p>
@@ -742,7 +900,9 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
               <div className="space-y-1">
                 <p className="text-xs sm:text-sm font-medium text-ink">
                   {isBusy
-                    ? 'Sedang mengompres gambar ke WebP...'
+                    ? imageStage === 'unggah'
+                      ? 'Sedang mengunggah foto ke server...'
+                      : 'Sedang mengompres gambar ke WebP...'
                     : 'Seret & lepas foto ke sini, atau pilih dari perangkat'}
                 </p>
                 <p className="text-xs text-ink-muted">
@@ -758,8 +918,11 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                     accept="image/*"
                     multiple
                     className="hidden"
+                    disabled={isBusy}
                     onChange={(e) => {
-                      if (e.target.files) handleGalleryFilesUpload(e.target.files);
+                      const files = e.target.files ? Array.from(e.target.files) : [];
+                      e.target.value = '';
+                      if (files.length) handleGalleryFilesUpload(files);
                     }}
                   />
                 </label>
@@ -784,6 +947,11 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                 </button>
               </div>
               {compNote && <p className="text-xs font-medium text-sage pt-1">{compNote}</p>}
+              {uploadErrors.galeri && (
+                <p role="alert" className="text-xs font-medium text-danger pt-1">
+                  {uploadErrors.galeri}
+                </p>
+              )}
             </div>
 
             {/* Gallery Sortable List */}
@@ -812,7 +980,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
 
                     <div className="w-14 h-16 rounded-xl overflow-hidden bg-ivory border border-border-warm shrink-0 relative">
                       <SafeImage
-                        src={item.url}
+                        src={resolveMediaUrl(item.url)}
                         alt={item.caption || `Foto ${idx + 1}`}
                         className="w-full h-full object-cover"
                       />
@@ -832,6 +1000,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                           updateField('galeri', next);
                         }}
                         placeholder="Keterangan foto..."
+                        aria-label={`Keterangan foto #${idx + 1}`}
                         className="w-full rounded-lg bg-ivory px-2.5 py-1.5 text-xs text-ink border border-border-warm focus:outline-none focus:border-rose-clay"
                       />
 
@@ -979,7 +1148,10 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                               sub,
                               item,
                               (subKey, nextSubVal) => {
-                                const nextList = [...list];
+                                // Baca daftar terbaru (bisa dipanggil setelah unggah foto async).
+                                const latest = getByPath(valueRef.current, field.key);
+                                const nextList = [...(Array.isArray(latest) ? (latest as typeof list) : list)];
+                                if (!nextList[idx]) return;
                                 nextList[idx] = { ...nextList[idx], [subKey]: nextSubVal };
                                 updateField(field.key, nextList);
                               },
@@ -1214,7 +1386,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
               {/* Input Judul & Penyanyi */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-medium text-ink-muted">
+                  <label htmlFor="sf-musik-judul" className="block text-[11px] font-medium text-ink-muted">
                     Judul Lagu di Undangan
                   </label>
                   <input
@@ -1225,11 +1397,12 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                       updateField('musik', { ...musicVal, judul: e.target.value })
                     }
                     placeholder="Contoh: Janji Suci (Instrumental)..."
+                    id="sf-musik-judul"
                     className="w-full min-h-[40px] rounded-xl bg-ivory px-3 py-2 text-xs sm:text-sm text-ink border border-border-warm focus:outline-none focus:border-rose-clay"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-medium text-ink-muted">
+                  <label htmlFor="sf-musik-penyanyi" className="block text-[11px] font-medium text-ink-muted">
                     Penyanyi / Pengaransemen (Opsional)
                   </label>
                   <input
@@ -1240,6 +1413,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                       updateField('musik', { ...musicVal, penyanyi: e.target.value })
                     }
                     placeholder="Contoh: Yovie & Nuno / Piano Cover..."
+                    id="sf-musik-penyanyi"
                     className="w-full min-h-[40px] rounded-xl bg-ivory px-3 py-2 text-xs sm:text-sm text-ink border border-border-warm focus:outline-none focus:border-rose-clay"
                   />
                 </div>
@@ -1279,6 +1453,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                     type="number"
                     min={0}
                     max={300}
+                    aria-label="Detik mulai putar musik"
                     value={currentStartOffset}
                     onChange={(e) => {
                       const val = Math.max(0, Number(e.target.value));
@@ -1401,6 +1576,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                     type="button"
                     role="switch"
                     aria-checked={currentLoop}
+                    aria-label="Ulangi lagu (loop)"
                     onClick={() =>
                       updateField('musik', { ...musicVal, loop: !currentLoop })
                     }
@@ -1430,7 +1606,8 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                   <button
                     type="button"
                     role="switch"
-                    aria-checked={musicVal.mulaiOtomatis}
+                    aria-checked={Boolean(musicVal.mulaiOtomatis)}
+                    aria-label="Putar musik otomatis"
                     onClick={() =>
                       updateField('musik', {
                         ...musicVal,
@@ -1493,101 +1670,45 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <label
+                    aria-busy={compressingKey === 'musik'}
                     onDragOver={(e) => e.preventDefault()}
                     onDrop={(e) => {
                       e.preventDefault();
                       const file = e.dataTransfer.files?.[0];
-                      if (!file) return;
-                      const cleanTitle = file.name.replace(/\.[^/.]+$/, '');
-                      if (file.size <= 3.5 * 1024 * 1024) {
-                        const reader = new FileReader();
-                        reader.onload = () => {
-                          if (typeof reader.result === 'string') {
-                            updateField('musik', {
-                              ...musicVal,
-                              judul: cleanTitle,
-                              penyanyi: 'Lagu Pilihan Pribadi',
-                              url: reader.result,
-                            });
-                            showToast({
-                              judul: 'Lagu kustom tersimpan',
-                              deskripsi: `"${cleanTitle}" berhasil disimpan ke undangan.`,
-                              tipe: 'success',
-                            });
-                          }
-                        };
-                        reader.readAsDataURL(file);
-                      } else {
-                        const objUrl = URL.createObjectURL(file);
-                        updateField('musik', {
-                          ...musicVal,
-                          judul: cleanTitle,
-                          penyanyi: 'Lagu Pilihan Pribadi',
-                          url: objUrl,
-                        });
-                        showToast({
-                          judul: 'Lagu kustom siap diputar',
-                          deskripsi: `"${cleanTitle}" berhasil dimuat untuk sesi ini.`,
-                          tipe: 'success',
-                        });
-                      }
+                      if (file && compressingKey !== 'musik') handleMusicFileUpload(file);
                     }}
-                    className="min-h-[42px] inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-rose-clay text-white text-xs font-medium hover:bg-rose-clay-dark transition-colors cursor-pointer"
+                    className={`min-h-[42px] inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-rose-clay text-white text-xs font-medium hover:bg-rose-clay-dark transition-colors ${
+                      compressingKey === 'musik' ? 'opacity-70 cursor-wait' : 'cursor-pointer'
+                    }`}
                   >
                     <Upload className="w-3.5 h-3.5" />
-                    <span>Pilih Berkas Lagu dari HP/Laptop</span>
+                    <span>
+                      {compressingKey === 'musik' ? 'Mengunggah lagu...' : 'Pilih Berkas Lagu dari HP/Laptop'}
+                    </span>
                     <input
                       type="file"
-                      accept="audio/*,.mp3,.wav,.ogg,.m4a"
+                      accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.webm"
                       className="hidden"
+                      disabled={compressingKey === 'musik'}
                       onChange={(e) => {
                         const file = e.target.files?.[0];
-                        if (!file) return;
-                        const cleanTitle = file.name.replace(/\.[^/.]+$/, '');
-                        if (file.size <= 3.5 * 1024 * 1024) {
-                          const reader = new FileReader();
-                          reader.onload = () => {
-                            if (typeof reader.result === 'string') {
-                              updateField('musik', {
-                                ...musicVal,
-                                judul: cleanTitle,
-                                penyanyi: 'Lagu Pilihan Pribadi',
-                                url: reader.result,
-                              });
-                              showToast({
-                                judul: 'Lagu kustom tersimpan',
-                                deskripsi: `"${cleanTitle}" berhasil disimpan ke undangan.`,
-                                tipe: 'success',
-                              });
-                            }
-                          };
-                          reader.readAsDataURL(file);
-                        } else {
-                          const objUrl = URL.createObjectURL(file);
-                          updateField('musik', {
-                            ...musicVal,
-                            judul: cleanTitle,
-                            penyanyi: 'Lagu Pilihan Pribadi',
-                            url: objUrl,
-                          });
-                          showToast({
-                            judul: 'Lagu kustom siap diputar',
-                            deskripsi: `"${cleanTitle}" berhasil dimuat pada undangan.`,
-                            tipe: 'success',
-                          });
-                        }
+                        e.target.value = '';
+                        if (file) handleMusicFileUpload(file);
                       }}
                     />
                   </label>
 
                   <input
                     type="text"
+                    aria-label="URL berkas lagu"
                     value={
                       musicVal.url.startsWith('data:audio')
                         ? 'Berkas audio tersimpan di perangkat'
+                        : musicVal.url.startsWith('/api/media/')
+                        ? 'Berkas audio tersimpan di server'
                         : musicVal.url
                     }
-                    readOnly={musicVal.url.startsWith('data:audio')}
+                    readOnly={musicVal.url.startsWith('data:audio') || musicVal.url.startsWith('/api/media/')}
                     onFocus={handleMobileKeyboardVisibility}
                     onChange={(e) =>
                       updateField('musik', {
@@ -1602,9 +1723,14 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                 </div>
               </div>
 
+                {uploadErrors.musik && (
+                  <p role="alert" className="text-[11px] text-danger font-medium">
+                    {uploadErrors.musik}
+                  </p>
+                )}
                 <p className="text-[11px] text-ink-muted">
-                  Tips: Anda bebas mengunggah file lagu dari HP/laptop (MP3, WAV, M4A) atau menempel
-                  URL berkas `.mp3` langsung.
+                  Tips: Anda bebas mengunggah file lagu dari HP/laptop (MP3, WAV, M4A, maks. 8 MB) atau
+                  menempel URL berkas `.mp3` langsung.
                 </p>
 
               {/* Pemutar Pratinjau Lagu Aktif dengan Uji Coba Detik Mulai */}
@@ -1630,7 +1756,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                     id="audio-editor-preview"
                     controls
                     preload="none"
-                    src={musicVal.url}
+                    src={resolveMediaUrl(musicVal.url)}
                     className="w-full h-9"
                     onLoadedMetadata={(e) => {
                       const target = e.currentTarget;
@@ -1873,6 +1999,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                         type="button"
                         role="switch"
                         aria-checked={sec.aktif}
+                        aria-label={`Tampilkan section ${info.nama}`}
                         onClick={() => toggleSection(idx)}
                         className={`ml-1 relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
                           sec.aktif ? 'bg-sage' : 'bg-border-warm'
@@ -1898,6 +2025,13 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
         const slugVal = String(rawValue ?? '');
         const validFmt = isSlugFormatValid(slugVal);
         const available = validFmt && isSlugAvailableMock(slugVal, currentOriginalSlug);
+        // Validasi langsung saat mengetik (bukan hanya ketika menyimpan).
+        const liveSlugError = slugVal
+          ? slugFormatError(slugVal) ??
+            (available ? null : `Slug "${slugVal}" sudah dipakai. Silakan pilih kombinasi lain.`)
+          : errorMsg ?? null;
+        const slugInputId = fieldDomId(field.key);
+        const slugMsgId = `${slugInputId}-pesan`;
 
         const generateSlugFromNames = () => {
           const w = (value.mempelai.wanita.namaPanggilan || 'mempelai')
@@ -1912,7 +2046,7 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
         return (
           <div key={field.key} data-field-key={field.key} className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <label className="text-xs sm:text-sm font-medium text-ink">
+              <label htmlFor={slugInputId} className="text-xs sm:text-sm font-medium text-ink">
                 {field.label} {field.wajib && <span className="text-danger">*</span>}
               </label>
               <button
@@ -1924,19 +2058,35 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
               </button>
             </div>
 
-            <div className="flex items-stretch rounded-xl border border-border-warm bg-surface overflow-hidden focus-within:border-rose-clay">
+            <div
+              className={`flex items-stretch rounded-xl border bg-surface overflow-hidden ${
+                liveSlugError ? 'border-danger' : 'border-border-warm focus-within:border-rose-clay'
+              }`}
+            >
               <span className="px-3 py-2.5 bg-ivory-dark text-ink-muted text-xs flex items-center border-r border-border-warm select-none">
-                sakralin.id/#/u/
+                sakralin.id/s/
               </span>
               <input
+                id={slugInputId}
                 type="text"
                 value={slugVal}
                 placeholder={field.placeholder}
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                aria-invalid={Boolean(liveSlugError)}
+                aria-describedby={slugMsgId}
                 onFocus={handleMobileKeyboardVisibility}
                 onChange={(e) =>
                   updateField(
                     field.key,
-                    e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-')
+                    // Huruf besar → kecil, aksen dibuang, spasi/garis bawah → tanda hubung.
+                    e.target.value
+                      .normalize('NFD')
+                      .replace(/[̀-ͯ]/g, '')
+                      .toLowerCase()
+                      .replace(/[\s_]+/g, '-')
+                      .replace(/-{2,}/g, '-')
                   )
                 }
                 className="flex-1 min-h-[44px] px-3 py-2 text-sm font-medium text-ink bg-transparent focus:outline-none"
@@ -1944,16 +2094,18 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              {available ? (
-                <span className="text-sage font-medium inline-flex items-center gap-1">
-                  <Check className="w-3.5 h-3.5" />
-                  Slug "{slugVal}" tersedia dan siap digunakan.
-                </span>
-              ) : errorMsg ? (
-                <span className="text-danger font-medium">{errorMsg}</span>
-              ) : (
-                <span className="text-ink-muted">{field.bantuan}</span>
-              )}
+              <span id={slugMsgId} aria-live="polite">
+                {liveSlugError ? (
+                  <span className="text-danger font-medium">{liveSlugError}</span>
+                ) : available ? (
+                  <span className="text-sage font-medium inline-flex items-center gap-1">
+                    <Check className="w-3.5 h-3.5" />
+                    Slug "{slugVal}" tersedia dan siap digunakan.
+                  </span>
+                ) : (
+                  <span className="text-ink-muted">{field.bantuan}</span>
+                )}
+              </span>
 
               <span className="text-[11px] text-ink-muted">
                 Contoh slug terpakai (mock): {TAKEN_MOCK_SLUGS.slice(0, 2).join(', ')}

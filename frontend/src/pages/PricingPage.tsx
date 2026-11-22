@@ -19,55 +19,9 @@ import {
 } from '../components/ui';
 import { Ornament } from '../legacy/components/Reveal';
 import { PlanCardView } from '../legacy/components/PricingCard';
+import { planCardFeatures, planPresentation } from '../lib/planCards';
 
-const PLAN_DETAILS: Record<
-  string,
-  {
-    tagline: string;
-    badge?: string;
-    features: Array<{ text: string; highlight?: boolean; tag?: string }>;
-    ctaText: string;
-  }
-> = {
-  basic: {
-    tagline: 'Akad & perayaan intim keluarga',
-    features: [
-      { text: 'Masa aktif undangan 3 bulan' },
-      { text: 'Hingga 150 nama tamu personal' },
-      { text: 'Formulir RSVP & ucapan doa' },
-      { text: 'Amplop digital (1 rekening bank)' },
-      { text: 'Galeri foto & peta Google Maps' },
-      { text: 'Panduan kilat & CS WhatsApp' },
-    ],
-    ctaText: 'Pilih Basic',
-  },
-  premium: {
-    tagline: 'Pilihan favorit calon pengantin',
-    badge: 'Rekomendasi',
-    features: [
-      { text: 'Masa aktif undangan 1 tahun', highlight: true },
-      { text: 'Tamu & sebar WhatsApp tanpa batas', highlight: true, tag: 'Favorit' },
-      { text: 'RSVP interaktif & ekspor Excel' },
-      { text: 'Amplop digital (multi-rekening & QRIS)' },
-      { text: 'Galeri foto, video & Love Story' },
-      { text: 'Musik latar piano akustik pilihan' },
-    ],
-    ctaText: 'Pilih Rekomendasi',
-  },
-  eksklusif: {
-    tagline: 'Fitur VIP & buku tamu digital',
-    badge: 'Mahakarya VIP',
-    features: [
-      { text: 'Masa aktif selamanya (arsip digital)', highlight: true },
-      { text: 'Semua fitur paket Premium' },
-      { text: 'Buku Tamu Digital & QR Check-in venue', highlight: true, tag: 'VIP Venue' },
-      { text: 'Custom link / subdomain nama mempelai' },
-      { text: 'Bebas watermark brand Sakralin' },
-      { text: 'Dukungan prioritas tim desainer' },
-    ],
-    ctaText: 'Pilih Eksklusif',
-  },
-};
+// Isi kartu (harga, masa aktif, fitur) dibaca dari data paket server lewat lib/planCards.
 
 function renderComparisonCell(val: string | boolean) {
   if (typeof val === 'boolean') {
@@ -260,11 +214,7 @@ export const PricingPage: React.FC = () => {
         <div>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 max-w-md lg:max-w-5xl mx-auto items-stretch">
             {plans.map((plan, idx) => {
-              const details = PLAN_DETAILS[plan.id] || {
-                tagline: plan.deskripsi,
-                features: plan.fitur.slice(0, 6).map((f) => ({ text: f.nama })),
-                ctaText: `Pilih ${plan.nama}`,
-              };
+              const details = { ...planPresentation(plan), features: planCardFeatures(plan) };
               const isPremium = plan.populer || plan.id === 'premium';
               const isSelected = selectedPlanId === plan.id;
               const finalPrice = getDiscountedPrice(plan.harga);

@@ -12,7 +12,12 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { Invitation, Template } from '../types';
-import { dataLayer, PublicInvitation } from '../lib/dataLayer';
+import { ApiError, dataLayer, PublicInvitation } from '../lib/dataLayer';
+import {
+  ambilKataSandiUndangan,
+  hapusKataSandiUndangan,
+  simpanKataSandiUndangan,
+} from '../lib/invitationPassword';
 import { sanitizeGuestName } from '../lib/date';
 import { AVAILABLE_THEME_LIST, getThemeBySlug } from '../themes';
 import { listRegisteredCoverVariants } from '../engine/covers/registry';
@@ -39,6 +44,10 @@ export const PublicInvitationPage: React.FC = () => {
   const [passwordError, setPasswordError] = useState<string | undefined>(undefined);
   const [unlocking, setUnlocking] = useState(false);
   const [locked, setLocked] = useState(false);
+  /** Server menjawab 410: masa aktif undangan sudah berakhir. */
+  const [ended, setEnded] = useState(false);
+  /** Galat lain saat memuat (mis. 429 terlalu banyak percobaan, koneksi putus). */
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [coupleLabel, setCoupleLabel] = useState('');
   const [switcherOpen, setSwitcherOpen] = useState<boolean>(false);
   const [desktopDeviceView, setDesktopDeviceView] = useState<'phone' | 'desktop'>('phone');
@@ -59,19 +68,41 @@ export const PublicInvitationPage: React.FC = () => {
 
   useEffect(() => {
     let mounted = true;
+    const key = slug || '';
     setLoading(true);
+    setEnded(false);
+    setLoadError(null);
+
+    // Kata sandi yang sudah dibuka di tab ini (mis. oleh halaman luar sebelum
+    // bingkai HP dimuat, atau sebelum muat ulang) dipakai langsung.
+    const stored = ambilKataSandiUndangan(key);
 
     dataLayer
-      .getPublicInvitation(slug || '')
+      .getPublicInvitation(key, stored)
+      .catch((err) => {
+        // Kata sandi tersimpan sudah tidak berlaku → lupakan & tampilkan form kunci.
+        if (stored && err instanceof ApiError && err.status === 403) {
+          hapusKataSandiUndangan([key]);
+          return dataLayer.getPublicInvitation(key);
+        }
+        throw err;
+      })
       .then(async (pub) => {
         if (!mounted) return;
         if (pub) {
+          if (stored && !pub.privasi.terkunci && pub.config) {
+            simpanKataSandiUndangan([key, pub.id], stored);
+          }
           applyPublic(pub);
           const tpl = await dataLayer.getTemplateBySlug(pub.templateId).catch(() => null);
           if (mounted) setTemplate(tpl);
         }
       })
-      .catch(() => undefined)
+      .catch((err) => {
+        if (!mounted) return;
+        if (err instanceof ApiError && err.status === 410) setEnded(true);
+        else setLoadError(err instanceof Error ? err.message : 'Undangan gagal dimuat. Silakan coba lagi.');
+      })
       .finally(() => mounted && setLoading(false));
 
     return () => {
@@ -82,13 +113,21 @@ export const PublicInvitationPage: React.FC = () => {
 
   const handleUnlock = async (e: React.FormEvent) => {
     e.preventDefault();
+    const kataSandi = passwordInput.trim();
     setUnlocking(true);
     setPasswordError(undefined);
     try {
-      const pub = await dataLayer.getPublicInvitation(slug || '', passwordInput.trim());
-      if (pub) applyPublic(pub);
+      const pub = await dataLayer.getPublicInvitation(slug || '', kataSandi);
+      if (pub) {
+        // Simpan SEBELUM undangan dirender: bingkai HP (iframe) dan bagian
+        // ucapan/RSVP membaca kata sandi dari sessionStorage.
+        if (!pub.privasi.terkunci && pub.config) simpanKataSandiUndangan([slug, pub.id], kataSandi);
+        applyPublic(pub);
+      }
     } catch (err) {
-      setPasswordError(err instanceof Error ? err.message : 'Kata sandi undangan tidak sesuai.');
+      hapusKataSandiUndangan([slug]);
+      if (err instanceof ApiError && err.status === 410) setEnded(true);
+      else setPasswordError(err instanceof Error ? err.message : 'Kata sandi undangan tidak sesuai.');
     } finally {
       setUnlocking(false);
     }
@@ -159,6 +198,40 @@ export const PublicInvitationPage: React.FC = () => {
           <Skeleton className="h-8 w-2/3 mx-auto" />
           <Skeleton className="h-24 w-full" />
         </div>
+      </div>
+    );
+  }
+
+  if (ended) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FFFDF9] p-6 text-center space-y-3">
+        <CalendarX2 className="w-10 h-10 text-[#3B2418]" aria-hidden="true" />
+        <h1 className="type-title text-[#2B1A11]">Undangan Telah Berakhir</h1>
+        <p className="type-lead text-[#7A6455] max-w-sm">
+          Masa aktif tayangan undangan pernikahan{coupleLabel ? ` ${coupleLabel}` : ''} telah selesai. Terima kasih
+          atas doa restu dan perhatian Anda.
+        </p>
+        <Link to="/" className="text-xs font-medium text-[#3B2418] hover:underline pt-1">
+          Kembali ke Beranda Sakralin →
+        </Link>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FFFDF9] p-6 text-center space-y-3">
+        <h1 className="type-title text-[#2B1A11]">Undangan Belum Dapat Dibuka</h1>
+        <p className="type-lead text-[#7A6455] max-w-sm" role="alert">
+          {loadError}
+        </p>
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="text-xs font-medium text-[#3B2418] hover:underline pt-1 cursor-pointer"
+        >
+          Coba Lagi
+        </button>
       </div>
     );
   }

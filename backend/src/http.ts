@@ -7,7 +7,15 @@ export class HttpError extends Error {
   }
 }
 
-export const badRequest = (msg: string) => new HttpError(400, msg);
+/** 429: terlalu banyak percobaan. `retryAfter` (detik) dikirim sebagai header Retry-After. */
+export class TooManyRequests extends HttpError {
+  constructor(public readonly retryAfter: number) {
+    const menit = Math.max(1, Math.ceil(retryAfter / 60));
+    super(429, `Terlalu banyak percobaan. Coba lagi dalam ${menit} menit.`);
+  }
+}
+
+export const badRequest =(msg: string) => new HttpError(400, msg);
 export const notFound = (msg = 'Data tidak ditemukan') => new HttpError(404, msg);
 export const forbidden = (msg = 'Anda tidak memiliki akses ke data ini') => new HttpError(403, msg);
 

@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { guestNamePrefill, usePrefilledGuestName } from '../../hooks/usePrefilledGuestName';
 import { motion } from 'motion/react';
 import { CheckCircle2, Send } from 'lucide-react';
 import { getSectionMotionProps, SectionCommonProps } from './sectionMotion';
 import { engineDictionaries } from '../i18n';
-import { dataLayer } from '../../lib/dataLayer';
+import { ApiError, dataLayer } from '../../lib/dataLayer';
 import { storage } from '../../lib/storage';
 import { escapeHtmlText } from '../../lib/date';
 import { RsvpAttendance } from '../../types';
@@ -24,9 +25,8 @@ export const RsvpSection: React.FC<SectionCommonProps> = ({
 
   const deviceKey = `rsvp_submitted_${invitationId}`;
 
-  const [nama, setNama] = useState(
-    guestName && guestName !== dict.tamuDefault ? guestName : ''
-  );
+  const [nama, setNama] = usePrefilledGuestName(guestName, [dict.tamuDefault]);
+  const prefillNama = guestNamePrefill(guestName, [dict.tamuDefault]);
   const [hadir, setHadir] = useState<RsvpAttendance>('hadir');
   const [jumlah, setJumlah] = useState<number>(1);
   const [catatan, setCatatan] = useState<string>('');
@@ -37,23 +37,21 @@ export const RsvpSection: React.FC<SectionCommonProps> = ({
     nama: string;
     hadir: RsvpAttendance;
     jumlah: number;
-  } | null>(() => storage.get(deviceKey, null));
-
-  useEffect(() => {
-    if (guestName && guestName !== dict.tamuDefault && !nama) {
-      setNama(guestName);
-    }
-  }, [guestName, dict.tamuDefault, nama]);
+  } | null>(() => {
+    const saved = storage.get<{ nama: string; hadir: RsvpAttendance; jumlah: number } | null>(deviceKey, null);
+    // Perangkat yang sama dipakai membuka tautan tamu lain (atau undangan contoh
+    // yang id-nya sama di semua template): jangan tampilkan konfirmasi orang lain,
+    // tampilkan form dengan nama tamu dari tautan.
+    if (saved && prefillNama && saved.nama !== escapeHtmlText(prefillNama)) return null;
+    return saved;
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
 
-    // Honeypot check: silently ignore automated bot submissions
-    if (honeypot.trim().length > 0) {
-      return;
-    }
-
+    // Honeypot: isinya dikirim sebagai `website`; server pura-pura berhasil
+    // tanpa menyimpan bila terisi (bot), jadi tidak ditolak di sisi klien.
     const cleanNama = escapeHtmlText(nama);
     if (cleanNama.length < 2) {
       setErrorMsg(
@@ -73,6 +71,7 @@ export const RsvpSection: React.FC<SectionCommonProps> = ({
         hadir,
         jumlah: finalJumlah,
         catatan: escapeHtmlText(catatan).slice(0, 250),
+        website: honeypot,
       });
 
       const saved = { nama: cleanNama, hadir, jumlah: finalJumlah };
@@ -83,8 +82,13 @@ export const RsvpSection: React.FC<SectionCommonProps> = ({
         deskripsi: dict.rsvpTerkirimPesan,
         tipe: 'success',
       });
-    } catch {
-      setErrorMsg('Gagal mengirim konfirmasi. Silakan coba lagi.');
+    } catch (err) {
+      // 403 (kata sandi), 410 (undangan berakhir), 429 (terlalu banyak percobaan): tampilkan pesan server.
+      setErrorMsg(
+        err instanceof ApiError && err.status !== 0 && err.status < 500
+          ? err.message
+          : 'Gagal mengirim konfirmasi. Silakan coba lagi.'
+      );
     } finally {
       setSubmitting(false);
     }

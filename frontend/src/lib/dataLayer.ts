@@ -14,6 +14,7 @@ import type {
 import { sampleInvitation } from '../data';
 import { getThemeBySlug } from '../themes';
 import { api, ApiError, session } from './api';
+import { ambilKataSandiUndangan, hapusKataSandiUndangan, headerKataSandi } from './invitationPassword';
 
 export { ApiError } from './api';
 
@@ -60,6 +61,13 @@ const isSample = (key: string) => key === sampleInvitation.id || key === sampleI
 /** RSVP/ucapan pada pratinjau (undangan contoh atau draf) tidak disimpan. */
 const isPreviewRejection = (err: unknown) => err instanceof ApiError && err.status === 404;
 
+/** Server menolak kata sandi tersimpan (403) → lupakan agar tamu diminta ulang. */
+function forgetWrongPassword(err: unknown, invitationId: string) {
+  if (err instanceof ApiError && err.status === 403 && ambilKataSandiUndangan(invitationId)) {
+    hapusKataSandiUndangan([invitationId]);
+  }
+}
+
 type AuthResponse = { token: string; user: User };
 
 function requireSessionUser(): User {
@@ -105,6 +113,33 @@ export const dataLayer = {
     const { token, user } = await api<AuthResponse>('POST', '/auth/register', params);
     session.save(token, user);
     return user;
+  },
+
+  /** Minta tautan reset kata sandi. Server selalu menjawab pesan umum (tanpa membocorkan akun). */
+  async requestPasswordReset(email: string): Promise<string> {
+    const { message } = await api<{ message: string }>('POST', '/auth/lupa-sandi', { email });
+    return message;
+  },
+
+  /** Setel kata sandi baru dari tautan reset; langsung masuk (sesi lain dicabut). */
+  async resetPassword(token: string, password: string): Promise<User> {
+    const res = await api<AuthResponse>('POST', '/auth/reset-sandi', { token, password });
+    session.save(res.token, res.user);
+    return res.user;
+  },
+
+  /** Ganti kata sandi akun yang sedang masuk; perangkat lain otomatis keluar. */
+  async changePassword(sandiLama: string, sandiBaru: string): Promise<User> {
+    const res = await api<AuthResponse>('POST', '/auth/ganti-sandi', { sandiLama, sandiBaru });
+    session.save(res.token, res.user);
+    return res.user;
+  },
+
+  /** Keluar dari semua perangkat lain; perangkat ini mendapat token baru. */
+  async logoutOtherDevices(): Promise<void> {
+    const { token } = await api<{ token: string }>('POST', '/auth/keluar-semua');
+    const user = session.user();
+    if (user) session.save(token, user);
   },
 
   /** Client ID OAuth Google dari backend; null bila login Google belum diaktifkan. */
@@ -266,7 +301,10 @@ export const dataLayer = {
     const config = structuredClone(sampleInvitation.config);
     config.mempelai.wanita = { ...config.mempelai.wanita, namaPanggilan: wanita, namaLengkap: wanita, orangTua: '' };
     config.mempelai.pria = { ...config.mempelai.pria, namaPanggilan: pria, namaLengkap: pria, orangTua: '' };
-    config.acara = config.acara.map((a) => ({ ...a, tanggal }));
+    // Lokasi acara & data amplop digital wajib diisi sendiri: venue contoh bisa
+    // menyesatkan tamu, dan rekening contoh bisa membuat tamu salah transfer.
+    config.acara = config.acara.map((a) => ({ ...a, tanggal, lokasi: '', alamat: '', linkPeta: '' }));
+    config.amplopDigital = { rekening: [], qris: '', alamatKado: '' };
     config.tampilan = {
       warnaAksen: theme.colors.accent,
       fontJudul: theme.fonts.heading,
@@ -300,6 +338,19 @@ export const dataLayer = {
       reader.onerror = () => reject(new Error('Gagal membaca file audio'));
       reader.readAsDataURL(blob);
     });
+    const { url } = await api<{ url: string }>('POST', '/media', { dataUrl });
+    return url;
+  },
+
+  /**
+   * Unggah foto (data URL hasil kompresi; JPEG/PNG/WebP/GIF, maks. 5 MB) dan kembalikan
+   * alamatnya di server ("/api/media/img-…"), supaya config undangan tidak berisi base64.
+   * Tanpa sesi (mode contoh/tanpa backend) data URL dikembalikan apa adanya.
+   * Bila sudah masuk dan unggahan gagal, galat dilempar — jangan simpan base64-nya.
+   */
+  async uploadImage(dataUrl: string): Promise<string> {
+    if (!dataUrl.startsWith('data:image/')) return dataUrl;
+    if (!session.token()) return dataUrl;
     const { url } = await api<{ url: string }>('POST', '/media', { dataUrl });
     return url;
   },
@@ -344,13 +395,25 @@ export const dataLayer = {
     return api<Rsvp[]>('GET', `/invitations/${encodeURIComponent(invitationId)}/rsvp`);
   },
 
-  async submitRsvp(payload: Omit<Rsvp, 'id' | 'waktu'>): Promise<Rsvp> {
-    const local: Rsvp = { ...payload, id: `pratinjau-${Date.now()}`, waktu: new Date().toISOString() };
+  /**
+   * `website` = isi kolom honeypot tersembunyi; bila terisi, server pura-pura
+   * berhasil tanpa menyimpan. Header `X-Kata-Sandi` dikirim otomatis bila
+   * tamu sudah membuka undangan terkunci di sesi ini.
+   */
+  async submitRsvp(payload: Omit<Rsvp, 'id' | 'waktu'> & { website?: string }): Promise<Rsvp> {
+    const { website, ...data } = payload;
+    const local: Rsvp = { ...data, id: `pratinjau-${Date.now()}`, waktu: new Date().toISOString() };
     if (isSample(payload.invitationId)) return local;
     try {
-      return await api<Rsvp>('POST', `/invitations/${encodeURIComponent(payload.invitationId)}/rsvp`, payload);
+      return await api<Rsvp>(
+        'POST',
+        `/invitations/${encodeURIComponent(payload.invitationId)}/rsvp`,
+        { ...data, website: website ?? '' },
+        headerKataSandi(payload.invitationId)
+      );
     } catch (err) {
       if (isPreviewRejection(err)) return local;
+      forgetWrongPassword(err, payload.invitationId);
       throw err;
     }
   },
@@ -360,21 +423,34 @@ export const dataLayer = {
     try {
       return await api<Wish[]>(
         'GET',
-        `/invitations/${encodeURIComponent(invitationId)}/ucapan${includeHidden ? '?semua=1' : ''}`
+        `/invitations/${encodeURIComponent(invitationId)}/ucapan${includeHidden ? '?semua=1' : ''}`,
+        undefined,
+        includeHidden ? {} : headerKataSandi(invitationId)
       );
     } catch (err) {
-      if (err instanceof ApiError && (err.status === 404 || err.status === 403)) return [];
+      forgetWrongPassword(err, invitationId);
+      // Daftar ucapan bersifat pelengkap: terkunci (403), berakhir (410) atau
+      // dibatasi (429) cukup ditampilkan sebagai daftar kosong, bukan galat.
+      if (err instanceof ApiError && [403, 404, 410, 429].includes(err.status)) return [];
       throw err;
     }
   },
 
-  async submitWish(payload: Omit<Wish, 'id' | 'waktu' | 'tampil'>): Promise<Wish> {
-    const local: Wish = { ...payload, id: `pratinjau-${Date.now()}`, tampil: true, waktu: new Date().toISOString() };
+  /** `website` = honeypot (lihat submitRsvp); `X-Kata-Sandi` ikut otomatis bila tersimpan. */
+  async submitWish(payload: Omit<Wish, 'id' | 'waktu' | 'tampil'> & { website?: string }): Promise<Wish> {
+    const { website, ...data } = payload;
+    const local: Wish = { ...data, id: `pratinjau-${Date.now()}`, tampil: true, waktu: new Date().toISOString() };
     if (isSample(payload.invitationId)) return local;
     try {
-      return await api<Wish>('POST', `/invitations/${encodeURIComponent(payload.invitationId)}/ucapan`, payload);
+      return await api<Wish>(
+        'POST',
+        `/invitations/${encodeURIComponent(payload.invitationId)}/ucapan`,
+        { ...data, website: website ?? '' },
+        headerKataSandi(payload.invitationId)
+      );
     } catch (err) {
       if (isPreviewRejection(err)) return local;
+      forgetWrongPassword(err, payload.invitationId);
       throw err;
     }
   },
@@ -441,6 +517,14 @@ export const dataLayer = {
 
   async updateUserStatus(userId: string, status: UserStatus): Promise<User | null> {
     return api<User>('PATCH', `/admin/users/${encodeURIComponent(userId)}`, { status });
+  },
+
+  /** Admin: buat tautan reset kata sandi sekali pakai untuk dikirim manual (mis. lewat WhatsApp). */
+  async adminCreateResetLink(userId: string): Promise<{ url: string; berlakuSampai: string }> {
+    return api<{ url: string; berlakuSampai: string }>(
+      'POST',
+      `/admin/users/${encodeURIComponent(userId)}/reset-sandi`
+    );
   },
 
   async listModerationReports(): Promise<ModerationReport[]> {

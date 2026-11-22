@@ -175,6 +175,7 @@ export const VoiceGreetingField: React.FC<VoiceGreetingFieldProps> = ({
                   <input
                     type="file"
                     accept="audio/*"
+                    aria-label="Unggah file rekaman sambutan"
                     className="hidden"
                     onChange={(e) => {
                       const file = e.target.files?.[0];

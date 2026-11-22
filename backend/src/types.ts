@@ -246,6 +246,8 @@ export interface Order {
   /** Diisi saat pengguna menekan "Saya sudah bayar" (mode pembayaran manual). */
   konfirmasiPada?: string;
   dibayarPada?: string;
+  /** Nama pasangan saat pesanan dibuat, agar riwayat tetap terbaca walau undangan dihapus. */
+  judulUndangan?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -254,6 +256,11 @@ export interface Order {
 
 export interface UserRecord extends User {
   passwordHash: string;
+  /** Naik setiap ganti/reset sandi atau "keluar dari semua perangkat": token lama otomatis tidak berlaku. */
+  tokenVersion?: number;
+  /** Hash token reset sandi sekali pakai + batas waktunya. */
+  resetTokenHash?: string;
+  resetBerlakuSampai?: string;
 }
 
 export interface PromoCodeRecord {
@@ -261,6 +268,8 @@ export interface PromoCodeRecord {
   diskonPersen: number;
   deskripsi: string;
   aktif: boolean;
+  /** Batas total pemakaian (pesanan lunas). Kosong = tanpa batas. Tiap pengguna tetap hanya sekali. */
+  batasPakai?: number;
 }
 
 export interface ModerationReport {

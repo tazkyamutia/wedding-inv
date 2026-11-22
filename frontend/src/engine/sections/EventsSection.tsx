@@ -30,7 +30,7 @@ export const EventsSection: React.FC<SectionCommonProps> = ({
 
   const handleSaveCalendar = (acara: AcaraItem) => {
     const coupleTitle = `${config.mempelai.wanita.namaPanggilan} & ${config.mempelai.pria.namaPanggilan}`;
-    const icsContent = buatFileIcs(coupleTitle, acara, config.teksKustom.salamPembuka);
+    const icsContent = buatFileIcs(coupleTitle, acara, config.teksKustom.salamPembuka, config.zonaWaktu);
     const safeFileName = `undangan-${coupleTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${acara.nama
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')}.ics`;

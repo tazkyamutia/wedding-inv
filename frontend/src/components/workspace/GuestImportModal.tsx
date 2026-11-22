@@ -93,6 +93,7 @@ export const GuestImportModal: React.FC<GuestImportModalProps> = ({
   const duplicateCount = candidates.filter(
     (c) => c.isDuplicateExisting || c.isDuplicateInFile
   ).length;
+  const invalidPhoneCount = candidates.filter((c) => c.peringatanKontak).length;
 
   const finalRowsToImport = useMemo(() => {
     return candidates
@@ -110,8 +111,18 @@ export const GuestImportModal: React.FC<GuestImportModalProps> = ({
   const handleConfirm = async () => {
     if (finalRowsToImport.length === 0) return;
     setImporting(true);
-    await onConfirmImport(finalRowsToImport);
-    setImporting(false);
+    try {
+      await onConfirmImport(finalRowsToImport);
+    } catch (err) {
+      showToast({
+        judul: 'Gagal mengimpor tamu',
+        deskripsi: err instanceof Error ? err.message : 'Silakan coba lagi.',
+        tipe: 'error',
+      });
+      return;
+    } finally {
+      setImporting(false);
+    }
     setParsedData(null);
     setCsvPasteInput('');
     onClose();
@@ -276,6 +287,20 @@ export const GuestImportModal: React.FC<GuestImportModalProps> = ({
               </label>
             </div>
 
+            {invalidPhoneCount > 0 && (
+              <div
+                role="status"
+                className="rounded-2xl bg-warning/8 border border-warning/30 p-3.5 text-xs text-ink flex items-start gap-2"
+              >
+                <AlertTriangle className="w-4 h-4 shrink-0 text-warning" aria-hidden="true" />
+                <span>
+                  <strong>{invalidPhoneCount} nomor WhatsApp tidak valid</strong> dan tidak akan diimpor
+                  (tamunya tetap diimpor tanpa nomor). Lihat kolom WhatsApp di bawah, atau perbaiki
+                  berkasnya lalu unggah ulang.
+                </span>
+              </div>
+            )}
+
             {/* Preview Table */}
             <div className="max-h-56 overflow-y-auto rounded-2xl border border-border-warm bg-surface">
               <table className="w-full text-left border-collapse text-xs">
@@ -299,7 +324,18 @@ export const GuestImportModal: React.FC<GuestImportModalProps> = ({
                         <td className="py-2 px-3 font-mono tabular-nums">#{c.rowNumber}</td>
                         <td className="py-2 px-3 font-medium">{c.nama}</td>
                         <td className="py-2 px-3">{c.kelompok}</td>
-                        <td className="py-2 px-3 font-mono tabular-nums">{c.kontak || '-'}</td>
+                        <td className="py-2 px-3">
+                          {c.peringatanKontak ? (
+                            <span className="inline-flex items-start gap-1 text-warning font-medium">
+                              <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-px" aria-hidden="true" />
+                              <span>
+                                {c.peringatanKontak} Tamu tetap diimpor tanpa nomor.
+                              </span>
+                            </span>
+                          ) : (
+                            <span className="font-mono tabular-nums">{c.kontak || '-'}</span>
+                          )}
+                        </td>
                         <td className="py-2 px-3">
                           {c.isDuplicateExisting ? (
                             <Badge tone="gold">Sudah Ada di Daftar</Badge>

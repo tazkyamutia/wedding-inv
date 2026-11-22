@@ -40,6 +40,7 @@ import { salinTeks } from '../lib/clipboard';
 import { formatTanggalLengkap, formatWaktuRelatif } from '../lib/date';
 import { exportRowsToSpreadsheet } from '../lib/spreadsheet';
 import { buatLinkWaMe } from '../lib/whatsapp';
+import { shareUrl } from '../lib/shareLink';
 import { getThemeBySlug } from '../themes';
 import { InvitationRenderer } from '../engine/InvitationRenderer';
 import { GuestImportModal } from '../components/workspace/GuestImportModal';
@@ -280,8 +281,8 @@ export const InvitationWorkspacePage: React.FC = () => {
 
   const buildGuestPersonalUrl = (guest: Guest) => {
     const slug = invitation?.slug || 'laras-bima';
-    const base = window.location.origin + window.location.pathname;
-    return `${base}#/u/${encodeURIComponent(slug)}?to=${encodeURIComponent(guest.nama)}`;
+    // Rute /s/:slug memberi pratinjau Open Graph (nama pasangan) di WhatsApp.
+    return shareUrl(slug, guest.nama);
   };
 
   const buildCustomWaMessage = (guest: Guest) => {
@@ -586,7 +587,7 @@ export const InvitationWorkspacePage: React.FC = () => {
             </div>
             <p className="text-xs sm:text-sm text-ink-muted">
               Tema: <strong>{currentTemplate?.nama || activeTheme.nama}</strong> • Tautan:{' '}
-              <span className="font-mono">sakralin.id/#/u/{invitation.slug}</span>
+              <span className="font-mono">sakralin.id/s/{invitation.slug}</span>
             </p>
           </div>
         </div>

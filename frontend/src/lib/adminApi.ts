@@ -39,6 +39,7 @@ export const adminData = {
   savePlan: (...args: Parameters<typeof dataLayer.savePlan>) => dataLayer.savePlan(...args),
   savePromoCode: (...args: Parameters<typeof dataLayer.savePromoCode>) => dataLayer.savePromoCode(...args),
   updateUserStatus: (...args: Parameters<typeof dataLayer.updateUserStatus>) => dataLayer.updateUserStatus(...args),
+  createResetLink: (userId: string) => dataLayer.adminCreateResetLink(userId),
   hideWish: (...args: Parameters<typeof dataLayer.hideWish>) => dataLayer.hideWish(...args),
   resolveModerationReport: (...args: Parameters<typeof dataLayer.resolveModerationReport>) =>
     dataLayer.resolveModerationReport(...args),

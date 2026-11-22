@@ -13,6 +13,7 @@ import {
   LayoutGrid,
   Plus,
   Receipt,
+  ShieldCheck,
   Sparkles,
   Trash2,
   Users,
@@ -27,6 +28,8 @@ import {
   Wish,
 } from '../types';
 import { dataLayer } from '../lib/dataLayer';
+import { resolveMediaUrl } from '../lib/api';
+import { AccountSecurityModal } from '../components/account/AccountSecurityModal';
 import { formatRupiah, formatTanggalLengkap } from '../lib/date';
 import { getThemeBySlug } from '../themes';
 import {
@@ -52,6 +55,7 @@ export const DashboardPage: React.FC = () => {
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [activeSection, setActiveSection] = useState<'invitations' | 'orders'>('invitations');
+  const [securityOpen, setSecurityOpen] = useState(false);
 
   // Create New Invitation Modal state
   const [searchParams, setSearchParams] = useSearchParams();
@@ -193,12 +197,22 @@ export const DashboardPage: React.FC = () => {
           <Button
             type="button"
             size="md"
+            variant="ghost"
+            leftIcon={<ShieldCheck className="w-4 h-4" />}
+            onClick={() => setSecurityOpen(true)}
+          >
+            Keamanan Akun
+          </Button>
+          <Button
+            type="button"
+            size="md"
             leftIcon={<Plus className="w-4 h-4" />}
             onClick={() => setCreateModalOpen(true)}
           >
             Buat Undangan Baru
           </Button>
         </div>
+        <AccountSecurityModal open={securityOpen} onClose={() => setSecurityOpen(false)} />
       </div>
 
       {/* ==================================================================== */}
@@ -284,10 +298,11 @@ export const DashboardPage: React.FC = () => {
                 );
 
                 const coupleNames = `${inv.config.mempelai.wanita.namaPanggilan} & ${inv.config.mempelai.pria.namaPanggilan}`;
-                const coverPhoto =
+                const coverPhoto = resolveMediaUrl(
                   inv.config.galeri[0]?.url ||
                   inv.config.mempelai.wanita.foto ||
-                  tpl?.thumbnail;
+                  tpl?.thumbnail
+                );
 
                 const guestCount = stats[inv.id]?.tamu ?? 0;
                 const rsvpCount = stats[inv.id]?.rsvp ?? 0;

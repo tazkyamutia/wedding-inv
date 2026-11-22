@@ -612,7 +612,7 @@ export const invitationSchemaV1: InvitationSchema = {
       grup: 'pengaturanUndangan',
       wajib: true,
       placeholder: 'laras-bima',
-      bantuan: 'Gunakan huruf kecil, angka, dan tanda hubung (-). Contoh: sakralin.id/#/u/laras-bima',
+      bantuan: 'Gunakan 3–60 karakter: huruf kecil, angka, dan tanda hubung (-). Contoh: sakralin.id/s/laras-bima',
     },
     {
       key: 'undanganMeta.kataSandi',

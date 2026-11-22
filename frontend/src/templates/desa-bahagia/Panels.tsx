@@ -6,6 +6,7 @@ import { CalendarDays, Check, Clock, Copy, Gift, Instagram, MapPin, Send } from 
 import { SKData, SKWish } from '../sekar-kencana/data';
 import { formatTanggalLengkap, formatWaktuRelatif } from '../../lib/date';
 import { salinTeks } from '../../lib/clipboard';
+import { usePrefilledGuestName } from '../../hooks/usePrefilledGuestName';
 
 export const SambutanPanel: React.FC<{ data: SKData; guest: string }> = ({ data, guest }) => (
   <div className="dbv-stack">
@@ -166,7 +167,7 @@ export const GaleriPanel: React.FC<{ data: SKData; showStory: boolean; showGalle
 };
 
 export const RsvpPanel: React.FC<{ guest: string; onSubmit: (w: SKWish, jumlah: number) => void }> = ({ guest, onSubmit }) => {
-  const [nama, setNama] = useState(guest === 'Tamu Undangan' ? '' : guest);
+  const [nama, setNama] = usePrefilledGuestName(guest);
   const [hadir, setHadir] = useState<NonNullable<SKWish['hadir']>>('hadir');
   const [jumlah, setJumlah] = useState(1);
   const [pesan, setPesan] = useState('');
@@ -240,7 +241,7 @@ export const RsvpPanel: React.FC<{ guest: string; onSubmit: (w: SKWish, jumlah: 
 };
 
 export const UcapanPanel: React.FC<{ guest: string; wishes: SKWish[]; onSubmit: (w: SKWish) => void }> = ({ guest, wishes, onSubmit }) => {
-  const [nama, setNama] = useState(guest === 'Tamu Undangan' ? '' : guest);
+  const [nama, setNama] = usePrefilledGuestName(guest);
   const [pesan, setPesan] = useState('');
   return (
     <div className="dbv-stack">
