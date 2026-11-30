@@ -72,17 +72,19 @@ declare module 'express-serve-static-core' {
 }
 
 /** Dipasang di semua rute: mengisi req.user bila token valid. */
-export function createAuthenticate(findUser: (id: string) => UserRecord | undefined) {
+export function createAuthenticate(findUser: (id: string) => Promise<UserRecord | undefined>) {
   return (req: Request, _res: Response, next: NextFunction) => {
     const header = req.headers.authorization;
-    if (header?.startsWith('Bearer ')) {
-      const claims = verifyToken(header.slice(7));
-      const record = claims ? findUser(claims.sub) : undefined;
-      if (record && record.status === 'aktif' && (record.tokenVersion || 0) === claims!.ver) {
-        req.user = toPublicUser(record);
-      }
-    }
-    next();
+    const claims = header?.startsWith('Bearer ') ? verifyToken(header.slice(7)) : null;
+    if (!claims) return next();
+    findUser(claims.sub)
+      .then((record) => {
+        if (record && record.status === 'aktif' && (record.tokenVersion || 0) === claims.ver) {
+          req.user = toPublicUser(record);
+        }
+        next();
+      })
+      .catch(next);
   };
 }
 

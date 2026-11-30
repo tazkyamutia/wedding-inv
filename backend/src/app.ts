@@ -7,9 +7,11 @@ import authRoutes from './routes/auth.routes.js';
 import catalogRoutes from './routes/catalog.routes.js';
 import invitationRoutes, { guestRouter, wishRouter } from './routes/invitations.routes.js';
 import orderRoutes, { paymentAccounts, paymentMode } from './routes/orders.routes.js';
+import { getPaymentSettings } from './settings.js';
 import adminRoutes from './routes/admin.routes.js';
 import mediaRoutes from './routes/media.routes.js';
 import shareRoutes from './routes/share.routes.js';
+import { notificationRouter, supportRouter } from './routes/support.routes.js';
 
 export const createApp = (): Express => {
   const app = express();
@@ -55,7 +57,19 @@ export const createApp = (): Express => {
   });
 
   const api = express.Router();
-  api.get('/config', (_req, res) => res.json({ paymentMode: paymentMode(), rekening: paymentAccounts() }));
+  api.get('/config', async (_req, res, next) => {
+    try {
+      const { qris } = await getPaymentSettings();
+      res.json({
+        paymentMode: paymentMode(),
+        rekening: paymentAccounts(),
+        // Gambar QRIS hanya dikirim bila admin mengaktifkannya.
+        qris: qris.aktif && qris.gambarUrl ? qris : null,
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
   api.use('/auth', authRoutes);
   api.use('/', catalogRoutes);
   api.use('/invitations', invitationRoutes);
@@ -64,6 +78,8 @@ export const createApp = (): Express => {
   api.use('/orders', orderRoutes);
   api.use('/admin', adminRoutes);
   api.use('/media', mediaRoutes);
+  api.use('/notifikasi', notificationRouter);
+  api.use('/bantuan', supportRouter);
   app.use('/api', api);
   app.use('/s', shareRoutes);
 

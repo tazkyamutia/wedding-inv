@@ -16,8 +16,8 @@ export const isPlanTier = (value: unknown): value is PlanTier =>
 export const tierRank = (tier: PlanTier | undefined): number => (tier ? TIER_RANK[tier] ?? 0 : 0);
 
 /** Paket minimal yang dibutuhkan template undangan ini. */
-export function requiredTier(templateId: string): PlanTier {
-  return db.templates.get(templateId)?.paketMinimal || 'basic';
+export async function requiredTier(templateId: string): Promise<PlanTier> {
+  return (await db.templates.get(templateId))?.paketMinimal || 'basic';
 }
 
 /** Ubah "3 Bulan", "1 Tahun", "30 Hari" menjadi jumlah hari; null = tanpa batas waktu. */
@@ -48,11 +48,11 @@ function planEndDate(order: Order, plan: Plan): string | undefined {
 }
 
 /** Paket lunas dengan tingkat tertinggi untuk undangan ini (yang terbaru bila setara). */
-export function activePlan(invitationId: string): ActivePlan | undefined {
+export async function activePlan(invitationId: string): Promise<ActivePlan | undefined> {
   let best: ActivePlan | undefined;
-  for (const order of db.orders.where('invitationId', invitationId)) {
+  for (const order of await db.orders.where('invitationId', invitationId)) {
     if (order.status !== 'lunas') continue;
-    const plan = db.plans.get(order.planId);
+    const plan = await db.plans.get(order.planId);
     if (!plan) continue;
     const candidate: ActivePlan = { order, plan, berlakuSampai: planEndDate(order, plan) };
     if (
@@ -67,23 +67,23 @@ export function activePlan(invitationId: string): ActivePlan | undefined {
 }
 
 /** Tolak paket yang lebih rendah dari kebutuhan template. */
-export function assertPlanFitsTemplate(planId: PlanTier, templateId: string): void {
-  const needed = requiredTier(templateId);
+export async function assertPlanFitsTemplate(planId: PlanTier, templateId: string): Promise<void> {
+  const needed = await requiredTier(templateId);
   if (tierRank(planId) < tierRank(needed)) {
-    const nama = db.plans.get(needed)?.nama || needed;
+    const nama = (await db.plans.get(needed))?.nama || needed;
     throw new HttpError(400, `Template ini membutuhkan paket minimal ${nama}.`);
   }
 }
 
 /** Syarat menerbitkan: ada paket lunas yang setara/lebih tinggi dari template dan belum habis. */
-export function assertCanPublish(inv: Invitation, templateId: string): void {
-  const active = activePlan(inv.id);
+export async function assertCanPublish(inv: Invitation, templateId: string): Promise<void> {
+  const active = await activePlan(inv.id);
   if (!active) {
     throw new HttpError(402, 'Selesaikan pembayaran paket terlebih dahulu untuk menerbitkan undangan ini.');
   }
-  const needed = requiredTier(templateId);
+  const needed = await requiredTier(templateId);
   if (tierRank(active.plan.id) < tierRank(needed)) {
-    const nama = db.plans.get(needed)?.nama || needed;
+    const nama = (await db.plans.get(needed))?.nama || needed;
     throw new HttpError(
       402,
       `Template ini membutuhkan paket ${nama}, sedangkan paket Anda ${active.plan.nama}. Tingkatkan paket untuk menerbitkan.`
@@ -95,8 +95,8 @@ export function assertCanPublish(inv: Invitation, templateId: string): void {
 }
 
 /** Undangan terbit yang masa aktif paketnya sudah lewat tidak lagi disajikan ke tamu. */
-export function isPlanExpired(inv: Invitation): boolean {
-  const active = activePlan(inv.id);
+export async function isPlanExpired(inv: Invitation): Promise<boolean> {
+  const active = await activePlan(inv.id);
   return Boolean(active?.berlakuSampai && Date.parse(active.berlakuSampai) < Date.now());
 }
 
@@ -104,17 +104,17 @@ export function isPlanExpired(inv: Invitation): boolean {
  * Kuota tamu: dari paket lunas; sebelum membayar, kuota mengikuti paket minimal
  * template agar pasangan bisa menyiapkan daftar tamu lebih dulu.
  */
-export function guestQuota(inv: Invitation): { batas: number | null; namaPaket: string } {
-  const plan = activePlan(inv.id)?.plan || db.plans.get(requiredTier(inv.templateId));
+export async function guestQuota(inv: Invitation): Promise<{ batas: number | null; namaPaket: string }> {
+  const plan = (await activePlan(inv.id))?.plan || (await db.plans.get(await requiredTier(inv.templateId)));
   if (!plan) return { batas: null, namaPaket: '' };
   const batas = typeof plan.batas.tamu === 'number' ? plan.batas.tamu : null;
   return { batas, namaPaket: plan.nama };
 }
 
-export function assertGuestQuota(inv: Invitation, tambahan: number): void {
-  const { batas, namaPaket } = guestQuota(inv);
+export async function assertGuestQuota(inv: Invitation, tambahan: number): Promise<void> {
+  const { batas, namaPaket } = await guestQuota(inv);
   if (batas === null) return;
-  const sekarang = db.guests.where('invitationId', inv.id).length;
+  const sekarang = (await db.guests.where('invitationId', inv.id)).length;
   if (sekarang + tambahan > batas) {
     const sisa = Math.max(0, batas - sekarang);
     throw new HttpError(

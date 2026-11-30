@@ -37,6 +37,9 @@ export const adminData = {
 
   saveTemplate: (...args: Parameters<typeof dataLayer.saveTemplate>) => dataLayer.saveTemplate(...args),
   savePlan: (...args: Parameters<typeof dataLayer.savePlan>) => dataLayer.savePlan(...args),
+  getPaymentSettings: () => dataLayer.getPaymentSettings(),
+  savePaymentSettings: (...args: Parameters<typeof dataLayer.savePaymentSettings>) => dataLayer.savePaymentSettings(...args),
+  uploadImage: (dataUrl: string) => dataLayer.uploadImage(dataUrl),
   savePromoCode: (...args: Parameters<typeof dataLayer.savePromoCode>) => dataLayer.savePromoCode(...args),
   updateUserStatus: (...args: Parameters<typeof dataLayer.updateUserStatus>) => dataLayer.updateUserStatus(...args),
   createResetLink: (userId: string) => dataLayer.adminCreateResetLink(userId),

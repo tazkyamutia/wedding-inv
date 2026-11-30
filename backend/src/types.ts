@@ -228,6 +228,27 @@ export interface Plan {
     masaAktif: string;
   };
   fitur: PlanFeature[];
+  /** false = disembunyikan dari halaman harga, beranda, dan pilihan paket pengguna. */
+  aktif?: boolean;
+}
+
+/** Pengaturan pembayaran yang diatur admin (menu Pembayaran). */
+export interface PaymentSettings {
+  /** Saat ini hanya pembayaran manual lewat QRIS yang diunggah admin. */
+  metode: 'manual';
+  qris: {
+    aktif: boolean;
+    gambarUrl: string;
+    namaMerchant: string;
+    catatan: string;
+  };
+  diperbaruiPada?: string;
+}
+
+export interface SettingRecord {
+  id: string;
+  nilai: unknown;
+  diperbaruiPada: string;
 }
 
 export type OrderStatus = 'menunggu' | 'lunas' | 'gagal';
@@ -282,4 +303,47 @@ export interface ModerationReport {
   waktu: string;
   status: 'menunggu' | 'ditindak' | 'diabaikan';
   catatanTindakan?: string;
+}
+
+/** Notifikasi di ikon lonceng (pengguna dan admin). */
+export interface Notification {
+  id: string;
+  userId: string;
+  judul: string;
+  isi: string;
+  /** Rute frontend (hash), mis. "/app/bantuan/tkt-..." */
+  tautan?: string;
+  dibaca: boolean;
+  waktu: string;
+}
+
+export type TicketCategory = 'pembayaran' | 'undangan' | 'akun' | 'teknis' | 'lainnya';
+export type TicketStatus = 'terbuka' | 'diproses' | 'selesai';
+
+/** Tiket bantuan dari pengguna, diselesaikan admin di menu Bantuan. */
+export interface SupportTicket {
+  id: string;
+  userId: string;
+  /** Salinan email/nama pengguna untuk daftar admin. */
+  userEmail: string;
+  userNama: string;
+  invitationId?: string;
+  kategori: TicketCategory;
+  subjek: string;
+  status: TicketStatus;
+  dibuatPada: string;
+  diperbaruiPada: string;
+  /** Penanda balasan terbaru belum dibaca pihak lain. */
+  belumDibacaPengguna?: boolean;
+  belumDibacaAdmin?: boolean;
+}
+
+export interface TicketMessage {
+  id: string;
+  ticketId: string;
+  userId: string;
+  peran: 'pengguna' | 'admin';
+  nama: string;
+  isi: string;
+  waktu: string;
 }

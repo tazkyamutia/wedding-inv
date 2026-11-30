@@ -1,16 +1,19 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Ornament } from '../legacy/components/Reveal';
 import {
   ArrowRight,
   Box,
   Calendar,
+  CheckCircle2,
   Copy,
   CreditCard,
   ExternalLink,
   FileEdit,
   FolderKanban,
+  Heart,
   LayoutGrid,
+  LifeBuoy,
+  MailCheck,
   Plus,
   Receipt,
   ShieldCheck,
@@ -22,6 +25,8 @@ import {
   Guest,
   Invitation,
   Order,
+  Plan,
+  PlanTier,
   Rsvp,
   Template,
   User,
@@ -29,8 +34,8 @@ import {
 } from '../types';
 import { dataLayer } from '../lib/dataLayer';
 import { resolveMediaUrl } from '../lib/api';
-import { AccountSecurityModal } from '../components/account/AccountSecurityModal';
 import { formatRupiah, formatTanggalLengkap } from '../lib/date';
+import { planCardFeatures, planPresentation } from '../lib/planCards';
 import { getThemeBySlug } from '../themes';
 import {
   Badge,
@@ -42,7 +47,17 @@ import {
   useToast,
 } from '../components/ui';
 
-export const DashboardPage: React.FC = () => {
+/**
+ * Halaman ruang pengguna. Satu komponen, tiga menu sidebar:
+ *  - ringkasan: Dashboard (angka ringkas, undangan terbaru, aksi cepat)
+ *  - undangan : Kelola Undangan (semua undangan, buat/duplikat/hapus)
+ *  - paket    : Paket Undangan (paket per undangan + riwayat transaksi)
+ */
+export type DashboardView = 'ringkasan' | 'undangan' | 'paket';
+
+const TIER_ORDER: PlanTier[] = ['basic', 'premium', 'eksklusif'];
+
+export const DashboardPage: React.FC<{ view?: DashboardView }> = ({ view = 'ringkasan' }) => {
   const navigate = useNavigate();
   const { showToast } = useToast();
 
@@ -51,11 +66,12 @@ export const DashboardPage: React.FC = () => {
   const [invitations, setInvitations] = useState<Invitation[]>([]);
   const [templates, setTemplates] = useState<Template[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [plans, setPlans] = useState<Plan[]>([]);
+  const [planTarget, setPlanTarget] = useState<Invitation | null>(null);
+  const [ordering, setOrdering] = useState<PlanTier | null>(null);
   const [stats, setStats] = useState<Record<string, { tamu: number; rsvp: number; ucapan: number }>>({});
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const [activeSection, setActiveSection] = useState<'invitations' | 'orders'>('invitations');
-  const [securityOpen, setSecurityOpen] = useState(false);
 
   // Create New Invitation Modal state
   const [searchParams, setSearchParams] = useSearchParams();
@@ -76,11 +92,13 @@ export const DashboardPage: React.FC = () => {
     setLoadError(null);
     try {
       const currentUser = await dataLayer.getCurrentUser();
-      const [invList, tplList, ordList] = await Promise.all([
+      const [invList, tplList, ordList, planList] = await Promise.all([
         dataLayer.listInvitations(),
         dataLayer.getTemplates(),
         dataLayer.listOrders(),
+        dataLayer.getPlans().catch(() => [] as Plan[]),
       ]);
+      setPlans([...planList].sort((a, b) => TIER_ORDER.indexOf(a.id) - TIER_ORDER.indexOf(b.id)));
       setUser(currentUser);
       setInvitations(invList);
       setTemplates(tplList.filter((t) => t.aktif));
@@ -122,6 +140,45 @@ export const DashboardPage: React.FC = () => {
   }, []);
 
   const userOrders = orders;
+  const shownInvitations = view === 'ringkasan' ? invitations.slice(0, 4) : invitations;
+  const coupleOf = (inv: Invitation) =>
+    `${inv.config.mempelai.wanita.namaPanggilan} & ${inv.config.mempelai.pria.namaPanggilan}`;
+  /** Paket lunas tertinggi untuk satu undangan (undefined = belum ada). */
+  const paidPlanOf = (invId: string): PlanTier | undefined =>
+    orders
+      .filter((o) => o.invitationId === invId && o.status === 'lunas')
+      .sort((a, b) => TIER_ORDER.indexOf(b.planId) - TIER_ORDER.indexOf(a.planId))[0]?.planId;
+
+  const totals = useMemo(() => {
+    const sum = (k: 'tamu' | 'rsvp' | 'ucapan') => Object.values(stats).reduce((n, st) => n + st[k], 0);
+    return {
+      undangan: invitations.length,
+      terbit: invitations.filter((i) => i.status === 'terbit').length,
+      tamu: sum('tamu'),
+      rsvp: sum('rsvp'),
+      ucapan: sum('ucapan'),
+      menunggu: orders.filter((o) => o.status === 'menunggu').length,
+    };
+  }, [invitations, orders, stats]);
+
+  /** Pilih / tingkatkan paket untuk satu undangan, lalu lanjut ke pembayaran. */
+  const handleChoosePlan = async (planId: PlanTier) => {
+    if (!planTarget) return;
+    setOrdering(planId);
+    try {
+      const order = await dataLayer.createOrder({ invitationId: planTarget.id, planId });
+      setPlanTarget(null);
+      navigate(`/app/checkout/${order.id}`);
+    } catch (err) {
+      showToast({
+        judul: 'Paket belum bisa dipilih',
+        deskripsi: err instanceof Error ? err.message : undefined,
+        tipe: 'error',
+      });
+    } finally {
+      setOrdering(null);
+    }
+  };
 
   const handleDuplicate = async (inv: Invitation) => {
     const dup = await dataLayer.duplicateInvitation(inv.id);
@@ -180,74 +237,103 @@ export const DashboardPage: React.FC = () => {
 
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24 md:pb-14 space-y-10">
-      {/* ==================================================================== */}
-      {/* TOP ACCOUNT HEADER                                                   */}
-      {/* ==================================================================== */}
-      <div className="pt-2 pb-6 border-b border-[#EBE0D3]/70 flex flex-col md:flex-row md:items-end justify-between gap-6">
-        <div className="space-y-2 text-center md:text-left">
-          <Ornament align="left" />
-          <h1 className="type-title text-[#2B1A11]">
-            Halo, {user?.nama || ''}
-          </h1>
-          {user && <p className="text-xs text-ink-muted">{user.email}</p>}
+    <div className="max-w-6xl mx-auto px-4 sm:px-8 py-6 sm:py-8 pb-16 space-y-8">
+      {/* Judul halaman per menu */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="space-y-1">
+          {view === 'ringkasan' ? (
+            <>
+              <h2 className="type-title text-[#2B1A11]">Halo, {user?.nama || ''}</h2>
+              <p className="text-xs sm:text-[13px] text-[#7A6455]">Ringkasan undangan, tamu, dan pembayaran Anda.</p>
+            </>
+          ) : view === 'undangan' ? (
+            <>
+              <h2 className="type-section text-[#2B1A11]">Semua Undangan ({invitations.length})</h2>
+              <p className="text-xs sm:text-[13px] text-[#7A6455]">
+                Atur template, data acara, tamu, RSVP, dan ucapan untuk setiap undangan.
+              </p>
+            </>
+          ) : (
+            <>
+              <h2 className="type-section text-[#2B1A11]">Paket Undangan</h2>
+              <p className="text-xs sm:text-[13px] text-[#7A6455]">
+                Paket aktif setiap undangan, pilihan paket, dan riwayat pembayaran.
+              </p>
+            </>
+          )}
         </div>
-
-        <div className="flex flex-wrap items-center justify-center gap-2.5 shrink-0">
-          <Button
-            type="button"
-            size="md"
-            variant="ghost"
-            leftIcon={<ShieldCheck className="w-4 h-4" />}
-            onClick={() => setSecurityOpen(true)}
-          >
-            Keamanan Akun
-          </Button>
-          <Button
-            type="button"
-            size="md"
-            leftIcon={<Plus className="w-4 h-4" />}
-            onClick={() => setCreateModalOpen(true)}
-          >
+        {view !== 'paket' && (
+          <Button type="button" size="md" leftIcon={<Plus className="w-4 h-4" />} onClick={() => setCreateModalOpen(true)}>
             Buat Undangan Baru
           </Button>
-        </div>
-        <AccountSecurityModal open={securityOpen} onClose={() => setSecurityOpen(false)} />
+        )}
       </div>
 
-      {/* ==================================================================== */}
-      {/* DESKTOP & TABLET SECTION SWITCHER                                    */}
-      {/* ==================================================================== */}
-      <div className="-mt-4 flex items-stretch gap-7 border-b border-[#EFE6DC]" role="tablist" aria-label="Bagian dasbor">
-        {(
-          [
-            { id: 'invitations', label: 'Undangan', count: invitations.length },
-            { id: 'orders', label: 'Riwayat transaksi', count: userOrders.length },
-          ] as const
-        ).map((tab) => {
-          const active = activeSection === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setActiveSection(tab.id)}
-              className={`relative inline-flex h-11 items-center gap-1.5 whitespace-nowrap text-[13px] tracking-[0.02em] transition-colors cursor-pointer after:absolute after:inset-x-0 after:bottom-[-1px] after:h-[2px] after:rounded-full after:bg-[#D9773A] after:transition-transform after:content-[''] ${
-                active ? 'font-medium text-[#2B1A11] after:scale-x-100' : 'text-[#8A7565] after:scale-x-0 hover:text-[#2B1A11]'
-              }`}
-            >
-              {tab.label}
-              <span className="text-[12px] text-[#B2A091]">({tab.count})</span>
-            </button>
-          );
-        })}
-      </div>
+      {/* Ringkasan angka & aksi cepat (menu Dashboard) */}
+      {view === 'ringkasan' && !loadError && (
+        <section className="space-y-6">
+          <dl className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
+            {[
+              { label: 'Undangan', value: totals.undangan, icon: <FolderKanban className="w-4 h-4" /> },
+              { label: 'Sudah terbit', value: totals.terbit, icon: <CheckCircle2 className="w-4 h-4" /> },
+              { label: 'Tamu', value: totals.tamu, icon: <Users className="w-4 h-4" /> },
+              { label: 'RSVP masuk', value: totals.rsvp, icon: <MailCheck className="w-4 h-4" /> },
+              { label: 'Ucapan', value: totals.ucapan, icon: <Heart className="w-4 h-4" /> },
+              { label: 'Menunggu bayar', value: totals.menunggu, icon: <Receipt className="w-4 h-4" /> },
+            ].map((k) => (
+              <div key={k.label} className="rounded-2xl border border-[#EBE0D3] bg-white p-4 flex flex-col-reverse gap-1.5">
+                <dt className="flex items-center gap-1.5 text-[11.5px] text-[#7A6455]">
+                  <span className="text-[#C4652A]">{k.icon}</span>
+                  {k.label}
+                </dt>
+                <dd className="font-serif-elegant text-[1.6rem] leading-none text-[#2B1A11] [font-variant-numeric:lining-nums_tabular-nums]">
+                  {loading ? '–' : k.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {[
+              { to: '/app/undangan', judul: 'Kelola undangan', isi: 'Ubah template, data acara, tamu, dan RSVP.', icon: <FolderKanban className="w-4 h-4" /> },
+              {
+                to: '/app/paket',
+                judul: 'Paket & pembayaran',
+                isi: totals.menunggu > 0 ? `${totals.menunggu} pembayaran menunggu.` : 'Lihat paket aktif dan riwayat transaksi.',
+                icon: <Receipt className="w-4 h-4" />,
+              },
+              { to: '/app/bantuan', judul: 'Butuh bantuan?', isi: 'Kirim pertanyaan atau kendala ke tim kami.', icon: <LifeBuoy className="w-4 h-4" /> },
+            ].map((a) => (
+              <Link
+                key={a.to}
+                to={a.to}
+                className="group rounded-2xl border border-[#EBE0D3] bg-white p-4 flex items-start gap-3 hover:border-[#D9773A]/60 hover:bg-[#FFFAF4] transition-colors"
+              >
+                <span className="h-9 w-9 shrink-0 rounded-full bg-[#FCEBDD] text-[#C4652A] grid place-items-center">{a.icon}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13px] font-medium text-[#2B1A11]">{a.judul}</span>
+                  <span className="block text-[12px] text-[#7A6455]">{a.isi}</span>
+                </span>
+                <ArrowRight className="w-4 h-4 mt-1 text-[#B2A091] group-hover:text-[#3B2418]" />
+              </Link>
+            ))}
+          </div>
+
+          {invitations.length > 0 && (
+            <div className="flex items-center justify-between pt-2">
+              <h3 className="type-section text-[#2B1A11]">Undangan terbaru</h3>
+              <Link to="/app/undangan" className="text-[12.5px] font-medium text-[#C4652A] hover:underline underline-offset-4">
+                Lihat semua ({invitations.length})
+              </Link>
+            </div>
+          )}
+        </section>
+      )}
 
       {/* ==================================================================== */}
       {/* SECTION 1: DAFTAR UNDANGAN                                           */}
       {/* ==================================================================== */}
-      {activeSection === 'invitations' && (
+      {view !== 'paket' && (
         <section className="space-y-6">
           {loading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -285,7 +371,7 @@ export const DashboardPage: React.FC = () => {
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {invitations.map((inv) => {
+              {shownInvitations.map((inv) => {
                 const tpl = templates.find(
                   (t) => t.id === inv.templateId || t.slug === inv.templateId
                 );
@@ -469,15 +555,109 @@ export const DashboardPage: React.FC = () => {
       {/* ==================================================================== */}
       {/* SECTION 2: RIWAYAT TRANSAKSI & INVOICE                               */}
       {/* ==================================================================== */}
-      {activeSection === 'orders' && (
-        <section className="space-y-4">
+      {view === 'paket' && (
+        <section className="space-y-6">
+          {/* Paket aktif per undangan */}
+          {loading ? (
+            <Skeleton className="h-40 w-full" />
+          ) : loadError ? (
+            <div className="rounded-3xl bg-surface border border-border-warm p-10 text-center space-y-4">
+              <p className="text-sm text-danger">{loadError}</p>
+              <Button type="button" variant="outline" onClick={loadDashboardData}>
+                Coba Lagi
+              </Button>
+            </div>
+          ) : invitations.length > 0 && (
+            <div className="rounded-[1.75rem] bg-surface border border-border-warm overflow-hidden">
+              <div className="px-5 py-4 border-b border-border-warm">
+                <h3 className="text-[14px] font-medium text-[#2B1A11]">Paket per undangan</h3>
+                <p className="text-[12px] text-[#7A6455]">Template premium membutuhkan paket yang sesuai sebelum undangan diterbitkan.</p>
+              </div>
+              <ul className="divide-y divide-border-warm">
+                {invitations.map((inv) => {
+                  const aktif = paidPlanOf(inv.id);
+                  const pending = orders.find((o) => o.invitationId === inv.id && o.status === 'menunggu');
+                  const planNama = aktif ? plans.find((p) => p.id === aktif)?.nama || aktif : null;
+                  return (
+                    <li key={inv.id} className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+                      <div className="min-w-0">
+                        <p className="text-[13.5px] font-medium text-[#2B1A11] truncate">{coupleOf(inv)}</p>
+                        <p className="text-[12px] text-[#7A6455]">
+                          {planNama ? (
+                            <>
+                              Paket aktif: <strong className="font-medium text-[#3B2418]">{planNama}</strong>
+                            </>
+                          ) : (
+                            'Belum ada paket aktif'
+                          )}
+                          {pending && <> · pembayaran {pending.konfirmasiPada ? 'menunggu verifikasi' : 'belum selesai'}</>}
+                        </p>
+                      </div>
+                      <div className="flex gap-2 shrink-0">
+                        {pending && (
+                          <Button type="button" size="sm" onClick={() => navigate(`/app/checkout/${pending.id}`)}>
+                            Lanjutkan Bayar
+                          </Button>
+                        )}
+                        {aktif !== 'eksklusif' && !pending && (
+                          <Button type="button" size="sm" variant="outline" onClick={() => setPlanTarget(inv)}>
+                            {aktif ? 'Tingkatkan Paket' : 'Pilih Paket'}
+                          </Button>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+
+          {/* Daftar paket */}
+          {plans.length > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {plans.map((plan) => {
+                const pres = planPresentation(plan);
+                return (
+                  <div
+                    key={plan.id}
+                    className={`rounded-2xl border bg-white p-5 flex flex-col gap-3 ${
+                      plan.populer ? 'border-[#D9773A] ring-1 ring-[#D9773A]/30' : 'border-[#EBE0D3]'
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-[15px] font-medium text-[#2B1A11]">{plan.nama}</p>
+                        {pres.badge && <Badge tone="rose">{pres.badge}</Badge>}
+                      </div>
+                      <p className="text-[12px] text-[#7A6455]">{pres.tagline}</p>
+                    </div>
+                    <p className="font-serif-elegant text-[1.5rem] leading-none text-[#2B1A11]">
+                      {formatRupiah(plan.harga)}
+                      {plan.hargaCoret > plan.harga && (
+                        <span className="ml-2 text-[12px] font-sans text-[#B2A091] line-through">{formatRupiah(plan.hargaCoret)}</span>
+                      )}
+                    </p>
+                    <ul className="space-y-1.5 text-[12.5px] text-[#3B2418]">
+                      {planCardFeatures(plan).map((f) => (
+                        <li key={f.text} className="flex gap-2">
+                          <CheckCircle2 className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[#5E8B6B]" />
+                          <span>{f.text}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="type-section text-[#2B1A11]">
+              <h3 className="type-section text-[#2B1A11]">
                 Riwayat Transaksi &amp; Pembayaran
-              </h2>
+              </h3>
               <p className="text-xs sm:text-[13px] text-[#7A6455] leading-relaxed">
-                Pesanan paket dibuat otomatis saat Anda menerbitkan undangan dari editor.
+                Pesanan dibuat saat Anda memilih paket di sini atau menerbitkan undangan dari editor.
               </p>
             </div>
           </div>
@@ -549,56 +729,6 @@ export const DashboardPage: React.FC = () => {
           </div>
         </section>
       )}
-
-      {/* ==================================================================== */}
-      {/* MOBILE BOTTOM NAVIGATION BAR                                         */}
-      {/* ==================================================================== */}
-      <nav
-        aria-label="Navigasi Bawah Dasbor"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#EBE0D3] px-3 py-2 flex items-center justify-around"
-      >
-        <button
-          type="button"
-          onClick={() => setActiveSection('invitations')}
-          className={`flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[11px] font-medium cursor-pointer ${
-            activeSection === 'invitations' ? 'text-[#3B2418]' : 'text-[#7A6455]'
-          }`}
-        >
-          <LayoutGrid className="w-4 h-4" />
-          <span>Undangan</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setCreateModalOpen(true)}
-          className="flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[11px] font-medium text-[#7A6455] hover:text-[#3B2418] cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Buat Baru</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            if (invitations[0]) navigate(`/app/undangan/${invitations[0].id}/kelola`);
-          }}
-          className="flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[11px] font-medium text-[#7A6455] hover:text-[#3B2418] cursor-pointer"
-        >
-          <Users className="w-4 h-4" />
-          <span>Tamu &amp; RSVP</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveSection('orders')}
-          className={`flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[11px] font-medium cursor-pointer ${
-            activeSection === 'orders' ? 'text-[#3B2418]' : 'text-[#7A6455]'
-          }`}
-        >
-          <Receipt className="w-4 h-4" />
-          <span>Transaksi</span>
-        </button>
-      </nav>
 
       {/* ==================================================================== */}
       {/* MODAL: BUAT UNDANGAN BARU (PILIH TEMPLATE + DATA AWAL)               */}
@@ -689,6 +819,40 @@ export const DashboardPage: React.FC = () => {
             </Button>
           </div>
         </form>
+      </Modal>
+
+      {/* MODAL: PILIH PAKET UNTUK SATU UNDANGAN */}
+      <Modal
+        open={Boolean(planTarget)}
+        onClose={() => setPlanTarget(null)}
+        judul="Pilih Paket"
+        deskripsi={planTarget ? `Untuk undangan ${coupleOf(planTarget)}. Total akhir dihitung di halaman pembayaran.` : undefined}
+        ukuran="md"
+      >
+        <div className="space-y-2.5">
+          {plans
+            .filter((p) => {
+              const aktif = planTarget ? paidPlanOf(planTarget.id) : undefined;
+              return !aktif || TIER_ORDER.indexOf(p.id) > TIER_ORDER.indexOf(aktif);
+            })
+            .map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                disabled={ordering !== null}
+                onClick={() => handleChoosePlan(p.id)}
+                className="w-full text-left rounded-2xl border border-[#EBE0D3] p-4 flex items-center justify-between gap-3 hover:border-[#D9773A] hover:bg-[#FFFAF4] disabled:opacity-60 cursor-pointer"
+              >
+                <span>
+                  <span className="block text-[14px] font-medium text-[#2B1A11]">{p.nama}</span>
+                  <span className="block text-[12px] text-[#7A6455]">Masa aktif {p.batas.masaAktif.toLowerCase()}</span>
+                </span>
+                <span className="text-[14px] font-medium text-[#3B2418]">
+                  {ordering === p.id ? 'Memproses…' : formatRupiah(p.harga)}
+                </span>
+              </button>
+            ))}
+        </div>
       </Modal>
 
       {/* ==================================================================== */}

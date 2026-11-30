@@ -235,6 +235,22 @@ export interface Plan {
     masaAktif: string;
   };
   fitur: PlanFeature[];
+  /** false = disembunyikan dari halaman harga, beranda, dan pilihan paket pengguna. */
+  aktif?: boolean;
+}
+
+export interface QrisSettings {
+  aktif: boolean;
+  gambarUrl: string;
+  namaMerchant: string;
+  catatan: string;
+}
+
+/** Pengaturan pembayaran dari menu Pembayaran admin (saat ini hanya manual via QRIS). */
+export interface PaymentSettings {
+  metode: 'manual';
+  qris: QrisSettings;
+  diperbaruiPada?: string;
 }
 
 export type OrderStatus = 'menunggu' | 'lunas' | 'gagal';

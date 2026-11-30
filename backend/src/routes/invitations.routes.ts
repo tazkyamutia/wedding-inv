@@ -3,6 +3,7 @@ import { requireAdmin, requireAuth } from '../auth.js';
 import { transaction } from '../db.js';
 import { badRequest, forbidden, handle, HttpError, newId, notFound, optionalString, requireString } from '../http.js';
 import { db } from '../store.js';
+import { notify } from '../notify.js';
 import { assertCanPublish, assertGuestQuota, isPlanExpired } from '../entitlements.js';
 import { assertNotBlocked, clearLimit, clientIp, hit, MINUTE, rateLimit } from '../rateLimit.js';
 import { matchesSecret, openSecret, sealSecret } from '../secrets.js';
@@ -18,14 +19,14 @@ const ATTENDANCE: RsvpAttendance[] = ['hadir', 'tidak', 'ragu'];
 
 // ---------------------------------------------------------------- helpers
 
-function findInvitation(key: string): Invitation | undefined {
-  return db.invitations.get(key) || db.invitations.findOne('slug', key);
+async function findInvitation(key: string): Promise<Invitation | undefined> {
+  return (await db.invitations.get(key)) || (await db.invitations.findOne('slug', key));
 }
 
 /** Undangan yang boleh dikelola user saat ini (pemilik atau admin). */
-function loadManaged(req: Request, key: string): Invitation {
+async function loadManaged(req: Request, key: string): Promise<Invitation> {
   const user = requireAuth(req);
-  const inv = findInvitation(key);
+  const inv = await findInvitation(key);
   if (!inv) throw notFound('Undangan tidak ditemukan');
   if (inv.ownerId !== user.id && user.peran !== 'admin') throw forbidden();
   return inv;
@@ -42,8 +43,8 @@ function privacyExpired(inv: Invitation): boolean {
   return !Number.isNaN(at) && at < Date.now();
 }
 
-function assertNotExpired(inv: Invitation): void {
-  if (isPlanExpired(inv) || privacyExpired(inv)) throw new HttpError(410, 'Masa aktif undangan ini telah berakhir.');
+async function assertNotExpired(inv: Invitation): Promise<void> {
+  if ((await isPlanExpired(inv)) || privacyExpired(inv)) throw new HttpError(410, 'Masa aktif undangan ini telah berakhir.');
 }
 
 /** Batas tebakan kata sandi undangan: 10 kali salah per IP per undangan → tunggu 15 menit. */
@@ -73,10 +74,10 @@ function assertUnlocked(req: Request, inv: Invitation): void {
 }
 
 /** Undangan terbit yang boleh diakses tamu (untuk RSVP & ucapan). */
-function loadPublic(req: Request, key: string): Invitation {
-  const inv = findInvitation(key);
+async function loadPublic(req: Request, key: string): Promise<Invitation> {
+  const inv = await findInvitation(key);
   if (!inv || inv.status !== 'terbit') throw notFound('Undangan tidak ditemukan atau belum diterbitkan');
-  assertNotExpired(inv);
+  await assertNotExpired(inv);
   assertUnlocked(req, inv);
   return inv;
 }
@@ -123,11 +124,11 @@ function slugify(text: string): string {
     .slice(0, 50);
 }
 
-function uniqueSlug(base: string, exceptId?: string): string {
+async function uniqueSlug(base: string, exceptId?: string): Promise<string> {
   const root = slugify(base) || 'undangan';
   let candidate = root;
   for (let i = 2; ; i++) {
-    const taken = db.invitations.findOne('slug', candidate);
+    const taken = await db.invitations.findOne('slug', candidate);
     if (!taken || taken.id === exceptId) return candidate;
     candidate = `${root}-${i}`;
   }
@@ -154,42 +155,43 @@ const kodeLink = (nama: string) => encodeURIComponent(nama.trim()).replace(/%20/
 
 router.get(
   '/',
-  handle((req, res) => {
+  handle(async (req, res) => {
     const user = requireAuth(req);
     const all = req.query.semua === '1' && user.peran === 'admin';
-    res.json((all ? db.invitations.all() : db.invitations.where('ownerId', user.id)).map(forManager));
+    res.json((all ? await db.invitations.all() : await db.invitations.where('ownerId', user.id)).map(forManager));
   })
 );
 
 /** Halaman undangan untuk tamu: hanya yang sudah terbit. */
 router.get(
   '/publik/:slug',
-  handle((req, res) => {
-    const inv = findInvitation(req.params.slug);
+  handle(async (req, res) => {
+    const inv = await findInvitation(req.params.slug);
     const viewer = req.user;
     const isManager = viewer && inv && (inv.ownerId === viewer.id || viewer.peran === 'admin');
     if (!inv || (inv.status !== 'terbit' && !isManager)) {
       throw notFound('Undangan tidak ditemukan atau belum diterbitkan');
     }
-    if (!isManager) assertNotExpired(inv);
+    if (!isManager) await assertNotExpired(inv);
     res.json(toPublicInvitation(inv, checkUnlock(req, inv)));
   })
 );
 
 router.get(
   '/:id',
-  handle((req, res) => {
-    res.json(forManager(loadManaged(req, req.params.id)));
+  handle(async (req, res) => {
+    res.json(forManager(await loadManaged(req, req.params.id)));
   })
 );
 
 router.post(
   '/',
-  handle((req, res) => {
+  handle(async (req, res) => {
     const user = requireAuth(req);
     const body = req.body as Partial<Invitation>;
-    const config = validateConfig(externalizeDataUrls(body?.config));
-    const template = db.templates.get(String(body.templateId)) || db.templates.findOne('slug', String(body.templateId));
+    const config = validateConfig(await externalizeDataUrls(body?.config));
+    const template =
+      (await db.templates.get(String(body.templateId))) || (await db.templates.findOne('slug', String(body.templateId)));
     if (!template) throw badRequest('Template tidak ditemukan');
 
     const m = config.mempelai;
@@ -197,30 +199,30 @@ router.post(
       id: newId('inv'),
       ownerId: user.id,
       templateId: template.id,
-      slug: uniqueSlug(body.slug || `${m?.wanita?.namaPanggilan || ''}-${m?.pria?.namaPanggilan || ''}`),
+      slug: await uniqueSlug(body.slug || `${m?.wanita?.namaPanggilan || ''}-${m?.pria?.namaPanggilan || ''}`),
       status: 'draf',
       tanggalAcara: String(body.tanggalAcara || '').slice(0, 40),
       privasi: {},
       config,
       versi: [],
     };
-    res.status(201).json(db.invitations.put(created));
+    res.status(201).json(await db.invitations.put(created));
   })
 );
 
 router.put(
   '/:id',
-  handle((req, res) => {
+  handle(async (req, res) => {
     const user = requireAuth(req);
-    const current = loadManaged(req, req.params.id);
+    const current = await loadManaged(req, req.params.id);
     const body = req.body as Invitation;
-    const config = validateConfig(externalizeDataUrls(body?.config));
+    const config = validateConfig(await externalizeDataUrls(body?.config));
 
     const slug = String(body.slug || current.slug).trim().toLowerCase();
     if (!SLUG_RE.test(slug)) {
       throw badRequest('Tautan hanya boleh berisi huruf kecil, angka, dan tanda hubung (3–60 karakter)');
     }
-    const taken = db.invitations.findOne('slug', slug);
+    const taken = await db.invitations.findOne('slug', slug);
     if (taken && taken.id !== current.id) throw new HttpError(409, `Tautan "${slug}" sudah dipakai. Coba variasi lain.`);
 
     let status = body.status || current.status;
@@ -229,11 +231,11 @@ router.put(
       throw forbidden('Undangan ini dinonaktifkan oleh administrator. Hubungi kami untuk bantuan.');
     }
     const requestedTemplate = typeof body.templateId === 'string' ? body.templateId : '';
-    const templateId = requestedTemplate && db.templates.get(requestedTemplate) ? requestedTemplate : current.templateId;
+    const templateId = requestedTemplate && (await db.templates.get(requestedTemplate)) ? requestedTemplate : current.templateId;
 
     // Terbit (atau tetap terbit dengan template baru) hanya bila paket lunas mencukupi template.
     const publishing = status === 'terbit' && (current.status !== 'terbit' || templateId !== current.templateId);
-    if (publishing && user.peran !== 'admin') assertCanPublish(current, templateId);
+    if (publishing && user.peran !== 'admin') await assertCanPublish(current, templateId);
     // Saat menerbitkan, atau bila rekening contoh baru ditambahkan ke undangan yang sudah terbit.
     // Undangan lama yang sudah terbit dengan data contoh tetap bisa disimpan otomatis.
     const newSampleGift =
@@ -259,37 +261,37 @@ router.put(
         kedaluwarsa,
       },
       config,
-      versi: (sanitizeVersions(externalizeDataUrls(body.versi)) as Invitation['versi'] | undefined) ?? current.versi,
+      versi: (sanitizeVersions(await externalizeDataUrls(body.versi)) as Invitation['versi'] | undefined) ?? current.versi,
     };
-    res.json(forManager(db.invitations.put(updated)));
+    res.json(forManager(await db.invitations.put(updated)));
   })
 );
 
 router.post(
   '/:id/duplikat',
-  handle((req, res) => {
-    const source = loadManaged(req, req.params.id);
+  handle(async (req, res) => {
+    const source = await loadManaged(req, req.params.id);
     const copy: Invitation = {
       ...structuredClone(source),
       id: newId('inv'),
       ownerId: requireAuth(req).id,
-      slug: uniqueSlug(`${source.slug}-salinan`),
+      slug: await uniqueSlug(`${source.slug}-salinan`),
       status: 'draf',
       versi: [],
     };
-    res.status(201).json(forManager(db.invitations.put(copy)));
+    res.status(201).json(forManager(await db.invitations.put(copy)));
   })
 );
 
 router.delete(
   '/:id',
-  handle((req, res) => {
-    const inv = loadManaged(req, req.params.id);
-    transaction(() => {
-      db.guests.deleteWhere('invitationId', inv.id);
-      db.rsvps.deleteWhere('invitationId', inv.id);
-      db.wishes.deleteWhere('invitationId', inv.id);
-      db.invitations.delete(inv.id);
+  handle(async (req, res) => {
+    const inv = await loadManaged(req, req.params.id);
+    await transaction(async () => {
+      await db.guests.deleteWhere('invitationId', inv.id);
+      await db.rsvps.deleteWhere('invitationId', inv.id);
+      await db.wishes.deleteWhere('invitationId', inv.id);
+      await db.invitations.delete(inv.id);
     });
     res.status(204).end();
   })
@@ -297,16 +299,16 @@ router.delete(
 
 router.post(
   '/:id/takedown',
-  handle((req, res) => {
+  handle(async (req, res) => {
     requireAdmin(req);
-    const inv = findInvitation(req.params.id);
+    const inv = await findInvitation(req.params.id);
     if (!inv) throw notFound('Undangan tidak ditemukan');
     const alasan = optionalString(req.body?.alasan, 300) || 'Pelanggaran ketentuan';
-    db.invitations.put({ ...inv, status: 'kedaluwarsa' });
+    await db.invitations.put({ ...inv, status: 'kedaluwarsa' });
     const reportId = optionalString(req.body?.reportId, 80);
-    const report = reportId ? db.reports.get(reportId) : undefined;
-    if (report) db.reports.put({ ...report, status: 'ditindak', catatanTindakan: `Takedown: ${alasan}` });
-    res.json(forManager(db.invitations.get(inv.id)!));
+    const report = reportId ? await db.reports.get(reportId) : undefined;
+    if (report) await db.reports.put({ ...report, status: 'ditindak', catatanTindakan: `Takedown: ${alasan}` });
+    res.json(forManager((await db.invitations.get(inv.id))!));
   })
 );
 
@@ -314,8 +316,8 @@ router.post(
 
 router.get(
   '/:id/tamu',
-  handle((req, res) => {
-    res.json(db.guests.where('invitationId', loadManaged(req, req.params.id).id));
+  handle(async (req, res) => {
+    res.json(await db.guests.where('invitationId', (await loadManaged(req, req.params.id)).id));
   })
 );
 
@@ -334,60 +336,61 @@ function buildGuest(invitationId: string, row: { nama?: unknown; kelompok?: unkn
 
 router.post(
   '/:id/tamu',
-  handle((req, res) => {
-    const inv = loadManaged(req, req.params.id);
-    assertGuestQuota(inv, 1);
-    res.status(201).json(db.guests.put(buildGuest(inv.id, req.body || {})));
+  handle(async (req, res) => {
+    const inv = await loadManaged(req, req.params.id);
+    await assertGuestQuota(inv, 1);
+    res.status(201).json(await db.guests.put(buildGuest(inv.id, req.body || {})));
   })
 );
 
 router.post(
   '/:id/tamu/impor',
-  handle((req, res) => {
-    const inv = loadManaged(req, req.params.id);
+  handle(async (req, res) => {
+    const inv = await loadManaged(req, req.params.id);
     const rows = Array.isArray(req.body?.rows) ? req.body.rows : [];
     if (rows.length > 5000) throw badRequest('Maksimal 5.000 tamu per impor');
     const valid = rows.filter((r: { nama?: unknown }) => typeof r?.nama === 'string' && r.nama.trim());
-    assertGuestQuota(inv, valid.length);
-    const created = transaction(() =>
-      valid
-        .map((r: Record<string, unknown>) => db.guests.put(buildGuest(inv.id, r)))
-    );
+    await assertGuestQuota(inv, valid.length);
+    const created = await transaction(async () => {
+      const list: Guest[] = [];
+      for (const r of valid as Record<string, unknown>[]) list.push(await db.guests.put(buildGuest(inv.id, r)));
+      return list;
+    });
     res.status(201).json(created);
   })
 );
 
 router.delete(
   '/:id/tamu',
-  handle((req, res) => {
-    db.guests.deleteWhere('invitationId', loadManaged(req, req.params.id).id);
+  handle(async (req, res) => {
+    await db.guests.deleteWhere('invitationId', (await loadManaged(req, req.params.id)).id);
     res.status(204).end();
   })
 );
 
 export const guestRouter = Router();
 
-function loadGuest(req: Request): Guest {
-  const guest = db.guests.get(req.params.id);
+async function loadGuest(req: Request): Promise<Guest> {
+  const guest = await db.guests.get(req.params.id);
   if (!guest) throw notFound('Tamu tidak ditemukan');
-  loadManaged(req, guest.invitationId);
+  await loadManaged(req, guest.invitationId);
   return guest;
 }
 
 guestRouter.patch(
   '/:id',
-  handle((req, res) => {
-    const guest = loadGuest(req);
+  handle(async (req, res) => {
+    const guest = await loadGuest(req);
     const status = req.body?.statusKirim as GuestStatusKirim;
     if (!GUEST_STATUSES.includes(status)) throw badRequest('Status kirim tidak valid');
-    res.json(db.guests.put({ ...guest, statusKirim: status }));
+    res.json(await db.guests.put({ ...guest, statusKirim: status }));
   })
 );
 
 guestRouter.delete(
   '/:id',
-  handle((req, res) => {
-    db.guests.delete(loadGuest(req).id);
+  handle(async (req, res) => {
+    await db.guests.delete((await loadGuest(req)).id);
     res.status(204).end();
   })
 );
@@ -396,16 +399,16 @@ guestRouter.delete(
 
 router.get(
   '/:id/rsvp',
-  handle((req, res) => {
-    res.json(db.rsvps.where('invitationId', loadManaged(req, req.params.id).id));
+  handle(async (req, res) => {
+    res.json(await db.rsvps.where('invitationId', (await loadManaged(req, req.params.id)).id));
   })
 );
 
 router.post(
   '/:id/rsvp',
   rateLimit('rsvp', 20, 10 * MINUTE, (req) => `${req.params.id}:${clientIp(req)}`),
-  handle((req, res) => {
-    const inv = loadPublic(req, req.params.id);
+  handle(async (req, res) => {
+    const inv = await loadPublic(req, req.params.id);
     const hadir = req.body?.hadir as RsvpAttendance;
     if (!ATTENDANCE.includes(hadir)) throw badRequest('Pilih status kehadiran');
     const jumlah = Math.max(0, Math.min(20, Math.round(Number(req.body?.jumlah) || 0)));
@@ -420,7 +423,14 @@ router.post(
       waktu: new Date().toISOString(),
     };
     if (isBot(req.body)) return res.status(201).json(rsvp);
-    res.status(201).json(db.rsvps.put(rsvp));
+    const saved = await db.rsvps.put(rsvp);
+    const label = { hadir: 'akan hadir', tidak: 'tidak bisa hadir', ragu: 'masih ragu' }[hadir];
+    await notify(inv.ownerId, {
+      judul: 'RSVP baru',
+      isi: `${rsvp.nama} ${label}${rsvp.jumlah > 1 ? ` (${rsvp.jumlah} orang)` : ''}.`,
+      tautan: `/app/undangan/${inv.id}/kelola`,
+    });
+    res.status(201).json(saved);
   })
 );
 
@@ -428,25 +438,25 @@ router.post(
 
 router.get(
   '/:id/ucapan',
-  handle((req, res) => {
+  handle(async (req, res) => {
     if (req.query.semua === '1') {
-      return res.json(db.wishes.where('invitationId', loadManaged(req, req.params.id).id));
+      return res.json(await db.wishes.where('invitationId', (await loadManaged(req, req.params.id)).id));
     }
-    const inv = findInvitation(req.params.id);
+    const inv = await findInvitation(req.params.id);
     if (!inv || (inv.status !== 'terbit' && !isManagerOf(req, inv))) return res.json([]);
     if (!isManagerOf(req, inv)) {
-      assertNotExpired(inv);
+      await assertNotExpired(inv);
       assertUnlocked(req, inv);
     }
-    res.json(db.wishes.where('invitationId', inv.id).filter((w) => w.tampil));
+    res.json((await db.wishes.where('invitationId', inv.id)).filter((w) => w.tampil));
   })
 );
 
 router.post(
   '/:id/ucapan',
   rateLimit('ucapan', 10, 10 * MINUTE, (req) => `${req.params.id}:${clientIp(req)}`),
-  handle((req, res) => {
-    const inv = loadPublic(req, req.params.id);
+  handle(async (req, res) => {
+    const inv = await loadPublic(req, req.params.id);
     const wish: Wish = {
       id: newId('wsh'),
       invitationId: inv.id,
@@ -456,31 +466,37 @@ router.post(
       waktu: new Date().toISOString(),
     };
     if (isBot(req.body)) return res.status(201).json(wish);
-    res.status(201).json(db.wishes.put(wish));
+    const saved = await db.wishes.put(wish);
+    await notify(inv.ownerId, {
+      judul: 'Ucapan baru',
+      isi: `${wish.nama}: ${wish.isi.slice(0, 120)}`,
+      tautan: `/app/undangan/${inv.id}/kelola`,
+    });
+    res.status(201).json(saved);
   })
 );
 
 export const wishRouter = Router();
 
-function loadWish(req: Request): Wish {
-  const wish = db.wishes.get(req.params.id);
+async function loadWish(req: Request): Promise<Wish> {
+  const wish = await db.wishes.get(req.params.id);
   if (!wish) throw notFound('Ucapan tidak ditemukan');
-  loadManaged(req, wish.invitationId);
+  await loadManaged(req, wish.invitationId);
   return wish;
 }
 
 wishRouter.patch(
   '/:id',
-  handle((req, res) => {
-    const wish = loadWish(req);
-    res.json(db.wishes.put({ ...wish, tampil: Boolean(req.body?.tampil) }));
+  handle(async (req, res) => {
+    const wish = await loadWish(req);
+    res.json(await db.wishes.put({ ...wish, tampil: Boolean(req.body?.tampil) }));
   })
 );
 
 wishRouter.delete(
   '/:id',
-  handle((req, res) => {
-    db.wishes.delete(loadWish(req).id);
+  handle(async (req, res) => {
+    await db.wishes.delete((await loadWish(req)).id);
     res.status(204).end();
   })
 );

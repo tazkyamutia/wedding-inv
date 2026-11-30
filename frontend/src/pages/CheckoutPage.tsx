@@ -1,9 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Building2, Check, CheckCircle2, Clock, Copy, FileEdit, Printer, Sparkles, Tag } from 'lucide-react';
+import { ArrowLeft, Check, CheckCircle2, Clock, FileEdit, Printer, Sparkles, Tag } from 'lucide-react';
 import { Invitation, Order, Plan, PlanTier, User } from '../types';
 import { dataLayer, PaymentConfig } from '../lib/dataLayer';
-import { salinTeks } from '../lib/clipboard';
 import { PLAN_TIER_RANK } from '../data/plans';
 import { formatRupiah, formatTanggalLengkap } from '../lib/date';
 import { Badge, Button, Input, Skeleton, useToast } from '../components/ui';
@@ -93,7 +92,7 @@ export const CheckoutPage: React.FC = () => {
       showToast(
         result?.status === 'lunas'
           ? { judul: 'Pembayaran berhasil', deskripsi: 'Paket aktif. Sekarang Anda bisa menerbitkan undangan.', tipe: 'success' }
-          : { judul: 'Konfirmasi terkirim', deskripsi: 'Admin akan memverifikasi transfer Anda.', tipe: 'success' }
+          : { judul: 'Konfirmasi terkirim', deskripsi: 'Admin akan memverifikasi pembayaran Anda.', tipe: 'success' }
       );
     } catch (err) {
       showToast({ judul: err instanceof Error ? err.message : 'Pembayaran gagal', tipe: 'error' });
@@ -179,57 +178,43 @@ export const CheckoutPage: React.FC = () => {
               </div>
             ) : (
               <div className="rounded-2xl bg-ivory border border-border-warm p-5 space-y-4">
-                <p className="text-sm text-ink leading-relaxed">
-                  Transfer tepat <strong className="font-mono">{formatRupiah(order.jumlah)}</strong> ke salah satu rekening
-                  berikut, lalu tekan <strong>Saya sudah transfer</strong>.
-                </p>
-                {payment.rekening.length === 0 ? (
-                  <p className="text-xs text-danger">
-                    Rekening tujuan belum diatur oleh admin. Silakan hubungi kami sebelum mentransfer.
-                  </p>
+                {payment.qris ? (
+                  <>
+                    <p className="text-sm text-ink leading-relaxed">
+                      Pindai QRIS di bawah dengan aplikasi bank atau e-wallet, bayar tepat{' '}
+                      <strong className="font-mono">{formatRupiah(order.jumlah)}</strong>, lalu tekan <strong>Saya sudah bayar</strong>.
+                    </p>
+                    <div className="flex flex-col items-center gap-2 rounded-xl bg-surface border border-border-warm p-4">
+                      <img
+                        src={payment.qris.gambarUrl}
+                        alt={`QRIS ${payment.qris.namaMerchant || 'pembayaran'}`}
+                        className="w-full max-w-[260px] aspect-square object-contain"
+                      />
+                      {payment.qris.namaMerchant && (
+                        <span className="text-sm font-semibold text-ink">{payment.qris.namaMerchant}</span>
+                      )}
+                      <span className="font-mono text-lg font-semibold text-ink tabular-nums">{formatRupiah(order.jumlah)}</span>
+                    </div>
+                    {payment.qris.catatan && (
+                      <p className="text-xs text-ink-muted whitespace-pre-line">{payment.qris.catatan}</p>
+                    )}
+                  </>
                 ) : (
-                  <div className="space-y-2">
-                    {payment.rekening.map((r) => (
-                      <div
-                        key={`${r.bank}-${r.nomor}`}
-                        className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-surface border border-border-warm"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <Building2 className="w-4 h-4 text-sage shrink-0" />
-                          <div className="min-w-0">
-                            <span className="text-[11px] text-ink-muted block">
-                              {r.bank} • a.n. {r.atasNama}
-                            </span>
-                            <span className="font-mono text-sm sm:text-base font-medium text-ink tabular-nums">{r.nomor}</span>
-                          </div>
-                        </div>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          leftIcon={<Copy className="w-3.5 h-3.5" />}
-                          onClick={async () => {
-                            await salinTeks(r.nomor);
-                            showToast({ judul: 'Nomor rekening disalin', tipe: 'success' });
-                          }}
-                        >
-                          Salin
-                        </Button>
-                      </div>
-                    ))}
-                  </div>
+                  <p className="text-sm text-danger">
+                    Metode pembayaran belum diatur admin. Silakan hubungi kami lewat menu Bantuan sebelum membayar.
+                  </p>
                 )}
                 {waitingVerification ? (
                   <div className="flex items-start gap-3 rounded-xl bg-warning/10 border border-warning/30 p-3.5">
                     <Clock className="w-4 h-4 text-warning shrink-0 mt-0.5" />
                     <p className="text-xs text-ink">
-                      Konfirmasi diterima. Admin akan memverifikasi transfer Anda (biasanya kurang dari 1×24 jam). Halaman
+                      Konfirmasi diterima. Admin akan memverifikasi pembayaran Anda (biasanya kurang dari 1×24 jam). Halaman
                       ini dan dasbor akan menampilkan status <strong>Lunas</strong> setelah diverifikasi.
                     </p>
                   </div>
                 ) : (
-                  <Button type="button" fullWidth size="lg" loading={busy} onClick={handlePay}>
-                    Saya sudah transfer
+                  <Button type="button" fullWidth size="lg" loading={busy} disabled={!payment.qris} onClick={handlePay}>
+                    Saya sudah bayar
                   </Button>
                 )}
               </div>

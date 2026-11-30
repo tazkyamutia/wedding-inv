@@ -3,8 +3,10 @@ import type {
   GuestStatusKirim,
   Invitation,
   Order,
+  PaymentSettings,
   Plan,
   PlanTier,
+  QrisSettings,
   Rsvp,
   Template,
   User,
@@ -50,6 +52,8 @@ export type PaymentMode = 'simulasi' | 'manual';
 export interface PaymentConfig {
   paymentMode: PaymentMode;
   rekening: Array<{ bank: string; nomor: string; atasNama: string }>;
+  /** QRIS yang diunggah admin; null bila belum diatur/aktif. */
+  qris?: QrisSettings | null;
 }
 
 /**
@@ -201,6 +205,14 @@ export const dataLayer = {
     return api<Plan>('PUT', `/plans/${plan.id}`, plan);
   },
 
+  async getPaymentSettings(): Promise<PaymentSettings> {
+    return api<PaymentSettings>('GET', '/pengaturan/pembayaran');
+  },
+
+  async savePaymentSettings(value: PaymentSettings): Promise<PaymentSettings> {
+    return api<PaymentSettings>('PUT', '/pengaturan/pembayaran', value);
+  },
+
   async listPromoCodes(): Promise<PromoCodeRecord[]> {
     return api<PromoCodeRecord[]>('GET', '/promo-codes');
   },
@@ -344,7 +356,8 @@ export const dataLayer = {
 
   /**
    * Unggah foto (data URL hasil kompresi; JPEG/PNG/WebP/GIF, maks. 5 MB) dan kembalikan
-   * alamatnya di server ("/api/media/img-…"), supaya config undangan tidak berisi base64.
+   * alamatnya: URL CDN (bila CDN aktif di backend) atau "/api/media/img-…", supaya config
+   * undangan tidak berisi base64.
    * Tanpa sesi (mode contoh/tanpa backend) data URL dikembalikan apa adanya.
    * Bila sudah masuk dan unggahan gagal, galat dilempar — jangan simpan base64-nya.
    */

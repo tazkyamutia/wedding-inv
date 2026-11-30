@@ -3,13 +3,16 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { requireAuth } from '../auth.js';
+import { cdnEnabled, uploadToCdn } from '../cdn.js';
 import { badRequest, handle } from '../http.js';
 import { HOUR, rateLimit } from '../rateLimit.js';
 
 /**
  * Penyimpanan file media: rekaman sambutan suara dan foto undangan.
- * File disimpan di disk server dan disajikan ulang lewat GET /api/media/<nama>.
- * Nama file = hash isinya, jadi unggahan yang sama tidak menambah file baru.
+ * Foto dikirim ke CDN bila CDN_API_URL + kredensial terisi (lihat cdn.ts);
+ * selain itu (dan untuk audio) file disimpan di disk server dan disajikan ulang
+ * lewat GET /api/media/<nama>. Nama file = hash isinya, jadi unggahan yang sama
+ * tidak menambah file baru.
  */
 export const UPLOAD_DIR = resolve(process.env.UPLOAD_DIR || 'data/uploads');
 mkdirSync(UPLOAD_DIR, { recursive: true });
@@ -18,6 +21,8 @@ const MAX_AUDIO_BYTES = 8 * 1024 * 1024; // sambutan suara & lagu latar pilihan 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 type Kind = 'audio' | 'image';
+
+const MIME_BY_EXT: Record<string, string> = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif' };
 
 const TYPES: Record<string, { ext: string; kind: Kind }> = {
   'audio/webm': { ext: 'webm', kind: 'audio' },
@@ -69,10 +74,11 @@ function matchesSignature(bytes: Buffer, ext: string): boolean {
 const DATA_URL_RE = /^data:([\w/+.-]+)(?:;[^,]*)?;base64,(.+)$/s;
 
 /**
- * Simpan data URL (base64) sebagai file. Mengembalikan alamat /api/media/<nama>.
+ * Simpan data URL (base64). Foto → CDN (alamat absolut) bila aktif, selain itu
+ * file lokal dengan alamat /api/media/<nama>.
  * Melempar 400 bila format/ukuran/isi tidak sesuai.
  */
-export function storeDataUrl(dataUrl: string, allowed: Kind[] = ['audio', 'image']): string {
+export async function storeDataUrl(dataUrl: string, allowed: Kind[] = ['audio', 'image']): Promise<string> {
   const match = DATA_URL_RE.exec(dataUrl);
   if (!match) throw badRequest('File tidak valid');
   const type = TYPES[match[1].toLowerCase()];
@@ -92,7 +98,9 @@ export function storeDataUrl(dataUrl: string, allowed: Kind[] = ['audio', 'image
   if (!matchesSignature(bytes, type.ext)) throw badRequest('Isi file tidak sesuai dengan formatnya.');
 
   const prefix = type.kind === 'audio' ? 'aud' : 'img';
-  const fileName = `${prefix}-${createHash('sha256').update(bytes).digest('hex').slice(0, 32)}.${type.ext}`;
+  const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 32);
+  const fileName = `${prefix}-${hash}.${type.ext}`;
+  if (type.kind === 'image' && cdnEnabled()) return uploadToCdn(bytes, fileName, MIME_BY_EXT[type.ext], hash);
   const path = join(UPLOAD_DIR, fileName);
   if (!existsSync(path)) writeFileSync(path, bytes);
   return `/api/media/${fileName}`;
@@ -103,15 +111,15 @@ export function storeDataUrl(dataUrl: string, allowed: Kind[] = ['audio', 'image
  * alamat file media. Membuat data undangan kecil walau klien lama masih
  * mengirim foto base64.
  */
-export function externalizeDataUrls<T>(value: T, depth = 0): T {
+export async function externalizeDataUrls<T>(value: T, depth = 0): Promise<T> {
   if (depth > 12) return value;
   if (typeof value === 'string') {
-    return (/^data:(image|audio)\//.test(value) ? storeDataUrl(value) : value) as T;
+    return (/^data:(image|audio)\//.test(value) ? await storeDataUrl(value) : value) as T;
   }
-  if (Array.isArray(value)) return value.map((v) => externalizeDataUrls(v, depth + 1)) as T;
+  if (Array.isArray(value)) return (await Promise.all(value.map((v) => externalizeDataUrls(v, depth + 1)))) as T;
   if (value && typeof value === 'object') {
     const out: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(value)) out[k] = externalizeDataUrls(v, depth + 1);
+    for (const [k, v] of Object.entries(value)) out[k] = await externalizeDataUrls(v, depth + 1);
     return out as T;
   }
   return value;
@@ -123,10 +131,10 @@ const router = Router();
 router.post(
   '/',
   rateLimit('media', 60, HOUR, (req) => req.user?.id || req.ip || ''),
-  handle((req, res) => {
+  handle(async (req, res) => {
     requireAuth(req);
     const dataUrl = typeof req.body?.dataUrl === 'string' ? req.body.dataUrl : '';
-    res.status(201).json({ url: storeDataUrl(dataUrl) });
+    res.status(201).json({ url: await storeDataUrl(dataUrl) });
   })
 );
 

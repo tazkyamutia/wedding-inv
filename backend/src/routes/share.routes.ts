@@ -35,13 +35,13 @@ function absoluteImage(req: Request, url: string | undefined): string | undefine
 
 router.get(
   '/:slug',
-  handle((req, res) => {
+  handle(async (req, res) => {
     const slug = String(req.params.slug || '').toLowerCase();
     const to = typeof req.query.to === 'string' ? req.query.to.slice(0, 100) : '';
     const target = `${appUrl()}/#/u/${encodeURIComponent(slug)}${to ? `?to=${encodeURIComponent(to).replace(/%20/g, '+')}` : ''}`;
 
-    const inv = db.invitations.findOne('slug', slug);
-    const available = inv && inv.status === 'terbit' && !isPlanExpired(inv);
+    const inv = await db.invitations.findOne('slug', slug);
+    const available = inv && inv.status === 'terbit' && !(await isPlanExpired(inv));
     let title = 'Undangan Pernikahan | Sakralin';
     let description = 'Anda menerima undangan pernikahan digital. Buka untuk melihat detail acara.';
     let image: string | undefined;

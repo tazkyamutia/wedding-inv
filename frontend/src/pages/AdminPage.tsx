@@ -1,11 +1,17 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  BarChart3,
   LayoutGrid,
   CreditCard,
   Users,
-  ShieldAlert,
+  LifeBuoy,
+  LayoutDashboard,
+  Receipt,
+  Wallet,
+  ChevronRight,
+  Trash2,
+  Eye,
+  EyeOff,
   Menu,
   Plus,
   Upload,
@@ -18,7 +24,6 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import {
-  Badge,
   Button,
   Drawer,
   Input,
@@ -31,7 +36,7 @@ import {
   ModerationReport,
   PromoCodeRecord,
 } from '../lib/dataLayer';
-import { adminData, AdminSource, API_URL } from '../lib/adminApi';
+import { adminData } from '../lib/adminApi';
 import {
   Invitation,
   Order,
@@ -46,8 +51,16 @@ import { formatRupiah, formatTanggalSingkat } from '../lib/date';
 import { salinTeks } from '../lib/clipboard';
 import { BrandLogo } from '../legacy/components/BrandLogo';
 import { TemplateThumb } from '../components/marketing/DesignShowcase';
+import { NotificationBell } from '../components/system/NotificationBell';
+import { AdminSupportPanel } from '../components/support/AdminSupportPanel';
+import { supportApi } from '../lib/supportApi';
+import { AdminProfileMenu } from '../components/admin/AdminProfileMenu';
+import { PaymentSettingsPanel } from '../components/admin/PaymentSettingsPanel';
 
-type AdminTab = 'statistik' | 'template' | 'paket' | 'direktori' | 'moderasi';
+type AdminTab = 'statistik' | 'template' | 'paket' | 'direktori' | 'pembayaran' | 'bantuan';
+/** Menu sidebar admin. "pengguna" & "transaksi" sama-sama memakai tab direktori. */
+type AdminMenu = 'dashboard' | 'paket' | 'template' | 'pengguna' | 'transaksi' | 'pembayaran' | 'bantuan';
+const ADMIN_MENUS: AdminMenu[] = ['dashboard', 'paket', 'template', 'pengguna', 'transaksi', 'pembayaran', 'bantuan'];
 type DirectorySubTab = 'pengguna' | 'undangan' | 'transaksi';
 
 const ALL_COVER_VARIANTS: { id: string; label: string }[] = [
@@ -63,6 +76,9 @@ export const AdminPage: React.FC = () => {
 
   const [activeTab, setActiveTab] = useState<AdminTab>('statistik');
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const ticketId = searchParams.get('tiket');
+  const [openTickets, setOpenTickets] = useState(0);
 
   // State data dari dataLayer
   const [templates, setTemplates] = useState<Template[]>([]);
@@ -116,13 +132,11 @@ export const AdminPage: React.FC = () => {
   };
 
   // Sambungkan ke backend dulu (fallback ke data lokal bila backend mati), lalu muat data.
-  const [dataSource, setDataSource] = useState<AdminSource | 'menghubungkan'>('menghubungkan');
   useEffect(() => {
     (async () => {
       try {
-        setDataSource(await adminData.connect());
+        await adminData.connect();
       } catch (err) {
-        setDataSource('lokal');
         showToast({
           judul: `Backend menolak akun ini: ${err instanceof Error ? err.message : 'tidak diizinkan'}. Memakai data lokal.`,
           tipe: 'error',
@@ -334,6 +348,12 @@ export const AdminPage: React.FC = () => {
   const [planDeskripsi, setPlanDeskripsi] = useState('');
   const [planMaksFoto, setPlanMaksFoto] = useState('10');
   const [planMasaAktif, setPlanMasaAktif] = useState('6 Bulan');
+  const [planNama, setPlanNama] = useState('');
+  const [planTamu, setPlanTamu] = useState('100');
+  const [planTamuUnlimited, setPlanTamuUnlimited] = useState(false);
+  const [planFitur, setPlanFitur] = useState<{ nama: string; termasuk: boolean }[]>([]);
+  const [planPopuler, setPlanPopuler] = useState(false);
+  const [planAktif, setPlanAktif] = useState(true);
 
   const [newPromoKode, setNewPromoKode] = useState('');
   const [newPromoPersen, setNewPromoPersen] = useState(15);
@@ -346,18 +366,32 @@ export const AdminPage: React.FC = () => {
     setPlanDeskripsi(plan.deskripsi || '');
     setPlanMaksFoto(String(plan.batas.foto));
     setPlanMasaAktif(plan.batas.masaAktif);
+    setPlanNama(plan.nama);
+    const unlimited = typeof plan.batas.tamu !== 'number';
+    setPlanTamuUnlimited(unlimited);
+    setPlanTamu(unlimited ? '500' : String(plan.batas.tamu));
+    setPlanFitur(plan.fitur.map((f) => ({ ...f })));
+    setPlanPopuler(Boolean(plan.populer));
+    setPlanAktif(plan.aktif !== false);
   };
 
   const handleSavePlan = safely(async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingPlan) return;
+    const nama = planNama.trim();
+    if (!nama) throw new Error('Nama paket wajib diisi.');
     const updated: Plan = {
       ...editingPlan,
+      nama,
       harga: Number(planHarga) || 0,
       hargaCoret: Number(planHargaCoret) || 0,
       deskripsi: planDeskripsi.trim(),
+      populer: planPopuler,
+      aktif: planAktif,
+      fitur: planFitur.map((f) => ({ nama: f.nama.trim(), termasuk: f.termasuk })).filter((f) => f.nama),
       batas: {
         ...editingPlan.batas,
+        tamu: planTamuUnlimited ? 'Tak Terbatas' : Math.max(1, Number(planTamu) || 1),
         foto: Number(planMaksFoto) || 4,
         masaAktif: planMasaAktif.trim() || '6 Bulan',
       },
@@ -366,6 +400,14 @@ export const AdminPage: React.FC = () => {
     await loadAllAdminData();
     setEditingPlan(null);
     showToast({ judul: `Paket ${updated.nama} berhasil diperbarui.`, tipe: 'success' });
+  });
+
+  /** Tampilkan / sembunyikan paket dari beranda, halaman harga, dan pilihan paket pengguna. */
+  const handleTogglePlan = safely(async (plan: Plan) => {
+    const aktif = plan.aktif === false;
+    await adminData.savePlan({ ...plan, aktif });
+    setPlans((prev) => prev.map((p) => (p.id === plan.id ? { ...p, aktif } : p)));
+    showToast({ judul: aktif ? `Paket ${plan.nama} ditampilkan.` : `Paket ${plan.nama} disembunyikan.`, tipe: 'success' });
   });
 
   /** Label status pesanan; "Sudah transfer" bila pengguna sudah konfirmasi pembayaran. */
@@ -477,6 +519,47 @@ export const AdminPage: React.FC = () => {
     setActiveTab('direktori');
   };
 
+  const activeMenu: AdminMenu =
+    activeTab === 'statistik'
+      ? 'dashboard'
+      : activeTab === 'direktori'
+        ? dirSubTab === 'transaksi'
+          ? 'transaksi'
+          : 'pengguna'
+        : activeTab;
+
+  const goMenu = (menu: AdminMenu) => {
+    if (menu === 'dashboard') setActiveTab('statistik');
+    else if (menu === 'pengguna') openDirectory(dirSubTab === 'transaksi' ? 'pengguna' : dirSubTab);
+    else if (menu === 'transaksi') openDirectory('transaksi');
+    else setActiveTab(menu);
+  };
+
+  // Tautan dari notifikasi: /admin?menu=bantuan&tiket=... atau /admin?menu=transaksi
+  const menuParam = searchParams.get('menu');
+  useEffect(() => {
+    if (!menuParam || !ADMIN_MENUS.includes(menuParam as AdminMenu)) return;
+    if (menuParam === 'transaksi') openDirectory('transaksi', 'menunggu');
+    else goMenu(menuParam as AdminMenu);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [menuParam, ticketId]);
+
+  const openTicket = (id: string | null) => {
+    const next = new URLSearchParams(searchParams);
+    next.set('menu', 'bantuan');
+    if (id) next.set('tiket', id);
+    else next.delete('tiket');
+    setSearchParams(next, { replace: !id });
+  };
+
+  useEffect(() => {
+    supportApi
+      .list(true)
+      .then((ts) => setOpenTickets(ts.filter((t) => t.status !== 'selesai').length))
+      .catch(() => undefined);
+  }, []);
+  const onTicketCount = useCallback((n: number) => setOpenTickets(n), []);
+
   // --- 5. MODERASI & MODAL KONFIRMASI TAKEDOWN ---
   const [modFilter, setModFilter] = useState<'semua' | 'menunggu' | 'ditindak' | 'diabaikan'>('menunggu');
   const [wishFilter, setWishFilter] = useState<'semua' | 'tampil' | 'disembunyikan'>('semua');
@@ -566,17 +649,39 @@ export const AdminPage: React.FC = () => {
     navigate('/');
   };
 
-  const navItems: { id: AdminTab; label: string; icon: React.ReactNode; badge?: number }[] = [
-    { id: 'statistik', label: 'Statistik Platform', icon: <BarChart3 className="w-4 h-4" /> },
-    { id: 'template', label: 'Template & Paket Tema', icon: <LayoutGrid className="w-4 h-4" /> },
-    { id: 'paket', label: 'Paket & Kode Promo', icon: <CreditCard className="w-4 h-4" /> },
-    { id: 'direktori', label: 'Pengguna & Transaksi', icon: <Users className="w-4 h-4" /> },
+  const navItems: { id: AdminMenu; label: string; icon: React.ReactNode; badge?: number }[] = [
+    { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
+    { id: 'paket', label: 'Kelola Paket', icon: <CreditCard className="w-4 h-4" /> },
+    { id: 'template', label: 'Kelola Template', icon: <LayoutGrid className="w-4 h-4" /> },
+    { id: 'pengguna', label: 'Kelola Pengguna', icon: <Users className="w-4 h-4" /> },
     {
-      id: 'moderasi',
-      label: 'Moderasi Konten',
-      icon: <ShieldAlert className="w-4 h-4" />,
-      badge: reports.filter((r) => r.status === 'menunggu').length,
+      id: 'transaksi',
+      label: 'Kelola Transaksi',
+      icon: <Receipt className="w-4 h-4" />,
+      badge: orders.filter((o) => o.status === 'menunggu' && o.konfirmasiPada).length,
     },
+    { id: 'pembayaran', label: 'Pembayaran', icon: <Wallet className="w-4 h-4" /> },
+    {
+      id: 'bantuan',
+      label: 'Bantuan',
+      icon: <LifeBuoy className="w-4 h-4" />,
+      badge: openTickets + reports.filter((r) => r.status === 'menunggu').length,
+    },
+  ];
+
+  const activeLabel = navItems.find((n) => n.id === activeMenu)?.label || '';
+
+  function goMenuFromNav(menu: AdminMenu) {
+    goMenu(menu);
+    if (searchParams.has('menu') || searchParams.has('tiket')) setSearchParams({}, { replace: true });
+    setMobileDrawerOpen(false);
+  }
+
+  const breadcrumb: { label: string; onClick?: () => void }[] = [
+    { label: 'Panel Admin', onClick: () => goMenuFromNav('dashboard') },
+    ...(activeMenu === 'dashboard' ? [] : [{ label: activeLabel, onClick: () => goMenuFromNav(activeMenu) }]),
+    ...(activeMenu === 'pengguna' ? [{ label: dirSubTab === 'undangan' ? 'Undangan' : 'Pengguna' }] : []),
+    ...(activeMenu === 'bantuan' && ticketId ? [{ label: `Tiket #${ticketId.replace(/^tkt-/, '').toUpperCase()}` }] : []),
   ];
 
   const renderSidebarContent = () => (
@@ -591,16 +696,13 @@ export const AdminPage: React.FC = () => {
 
         <nav aria-label="Menu Admin" className="space-y-1">
           {navItems.map((item) => {
-            const isActive = activeTab === item.id;
+            const isActive = activeMenu === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => {
-                  setActiveTab(item.id);
-                  setMobileDrawerOpen(false);
-                }}
-                className={`w-full min-h-[42px] px-4 py-2.5 rounded-full text-[13px] flex items-center justify-between transition-colors cursor-pointer ${
+                onClick={() => goMenuFromNav(item.id)}
+                className={`w-full min-h-[42px] px-4 py-2.5 rounded-full text-[13px] font-semibold flex items-center justify-between transition-colors cursor-pointer ${
                   isActive
                     ? 'bg-[#3B2418] text-[#FCF6EE]'
                     : 'text-[#7A6455] hover:bg-[#FCEBDD]'
@@ -612,7 +714,7 @@ export const AdminPage: React.FC = () => {
                 </span>
                 {item.badge !== undefined && item.badge > 0 && (
                   <span
-                    className={`px-2 py-0.5 text-xs rounded-full font-medium ${
+                    className={`px-2 py-0.5 text-xs rounded-full font-semibold ${
                       isActive ? 'bg-white text-[#3B2418]' : 'bg-[#EBE0D3] text-[#3B2418]'
                     }`}
                   >
@@ -628,7 +730,7 @@ export const AdminPage: React.FC = () => {
       <div className="pt-6 border-t border-[#EBE0D3] space-y-2">
         <Link
           to="/app"
-          className="w-full min-h-[42px] px-4 py-2.5 rounded-full text-xs font-medium text-[#7A6455] hover:bg-[#FCF6EE] flex items-center justify-between"
+          className="w-full min-h-[42px] px-4 py-2.5 rounded-full text-xs font-semibold text-[#7A6455] hover:bg-[#FCF6EE] flex items-center justify-between"
         >
           <span>Lihat Dasbor Pasangan</span>
           <ArrowUpRight className="w-4 h-4 text-[#3B2418]" />
@@ -636,7 +738,7 @@ export const AdminPage: React.FC = () => {
         <button
           type="button"
           onClick={handleLogout}
-          className="w-full min-h-[42px] px-4 py-2.5 rounded-full text-xs font-medium text-[#3B2418] hover:bg-[#FCEBDD] flex items-center gap-2 cursor-pointer"
+          className="w-full min-h-[42px] px-4 py-2.5 rounded-full text-xs font-semibold text-[#3B2418] hover:bg-[#FCEBDD] flex items-center gap-2 cursor-pointer"
         >
           <LogOut className="w-4 h-4" />
           <span>Keluar Sesi Admin</span>
@@ -664,7 +766,7 @@ export const AdminPage: React.FC = () => {
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Header */}
-        <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-[#EBE0D3] px-4 sm:px-8 h-16 flex items-center justify-between">
+        <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-[#EBE0D3] px-4 sm:px-8 h-16 flex items-center justify-between lg:justify-end">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -674,32 +776,43 @@ export const AdminPage: React.FC = () => {
             >
               <Menu className="w-5 h-5 text-[#3B2418]" />
             </button>
-            <div>
-              <h1 className="type-title text-[#2B1A11]">
-                {navItems.find((n) => n.id === activeTab)?.label}
-              </h1>
-            </div>
+            <span className="lg:hidden text-[13px] font-semibold text-[#2B1A11]">{activeLabel}</span>
           </div>
 
-          <div className="flex items-center gap-3">
-            {/* Penanda sumber data: backend (API) atau data lokal browser */}
-            <span
-              className="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-[#7A6455]"
-              title={dataSource === 'api' ? `Tersambung ke ${API_URL}` : `Backend ${API_URL} tidak terjangkau — periksa server backend`}
-            >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  dataSource === 'api' ? 'bg-[#1E7145]' : dataSource === 'lokal' ? 'bg-[#D9773A]' : 'bg-[#DCCFC2] animate-pulse'
-                }`}
-                aria-hidden="true"
-              />
-              {dataSource === 'api' ? 'Backend tersambung' : dataSource === 'lokal' ? 'Backend tidak terjangkau' : 'Menghubungkan…'}
-            </span>
-            <Badge tone="gold">Mode Administrator</Badge>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <NotificationBell />
+            <AdminProfileMenu onLogout={handleLogout} />
           </div>
         </header>
 
         <main className="p-4 sm:p-8 max-w-6xl w-full mx-auto space-y-8">
+          {/* Judul fitur + breadcrumb */}
+          <div className="space-y-1.5">
+            <h1 className="type-title text-[#2B1A11]">{activeLabel}</h1>
+            <nav aria-label="Breadcrumb">
+              <ol className="flex flex-wrap items-center gap-1 text-[12.5px] text-[#7A6455]">
+                {breadcrumb.map((b, i) => {
+                  const last = i === breadcrumb.length - 1;
+                  return (
+                    <li key={`${b.label}-${i}`} className="flex items-center gap-1">
+                      {i > 0 && <ChevronRight className="w-3.5 h-3.5 text-[#B2A091]" aria-hidden="true" />}
+                      {last || !b.onClick ? (
+                        <span aria-current={last ? 'page' : undefined} className={last ? 'text-[#2B1A11] font-semibold' : ''}>
+                          {b.label}
+                        </span>
+                      ) : (
+                        <button type="button" onClick={b.onClick} className="hover:text-[#3B2418] hover:underline cursor-pointer">
+                          {b.label}
+                        </button>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+            </nav>
+          </div>
+
+          {activeTab === 'pembayaran' && <PaymentSettingsPanel />}
           {/* TAB 1: STATISTIK PLATFORM */}
           {activeTab === 'statistik' && (
             <div className="space-y-6">
@@ -796,7 +909,7 @@ export const AdminPage: React.FC = () => {
                     <ul className="space-y-1">
                       {[
                         { label: 'Transaksi menunggu', count: stats.pendingOrders, go: () => openDirectory('transaksi', 'menunggu') },
-                        { label: 'Laporan konten', count: stats.pendingReports, go: () => setActiveTab('moderasi') },
+                        { label: 'Laporan konten', count: stats.pendingReports, go: () => setActiveTab('bantuan') },
                         { label: 'Akun ditangguhkan', count: stats.suspendedUsers, go: () => openDirectory('pengguna', 'ditangguhkan') },
                       ].map((item) => (
                         <li key={item.label}>
@@ -1107,7 +1220,10 @@ export const AdminPage: React.FC = () => {
               {/* Paket harga: satu tabel ringkas */}
               <section className="bg-white rounded-[1.5rem] border border-[#EBE0D3]/80 overflow-hidden">
                 <div className="px-5 sm:px-6 pt-5 pb-3">
-                  <h2 className="type-section text-[#2B1A11]">Paket Harga</h2>
+                  <h2 className="type-section text-[#2B1A11]">Daftar Paket</h2>
+                  <p className="text-[12px] text-[#7A6455]">
+                    Paket yang ditampilkan muncul di beranda, halaman harga, dan pilihan paket pengguna. Sembunyikan paket yang sedang tidak dijual.
+                  </p>
                 </div>
                 <table className="hidden md:table w-full text-left text-[13px]">
                   <thead>
@@ -1118,12 +1234,13 @@ export const AdminPage: React.FC = () => {
                       <th className="py-3 px-3 font-medium">Tamu</th>
                       <th className="py-3 px-3 font-medium">Masa Aktif</th>
                       <th className="py-3 px-3 font-medium">Terjual</th>
+                      <th className="py-3 px-3 font-medium">Status</th>
                       <th className="py-3 px-6 font-medium text-right">Aksi</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#EBE0D3]/60">
                     {plans.map((plan) => (
-                      <tr key={plan.id} className="hover:bg-[#FFFDF9]">
+                      <tr key={plan.id} className={`hover:bg-[#FFFDF9] ${plan.aktif === false ? 'opacity-60' : ''}`}>
                         <td className="py-3 px-6">
                           <span className="text-[#2B1A11]">{plan.nama}</span>
                           {plan.populer && (
@@ -1142,11 +1259,24 @@ export const AdminPage: React.FC = () => {
                         <td className="py-3 px-3 text-[#7A6455] tabular-nums">
                           {orders.filter((o) => o.planId === plan.id && o.status === 'lunas').length}
                         </td>
-                        <td className="py-3 px-6 text-right">
+                        <td className="py-3 px-3">
+                          <span className={`inline-flex items-center gap-1.5 text-[12px] ${plan.aktif === false ? 'text-[#A8968A]' : 'text-[#1E7145]'}`}>
+                            <span className={`h-1.5 w-1.5 rounded-full ${plan.aktif === false ? 'bg-[#DCCFC2]' : 'bg-[#1E7145]'}`} />
+                            {plan.aktif === false ? 'Disembunyikan' : 'Tampil'}
+                          </span>
+                        </td>
+                        <td className="py-3 px-6 text-right whitespace-nowrap">
+                          <button
+                            type="button"
+                            onClick={() => handleTogglePlan(plan)}
+                            className="tap-target text-xs text-[#7A6455] hover:text-[#3B2418] hover:underline cursor-pointer mr-3"
+                          >
+                            {plan.aktif === false ? 'Tampilkan' : 'Sembunyikan'}
+                          </button>
                           <button
                             type="button"
                             onClick={() => openEditPlan(plan)}
-                            className="tap-target text-xs text-[#3B2418] hover:underline cursor-pointer"
+                            className="tap-target text-xs font-semibold text-[#3B2418] hover:underline cursor-pointer"
                           >
                             Edit
                           </button>
@@ -1169,6 +1299,7 @@ export const AdminPage: React.FC = () => {
                             {plan.populer && <span className="ml-2 text-[11px] sm:text-[10px] uppercase tracking-[0.12em] text-[#C4652A]">Rekomendasi</span>}
                           </p>
                           <p className="text-[11px] text-[#A8968A] truncate">
+                            {plan.aktif === false ? 'Disembunyikan · ' : ''}
                             {plan.batas.foto} foto · {plan.batas.tamu} tamu · {plan.batas.masaAktif}
                           </p>
                         </div>
@@ -1296,12 +1427,12 @@ export const AdminPage: React.FC = () => {
 
             return (
               <div className="space-y-5">
-                {/* Sub-tab */}
+                {/* Sub-tab (Kelola Pengguna: akun & undangan mereka) */}
+                {dirSubTab !== 'transaksi' && (
                 <div className="flex items-center p-1 rounded-full bg-white border border-[#EBE0D3] text-[13px] w-full sm:w-fit" role="tablist">
                   {([
                     ['pengguna', 'Pengguna', users.length],
                     ['undangan', 'Undangan', invitations.length],
-                    ['transaksi', 'Transaksi', orders.length],
                   ] as Array<[DirectorySubTab, string, number]>).map(([id, label, count]) => (
                     <button
                       key={id}
@@ -1320,6 +1451,7 @@ export const AdminPage: React.FC = () => {
                     </button>
                   ))}
                 </div>
+                )}
 
                 {/* Cari + filter status */}
                 <div className="flex flex-col lg:flex-row lg:items-center gap-3">
@@ -1599,8 +1731,11 @@ export const AdminPage: React.FC = () => {
             );
           })()}
 
-          {/* TAB 5: MODERASI KONTEN */}
-          {activeTab === 'moderasi' && (() => {
+          {/* TAB 5: BANTUAN — tiket pengguna + moderasi laporan & ucapan */}
+          {activeTab === 'bantuan' && (
+            <AdminSupportPanel ticketId={ticketId} onOpenTicket={openTicket} onCountChange={onTicketCount} />
+          )}
+          {activeTab === 'bantuan' && (() => {
             const visibleWishes = allWishes.filter((w) =>
               wishFilter === 'semua' ? true : wishFilter === 'tampil' ? w.tampil : !w.tampil
             );
@@ -1900,6 +2035,7 @@ export const AdminPage: React.FC = () => {
         title={`Edit Paket ${editingPlan?.nama || ''}`}
       >
         <form onSubmit={handleSavePlan} className="space-y-4">
+          <Input label="Nama Paket" value={planNama} maxLength={40} onChange={(e) => setPlanNama(e.target.value)} />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input
               label="Harga Jual (Rp)"
@@ -1930,6 +2066,69 @@ export const AdminPage: React.FC = () => {
               onChange={(e) => setPlanMasaAktif(e.target.value)}
             />
           </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+            <Input
+              label="Batas Tamu"
+              type="number"
+              min={1}
+              value={planTamu}
+              disabled={planTamuUnlimited}
+              onChange={(e) => setPlanTamu(e.target.value)}
+            />
+            <label className="flex items-center gap-2 text-sm text-stone-800 h-11 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={planTamuUnlimited}
+                onChange={(e) => setPlanTamuUnlimited(e.target.checked)}
+                className="h-4 w-4 accent-[#3B2418]"
+              />
+              Tamu tak terbatas
+            </label>
+          </div>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-medium text-stone-800">Fitur Paket</span>
+              <button
+                type="button"
+                onClick={() => setPlanFitur((f) => [...f, { nama: '', termasuk: true }])}
+                disabled={planFitur.length >= 30}
+                className="text-xs font-semibold text-[#3B2418] hover:underline cursor-pointer disabled:opacity-40 flex items-center gap-1"
+              >
+                <Plus className="w-3.5 h-3.5" /> Tambah fitur
+              </button>
+            </div>
+            <ul className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
+              {planFitur.map((f, i) => (
+                <li key={i} className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={f.termasuk}
+                    aria-label="Termasuk dalam paket"
+                    title="Termasuk dalam paket"
+                    onChange={(e) => setPlanFitur((arr) => arr.map((x, j) => (j === i ? { ...x, termasuk: e.target.checked } : x)))}
+                    className="h-4 w-4 accent-[#3B2418] shrink-0"
+                  />
+                  <input
+                    value={f.nama}
+                    maxLength={120}
+                    aria-label={`Nama fitur ${i + 1}`}
+                    placeholder="Nama fitur"
+                    onChange={(e) => setPlanFitur((arr) => arr.map((x, j) => (j === i ? { ...x, nama: e.target.value } : x)))}
+                    className={`flex-1 h-9 px-3 rounded-xl border border-stone-300 text-[13px] focus:outline-none focus:ring-2 focus:ring-amber-700 ${f.termasuk ? 'text-stone-900' : 'text-stone-400 line-through'}`}
+                  />
+                  <button
+                    type="button"
+                    aria-label={`Hapus fitur ${f.nama || i + 1}`}
+                    onClick={() => setPlanFitur((arr) => arr.filter((_, j) => j !== i))}
+                    className="h-9 w-9 grid place-items-center rounded-xl text-[#7A6455] hover:bg-[#FCEBDD] cursor-pointer shrink-0"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p className="text-[11px] text-stone-500">Centang = termasuk; tanpa centang = ditampilkan dicoret.</p>
+          </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="plan-desc" className="text-sm font-medium text-stone-800">
               Deskripsi Singkat Paket
@@ -1943,6 +2142,24 @@ export const AdminPage: React.FC = () => {
               rows={2}
               className="w-full rounded-2xl bg-white border border-stone-300 px-4 py-2.5 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-700"
             />
+          </div>
+          <div className="grid sm:grid-cols-2 gap-2">
+            <label className="flex items-start gap-2 rounded-2xl border border-stone-200 p-3 cursor-pointer">
+              <input type="checkbox" checked={planAktif} onChange={(e) => setPlanAktif(e.target.checked)} className="h-4 w-4 mt-0.5 accent-[#3B2418]" />
+              <span className="text-[13px] text-stone-800">
+                <span className="font-semibold flex items-center gap-1.5">
+                  {planAktif ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />} Tampilkan paket
+                </span>
+                <span className="block text-[11.5px] text-stone-500">Muncul di beranda dan halaman pengguna.</span>
+              </span>
+            </label>
+            <label className="flex items-start gap-2 rounded-2xl border border-stone-200 p-3 cursor-pointer">
+              <input type="checkbox" checked={planPopuler} onChange={(e) => setPlanPopuler(e.target.checked)} className="h-4 w-4 mt-0.5 accent-[#3B2418]" />
+              <span className="text-[13px] text-stone-800">
+                <span className="font-semibold">Tandai Rekomendasi</span>
+                <span className="block text-[11.5px] text-stone-500">Hanya satu paket yang bisa direkomendasikan.</span>
+              </span>
+            </label>
           </div>
           <div className="flex justify-end gap-2 pt-3 border-t border-stone-200">
             <Button type="button" variant="ghost" onClick={() => setEditingPlan(null)}>

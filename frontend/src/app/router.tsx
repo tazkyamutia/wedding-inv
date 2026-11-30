@@ -1,6 +1,7 @@
 import React, { Suspense } from 'react';
 import { HashRouter, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { PlatformLayout } from './layout';
+import { UserLayout } from './UserLayout';
 import { ProtectedRoute } from '../components/auth/ProtectedRoute';
 import { Skeleton } from '../components/ui';
 import { LegacyShell } from '../legacy/LegacyShell';
@@ -43,6 +44,9 @@ const InvitationWorkspacePage = React.lazy(() =>
 );
 const CheckoutPage = React.lazy(() =>
   import('../pages/CheckoutPage').then((m) => ({ default: m.CheckoutPage }))
+);
+const HelpPage = React.lazy(() =>
+  import('../pages/HelpPage').then((m) => ({ default: m.HelpPage }))
 );
 const AdminPage = React.lazy(() =>
   import('../pages/AdminPage').then((m) => ({ default: m.AdminPage }))
@@ -115,6 +119,22 @@ export const AppRouter: React.FC = () => {
             }
           />
 
+          {/* Ruang pengguna: sidebar menu + lonceng notifikasi (lihat UserLayout) */}
+          <Route
+            element={
+              <ProtectedRoute>
+                <UserLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route path="/app" element={<DashboardPage view="ringkasan" />} />
+            <Route path="/app/paket" element={<DashboardPage view="paket" />} />
+            <Route path="/app/undangan" element={<DashboardPage view="undangan" />} />
+            <Route path="/app/undangan/:id/kelola" element={<InvitationWorkspacePage />} />
+            <Route path="/app/checkout/:orderId" element={<CheckoutPage />} />
+            <Route path="/app/bantuan" element={<HelpPage />} />
+          </Route>
+
           {/* Rute platform dengan Navbar & Footer */}
           <Route element={<PlatformLayout />}>
             <Route path="/template" element={<CatalogPage />} />
@@ -125,32 +145,6 @@ export const AppRouter: React.FC = () => {
             <Route path="/reset-sandi" element={<ResetPasswordPage />} />
             {/* Halaman uji 3D khusus pengembang: tidak didaftarkan di build produksi */}
             {Dev3DPage && <Route path="/dev/3d" element={<Dev3DPage />} />}
-
-            {/* Rute Dasbor & Checkout terlindungi guard */}
-            <Route
-              path="/app"
-              element={
-                <ProtectedRoute>
-                  <DashboardPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/app/undangan/:id/kelola"
-              element={
-                <ProtectedRoute>
-                  <InvitationWorkspacePage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/app/checkout/:orderId"
-              element={
-                <ProtectedRoute>
-                  <CheckoutPage />
-                </ProtectedRoute>
-              }
-            />
 
             {/* Halaman 404 */}
             <Route path="*" element={<NotFoundPage />} />

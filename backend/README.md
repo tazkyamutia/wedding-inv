@@ -1,6 +1,6 @@
 # Undangin Backend API
 
-REST API untuk platform undangan pernikahan digital Undangin. Dibangun dengan Express + TypeScript, dengan penyimpanan permanen di SQLite bawaan Node (`node:sqlite`, Node ≥ 22.5), jadi tidak perlu memasang server database.
+REST API untuk platform undangan pernikahan digital Undangin. Dibangun dengan Express + TypeScript, dengan penyimpanan permanen di PostgreSQL (mis. Supabase) bila `DATABASE_URL` diisi. Bila kosong, server memakai SQLite bawaan Node (`node:sqlite`, Node ≥ 22.5) untuk pengembangan lokal tanpa server database.
 
 Alur penggunaan web dari sisi pengguna ada di [`../ALUR_PENGGUNAAN.md`](../ALUR_PENGGUNAAN.md).
 
@@ -14,6 +14,19 @@ npm run dev            # http://localhost:5000
 
 Produksi: `npm run build`, lalu `npm start`.
 
+### Database Supabase
+
+1. Buat project di [supabase.com](https://supabase.com), lalu buka **Connect** → **Session pooler** dan salin connection string-nya (mode ini mendukung IPv4; koneksi *Direct* hanya IPv6).
+2. Isi `DATABASE_URL` di `backend/.env` dengan string tersebut, ganti `[YOUR-PASSWORD]` dengan kata sandi database.
+3. Jalankan `npm run dev`. Tabel, indeks, unique key, dan foreign key dibuat otomatis, Row Level Security diaktifkan tanpa policy sehingga tabel tidak bisa dibaca lewat Data API/anon key, hanya lewat server ini.
+
+   Setiap tabel berbentuk kolom & baris biasa (mis. `users.email`, `orders.jumlah`, `wishes.waktu`); hanya isi yang bersarang (konfigurasi undangan, daftar fitur, palet warna) disimpan sebagai kolom `jsonb`. Skema kolom tiap tabel ada di `src/store.ts`. Database format lama (`id + data` JSON) dipindahkan otomatis saat server menyala, dan tabel lamanya disimpan sebagai `<nama>_lama`; hapus tabel `_lama` itu bila data sudah dicek.
+4. Punya data lama di SQLite? Pindahkan sekali dengan `npm run db:migrate` (dokumen yang sudah ada di Supabase dilewati; tambahkan `-- --timpa` untuk menimpa).
+
+Di Node 22.5–23.x, mode SQLite dan `db:migrate` butuh `NODE_OPTIONS=--experimental-sqlite`. Mode PostgreSQL tidak butuh flag ini.
+
+Foto unggahan dikirim ke CDN Kroombox bila `CDN_API_URL` dan `CDN_API_KEY` (atau `CDN_JWT_TOKEN`) terisi; alamat fotonya `<CDN_PUBLIC_URL>/api/bridge/view/<fileId>`. Audio, dan foto saat CDN tidak aktif, disimpan di disk server (`UPLOAD_DIR`), bukan di database. Status CDN dicetak saat server mulai (`[cdn] Penyimpanan foto: …`).
+
 Saat pertama kali jalan, server mengisi katalog template, paket harga, kode promo `HEMAT10`, dan akun admin dari `.env`. Tidak ada pengguna atau tamu palsu.
 
 ## Environment
@@ -23,8 +36,17 @@ Saat pertama kali jalan, server mengisi katalog template, paket harga, kode prom
 | `PORT` | Port server (bawaan `5000`) |
 | `CLIENT_URL` | Origin frontend untuk CORS; boleh beberapa, pisahkan dengan koma |
 | `JWT_SECRET` | Kunci penandatangan token sesi (wajib, minimal 16 karakter) |
-| `DB_FILE` | Lokasi file SQLite (bawaan `data/undangin.db`) |
-| `UPLOAD_DIR` | Folder file unggahan, mis. sambutan suara (bawaan `data/uploads`) |
+| `DATABASE_URL` | Connection string PostgreSQL/Supabase (Session pooler). Kosong = SQLite lokal |
+| `DATABASE_SSL` | Kosong: TLS tanpa verifikasi sertifikat (cocok untuk Supabase; mati otomatis untuk localhost). `verify` = verifikasi sertifikat, `disable` = tanpa TLS |
+| `DB_POOL_MAX` | Jumlah maksimum koneksi pool PostgreSQL (bawaan `10`) |
+| `DB_FILE` | Lokasi file SQLite bila `DATABASE_URL` kosong (bawaan `data/undangin.db`) |
+| `UPLOAD_DIR` | Folder file unggahan lokal: sambutan suara & musik, juga foto bila CDN tidak aktif (bawaan `data/uploads`) |
+| `CDN_API_URL` | Alamat API CDN Kroombox, mis. `https://api-cdn.kroombox.com`. Kosong = foto disimpan di disk |
+| `CDN_PUBLIC_URL` | Alamat publik untuk menampilkan foto (custom domain CDN). Kosong = `CDN_API_URL` |
+| `CDN_API_KEY` | API key proyek CDN (`kb_…`), dikirim sebagai header `x-api-key`. Diutamakan bila terisi |
+| `CDN_JWT_TOKEN` / `CDN_REFRESH_TOKEN` | Alternatif API key: token JWT dari `POST /api/auth/login` CDN (header `Authorization: Bearer`). Refresh token dipakai otomatis saat access token kedaluwarsa |
+| `CDN_PROJECT_ID` | Proyek CDN tujuan saat memakai JWT; kosong = diambil dari klaim `projectId` di token |
+| `CDN_FOLDER_ID` | Folder tujuan di CDN (opsional) |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Akun admin yang dibuat otomatis bila belum ada |
 | `GOOGLE_CLIENT_ID` | OAuth Client ID (Web) untuk tombol "Lanjutkan dengan Google"; tambahkan origin frontend ke *Authorized JavaScript origins* |
 | `PAYMENT_MODE` | `simulasi` (bayar langsung lunas) atau `manual` (diverifikasi admin). Kosong: `simulasi` hanya bila `NODE_ENV=development`. Produksi selalu `manual` |
@@ -42,7 +64,8 @@ Saat pertama kali jalan, server mengisi katalog template, paket harga, kode prom
 src/
   server.ts        titik masuk (seed + listen)
   app.ts           middleware, routing, error handler
-  db.ts            koleksi dokumen JSON di atas SQLite
+  db.ts            lapisan tabel berkolom (PostgreSQL atau SQLite), skema tiap tabel di store.ts
+  scripts/         migrate-sqlite-to-postgres.ts (npm run db:migrate)
   store.ts         daftar koleksi + seed awal
   auth.ts          hash kata sandi (scrypt), token JWT, middleware peran
   http.ts          helper error & validasi
@@ -75,7 +98,7 @@ Header `Authorization: Bearer <token>` diperlukan kecuali ditandai **publik**.
 - `GET /api/invitations/publik/:slug` — versi tamu, hanya undangan terbit; header `X-Kata-Sandi` bila dikunci (publik)
 - Kata sandi undangan disimpan terenkripsi (AES-256-GCM); 10 kali salah per IP → 429 selama 15 menit. RSVP, ucapan, dan daftar ucapan undangan terkunci juga butuh `X-Kata-Sandi`.
 - Undangan yang melewati `privasi.kedaluwarsa` tidak lagi disajikan ke tamu (410).
-- Isi `config` divalidasi bentuknya (400 bila rusak); foto/audio base64 di dalamnya otomatis dipindah menjadi file `/api/media/…`.
+- Isi `config` divalidasi bentuknya (400 bila rusak); foto/audio base64 di dalamnya otomatis dipindah menjadi alamat CDN (foto, bila CDN aktif) atau file `/api/media/…`.
 - `POST /api/invitations/:id/takedown` (admin)
 - `GET /s/:slug?to=Nama` — halaman bagikan berisi tag Open Graph (judul & foto undangan untuk pratinjau WhatsApp), lalu diarahkan ke `/#/u/:slug` (publik)
 - Mengubah status menjadi `terbit` ditolak (402) bila belum ada pesanan lunas, paket lunas di bawah `paketMinimal` template, atau masa aktif paket sudah habis; ditolak (400) bila rekening/QRIS amplop masih data contoh.
@@ -99,7 +122,7 @@ Header `Authorization: Bearer <token>` diperlukan kecuali ditandai **publik**.
 - `POST /api/orders/:id/verifikasi` — `{ terima: boolean }` (admin)
 
 **Media**
-- `POST /api/media` — `{ dataUrl }` foto (jpg/png/webp/gif, maks. 5 MB) atau audio (mp3/m4a/webm/ogg/wav/aac, maks. 8 MB) → `{ url }`; isi file dicek dari tanda tangan binernya, nama file = hash isi
+- `POST /api/media` — `{ dataUrl }` foto (jpg/png/webp/gif, maks. 5 MB) atau audio (mp3/m4a/webm/ogg/wav/aac, maks. 8 MB) → `{ url }`; isi file dicek dari tanda tangan binernya, nama file = hash isi; foto diteruskan ke CDN bila aktif (`url` berupa alamat absolut CDN)
 - `GET /api/media/:file` — menyajikan file yang diunggah (publik); disimpan di `UPLOAD_DIR` (bawaan `data/uploads`)
 
 **Admin**
