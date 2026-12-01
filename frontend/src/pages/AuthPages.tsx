@@ -477,6 +477,13 @@ export const AuthPage: React.FC = () => {
   const redirectTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(redirectTimer.current), []);
 
+  // Admin yang sudah masuk lalu membuka #/masuk atau #/daftar langsung ke panel admin.
+  useEffect(() => {
+    if (dataLayer.getSessionSync()?.peran === 'admin') navigate(nextPath(searchParams, true), { replace: true });
+    // Hanya saat halaman dibuka.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Ornamen satu-satunya Lottie yang dimuat sejak awal.
   useEffect(() => preloadLottie(LOTTIE.ornament), []);
 
@@ -548,7 +555,9 @@ export const AuthPage: React.FC = () => {
     try {
       const user = await dataLayer.loginWithEmail(email.trim(), password);
       setLoading(false);
-      finishLogin(user.nama, nextPath(searchParams, user.peran === 'admin'));
+      // Admin langsung ke panel admin tanpa layar sambutan.
+      if (user.peran === 'admin') return navigate(nextPath(searchParams, true), { replace: true });
+      finishLogin(user.nama, nextPath(searchParams, false));
     } catch (err) {
       setLoading(false);
       fail({ 'login-password': err instanceof Error ? err.message : 'Gagal masuk ke akun.' });
@@ -569,7 +578,8 @@ export const AuthPage: React.FC = () => {
       preloadLottie(LOTTIE.loginSuccess);
       const { user, created } = await dataLayer.loginWithGoogle(accessToken);
       setLoading(false);
-      const target = nextPath(searchParams, user.peran === 'admin');
+      if (user.peran === 'admin') return navigate(nextPath(searchParams, true), { replace: true });
+      const target = nextPath(searchParams, false);
       finishLogin(user.nama, created && target === '/app' ? '/app?buat=' : target);
     } catch (err) {
       setLoading(false);

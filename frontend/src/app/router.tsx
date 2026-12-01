@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { HashRouter, Navigate, Outlet, Route, Routes, useParams } from 'react-router-dom';
 import { PlatformLayout } from './layout';
 import { UserLayout } from './UserLayout';
@@ -6,10 +6,22 @@ import { ProtectedRoute } from '../components/auth/ProtectedRoute';
 import { Skeleton } from '../components/ui';
 import { LegacyShell } from '../legacy/LegacyShell';
 import { dataLayer } from '../lib/dataLayer';
+import { AUTH_EVENT } from '../lib/api';
 
-/** Akun admin langsung diarahkan ke panel admin, bukan halaman publik/pengguna. */
-const AdminToPanel: React.FC<{ children?: React.ReactNode }> = ({ children }) =>
-  dataLayer.getSessionSync()?.peran === 'admin' ? <Navigate to="/admin" replace /> : <>{children ?? <Outlet />}</>;
+/**
+ * Akun admin langsung diarahkan ke panel admin, bukan halaman publik/pengguna.
+ * Ikut memantau perubahan sesi: bila cache lokal masih menyimpan peran lama dan
+ * refreshSession baru memperbaruinya menjadi admin, pengalihan tetap terjadi.
+ */
+const AdminToPanel: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
+  const [isAdmin, setIsAdmin] = useState(() => dataLayer.getSessionSync()?.peran === 'admin');
+  useEffect(() => {
+    const sync = () => setIsAdmin(dataLayer.getSessionSync()?.peran === 'admin');
+    window.addEventListener(AUTH_EVENT, sync);
+    return () => window.removeEventListener(AUTH_EVENT, sync);
+  }, []);
+  return isAdmin ? <Navigate to="/admin" replace /> : <>{children ?? <Outlet />}</>;
+};
 
 // Route-level code splitting for optimal initial bundle size & fast LCP
 const LegacyLanding = React.lazy(() =>
