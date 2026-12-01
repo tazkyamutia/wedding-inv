@@ -7,10 +7,12 @@
     "dev": "node scripts/dev.mjs",
     "dev:frontend": "npm --prefix frontend run dev",
     "dev:backend": "npm --prefix backend run dev",
-    "build": "npm --prefix frontend run build",
+    "build": "npm run install:all && npm run build:frontend && npm run build:backend",
+    "build:frontend": "npm --prefix frontend run build",
     "build:backend": "npm --prefix backend run build",
+    "start": "npm --prefix backend start",
     "lint": "npm --prefix frontend run lint",
-    "install:all": "npm --prefix frontend install && npm --prefix backend install"
+    "install:all": "cd frontend && npm install --include=dev && cd ../backend && npm install --include=dev"
   }
 }
 

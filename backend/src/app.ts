@@ -1,5 +1,8 @@
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
 import cors from 'cors';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createAuthenticate } from './auth.js';
 import { HttpError, TooManyRequests } from './http.js';
 import { db } from './store.js';
@@ -12,6 +15,16 @@ import adminRoutes from './routes/admin.routes.js';
 import mediaRoutes from './routes/media.routes.js';
 import shareRoutes from './routes/share.routes.js';
 import { notificationRouter, supportRouter } from './routes/support.routes.js';
+
+// Hasil build frontend (Vite). Bila ada, backend ikut menyajikannya sehingga
+// FE+BE bisa berjalan dalam satu situs/domain. FRONTEND_DIST bisa menimpa lokasinya.
+const resolveFrontendDist = (): string | null => {
+  const here = path.dirname(fileURLToPath(import.meta.url)); // backend/src atau backend/dist
+  const dir = process.env.FRONTEND_DIST
+    ? path.resolve(process.env.FRONTEND_DIST)
+    : path.resolve(here, '../../frontend/dist');
+  return existsSync(path.join(dir, 'index.html')) ? dir : null;
+};
 
 export const createApp = (): Express => {
   const app = express();
@@ -82,6 +95,30 @@ export const createApp = (): Express => {
   api.use('/bantuan', supportRouter);
   app.use('/api', api);
   app.use('/s', shareRoutes);
+
+  const frontendDist = resolveFrontendDist();
+  if (frontendDist) {
+    // Halaman web butuh JS/CSS/font/gambar sendiri, jadi CSP ketat milik API
+    // diganti kebijakan untuk halaman: tetap tolak dibingkai situs lain,
+    // tapi boleh dibingkai diri sendiri (pratinjau template memakai iframe).
+    app.use((req: Request, res: Response, next: NextFunction) => {
+      if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+      res.setHeader('Content-Security-Policy', "frame-ancestors 'self'; object-src 'none'; base-uri 'self'");
+      res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+      next();
+    });
+    app.use(
+      '/assets',
+      express.static(path.join(frontendDist, 'assets'), { immutable: true, maxAge: '1y', fallthrough: true })
+    );
+    app.use(express.static(frontendDist, { index: false, maxAge: '1h' }));
+    // Aplikasi memakai hash routing; jalur lain yang meminta HTML dijawab index.html.
+    app.get('*', (req: Request, res: Response, next: NextFunction) => {
+      if (/^\/(api|s)(\/|$)/.test(req.path) || !req.accepts('html')) return next();
+      res.setHeader('Cache-Control', 'no-cache');
+      res.sendFile(path.join(frontendDist, 'index.html'));
+    });
+  }
 
   app.use((_req: Request, res: Response) => {
     res.status(404).json({ message: 'Endpoint tidak ditemukan' });
