@@ -99,8 +99,9 @@ export const InvitationEditorPage: React.FC = () => {
   const [historyIndex, setHistoryIndex] = useState<number>(-1);
   const isUndoRedoAction = useRef(false);
 
-  // Accordion & Mobile Tab states
-  const [openGroups, setOpenGroups] = useState<SchemaGroupId[]>(['mempelai', 'tampilan']);
+  // Langkah aktif (alur bertahap) & Mobile Tab states
+  const [activeGroup, setActiveGroup] = useState<SchemaGroupId>('mempelai');
+  const initialStepChosen = useRef(false);
   const [mobileTab, setMobileTab] = useState<'form' | 'preview'>('form');
   const [previewDevice, setPreviewDevice] = useState<'desktop' | 'iphone' | 'android' | 'tablet'>('iphone');
   // Bingkai perangkat hanya untuk layar lebar; di ponsel pratinjau tampil penuh.
@@ -428,17 +429,26 @@ export const InvitationEditorPage: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [formValue, loading]);
 
-  // Toggle Accordion Group
-  const handleToggleGroup = (groupId: SchemaGroupId) => {
-    setOpenGroups((prev) =>
-      prev.includes(groupId) ? prev.filter((g) => g !== groupId) : [...prev, groupId]
+  // Saat editor pertama kali terbuka, langsung ke langkah pertama yang belum lengkap.
+  useEffect(() => {
+    if (loading || initialStepChosen.current) return;
+    initialStepChosen.current = true;
+    const firstIssue = invitationSchemaV1.groups.find((g) =>
+      validationIssues.some((issue) => issue.grup === g.id)
     );
+    if (firstIssue) setActiveGroup(firstIssue.id);
+  }, [loading, validationIssues]);
+
+  // Pindah langkah: buka bagian lalu gulir panel ke atas
+  const handleChangeGroup = (groupId: SchemaGroupId) => {
+    setActiveGroup(groupId);
+    formScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Scroll to a specific field & open its Accordion group
+  // Scroll to a specific field & open its step
   const scrollToField = (grup: SchemaGroupId, fieldKey: string) => {
     setMobileTab('form');
-    setOpenGroups((prev) => (prev.includes(grup) ? prev : [...prev, grup]));
+    setActiveGroup(grup);
 
     window.setTimeout(() => {
       const container = formScrollRef.current;
@@ -460,6 +470,18 @@ export const InvitationEditorPage: React.FC = () => {
 
   const handleJumpToTask = (task: CompletionTask) => {
     scrollToField(task.grup, task.fieldKey);
+  };
+
+  const handleOpenPublish = () => {
+    if (validationIssues.length > 0) {
+      showToast({
+        judul: `${validationIssues.length} data wajib perlu dilengkapi`,
+        deskripsi: validationIssues[0].pesan,
+        tipe: 'error',
+      });
+      handleJumpToValidationIssue(validationIssues[0]);
+    }
+    setPublishModalOpen(true);
   };
 
   // Create Version Snapshot (max 20 versions)
@@ -827,17 +849,7 @@ export const InvitationEditorPage: React.FC = () => {
             type="button"
             size="sm"
             leftIcon={<Sparkles className="w-4 h-4" />}
-            onClick={() => {
-              if (validationIssues.length > 0) {
-                showToast({
-                  judul: `${validationIssues.length} data wajib perlu dilengkapi`,
-                  deskripsi: validationIssues[0].pesan,
-                  tipe: 'error',
-                });
-                handleJumpToValidationIssue(validationIssues[0]);
-              }
-              setPublishModalOpen(true);
-            }}
+            onClick={handleOpenPublish}
           >
             Terbitkan
           </Button>
@@ -1227,8 +1239,9 @@ export const InvitationEditorPage: React.FC = () => {
             value={formValue}
             onChange={handleFormChange}
             errors={validationIssues}
-            openGroups={openGroups}
-            onToggleGroup={handleToggleGroup}
+            activeGroup={activeGroup}
+            onChangeGroup={handleChangeGroup}
+            onFinish={handleOpenPublish}
             activeTheme={activeTheme}
             userPlan={activePlanTier}
             currentOriginalSlug={invitation.slug}

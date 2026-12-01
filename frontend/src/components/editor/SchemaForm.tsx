@@ -5,6 +5,8 @@ import {
   Box,
   Check,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   GripVertical,
   ImagePlus,
@@ -42,6 +44,7 @@ import {
   InvitationSchema,
   SchemaFieldDefinition,
   SchemaGroupId,
+  SchemaGroupMetadata,
   SchemaSubFieldDefinition,
 } from '../../engine/schema/invitationSchema';
 import {
@@ -73,8 +76,11 @@ export interface SchemaFormProps {
   value: EditorFormValue;
   onChange: (next: EditorFormValue) => void;
   errors: ValidationIssue[];
-  openGroups: SchemaGroupId[];
-  onToggleGroup: (groupId: SchemaGroupId) => void;
+  /** Bagian yang sedang diisi (alur bertahap). */
+  activeGroup: SchemaGroupId;
+  onChangeGroup: (groupId: SchemaGroupId) => void;
+  /** Dipanggil saat menekan "Selesai" di langkah terakhir. */
+  onFinish?: () => void;
   activeTheme: ThemeDefinition;
   userPlan: PlanTier;
   currentOriginalSlug?: string;
@@ -152,8 +158,9 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
   value,
   onChange,
   errors,
-  openGroups,
-  onToggleGroup,
+  activeGroup,
+  onChangeGroup,
+  onFinish,
   activeTheme,
   userPlan,
   currentOriginalSlug,
@@ -2120,55 +2127,147 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
     }
   };
 
+  // ── Alur bertahap: satu bagian tampil, bagian berikutnya terbuka setelah bagian
+  // sebelumnya tidak punya kolom wajib yang kosong/salah. ──────────────────────
+  const groups = schema.groups;
+  const errorCountOf = (id: SchemaGroupId) => errors.filter((e) => e.grup === id).length;
+  const firstBlockedIndex = groups.findIndex((g) => errorCountOf(g.id) > 0);
+  /** Bagian ke-i bisa dibuka bila semua bagian sebelumnya sudah lengkap. */
+  const isReachable = (i: number) => firstBlockedIndex === -1 || i <= firstBlockedIndex;
+
+  const activeIndex = Math.max(0, groups.findIndex((g) => g.id === activeGroup));
+  const group = groups[activeIndex];
+  const groupFields = schema.fields.filter((f) => f.grup === group.id);
+  const groupErrors = errors.filter((e) => e.grup === group.id);
+  const nextGroup = groups[activeIndex + 1];
+  const prevGroup = groups[activeIndex - 1];
+  const stepTitle = (g: SchemaGroupMetadata) => g.judul.replace(/^\d+\.\s*/, '');
+
+  const focusFirstError = () => {
+    const first = groupErrors[0];
+    if (!first) return;
+    const el = document.querySelector(`[data-field-key="${first.field}"]`) as HTMLElement | null;
+    el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    (el?.querySelector('input, textarea, select') as HTMLElement | null)?.focus();
+  };
+
+  const handleNext = () => {
+    if (groupErrors.length > 0) {
+      showToast({
+        judul: `Lengkapi ${groupErrors.length} kolom di bagian ini dulu`,
+        deskripsi: groupErrors[0].pesan,
+        tipe: 'error',
+      });
+      focusFirstError();
+      return;
+    }
+    if (nextGroup) onChangeGroup(nextGroup.id);
+    else onFinish?.();
+  };
+
   return (
-    <div className="space-y-3">
-      {schema.groups.map((group) => {
-        const isOpen = openGroups.includes(group.id);
-        const groupFields = schema.fields.filter((f) => f.grup === group.id);
-        const groupErrors = errors.filter((e) => e.grup === group.id);
-
-        return (
-          <div
-            key={group.id}
-            id={`accordion-group-${group.id}`}
-            className={`rounded-2xl border transition-colors overflow-hidden ${
-              groupErrors.length > 0
-                ? 'bg-surface border-danger/60'
-                : 'bg-surface border-border-warm'
-            }`}
-          >
-            <button
-              type="button"
-              onClick={() => onToggleGroup(group.id)}
-              aria-expanded={isOpen}
-              className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-ivory/60 transition-colors cursor-pointer"
-            >
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-display text-base sm:text-lg font-medium text-ink">
-                    {group.judul}
+    <div className="space-y-4">
+      {/* Stepper */}
+      <nav aria-label="Langkah pengisian undangan" className="rounded-2xl bg-surface border border-border-warm p-3">
+        <div className="flex items-center justify-between gap-2 px-1 pb-2.5">
+          <span className="text-xs font-medium text-ink">
+            Langkah {activeIndex + 1} dari {groups.length}
+          </span>
+          <span className="text-[11px] text-ink-muted">
+            {groups.filter((g) => errorCountOf(g.id) === 0).length} bagian lengkap
+          </span>
+        </div>
+        <ol className="flex items-center gap-1">
+          {groups.map((g, i) => {
+            const done = errorCountOf(g.id) === 0;
+            const active = i === activeIndex;
+            const reachable = isReachable(i);
+            return (
+              <li key={g.id} className="flex-1 min-w-0">
+                <button
+                  type="button"
+                  disabled={!reachable}
+                  onClick={() => onChangeGroup(g.id)}
+                  aria-current={active ? 'step' : undefined}
+                  aria-label={`Langkah ${i + 1}: ${stepTitle(g)}${done ? ' (lengkap)' : reachable ? '' : ' (terkunci)'}`}
+                  title={reachable ? stepTitle(g) : `Selesaikan langkah sebelumnya untuk membuka "${stepTitle(g)}"`}
+                  className="group w-full flex flex-col items-center gap-1.5 py-1 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  <span
+                    className={`h-1.5 w-full rounded-full transition-colors ${
+                      active ? 'bg-rose-clay' : done && reachable ? 'bg-sage' : 'bg-ivory-dark'
+                    }`}
+                  />
+                  <span
+                    className={`w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-semibold border transition-colors ${
+                      active
+                        ? 'bg-rose-clay border-rose-clay text-white'
+                        : !reachable
+                          ? 'bg-ivory border-border-warm text-ink-muted/60'
+                          : done
+                            ? 'bg-sage/15 border-sage/40 text-sage'
+                            : 'bg-surface border-danger/50 text-danger'
+                    }`}
+                  >
+                    {!reachable ? <Lock className="w-3 h-3" /> : done && !active ? <Check className="w-3.5 h-3.5" /> : i + 1}
                   </span>
-                  {groupErrors.length > 0 && (
-                    <Badge variant="rose">{groupErrors.length} perlu dicek</Badge>
-                  )}
-                </div>
-                <p className="text-xs text-ink-muted mt-0.5 line-clamp-1">{group.deskripsi}</p>
-              </div>
-              <ChevronDown
-                className={`w-5 h-5 text-ink-muted shrink-0 transition-transform duration-200 ${
-                  isOpen ? 'rotate-180 text-rose-clay' : ''
-                }`}
-              />
-            </button>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
 
-            {isOpen && (
-              <div className="px-5 pb-5 pt-2 border-t border-border-warm space-y-5 bg-ivory/40">
-                {groupFields.map((field) => renderField(field))}
-              </div>
+      {/* Bagian aktif */}
+      <section
+        id={`accordion-group-${group.id}`}
+        aria-labelledby={`step-title-${group.id}`}
+        className={`rounded-2xl border bg-surface overflow-hidden ${
+          groupErrors.length > 0 ? 'border-danger/40' : 'border-border-warm'
+        }`}
+      >
+        <header className="px-5 py-4 border-b border-border-warm">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h2 id={`step-title-${group.id}`} className="font-display text-base sm:text-lg font-medium text-ink">
+              {group.judul}
+            </h2>
+            {groupErrors.length > 0 ? (
+              <Badge variant="rose">{groupErrors.length} perlu dilengkapi</Badge>
+            ) : (
+              <Badge variant="sage">Lengkap</Badge>
             )}
           </div>
-        );
-      })}
+          <p className="text-xs text-ink-muted mt-1">{group.deskripsi}</p>
+        </header>
+
+        <div className="px-5 pb-5 pt-4 space-y-5 bg-ivory/40">
+          {groupFields.map((field) => renderField(field))}
+        </div>
+
+        <footer className="sticky bottom-0 px-5 py-3.5 border-t border-border-warm bg-surface flex items-center justify-between gap-3">
+          {prevGroup ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              leftIcon={<ChevronLeft className="w-4 h-4" />}
+              onClick={() => onChangeGroup(prevGroup.id)}
+            >
+              Kembali
+            </Button>
+          ) : (
+            <span />
+          )}
+          <Button
+            type="button"
+            size="sm"
+            rightIcon={nextGroup ? <ChevronRight className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />}
+            onClick={handleNext}
+          >
+            {nextGroup ? `Lanjut: ${stepTitle(nextGroup)}` : 'Selesai & Terbitkan'}
+          </Button>
+        </footer>
+      </section>
     </div>
   );
 };
