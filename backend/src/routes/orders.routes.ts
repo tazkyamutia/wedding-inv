@@ -3,8 +3,8 @@ import { requireAdmin, requireAuth } from '../auth.js';
 import { badRequest, forbidden, handle, HttpError, newId, notFound, optionalString } from '../http.js';
 import { db } from '../store.js';
 import { notify, notifyAdmins } from '../notify.js';
-import { assertPlanFitsTemplate, isPlanTier } from '../entitlements.js';
-import type { Invitation, Order, PlanTier } from '../types.js';
+import { assertPlanFitsTemplate, assertSingleActivePlan, isPlanTier, planForTier, planTier } from '../entitlements.js';
+import type { Invitation, Order, Plan } from '../types.js';
 
 const router = Router();
 
@@ -43,9 +43,15 @@ async function loadOrder(req: Request): Promise<Order> {
 }
 
 /** Hitung ulang total dari harga paket di server — nominal dari klien tidak dipercaya. */
-async function price(planId: PlanTier, kodePromo?: string, userId?: string) {
-  const plan = isPlanTier(planId) ? await db.plans.get(planId) : undefined;
+async function loadPlan(planId: unknown): Promise<Plan> {
+  let plan = typeof planId === 'string' && planId.length <= 60 ? await db.plans.get(planId) : undefined;
+  // Klien lama (editor) boleh mengirim tingkat akses; pakai paket tampil untuk tingkat itu.
+  if (!plan && isPlanTier(planId)) plan = await planForTier(planId);
   if (!plan) throw badRequest('Paket tidak ditemukan');
+  return plan;
+}
+
+async function price(plan: Plan, kodePromo?: string, userId?: string) {
   const promo = kodePromo ? await db.promoCodes.get(kodePromo.trim().toUpperCase()) : undefined;
   if (kodePromo && (!promo || !promo.aktif)) throw badRequest('Kode promo tidak ditemukan atau sudah berakhir');
   if (promo) {
@@ -91,15 +97,18 @@ router.post(
     const user = requireAuth(req);
     const inv = await db.invitations.get(String(req.body?.invitationId));
     if (!inv || (inv.ownerId !== user.id && user.peran !== 'admin')) throw notFound('Undangan tidak ditemukan');
-    const planId = req.body?.planId as PlanTier;
-    if ((await db.plans.get(planId))?.aktif === false) throw badRequest('Paket ini sedang tidak tersedia');
-    const { jumlah, diskon } = await price(planId);
-    await assertPlanFitsTemplate(planId, inv.templateId);
+    const plan = await loadPlan(req.body?.planId);
+    if (plan.aktif === false) throw badRequest('Paket ini sedang tidak tersedia');
+    const { jumlah, diskon } = await price(plan);
+    await assertPlanFitsTemplate(plan, inv.templateId);
+    await assertSingleActivePlan(user.id, inv.id, plan);
+    const planId = plan.id;
+    const tingkat = planTier(plan);
 
     const existing = (await db.orders.where('invitationId', inv.id)).find((o) => o.status === 'menunggu' && o.userId === user.id);
     if (existing) {
       return res.json(
-        await db.orders.put({ ...existing, planId, jumlah, diskon, kodePromo: undefined, judulUndangan: judulUndangan(inv) })
+        await db.orders.put({ ...existing, planId, tingkat, jumlah, diskon, kodePromo: undefined, judulUndangan: judulUndangan(inv) })
       );
     }
 
@@ -108,6 +117,7 @@ router.post(
       userId: user.id,
       invitationId: inv.id,
       planId,
+      tingkat,
       jumlah,
       diskon,
       status: 'menunggu',
@@ -124,17 +134,20 @@ router.patch(
   handle(async (req, res) => {
     const order = await loadOrder(req);
     if (order.status !== 'menunggu') throw badRequest('Pesanan ini sudah diproses');
-    const planId = (req.body?.planId as PlanTier) || order.planId;
+    const plan = await loadPlan(req.body?.planId || order.planId);
+    if (plan.id !== order.planId && plan.aktif === false) throw badRequest('Paket ini sedang tidak tersedia');
     const kodePromo =
       req.body?.kodePromo === undefined ? order.kodePromo : optionalString(req.body.kodePromo, 30);
     const metode = optionalString(req.body?.metode, 60) || order.metode;
     const inv = await db.invitations.get(order.invitationId);
-    if (inv) await assertPlanFitsTemplate(planId, inv.templateId);
-    const harga = await price(planId, kodePromo, order.userId);
+    if (inv) await assertPlanFitsTemplate(plan, inv.templateId);
+    await assertSingleActivePlan(order.userId, order.invitationId, plan, order.id);
+    const harga = await price(plan, kodePromo, order.userId);
     res.json(
       await db.orders.put({
         ...order,
-        planId,
+        planId: plan.id,
+        tingkat: planTier(plan),
         metode,
         ...harga,
         ...(inv ? { judulUndangan: judulUndangan(inv) } : {}),
@@ -150,8 +163,10 @@ router.post(
     const order = await loadOrder(req);
     if (order.status === 'lunas') return res.json(order);
     if (order.status !== 'menunggu') throw badRequest('Pesanan ini tidak bisa dibayar');
+    // Bisa saja pesanan lain sudah lunas sejak pesanan ini dibuat.
+    await assertSingleActivePlan(order.userId, order.invitationId, await loadPlan(order.planId), order.id);
     // Promo dicek ulang saat bayar: bisa saja sudah dipakai di pesanan lain sejak dimasukkan.
-    if (order.kodePromo) await price(order.planId, order.kodePromo, order.userId);
+    if (order.kodePromo) await price(await loadPlan(order.planId), order.kodePromo, order.userId);
     if (paymentMode() === 'simulasi') {
       return res.json(await db.orders.put({ ...order, status: 'lunas', dibayarPada: new Date().toISOString() }));
     }
@@ -176,6 +191,11 @@ router.post(
     if (!order) throw notFound('Pesanan tidak ditemukan');
     const terima = req.body?.terima !== false;
     if (order.status === 'lunas' && terima) throw new HttpError(409, 'Pesanan sudah lunas');
+    // Jaga aturan satu paket aktif per akun juga di sisi verifikasi admin.
+    if (terima) {
+      const plan = await db.plans.get(order.planId);
+      if (plan) await assertSingleActivePlan(order.userId, order.invitationId, plan, order.id);
+    }
     const updated = await db.orders.put({
       ...order,
       status: terima ? 'lunas' : 'gagal',

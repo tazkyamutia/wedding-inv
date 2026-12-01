@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Check, CheckCircle2, Clock, FileEdit, Printer, Sparkles, Tag } from 'lucide-react';
 import { Invitation, Order, Plan, PlanTier, User } from '../types';
 import { dataLayer, PaymentConfig } from '../lib/dataLayer';
-import { PLAN_TIER_RANK } from '../data/plans';
+import { PLAN_TIER_RANK, planTierOf } from '../data/plans';
 import { formatRupiah, formatTanggalLengkap } from '../lib/date';
 import { Badge, Button, Input, Skeleton, useToast } from '../components/ui';
 
@@ -62,7 +63,7 @@ export const CheckoutPage: React.FC = () => {
   const selectedPlan = useMemo(() => plans.find((p) => p.id === order?.planId) || plans[0], [plans, order]);
 
   /** Semua perubahan pesanan dihitung ulang oleh server (harga, diskon). */
-  const updateOrder = async (patch: { planId?: PlanTier; kodePromo?: string | null }, successMsg?: string) => {
+  const updateOrder = async (patch: { planId?: string; kodePromo?: string | null }, successMsg?: string) => {
     if (!order) return;
     setBusy(true);
     try {
@@ -232,9 +233,9 @@ export const CheckoutPage: React.FC = () => {
 
             <div className="space-y-1.5">
               <label className="block text-xs font-medium text-ink">Pilihan Paket</label>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {plans.map((p) => {
-                  const tooLow = PLAN_TIER_RANK[p.id] < PLAN_TIER_RANK[minTier];
+                  const tooLow = PLAN_TIER_RANK[planTierOf(p)] < PLAN_TIER_RANK[minTier];
                   return (
                   <button
                     key={p.id}
@@ -365,8 +366,11 @@ export const CheckoutPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Invoice siap cetak */}
-          <div className="rounded-[1.75rem] bg-surface border border-border-warm p-8 sm:p-10 space-y-8 print:shadow-none print:border print:border-black/20 print:p-6">
+          {/* Invoice: tampil di layar, dan salinannya dipasang langsung di <body>
+              agar saat dicetak hanya lembar invoice yang ikut (tanpa sidebar/header aplikasi). */}
+          {(() => {
+            const sheet = (
+          <div className="rounded-[1.75rem] bg-surface border border-border-warm p-8 sm:p-10 space-y-8">
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 border-b border-border-warm">
               <div>
                 <p className="font-display text-2xl font-medium text-ink">Sakralin</p>
@@ -452,6 +456,19 @@ export const CheckoutPage: React.FC = () => {
               Terima kasih telah mempercayakan momen bahagia Anda bersama Sakralin.
             </p>
           </div>
+            );
+            return (
+              <>
+                <div className="print:hidden">{sheet}</div>
+                {createPortal(
+                  <div className="print-sheet" aria-hidden="true">
+                    {sheet}
+                  </div>,
+                  document.body
+                )}
+              </>
+            );
+          })()}
         </div>
       )}
     </div>

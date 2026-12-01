@@ -8,6 +8,8 @@ interface BrandLogoProps {
   withTagline?: boolean;
   brandText?: string;
   subtitleText?: string;
+  /** Hanya lencana (untuk sidebar yang dilipat). */
+  iconOnly?: boolean;
 }
 
 /**
@@ -21,6 +23,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   withTagline = true,
   brandText = APP_CONFIG.BRAND_NAME,
   subtitleText = 'WEDDING ATELIER',
+  iconOnly = false,
 }) => {
   const iconDimensions = {
     sm: 'w-7 h-7',
@@ -81,7 +84,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         </svg>
       </div>
 
-      <div className="flex flex-col justify-center">
+      <div className={`flex flex-col justify-center ${iconOnly ? 'hidden' : ''}`}>
         <div className="flex items-center gap-1.5 leading-none">
           <span
             className={`font-display text-lg sm:text-[1.2rem] font-medium tracking-tight ${

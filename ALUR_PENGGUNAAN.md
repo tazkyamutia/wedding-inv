@@ -118,7 +118,7 @@ Integrasi payment gateway otomatis (Midtrans/Xendit) belum dibuat. Titik pasangn
 
 ## Menjalankan aplikasi
 
-Prasyarat: **Node.js 22.5 atau lebih baru** (database memakai `node:sqlite` bawaan Node, jadi tidak perlu memasang server database).
+Prasyarat: **Node.js 22.5 atau lebih baru** dan **MySQL 8** (mis. Laragon). Isi `DB_*` di `backend/.env`; database `weddinginv_db` dan tabelnya dibuat otomatis.
 
 ```bash
 npm run install:all

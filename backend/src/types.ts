@@ -216,7 +216,9 @@ export interface PlanFeature {
 }
 
 export interface Plan {
-  id: PlanTier;
+  id: string;
+  /** Tingkat akses (template, entitlement). Paket lama: sama dengan id. */
+  tingkat?: PlanTier;
   nama: string;
   deskripsi?: string;
   harga: number; // contoh
@@ -257,7 +259,9 @@ export interface Order {
   id: string;
   userId: string;
   invitationId: string;
-  planId: PlanTier;
+  planId: string;
+  /** Tingkat akses paket saat dipesan (diisi server). */
+  tingkat?: PlanTier;
   jumlah: number;
   status: OrderStatus;
   metode: string;

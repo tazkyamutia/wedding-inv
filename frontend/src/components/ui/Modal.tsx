@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { getFocusableElements, handleEscapeKey, handleTabFocusTrap } from '../../lib/a11y';
 
@@ -75,7 +76,10 @@ export const Modal: React.FC<ModalProps> = ({
 
   if (!open) return null;
 
-  return (
+  // Dirender ke <body> lewat portal: induk dengan backdrop-filter/transform (mis. header
+  // yang sticky + blur) membuat `position: fixed` terkunci ke induk itu, sehingga latar
+  // gelap hanya menutupi header dan dialog terpotong.
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/45 backdrop-blur-[2px]"
       role="dialog"
@@ -114,6 +118,7 @@ export const Modal: React.FC<ModalProps> = ({
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

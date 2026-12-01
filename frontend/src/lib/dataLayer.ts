@@ -10,6 +10,7 @@ import type {
   Rsvp,
   Template,
   User,
+  UserRole,
   UserStatus,
   Wish,
 } from '../types';
@@ -25,6 +26,8 @@ export interface PromoCodeRecord {
   diskonPersen: number;
   deskripsi: string;
   aktif: boolean;
+  /** Kuota pemakaian total; kosong = tanpa batas. */
+  batasPakai?: number;
 }
 
 export interface ModerationReport {
@@ -133,6 +136,13 @@ export const dataLayer = {
   },
 
   /** Ganti kata sandi akun yang sedang masuk; perangkat lain otomatis keluar. */
+  /** Ubah nama/WhatsApp sendiri; `whatsapp: ''` menghapus nomor. */
+  async updateProfile(patch: { nama?: string; whatsapp?: string }): Promise<User> {
+    const { user } = await api<{ user: User }>('PATCH', '/auth/me', patch);
+    session.updateUser(user);
+    return user;
+  },
+
   async changePassword(sandiLama: string, sandiBaru: string): Promise<User> {
     const res = await api<AuthResponse>('POST', '/auth/ganti-sandi', { sandiLama, sandiBaru });
     session.save(res.token, res.user);
@@ -202,7 +212,15 @@ export const dataLayer = {
   },
 
   async savePlan(plan: Plan): Promise<Plan> {
-    return api<Plan>('PUT', `/plans/${plan.id}`, plan);
+    return api<Plan>('PUT', `/plans/${encodeURIComponent(plan.id)}`, plan);
+  },
+
+  async createPlan(plan: Omit<Plan, 'id'>): Promise<Plan> {
+    return api<Plan>('POST', '/plans', plan);
+  },
+
+  async deletePlan(planId: string): Promise<void> {
+    await api<void>('DELETE', `/plans/${encodeURIComponent(planId)}`);
   },
 
   async getPaymentSettings(): Promise<PaymentSettings> {
@@ -229,6 +247,14 @@ export const dataLayer = {
 
   async savePromoCode(promo: PromoCodeRecord): Promise<PromoCodeRecord> {
     return api<PromoCodeRecord>('PUT', `/promo-codes/${encodeURIComponent(promo.kode.trim().toUpperCase())}`, promo);
+  },
+
+  async createPromoCode(promo: PromoCodeRecord): Promise<PromoCodeRecord> {
+    return api<PromoCodeRecord>('POST', '/promo-codes', promo);
+  },
+
+  async deletePromoCode(kode: string): Promise<void> {
+    await api<void>('DELETE', `/promo-codes/${encodeURIComponent(kode.trim().toUpperCase())}`);
   },
 
   // ==========================================================================
@@ -500,13 +526,13 @@ export const dataLayer = {
   },
 
   /** Buat (atau pakai ulang) pesanan paket untuk satu undangan. Harga dihitung server. */
-  async createOrder(payload: { invitationId: string; planId: PlanTier; metode?: string }): Promise<Order> {
+  async createOrder(payload: { invitationId: string; planId: string; metode?: string }): Promise<Order> {
     return api<Order>('POST', '/orders', payload);
   },
 
   async updateOrder(
     orderId: string,
-    patch: { planId?: PlanTier; metode?: string; kodePromo?: string | null }
+    patch: { planId?: string; metode?: string; kodePromo?: string | null }
   ): Promise<Order | null> {
     return api<Order>('PATCH', `/orders/${encodeURIComponent(orderId)}`, patch);
   },
@@ -530,6 +556,35 @@ export const dataLayer = {
 
   async updateUserStatus(userId: string, status: UserStatus): Promise<User | null> {
     return api<User>('PATCH', `/admin/users/${encodeURIComponent(userId)}`, { status });
+  },
+
+  /** Admin: tambah pengguna baru dengan kata sandi awal. */
+  async adminCreateUser(data: {
+    nama: string;
+    email: string;
+    password: string;
+    peran: UserRole;
+    whatsapp?: string;
+  }): Promise<User> {
+    return api<User>('POST', '/admin/users', data);
+  },
+
+  /** Admin: ubah data pengguna. Hanya field yang dikirim yang diubah. */
+  async adminUpdateUser(
+    userId: string,
+    patch: Partial<Pick<User, 'nama' | 'email' | 'whatsapp' | 'peran' | 'status'>>
+  ): Promise<User> {
+    return api<User>('PATCH', `/admin/users/${encodeURIComponent(userId)}`, patch);
+  },
+
+  /** Admin: hapus pengguna beserta undangan, tiket, dan pesanan yang belum lunas. */
+  async adminDeleteUser(userId: string): Promise<void> {
+    await api('DELETE', `/admin/users/${encodeURIComponent(userId)}`);
+  },
+
+  /** Admin: atur ulang kata sandi pengguna lain. Sesi lama pengguna itu langsung dicabut. */
+  async adminResetUserPassword(userId: string, password: string): Promise<void> {
+    await api('POST', `/admin/users/${encodeURIComponent(userId)}/kata-sandi`, { password });
   },
 
   /** Admin: buat tautan reset kata sandi sekali pakai untuk dikirim manual (mis. lewat WhatsApp). */

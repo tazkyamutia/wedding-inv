@@ -1,10 +1,15 @@
 import React, { Suspense } from 'react';
-import { HashRouter, Navigate, Route, Routes, useParams } from 'react-router-dom';
+import { HashRouter, Navigate, Outlet, Route, Routes, useParams } from 'react-router-dom';
 import { PlatformLayout } from './layout';
 import { UserLayout } from './UserLayout';
 import { ProtectedRoute } from '../components/auth/ProtectedRoute';
 import { Skeleton } from '../components/ui';
 import { LegacyShell } from '../legacy/LegacyShell';
+import { dataLayer } from '../lib/dataLayer';
+
+/** Akun admin langsung diarahkan ke panel admin, bukan halaman publik/pengguna. */
+const AdminToPanel: React.FC<{ children?: React.ReactNode }> = ({ children }) =>
+  dataLayer.getSessionSync()?.peran === 'admin' ? <Navigate to="/admin" replace /> : <>{children ?? <Outlet />}</>;
 
 // Route-level code splitting for optimal initial bundle size & fast LCP
 const LegacyLanding = React.lazy(() =>
@@ -85,9 +90,11 @@ export const AppRouter: React.FC = () => {
           <Route
             path="/"
             element={
-              <LegacyShell>
-                <LegacyLanding />
-              </LegacyShell>
+              <AdminToPanel>
+                <LegacyShell>
+                  <LegacyLanding />
+                </LegacyShell>
+              </AdminToPanel>
             }
           />
           {/* Tautan lama: dasbor statis diganti dasbor yang terhubung ke backend */}
@@ -123,22 +130,26 @@ export const AppRouter: React.FC = () => {
           <Route
             element={
               <ProtectedRoute>
-                <UserLayout />
+                <AdminToPanel>
+                  <UserLayout />
+                </AdminToPanel>
               </ProtectedRoute>
             }
           >
             <Route path="/app" element={<DashboardPage view="ringkasan" />} />
             <Route path="/app/paket" element={<DashboardPage view="paket" />} />
+            <Route path="/app/transaksi" element={<DashboardPage view="transaksi" />} />
             <Route path="/app/undangan" element={<DashboardPage view="undangan" />} />
             <Route path="/app/undangan/:id/kelola" element={<InvitationWorkspacePage />} />
             <Route path="/app/checkout/:orderId" element={<CheckoutPage />} />
+            <Route path="/app/katalog" element={<CatalogPage embedded />} />
             <Route path="/app/bantuan" element={<HelpPage />} />
           </Route>
 
           {/* Rute platform dengan Navbar & Footer */}
           <Route element={<PlatformLayout />}>
-            <Route path="/template" element={<CatalogPage />} />
-            <Route path="/harga" element={<PricingPage />} />
+            <Route path="/template" element={<AdminToPanel><CatalogPage /></AdminToPanel>} />
+            <Route path="/harga" element={<AdminToPanel><PricingPage /></AdminToPanel>} />
             <Route path="/masuk" element={<AuthPage />} />
             <Route path="/daftar" element={<AuthPage />} />
             <Route path="/lupa-sandi" element={<AuthPage />} />

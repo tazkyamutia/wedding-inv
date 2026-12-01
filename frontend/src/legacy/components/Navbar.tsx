@@ -1,14 +1,19 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { BrandLogo } from './BrandLogo';
 import { AccountMenu, MENU_ITEM, initials, useLogout, useSessionUser } from './AccountMenu';
 
+/** Section di beranda yang punya tautan di navbar (urut dari atas ke bawah). */
+const SECTION_IDS = ['keunggulan', 'fitur', 'katalog', 'harga', 'faq'] as const;
+type SectionId = (typeof SECTION_IDS)[number];
+
 export const Navbar: React.FC = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
-  const [activeSection, setActiveSection] = useState<'beranda' | 'harga' | null>(null);
+  const navigate = useNavigate();
+  const [activeSection, setActiveSection] = useState<SectionId | 'beranda' | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const user = useSessionUser();
   const logout = useLogout();
@@ -21,7 +26,7 @@ export const Navbar: React.FC = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Monitor scroll on homepage to smoothly highlight Beranda vs Paket & Biaya
+  // Di beranda, sorot menu sesuai section yang sedang terlihat (scroll-spy).
   useEffect(() => {
     if (location.pathname !== '/') {
       setActiveSection(null);
@@ -29,18 +34,12 @@ export const Navbar: React.FC = () => {
     }
 
     const checkScrollPosition = () => {
-      const hargaEl = document.getElementById('harga');
-      if (!hargaEl) {
-        setActiveSection('beranda');
-        return;
+      let current: SectionId | 'beranda' = 'beranda';
+      for (const id of SECTION_IDS) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= 160) current = id;
       }
-      const rect = hargaEl.getBoundingClientRect();
-      // If the top of the #harga section is within the top 300px of viewport
-      if (rect.top <= 260 && rect.bottom >= 180) {
-        setActiveSection('harga');
-      } else {
-        setActiveSection('beranda');
-      }
+      setActiveSection(current);
     };
 
     window.addEventListener('scroll', checkScrollPosition, { passive: true });
@@ -48,34 +47,60 @@ export const Navbar: React.FC = () => {
     return () => window.removeEventListener('scroll', checkScrollPosition);
   }, [location.pathname]);
 
-  const dashboardPath = user?.peran === 'admin' ? '/admin' : '/app';
+  // Datang dari halaman lain lewat menu section → gulir ke section setelah beranda dimuat.
+  useEffect(() => {
+    const target = (location.state as { scrollTo?: string } | null)?.scrollTo;
+    if (location.pathname !== '/' || !target) return;
+    let tries = 0;
+    const timer = window.setInterval(() => {
+      const el = document.getElementById(target);
+      if (el || ++tries > 20) {
+        window.clearInterval(timer);
+        el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 100);
+    return () => window.clearInterval(timer);
+  }, [location.pathname, location.state]);
 
-  const navLinks = [
+  // `section`: tautan yang menggulir ke bagian di beranda. `wide`: hanya tampil di layar lebar
+  // pada navbar desktop agar pil tidak sesak di tablet (tetap ada di menu seluler).
+  const navLinks: { label: string; path: string; section?: SectionId; wide?: boolean }[] = [
     { label: 'Beranda', path: '/' },
-    { label: 'Katalog Desain', path: '/template' },
-    { label: 'Paket & Biaya', path: '/harga' },
-    // Dasbor hanya relevan setelah masuk (admin → panel admin).
-    ...(user ? [{ label: 'Dasbor', path: dashboardPath }] : []),
+    { label: 'Keunggulan', path: '/#keunggulan', section: 'keunggulan', wide: true },
+    { label: 'Fitur', path: '/#fitur', section: 'fitur', wide: true },
+    // Katalog & Paket menggulir ke ringkasannya di beranda; halaman lengkapnya
+    // (/template, /harga) tetap dibuka dari tombol "Lihat semua" di section tersebut.
+    { label: 'Katalog Desain', path: '/template', section: 'katalog' },
+    { label: 'Paket & Biaya', path: '/harga', section: 'harga' },
+    { label: 'FAQ', path: '/#faq', section: 'faq', wide: true },
+    // Dasbor tidak di sini: sudah ada di menu profil (kanan atas) setelah masuk.
   ];
 
-  const isLinkActive = (path: string) => {
+  const isLinkActive = (path: string, section?: SectionId) => {
+    if (section) {
+      if (location.pathname === '/') return activeSection === section;
+      // Di halaman lengkap katalog/harga, menu yang sesuai tetap disorot.
+      return !path.startsWith('/#') && location.pathname.startsWith(path);
+    }
     if (path === '/') {
-      return location.pathname === '/' && activeSection !== 'harga';
-    }
-    if (path === '/harga') {
-      return location.pathname === '/harga' || (location.pathname === '/' && activeSection === 'harga');
-    }
-    if (path === '/template') {
-      return location.pathname.startsWith('/template');
-    }
-    if (path === '/app' || path === '/admin') {
-      return location.pathname.startsWith(path);
+      return location.pathname === '/' && (activeSection === 'beranda' || activeSection === null);
     }
     return location.pathname === path;
   };
 
-  const handleNavClick = (path: string, e: React.MouseEvent) => {
+  const handleNavClick = (path: string, e: React.MouseEvent, section?: SectionId) => {
     setIsMobileMenuOpen(false);
+
+    if (section) {
+      e.preventDefault();
+      if (location.pathname === '/') {
+        document.getElementById(section)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setActiveSection(section);
+      } else {
+        navigate('/', { state: { scrollTo: section } });
+      }
+      return;
+    }
 
     if (path === '/' && location.pathname === '/') {
       e.preventDefault();
@@ -83,8 +108,6 @@ export const Navbar: React.FC = () => {
       setActiveSection('beranda');
       return;
     }
-    // "Paket & Biaya" selalu membuka halaman harga lengkap (/harga) yang berisi
-    // kolom kode promo & FAQ, bukan hanya menggulir ke ringkasan harga di beranda.
   };
 
   return (
@@ -102,17 +125,18 @@ export const Navbar: React.FC = () => {
         </Link>
 
         {/* Desktop Navigation: pill terpusat dengan indikator yang bergeser */}
-        <nav className="hidden md:flex items-center gap-1 p-1 rounded-full bg-white/80 border border-[#EBE0D3] text-[13px] font-medium">
+        <nav className="hidden md:flex items-center gap-1 p-1 rounded-full bg-white/80 border border-[#EBE0D3] text-[13px] font-semibold">
           {navLinks.map((link) => {
-            const active = isLinkActive(link.path);
+            const active = isLinkActive(link.path, link.section);
             return (
               <Link
                 key={link.path}
-                to={link.path}
-                onClick={(e) => handleNavClick(link.path, e)}
-                className={`relative px-4 py-2 rounded-full transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B2418] ${
-                  active ? 'text-[#3B2418]' : 'text-[#7A6455] hover:text-[#3B2418]'
-                }`}
+                to={link.section ? '/' : link.path}
+                onClick={(e) => handleNavClick(link.path, e, link.section)}
+                aria-current={active ? (link.section ? 'location' : 'page') : undefined}
+                className={`relative px-3.5 py-2 rounded-full transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B2418] ${
+                  link.wide ? 'hidden lg:inline-flex' : 'inline-flex'
+                } ${active ? 'text-[#3B2418]' : 'text-[#7A6455] hover:text-[#3B2418]'}`}
               >
                 {active && (
                   <motion.span
@@ -182,20 +206,20 @@ export const Navbar: React.FC = () => {
               variants={{ hidden: {}, show: { transition: { staggerChildren: 0.05, delayChildren: 0.05 } } }}
             >
               {navLinks.map((link) => {
-                const active = isLinkActive(link.path);
+                const active = isLinkActive(link.path, link.section);
                 return (
                   <motion.div
                     key={link.path}
                     variants={{ hidden: { opacity: 0, x: -12 }, show: { opacity: 1, x: 0 } }}
                   >
                     <Link
-                      to={link.path}
+                      to={link.section ? '/' : link.path}
                       onClick={(e) => {
-                        handleNavClick(link.path, e);
+                        handleNavClick(link.path, e, link.section);
                         setIsMobileMenuOpen(false);
                       }}
-                      className={`px-4 py-3 rounded-2xl text-sm font-medium transition-colors min-h-[48px] flex items-center ${
-                        active ? 'bg-[#FCEBDD] text-[#3B2418] font-medium' : 'text-[#7A6455] hover:bg-[#FCF6EE]'
+                      className={`px-4 py-3 rounded-2xl text-sm font-semibold transition-colors min-h-[48px] flex items-center ${
+                        active ? 'bg-[#FCEBDD] text-[#3B2418]' : 'text-[#7A6455] hover:bg-[#FCF6EE]'
                       }`}
                     >
                       {link.label}

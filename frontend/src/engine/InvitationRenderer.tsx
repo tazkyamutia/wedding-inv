@@ -460,7 +460,7 @@ const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
           ? 'h-full overflow-y-auto overflow-x-hidden no-scrollbar scrollbar-none'
           : !opened && coverEnabled
           ? 'h-[100dvh] overflow-y-auto overflow-x-hidden no-scrollbar scrollbar-none'
-          : 'min-h-screen overflow-x-hidden'
+          : 'min-h-screen overflow-x-clip' /* clip, bukan hidden: hidden membuat wadah scroll sehingga foto kiri (sticky) ikut ter-scroll */
       } w-full relative`}
     >
       {/* Small Floating Button: "Matikan efek 3D" / "Aktifkan efek 3D" (saved in localStorage) */}
@@ -501,7 +501,7 @@ const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
       <div className="lg:grid lg:grid-cols-12 min-h-screen w-full items-start">
         {/* Left Sticky Visual Pane on Desktop (lg:col-span-6) */}
         <aside
-          className="hidden lg:flex lg:col-span-6 lg:sticky lg:top-0 lg:self-start h-screen max-h-screen border-r border-black/10 flex-col justify-end relative overflow-hidden bg-stone-900 select-none shrink-0"
+          className="hidden lg:flex lg:col-span-6 xl:col-span-5 lg:sticky lg:top-0 lg:self-start h-screen max-h-screen border-r border-black/10 flex-col justify-end relative overflow-hidden bg-stone-900 select-none shrink-0"
         >
           {/* Full-Bleed Photograph of Couple */}
           <div className="absolute inset-0 w-full h-full">

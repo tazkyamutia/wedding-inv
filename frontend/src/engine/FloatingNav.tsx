@@ -59,11 +59,12 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
 
   if (activeItems.length === 0) return null;
 
+  // Di layar lebar undangan terbagi dua (foto 6/12, 5/12 di xl; isi di kanan): tengahkan menu di kolom isi.
   const navPositionClass =
     className ||
     (embedded
       ? 'sticky bottom-3 z-30 mx-auto w-fit max-w-[calc(100%-12px)] px-1 pointer-events-auto'
-      : 'fixed bottom-4 left-1/2 -translate-x-1/2 z-30 mx-auto w-fit max-w-[94vw] px-2 pointer-events-auto');
+      : 'fixed bottom-4 left-1/2 lg:left-3/4 xl:left-[70.8333%] -translate-x-1/2 z-30 mx-auto w-fit max-w-[94vw] lg:max-w-[48vw] xl:max-w-[56vw] px-2 pointer-events-auto');
 
   return (
     <nav aria-label="Navigasi Seksi Undangan" className={navPositionClass}>

@@ -1,4 +1,4 @@
-import { createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
 import { HttpError } from './http.js';
 import type { User, UserRecord } from './types.js';
@@ -11,6 +11,20 @@ export function hashPassword(password: string): string {
   const salt = randomBytes(16).toString('hex');
   const hash = scryptSync(password, salt, 64).toString('hex');
   return `scrypt$${salt}$${hash}`;
+}
+
+/**
+ * Sidik jari SHA-256 kata sandi bawaan akun demo lama yang pernah tertulis di repo
+ * (jadi sudah publik). Disimpan sebagai hash agar teks aslinya tidak ada di kode.
+ */
+const KNOWN_DEFAULT_PASSWORDS = new Set([
+  'ac9689e2272427085e35b9d3e3e8bed88cb3434828b43b86fc0596cad4c6e270',
+  '0ead2060b65992dca4769af601a1b3a35ef38cfad2c2c465bb160ea764157c5d',
+]);
+
+/** true bila kata sandi termasuk kata sandi bawaan yang sudah bocor/publik. */
+export function isKnownDefaultPassword(password: string): boolean {
+  return KNOWN_DEFAULT_PASSWORDS.has(createHash('sha256').update(password).digest('hex'));
 }
 
 export function verifyPassword(password: string, stored: string): boolean {

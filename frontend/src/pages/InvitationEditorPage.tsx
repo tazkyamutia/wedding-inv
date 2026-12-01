@@ -37,7 +37,7 @@ import {
   Template,
 } from '../types';
 import { sampleInvitation } from '../data/sampleInvitation';
-import { PLAN_TIER_RANK } from '../data/plans';
+import { orderTierOf, planEndOf, PLAN_TIER_RANK, primaryActiveOrder } from '../data/plans';
 import { getSampleCouple } from '../data/sampleCouples';
 import { dataLayer } from '../lib/dataLayer';
 import { getThemeBySlug } from '../themes';
@@ -102,7 +102,17 @@ export const InvitationEditorPage: React.FC = () => {
   // Accordion & Mobile Tab states
   const [openGroups, setOpenGroups] = useState<SchemaGroupId[]>(['mempelai', 'tampilan']);
   const [mobileTab, setMobileTab] = useState<'form' | 'preview'>('form');
-  const [previewDevice, setPreviewDevice] = useState<'iphone' | 'android' | 'tablet'>('iphone');
+  const [previewDevice, setPreviewDevice] = useState<'desktop' | 'iphone' | 'android' | 'tablet'>('iphone');
+  // Bingkai perangkat hanya untuk layar lebar; di ponsel pratinjau tampil penuh.
+  const [isDesktop, setIsDesktop] = useState<boolean>(
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const sync = () => setIsDesktop(mq.matches);
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
   const [phoneSize, setPhoneSize] = useState<'standard' | 'wide'>('standard');
   const [previewRefreshKey, setPreviewRefreshKey] = useState<number>(0);
   const [tasksExpanded, setTasksExpanded] = useState<boolean>(false);
@@ -121,6 +131,10 @@ export const InvitationEditorPage: React.FC = () => {
   // Paket & status bayar undangan ini (diisi dari pesanan di server)
   const [activePlanTier, setActivePlanTier] = useState<PlanTier>('premium');
   const [hasActivePaidPlan, setHasActivePaidPlan] = useState<boolean>(false);
+  /** Paket lunas undangan ini tidak berlaku: masa aktif habis / akun memakai paket aktif di undangan lain. */
+  const [planInactive, setPlanInactive] = useState<'habis' | 'nonaktif' | null>(null);
+  /** Judul undangan yang memegang paket aktif akun (bila bukan undangan ini). */
+  const [activePlanElsewhere, setActivePlanElsewhere] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);
 
   const formScrollRef = useRef<HTMLDivElement | null>(null);
@@ -135,7 +149,9 @@ export const InvitationEditorPage: React.FC = () => {
       dataLayer.getInvitation(targetId),
       dataLayer.getTemplates(),
       dataLayer.listOrders(),
-    ]).then(([invData, tplList, ordList]) => {
+      dataLayer.getPlans().catch(() => []),
+      dataLayer.listInvitations().catch(() => []),
+    ]).then(([invData, tplList, ordList, planList, invList]) => {
       if (!mounted) return;
 
       // Hanya undangan milik pengguna yang bisa diedit (bukan undangan contoh/publik orang lain).
@@ -204,9 +220,28 @@ export const InvitationEditorPage: React.FC = () => {
       }
 
       // Paket lunas tertinggi (bisa lebih dari satu bila pernah naik paket).
-      const paidOrder = ordList
+      const bestPaid = ordList
         .filter((o) => o.invitationId === baseInv.id && o.status === 'lunas')
-        .sort((a, b) => PLAN_TIER_RANK[b.planId] - PLAN_TIER_RANK[a.planId])[0];
+        .sort((a, b) => PLAN_TIER_RANK[orderTierOf(b)] - PLAN_TIER_RANK[orderTierOf(a)])[0];
+      // Hanya berlaku bila masih aktif DAN merupakan satu-satunya paket aktif akun ini.
+      const end = bestPaid ? planEndOf(bestPaid, planList) : null;
+      const expired = Boolean(end && end.getTime() < Date.now());
+      const primary = primaryActiveOrder(
+        // Hanya pesanan pemilik undangan (admin bisa melihat pesanan semua akun).
+        ordList.filter((o) => o.userId === baseInv.ownerId),
+        [...invList.map((i) => i.id), baseInv.id],
+        planList,
+      );
+      // Paket aktif akun ada di undangan lain: paket undangan ini (bila ada) tidak berlaku,
+      // dan membeli paket baru untuk undangan ini akan ditolak server.
+      const inactiveElsewhere = Boolean(primary && primary.invitationId !== baseInv.id);
+      const paidOrder = bestPaid && !expired && !inactiveElsewhere ? bestPaid : undefined;
+      setPlanInactive(inactiveElsewhere ? 'nonaktif' : expired ? 'habis' : null);
+      setActivePlanElsewhere(
+        inactiveElsewhere && primary
+          ? primary.judulUndangan || invList.find((i) => i.id === primary.invitationId)?.slug || 'undangan lain'
+          : null,
+      );
 
       setTemplates(tplList.filter((t) => t.aktif));
       setOrders(ordList);
@@ -214,9 +249,9 @@ export const InvitationEditorPage: React.FC = () => {
 
       if (paidOrder) {
         setHasActivePaidPlan(true);
-        setActivePlanTier(paidOrder.planId);
+        setActivePlanTier(orderTierOf(paidOrder));
       } else {
-        setHasActivePaidPlan(baseInv.status === 'terbit');
+        setHasActivePaidPlan(!expired && !inactiveElsewhere && baseInv.status === 'terbit');
         setActivePlanTier(resolvedTemplate?.paketMinimal || 'premium');
       }
 
@@ -682,6 +717,89 @@ export const InvitationEditorPage: React.FC = () => {
             <Layers className="w-4 h-4" />
           </button>
 
+          {/* Kontrol pratinjau (desktop): perangkat, ukuran, muat ulang, buka di tab baru */}
+          <div className="hidden lg:flex items-center gap-1.5">
+            <div
+              role="group"
+              aria-label="Perangkat pratinjau"
+              className="inline-flex items-center rounded-xl bg-ivory border border-border-warm p-0.5"
+            >
+              {(
+                [
+                  { id: 'iphone', label: 'iPhone', title: 'Pratinjau layar iPhone', icon: <Apple className="w-3.5 h-3.5" /> },
+                  { id: 'android', label: 'Android', title: 'Pratinjau layar Android', icon: <AndroidIcon className="w-3.5 h-3.5" /> },
+                  { id: 'tablet', label: 'Tab', title: 'Pratinjau layar tablet (560px)', icon: <Tablet className="w-3.5 h-3.5" /> },
+                  { id: 'desktop', label: 'Lebar', title: 'Pratinjau selebar area kerja', icon: <Monitor className="w-3.5 h-3.5" /> },
+                ] as const
+              ).map((d) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => setPreviewDevice(d.id)}
+                  title={d.title}
+                  aria-label={d.title}
+                  aria-pressed={previewDevice === d.id}
+                  className={`min-h-[32px] px-2 2xl:px-2.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                    previewDevice === d.id ? 'bg-ink text-ivory' : 'text-ink-muted hover:text-ink'
+                  }`}
+                >
+                  {d.icon}
+                  <span className="hidden 2xl:inline">{d.label}</span>
+                </button>
+              ))}
+            </div>
+
+            {(previewDevice === 'iphone' || previewDevice === 'android') && (
+              <div
+                role="group"
+                aria-label="Ukuran layar"
+                className="hidden xl:inline-flex items-center rounded-xl bg-ivory border border-border-warm p-0.5"
+              >
+                {(['standard', 'wide'] as const).map((size) => {
+                  const px =
+                    previewDevice === 'iphone'
+                      ? size === 'wide' ? 402 : 375
+                      : size === 'wide' ? 412 : 360;
+                  return (
+                    <button
+                      key={size}
+                      type="button"
+                      onClick={() => setPhoneSize(size)}
+                      title={`Lebar layar ${px}px`}
+                      aria-pressed={phoneSize === size}
+                      className={`min-h-[32px] px-2 rounded-lg text-[11px] font-medium tabular-nums transition-colors cursor-pointer ${
+                        phoneSize === size ? 'bg-rose-clay text-ivory' : 'text-ink-muted hover:text-ink'
+                      }`}
+                    >
+                      {px}px
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setPreviewRefreshKey((k) => k + 1)}
+              title="Muat ulang pratinjau animasi & musik"
+              aria-label="Muat ulang pratinjau"
+              className="min-h-[38px] px-2.5 rounded-xl bg-ivory border border-border-warm text-ink-muted hover:text-ink hover:border-rose-clay inline-flex items-center cursor-pointer"
+            >
+              <RotateCw className="w-4 h-4" />
+            </button>
+            <a
+              href={`/#/u/${formValue.undanganMeta.slug}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Buka undangan di tab browser baru"
+              aria-label="Buka undangan di tab baru"
+              className="min-h-[38px] px-2.5 rounded-xl bg-ivory border border-border-warm text-ink-muted hover:text-ink hover:border-rose-clay inline-flex items-center"
+            >
+              <ExternalLink className="w-4 h-4" />
+            </a>
+            <span aria-hidden="true" className="w-px h-6 bg-border-warm mx-0.5" />
+          </div>
+
           {/* Riwayat Versi */}
           <button
             type="button"
@@ -761,317 +879,25 @@ export const InvitationEditorPage: React.FC = () => {
       {/* MAIN TWO-COLUMN WORKSPACE: LEFT PREVIEW (LARGE), RIGHT EDITOR (COMPACT) */}
       {/* ==================================================================== */}
       <div className="flex-1 lg:grid lg:grid-cols-12 w-full min-h-0">
-        {/* LEFT / CENTER: Full Live Preview Workspace (Edge-to-edge, full height & width) */}
+        {/* LEFT / CENTER: satu-satunya area pratinjau. Perangkat dipilih dari header. */}
         <div
           className={`${
             mobileTab === 'preview' ? 'block' : 'hidden lg:block'
-          } lg:col-span-8 xl:col-span-8 2xl:col-span-9 h-[calc(100dvh-64px)] overflow-hidden relative border-r border-border-warm bg-surface`}
+          } lg:col-span-8 2xl:col-span-9 h-[calc(100dvh-64px)] overflow-hidden relative border-r border-border-warm bg-surface [contain:layout_paint]`}
         >
-          <InvitationRenderer
-            config={formValue}
-            theme={activeTheme}
-            mode="preview"
-            embedded={true}
-            disableWebGL={true}
-            invitationId={invitation.id}
-            guestName="Bapak/Ibu Tamu Kehormatan"
-          />
-        </div>
-
-        {/* RIGHT COLUMN: Compact Independently Scrollable SchemaForm Panel */}
-        <div
-          ref={formScrollRef}
-          className={`${
-            mobileTab === 'form' ? 'block' : 'hidden lg:block'
-          } lg:col-span-4 xl:col-span-4 2xl:col-span-3 h-[calc(100dvh-64px)] overflow-y-auto px-4 sm:px-5 py-4 space-y-4 bg-surface`}
-        >
-          {/* 1. Completion Progress Bar & Remaining Tasks */}
-          <div className="rounded-2xl bg-surface border border-border-warm p-4 space-y-3 shadow-[var(--shadow-soft)]">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="text-xs sm:text-sm font-medium text-ink">
-                  Undanganmu {completionReport.persentase}% siap
-                </span>
-                {completionReport.persentase === 100 && (
-                  <Badge variant="sage">Siap Terbit ✓</Badge>
-                )}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setTasksExpanded((prev) => !prev)}
-                className="text-xs font-medium text-rose-clay hover:underline inline-flex items-center gap-1 cursor-pointer"
-              >
-                <span>
-                  {
-                    completionReport.tasks.filter((t) => !t.selesai).length
-                  }{' '}
-                  tugas tersisa
-                </span>
-                <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform ${
-                    tasksExpanded ? 'rotate-180' : ''
-                  }`}
-                />
-              </button>
-            </div>
-
-            {/* Progress Track */}
-            <div className="w-full h-2.5 rounded-full bg-ivory-dark overflow-hidden">
-              <div
-                style={{ width: `${completionReport.persentase}%` }}
-                className="h-full rounded-full bg-rose-clay transition-all duration-300"
-              />
-            </div>
-
-            {/* Expandable Task Checklist */}
-            {tasksExpanded && (
-              <div className="pt-2 border-t border-border-warm grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                {completionReport.tasks.map((task) => (
-                  <button
-                    key={task.id}
-                    type="button"
-                    onClick={() => handleJumpToTask(task)}
-                    className={`text-left px-2.5 py-1.5 rounded-xl text-xs flex items-center gap-2 transition-colors cursor-pointer ${
-                      task.selesai
-                        ? 'text-ink-muted hover:bg-ivory'
-                        : 'text-ink font-medium bg-rose-clay/6 hover:bg-rose-clay/12'
-                    }`}
-                  >
-                    <CheckCircle2
-                      className={`w-3.5 h-3.5 shrink-0 ${
-                        task.selesai ? 'text-sage' : 'text-rose-clay'
-                      }`}
-                    />
-                    <span className={task.selesai ? 'line-through' : ''}>{task.label}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {/* Status paket undangan ini (dari pesanan sungguhan) */}
-            <div className="pt-2 border-t border-border-warm flex flex-wrap items-center justify-between gap-2 text-[11px] text-ink-muted">
-              <span>
-                Paket: <strong className="uppercase text-ink">{activePlanTier}</strong>
-              </span>
-              <span
-                className={`px-2.5 py-0.5 rounded-md font-medium ${
-                  planCoversTemplate ? 'bg-sage/15 text-sage' : 'bg-warning/15 text-warning'
-                }`}
-              >
-                {planCoversTemplate ? 'Lunas — siap diterbitkan' : hasActivePaidPlan ? 'Perlu naik paket untuk template ini' : 'Draf — belum dibayar'}
-              </span>
-            </div>
-          </div>
-
-          {/* 2. Validation Alert Banner (if any required fields are missing) */}
-          {validationIssues.length > 0 && (
-            <div className="rounded-2xl bg-danger/8 border border-danger/30 p-3.5 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <AlertCircle className="w-4 h-4 text-danger shrink-0" />
-                <p className="text-xs text-danger font-medium truncate">
-                  {validationIssues[0].pesan}
-                  {validationIssues.length > 1
-                    ? ` (+${validationIssues.length - 1} kolom lainnya)`
-                    : ''}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleJumpToValidationIssue(validationIssues[0])}
-                className="px-3 py-1.5 rounded-xl bg-danger text-white text-xs font-medium shrink-0 cursor-pointer"
-              >
-                Perbaiki
-              </button>
-            </div>
-          )}
-
-          {/* 3. Schema-Driven Form (8 Accordion Groups) */}
-          <SchemaForm
-            schema={invitationSchemaV1}
-            value={formValue}
-            onChange={handleFormChange}
-            errors={validationIssues}
-            openGroups={openGroups}
-            onToggleGroup={handleToggleGroup}
-            activeTheme={activeTheme}
-            userPlan={activePlanTier}
-            currentOriginalSlug={invitation.slug}
-          />
-
-          <div className="h-20 lg:h-6" />
-        </div>
-
-        {/* RIGHT COLUMN: Sticky Live Preview Frame (No WebGL to save resources) */}
-        <div
-          className={`${
-            mobileTab === 'preview' ? 'flex' : 'hidden lg:flex'
-          } lg:col-span-6 xl:col-span-6 lg:sticky lg:top-16 lg:h-[calc(100dvh-64px)] bg-ivory-dark/60 flex-col items-center justify-between p-2.5 sm:p-3 overflow-hidden`}
-        >
-          {/* Top Preview Toolbar: Authentic iPhone, Android, and Tablet Switcher */}
-          <div className="w-full flex flex-wrap items-center justify-between gap-2 bg-surface border border-border-warm rounded-2xl px-3.5 py-2 shadow-2xs shrink-0">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-sage animate-pulse" />
-              <span className="text-xs font-medium text-ink">
-                Pratinjau Layar{' '}
-                {previewDevice === 'iphone'
-                  ? 'iPhone'
-                  : previewDevice === 'android'
-                  ? 'Android'
-                  : 'Tab'}{' '}
-                • {activeTheme.nama}
-              </span>
-              <span className="hidden sm:inline text-[11px] text-ink-muted">
-                (Responsif &amp; Hemat Daya)
-              </span>
-            </div>
-
-            {/* Device Switcher (iPhone vs Android vs Tab) + Sub-sizes + Quick Actions */}
-            <div className="flex items-center gap-2">
-              {/* Primary Device Toggle: iPhone vs Android vs Tab */}
-              <div className="inline-flex items-center rounded-xl bg-ivory p-0.5 border border-border-warm shadow-2xs">
-                <button
-                  type="button"
-                  onClick={() => setPreviewDevice('iphone')}
-                  title="Tampilan layar Apple iPhone (iOS)"
-                  className={`px-2.5 py-1 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
-                    previewDevice === 'iphone'
-                      ? 'bg-ink text-ivory shadow-xs font-medium'
-                      : 'text-ink-muted hover:text-ink'
-                  }`}
-                >
-                  <Apple className="w-3.5 h-3.5" />
-                  <span>iPhone</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPreviewDevice('android')}
-                  title="Tampilan layar smartphone Android"
-                  className={`px-2.5 py-1 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
-                    previewDevice === 'android'
-                      ? 'bg-ink text-ivory shadow-xs font-medium'
-                      : 'text-ink-muted hover:text-ink'
-                  }`}
-                >
-                  <AndroidIcon className="w-3.5 h-3.5" />
-                  <span>Android</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPreviewDevice('tablet')}
-                  title="Tampilan layar tablet / iPad (Tab)"
-                  className={`px-2.5 py-1 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
-                    previewDevice === 'tablet'
-                      ? 'bg-ink text-ivory shadow-xs font-medium'
-                      : 'text-ink-muted hover:text-ink'
-                  }`}
-                >
-                  <Tablet className="w-3.5 h-3.5" />
-                  <span>Tab</span>
-                </button>
-              </div>
-
-              {/* Sub-selector for iPhone / Android / Tab */}
-              {previewDevice === 'iphone' ? (
-                <div className="inline-flex items-center rounded-xl bg-ivory p-0.5 border border-border-warm shadow-2xs">
-                  <button
-                    type="button"
-                    onClick={() => setPhoneSize('standard')}
-                    title="iPhone standar (375px)"
-                    className={`px-2 py-0.5 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
-                      phoneSize === 'standard'
-                        ? 'bg-rose-clay text-ivory font-medium'
-                        : 'text-ink-muted hover:text-ink'
-                    }`}
-                  >
-                    375px
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPhoneSize('wide')}
-                    title="iPhone Pro Max (402px)"
-                    className={`px-2 py-0.5 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
-                      phoneSize === 'wide'
-                        ? 'bg-rose-clay text-ivory font-medium'
-                        : 'text-ink-muted hover:text-ink'
-                    }`}
-                  >
-                    402px
-                  </button>
-                </div>
-              ) : previewDevice === 'android' ? (
-                <div className="inline-flex items-center rounded-xl bg-ivory p-0.5 border border-border-warm shadow-2xs">
-                  <button
-                    type="button"
-                    onClick={() => setPhoneSize('standard')}
-                    title="Android standar (360px)"
-                    className={`px-2 py-0.5 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
-                      phoneSize === 'standard'
-                        ? 'bg-rose-clay text-ivory font-medium'
-                        : 'text-ink-muted hover:text-ink'
-                    }`}
-                  >
-                    360px
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPhoneSize('wide')}
-                    title="Android layar lebar (412px)"
-                    className={`px-2 py-0.5 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
-                      phoneSize === 'wide'
-                        ? 'bg-rose-clay text-ivory font-medium'
-                        : 'text-ink-muted hover:text-ink'
-                    }`}
-                  >
-                    412px
-                  </button>
-                </div>
-              ) : (
-                <span className="text-[11px] font-medium text-ink-muted px-2 py-1 rounded-xl bg-ivory border border-border-warm tabular-nums hidden sm:inline">
-                  560px
-                </span>
-              )}
-
-              {/* Refresh Preview */}
-              <button
-                type="button"
-                onClick={() => setPreviewRefreshKey((k) => k + 1)}
-                title="Muat ulang pratinjau animasi & musik"
-                className="p-1.5 rounded-xl bg-surface border border-border-warm text-ink-muted hover:text-ink hover:border-rose-clay/50 transition-colors cursor-pointer"
-              >
-                <RotateCw className="w-3.5 h-3.5" />
-              </button>
-
-              {/* Open in New Window/Tab */}
-              <a
-                href={`/#/u/${formValue.undanganMeta.slug}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                title="Buka undangan di tab browser baru"
-                className="p-1.5 rounded-xl bg-surface border border-border-warm text-ink-muted hover:text-ink hover:border-rose-clay/50 transition-colors inline-flex items-center gap-1 text-xs"
-              >
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-            </div>
-          </div>
-
-          {/* Live Preview Frame Container */}
-          <div className="flex-1 w-full flex items-center justify-center overflow-hidden my-auto py-2">
-            {/* Native Mobile Screen (when editor is opened on an actual mobile device) */}
-            <div className="lg:hidden w-full h-[calc(100dvh-175px)] rounded-2xl overflow-hidden bg-ivory border border-border-warm shadow-md relative">
-              <InvitationRenderer
-                key={previewRefreshKey}
-                config={formValue}
-                theme={activeTheme}
-                mode="preview"
-                embedded={true}
-                disableWebGL={true}
-                invitationId={invitation.id}
-                guestName="Bapak/Ibu Tamu Kehormatan"
-              />
-            </div>
-
-            {/* Desktop Screen: Dynamic Chassis (iPhone vs Android vs Tablet) */}
+          {!isDesktop || previewDevice === 'desktop' ? (
+            <InvitationRenderer
+              key={previewRefreshKey}
+              config={formValue}
+              theme={activeTheme}
+              mode="preview"
+              embedded={true}
+              disableWebGL={true}
+              invitationId={invitation.id}
+              guestName="Bapak/Ibu Tamu Kehormatan"
+            />
+          ) : (
+            <div className="h-full w-full flex items-center justify-center p-4 bg-ivory-dark/60 overflow-hidden">
             {previewDevice === 'iphone' ? (
               /* ========================================================== */
               /* APPLE IPHONE CHASSIS (iOS Titanium, Dynamic Island)        */
@@ -1082,7 +908,7 @@ export const InvitationEditorPage: React.FC = () => {
                   width: phoneSize === 'wide' ? '402px' : '375px',
                   maxWidth: '100%',
                   height: '100%',
-                  maxHeight: 'min(calc(100dvh - 150px), 816px)',
+                  maxHeight: 'min(calc(100dvh - 104px), 816px)',
                   minHeight: '480px',
                 }}
                 screenStyle={{ backgroundColor: activeTheme.colors.background, color: activeTheme.colors.text }}
@@ -1110,7 +936,7 @@ export const InvitationEditorPage: React.FC = () => {
                   width: phoneSize === 'wide' ? '412px' : '360px',
                   maxWidth: '100%',
                   height: '100%',
-                  maxHeight: 'min(calc(100dvh - 150px), 730px)',
+                  maxHeight: 'min(calc(100dvh - 104px), 730px)',
                   minHeight: '480px',
                 }}
                 className="hidden lg:flex flex-col relative mx-auto rounded-[38px] bg-[#121316] p-2 border-[2.5px] border-[#33353D] shadow-[0_25px_60px_-15px_rgba(0,0,0,0.55),0_0_0_1px_rgba(255,255,255,0.08)] shrink-0 transition-all duration-300"
@@ -1197,7 +1023,7 @@ export const InvitationEditorPage: React.FC = () => {
                   width: '560px',
                   maxWidth: '100%',
                   height: '100%',
-                  maxHeight: 'min(calc(100dvh - 150px), 720px)',
+                  maxHeight: 'min(calc(100dvh - 104px), 720px)',
                   minHeight: '480px',
                 }}
                 className="hidden lg:flex flex-col relative mx-auto rounded-[32px] bg-[#16171A] p-3 border-[3px] border-[#383A42] shadow-[0_28px_65px_-18px_rgba(0,0,0,0.55),0_0_0_1px_rgba(255,255,255,0.08)] shrink-0 transition-all duration-300"
@@ -1268,8 +1094,149 @@ export const InvitationEditorPage: React.FC = () => {
                 </div>
               </div>
             )}
-          </div>
+            </div>
+          )}
         </div>
+
+        {/* RIGHT COLUMN: Compact Independently Scrollable SchemaForm Panel */}
+        <div
+          ref={formScrollRef}
+          className={`${
+            mobileTab === 'form' ? 'block' : 'hidden lg:block'
+          } lg:col-span-4 xl:col-span-4 2xl:col-span-3 h-[calc(100dvh-64px)] overflow-y-auto px-4 sm:px-5 py-4 space-y-4 bg-surface`}
+        >
+          {/* 1. Completion Progress Bar & Remaining Tasks */}
+          <div className="rounded-2xl bg-surface border border-border-warm p-4 space-y-3 shadow-[var(--shadow-soft)]">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="text-xs sm:text-sm font-medium text-ink">
+                  Undanganmu {completionReport.persentase}% siap
+                </span>
+                {completionReport.persentase === 100 && (
+                  <Badge variant="sage">Siap Terbit ✓</Badge>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setTasksExpanded((prev) => !prev)}
+                className="text-xs font-medium text-rose-clay hover:underline inline-flex items-center gap-1 cursor-pointer"
+              >
+                <span>
+                  {
+                    completionReport.tasks.filter((t) => !t.selesai).length
+                  }{' '}
+                  tugas tersisa
+                </span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform ${
+                    tasksExpanded ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+            </div>
+
+            {/* Progress Track */}
+            <div className="w-full h-2.5 rounded-full bg-ivory-dark overflow-hidden">
+              <div
+                style={{ width: `${completionReport.persentase}%` }}
+                className="h-full rounded-full bg-rose-clay transition-all duration-300"
+              />
+            </div>
+
+            {/* Expandable Task Checklist */}
+            {tasksExpanded && (
+              <div className="pt-2 border-t border-border-warm grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                {completionReport.tasks.map((task) => (
+                  <button
+                    key={task.id}
+                    type="button"
+                    onClick={() => handleJumpToTask(task)}
+                    className={`text-left px-2.5 py-1.5 rounded-xl text-xs flex items-center gap-2 transition-colors cursor-pointer ${
+                      task.selesai
+                        ? 'text-ink-muted hover:bg-ivory'
+                        : 'text-ink font-medium bg-rose-clay/6 hover:bg-rose-clay/12'
+                    }`}
+                  >
+                    <CheckCircle2
+                      className={`w-3.5 h-3.5 shrink-0 ${
+                        task.selesai ? 'text-sage' : 'text-rose-clay'
+                      }`}
+                    />
+                    <span className={task.selesai ? 'line-through' : ''}>{task.label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Status paket undangan ini (dari pesanan sungguhan) */}
+            <div className="pt-2 border-t border-border-warm flex flex-wrap items-center justify-between gap-2 text-[11px] text-ink-muted">
+              <span>
+                Paket:{' '}
+                <strong className="uppercase text-ink">{hasActivePaidPlan ? activePlanTier : 'belum ada'}</strong>
+                {' · '}template butuh minimal <strong className="uppercase text-ink">{requiredTier}</strong>
+              </span>
+              <span
+                className={`px-2.5 py-0.5 rounded-md font-medium ${
+                  planCoversTemplate ? 'bg-sage/15 text-sage' : 'bg-warning/15 text-warning'
+                }`}
+              >
+                {planCoversTemplate
+                  ? 'Lunas — siap diterbitkan'
+                  : planInactive === 'nonaktif'
+                    ? 'Paket tidak aktif'
+                    : planInactive === 'habis'
+                      ? 'Masa aktif paket habis'
+                      : hasActivePaidPlan
+                        ? 'Perlu naik paket untuk template ini'
+                        : 'Draf — belum dibayar'}
+              </span>
+              {planInactive === 'nonaktif' && (
+                <p className="w-full text-[11px] text-warning">
+                  Paket aktif akun Anda dipakai di undangan {activePlanElsewhere || 'lain'}. Satu akun hanya bisa memiliki satu paket aktif.
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* 2. Validation Alert Banner (if any required fields are missing) */}
+          {validationIssues.length > 0 && (
+            <div className="rounded-2xl bg-danger/8 border border-danger/30 p-3.5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <AlertCircle className="w-4 h-4 text-danger shrink-0" />
+                <p className="text-xs text-danger font-medium truncate">
+                  {validationIssues[0].pesan}
+                  {validationIssues.length > 1
+                    ? ` (+${validationIssues.length - 1} kolom lainnya)`
+                    : ''}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleJumpToValidationIssue(validationIssues[0])}
+                className="px-3 py-1.5 rounded-xl bg-danger text-white text-xs font-medium shrink-0 cursor-pointer"
+              >
+                Perbaiki
+              </button>
+            </div>
+          )}
+
+          {/* 3. Schema-Driven Form (8 Accordion Groups) */}
+          <SchemaForm
+            schema={invitationSchemaV1}
+            value={formValue}
+            onChange={handleFormChange}
+            errors={validationIssues}
+            openGroups={openGroups}
+            onToggleGroup={handleToggleGroup}
+            activeTheme={activeTheme}
+            userPlan={activePlanTier}
+            currentOriginalSlug={invitation.slug}
+          />
+
+          <div className="h-20 lg:h-6" />
+        </div>
+
       </div>
 
       {/* ==================================================================== */}
@@ -1328,6 +1295,8 @@ export const InvitationEditorPage: React.FC = () => {
         validationIssues={validationIssues}
         hasActivePaidPlan={planCoversTemplate}
         activePlanTier={tierToPay}
+        planInactive={planInactive}
+        activePlanElsewhere={activePlanElsewhere}
         onJumpToIssue={handleJumpToValidationIssue}
         onPublishConfirm={handlePublishConfirm}
         onActivateDemoPlan={handleStartPayment}
@@ -1401,7 +1370,8 @@ export const InvitationEditorPage: React.FC = () => {
           </div>
 
           {/* Fullscreen Content Area */}
-          <div className="flex-1 overflow-hidden relative flex items-center justify-center bg-stone-950">
+          {/* contain: menu & tombol musik (position: fixed) dari undangan tetap di area ini, tidak menimpa bilah atas. */}
+          <div className="flex-1 overflow-hidden relative flex items-center justify-center bg-stone-950 [contain:layout_paint]">
             {fullscreenDevice === 'desktop' ? (
               <div className="w-full h-full overflow-y-auto bg-ivory">
                 <InvitationRenderer

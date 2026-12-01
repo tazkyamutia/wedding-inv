@@ -58,6 +58,8 @@ function safeRedirect(value: string | null): string | null {
 /** Tujuan setelah masuk/daftar: redirect eksplisit > template dipilih > dasbor. */
 function nextPath(params: URLSearchParams, isAdmin = false): string {
   const redirect = safeRedirect(params.get('redirect'));
+  // Akun admin hanya mengelola platform: selalu ke panel admin.
+  if (isAdmin) return redirect?.startsWith('/admin') ? redirect : '/admin';
   if (redirect) return redirect;
   const template = params.get('template');
   if (template) return startInvitationPath(template);

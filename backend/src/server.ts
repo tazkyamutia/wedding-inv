@@ -7,8 +7,7 @@ import { seedDatabase } from './store.js';
 const PORT = Number(process.env.PORT) || 5000;
 
 try {
-  const kind = await initDb();
-  console.log(`[db] Terhubung ke ${kind === 'postgres' ? 'PostgreSQL (DATABASE_URL)' : 'SQLite lokal'}`);
+  console.log(`[db] Terhubung ke ${await initDb()}`);
   await seedDatabase();
 } catch (err) {
   console.error('[db] Gagal menyiapkan database:', err instanceof Error ? err.message : err);

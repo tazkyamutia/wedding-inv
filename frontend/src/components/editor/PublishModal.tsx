@@ -32,6 +32,10 @@ export interface PublishModalProps {
   validationIssues: ValidationIssue[];
   hasActivePaidPlan: boolean;
   activePlanTier: PlanTier;
+  /** 'nonaktif': paket aktif akun dipakai undangan lain (bayar di sini akan ditolak); 'habis': masa aktif habis. */
+  planInactive?: 'habis' | 'nonaktif' | null;
+  /** Judul undangan yang memegang paket aktif akun. */
+  activePlanElsewhere?: string | null;
   onJumpToIssue: (issue: ValidationIssue) => void;
   onPublishConfirm: () => Promise<void>;
   onActivateDemoPlan: () => void;
@@ -47,6 +51,8 @@ export const PublishModal: React.FC<PublishModalProps> = ({
   validationIssues,
   hasActivePaidPlan,
   activePlanTier,
+  planInactive = null,
+  activePlanElsewhere = null,
   onJumpToIssue,
   onPublishConfirm,
   onActivateDemoPlan,
@@ -178,7 +184,13 @@ export const PublishModal: React.FC<PublishModalProps> = ({
               {hasActivePaidPlan ? (
                 <Badge variant="sage">Paket {activePlanTier.toUpperCase()} Aktif ✓</Badge>
               ) : (
-                <Badge variant="gold">Belum Ada Paket Aktif</Badge>
+                <Badge variant="gold">
+                  {planInactive === 'nonaktif'
+                    ? 'Paket Dipakai Undangan Lain'
+                    : planInactive === 'habis'
+                      ? 'Masa Aktif Habis'
+                      : 'Belum Ada Paket Aktif'}
+                </Badge>
               )}
             </div>
 
@@ -186,6 +198,24 @@ export const PublishModal: React.FC<PublishModalProps> = ({
               <p className="text-xs text-ink-muted">
                 Undangan ini telah memiliki paket aktif dan siap diakses publik tanpa batas draf.
               </p>
+            ) : planInactive === 'nonaktif' ? (
+              <div className="space-y-2.5">
+                <p className="text-xs text-ink-muted">
+                  Paket aktif akun Anda sedang dipakai undangan{' '}
+                  <strong className="text-ink">{activePlanElsewhere || 'lain'}</strong>. Satu akun hanya bisa memiliki
+                  satu paket aktif, jadi undangan ini belum bisa diterbitkan sampai masa aktif paket tersebut berakhir.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    navigate('/app/paket');
+                  }}
+                  className="text-xs font-semibold text-rose-clay hover:underline cursor-pointer"
+                >
+                  Lihat paket saya
+                </button>
+              </div>
             ) : (
               <div className="space-y-2.5">
                 <p className="text-xs text-ink-muted">

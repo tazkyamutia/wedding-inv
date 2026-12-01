@@ -9,10 +9,12 @@ import {
   LifeBuoy,
   LogOut,
   Menu,
-  ShieldCheck,
+  Receipt,
 } from 'lucide-react';
 import { BrandLogo } from '../legacy/components/BrandLogo';
-import { AccountSecurityModal } from '../components/account/AccountSecurityModal';
+import { ProfileMenu } from '../components/account/ProfileMenu';
+import { SidebarToggle } from '../components/ui/SidebarToggle';
+import { useSidebarCollapsed } from '../lib/useSidebarCollapsed';
 import { NotificationBell } from '../components/system/NotificationBell';
 import { Drawer, Skeleton, useToast } from '../components/ui';
 import { dataLayer } from '../lib/dataLayer';
@@ -35,16 +37,28 @@ const NAV_ITEMS: NavItem[] = [
     match: (p) => p === '/app' || p === '/app/',
   },
   {
+    to: '/app/katalog',
+    label: 'Katalog Desain',
+    icon: <LayoutGrid className="w-4 h-4" />,
+    match: (p) => p.startsWith('/app/katalog'),
+  },
+  {
+    to: '/app/undangan',
+    label: 'Undangan Saya',
+    icon: <FolderKanban className="w-4 h-4" />,
+    match: (p) => p.startsWith('/app/undangan'),
+  },
+  {
     to: '/app/paket',
     label: 'Paket Undangan',
     icon: <CreditCard className="w-4 h-4" />,
     match: (p) => p.startsWith('/app/paket') || p.startsWith('/app/checkout'),
   },
   {
-    to: '/app/undangan',
-    label: 'Kelola Undangan',
-    icon: <FolderKanban className="w-4 h-4" />,
-    match: (p) => p.startsWith('/app/undangan'),
+    to: '/app/transaksi',
+    label: 'Riwayat Transaksi',
+    icon: <Receipt className="w-4 h-4" />,
+    match: (p) => p.startsWith('/app/transaksi'),
   },
   {
     to: '/app/bantuan',
@@ -70,7 +84,7 @@ export const UserLayout: React.FC = () => {
   const { pathname } = useLocation();
   const { showToast } = useToast();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [securityOpen, setSecurityOpen] = useState(false);
+  const [collapsed, toggleCollapsed] = useSidebarCollapsed('undangin_sidebar_user');
   const [user, setUser] = useState<User | null>(() => dataLayer.getSessionSync());
 
   useEffect(() => {
@@ -90,73 +104,83 @@ export const UserLayout: React.FC = () => {
     navigate('/');
   };
 
-  const footerBtn =
-    'w-full min-h-[42px] px-4 py-2.5 rounded-full text-xs font-medium flex items-center gap-2 cursor-pointer transition-colors';
+  /** Sidebar penuh, atau hanya ikon saat dilipat (desktop). Di laci ponsel selalu penuh. */
+  const renderSidebar = (mini: boolean) => {
+    const footerBtn = `w-full min-h-[42px] py-2.5 rounded-full text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors ${
+      mini ? 'justify-center px-0' : 'px-4'
+    }`;
+    const label = (text: string) => (mini ? <span className="sr-only">{text}</span> : <span>{text}</span>);
+    return (
+      <div className="flex flex-col h-full justify-between">
+        <div className="space-y-6">
+          <div className={mini ? 'flex justify-center' : 'px-3 space-y-1'}>
+            <Link to="/" className="flex items-center gap-2.5" title={mini ? 'Beranda' : undefined}>
+              <BrandLogo size="sm" variant="light" withTagline={false} iconOnly={mini} />
+            </Link>
+            {!mini && (
+              <span className="block text-[11px] sm:text-[10px] uppercase tracking-[0.14em] text-[#C4652A]">Ruang Pasangan</span>
+            )}
+          </div>
 
-  const sidebar = (
-    <div className="flex flex-col h-full justify-between">
-      <div className="space-y-6">
-        <div className="px-3 space-y-1">
-          <Link to="/" className="flex items-center gap-2.5">
-            <BrandLogo size="sm" variant="light" withTagline={false} />
-          </Link>
-          <span className="block text-[11px] sm:text-[10px] uppercase tracking-[0.14em] text-[#C4652A]">Ruang Pasangan</span>
+          <nav aria-label="Menu Pengguna" className="space-y-1">
+            {NAV_ITEMS.map((item) => {
+              const active = item.match(pathname);
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end
+                  title={mini ? item.label : undefined}
+                  aria-current={active ? 'page' : undefined}
+                  className={`w-full min-h-[42px] py-2.5 rounded-full text-[13px] font-semibold flex items-center gap-2.5 transition-colors ${
+                    mini ? 'justify-center px-0' : 'px-4'
+                  } ${active ? 'bg-[#3B2418] text-[#FCF6EE]' : 'text-[#7A6455] hover:bg-[#FCEBDD]'}`}
+                >
+                  {item.icon}
+                  {label(item.label)}
+                </NavLink>
+              );
+            })}
+          </nav>
         </div>
 
-        <nav aria-label="Menu Pengguna" className="space-y-1">
-          {NAV_ITEMS.map((item) => {
-            const active = item.match(pathname);
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end
-                aria-current={active ? 'page' : undefined}
-                className={`w-full min-h-[42px] px-4 py-2.5 rounded-full text-[13px] flex items-center gap-2.5 transition-colors ${
-                  active ? 'bg-[#3B2418] text-[#FCF6EE]' : 'text-[#7A6455] hover:bg-[#FCEBDD]'
-                }`}
-              >
-                {item.icon}
-                <span>{item.label}</span>
-              </NavLink>
-            );
-          })}
-        </nav>
+        <div className="pt-6 border-t border-[#EBE0D3] space-y-1">
+          {user?.peran === 'admin' && (
+            <Link
+              to="/admin"
+              title={mini ? 'Panel Admin' : undefined}
+              className={`${footerBtn} ${mini ? '' : 'justify-between'} text-[#7A6455] hover:bg-[#FCF6EE]`}
+            >
+              {label('Panel Admin')}
+              <ArrowUpRight className="w-4 h-4 text-[#3B2418]" />
+            </Link>
+          )}
+          {/* Edit Profil & Keamanan Akun ada di menu profil (kanan atas). */}
+          <button
+            type="button"
+            title={mini ? 'Keluar' : undefined}
+            onClick={handleLogout}
+            className={`${footerBtn} text-[#3B2418] hover:bg-[#FCEBDD]`}
+          >
+            <LogOut className="w-4 h-4" /> {label('Keluar')}
+          </button>
+        </div>
       </div>
-
-      <div className="pt-6 border-t border-[#EBE0D3] space-y-1">
-        <Link to="/template" className={`${footerBtn} justify-between text-[#7A6455] hover:bg-[#FCF6EE]`}>
-          <span className="flex items-center gap-2">
-            <LayoutGrid className="w-4 h-4" /> Katalog Template
-          </span>
-          <ArrowUpRight className="w-4 h-4 text-[#3B2418]" />
-        </Link>
-        {user?.peran === 'admin' && (
-          <Link to="/admin" className={`${footerBtn} justify-between text-[#7A6455] hover:bg-[#FCF6EE]`}>
-            <span>Panel Admin</span>
-            <ArrowUpRight className="w-4 h-4 text-[#3B2418]" />
-          </Link>
-        )}
-        <button type="button" onClick={() => setSecurityOpen(true)} className={`${footerBtn} text-[#7A6455] hover:bg-[#FCF6EE]`}>
-          <ShieldCheck className="w-4 h-4" /> Keamanan Akun
-        </button>
-        <button type="button" onClick={handleLogout} className={`${footerBtn} text-[#3B2418] hover:bg-[#FCEBDD]`}>
-          <LogOut className="w-4 h-4" /> Keluar
-        </button>
-      </div>
-    </div>
-  );
-
-  const initial = (user?.nama || user?.email || '?').trim().charAt(0).toUpperCase();
+    );
+  };
 
   return (
     <div className="min-h-screen bg-[#FFFDF9] text-[#2B1A11] flex">
-      <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col border-r border-[#EBE0D3] bg-white p-5 sticky top-0 h-screen">
-        {sidebar}
+      <aside
+        className={`hidden lg:flex lg:shrink-0 lg:flex-col border-r border-[#EBE0D3] bg-white sticky top-0 h-screen overflow-hidden transition-[width,padding] duration-300 ${
+          collapsed ? 'lg:w-[76px] px-3 py-5' : 'lg:w-64 p-5'
+        }`}
+      >
+        {renderSidebar(collapsed)}
       </aside>
 
       <Drawer open={drawerOpen} onClose={() => setDrawerOpen(false)} title="Menu" side="left">
-        {sidebar}
+        {renderSidebar(false)}
       </Drawer>
 
       <div className="flex-1 min-w-0 flex flex-col">
@@ -170,20 +194,14 @@ export const UserLayout: React.FC = () => {
             >
               <Menu className="w-5 h-5 text-[#3B2418]" />
             </button>
-            <h1 className="type-title text-[#2B1A11] truncate">{headerTitle(pathname)}</h1>
+            <SidebarToggle collapsed={collapsed} onToggle={toggleCollapsed} />
+            {/* Judul di header hanya untuk layar kecil (sidebar tersembunyi); di desktop menu aktif sudah terlihat di sidebar. */}
+            <h1 className="lg:hidden type-title text-[#2B1A11] truncate">{headerTitle(pathname)}</h1>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
             <NotificationBell />
-            <div className="hidden sm:flex items-center gap-2.5">
-              <span className="h-9 w-9 rounded-full bg-[#3B2418] text-[#FCF6EE] grid place-items-center text-sm font-medium">
-                {initial}
-              </span>
-              <span className="leading-tight max-w-[180px]">
-                <span className="block text-[12.5px] font-medium text-[#2B1A11] truncate">{user?.nama}</span>
-                <span className="block text-[11px] text-[#7A6455] truncate">{user?.email}</span>
-              </span>
-            </div>
+            <ProfileMenu onLogout={handleLogout} roleLabel={user?.peran === 'admin' ? 'Administrator' : 'Ruang Pasangan'} showEmail />
           </div>
         </header>
 
@@ -200,8 +218,6 @@ export const UserLayout: React.FC = () => {
           </Suspense>
         </main>
       </div>
-
-      <AccountSecurityModal open={securityOpen} onClose={() => setSecurityOpen(false)} />
     </div>
   );
 };

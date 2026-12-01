@@ -167,6 +167,59 @@
 .admin-compact .type-title {
   font-size: 1.25rem;
 }
+/* Judul halaman menu pengguna (di atas breadcrumb), seukuran judul admin */
+.user-page-title {
+  font-size: 1.75rem;
+}
+@media (width >= 64rem) {
+  .user-page-title {
+    font-size: 2rem;
+  }
+}
+/* Cetak invoice: hanya lembar invoice (.print-sheet di <body>) yang dicetak,
+   seluruh tampilan aplikasi (#root, toast, modal) disembunyikan. */
+.print-sheet {
+  display: none;
+}
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+  body:has(> .print-sheet) > *:not(.print-sheet) {
+    display: none !important;
+  }
+  body:has(> .print-sheet) {
+    background: #fff !important;
+  }
+  .print-sheet {
+    display: block;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .print-sheet > div {
+    box-shadow: none;
+    border-color: rgb(0 0 0 / 0.15);
+    padding: 1.75rem;
+  }
+}
+/* Katalog di dalam ruang pengguna: konten rata kiri mengikuti sidebar,
+   bukan dipusatkan ke lebar layar penuh (yang membuat jarak terlalu jauh). */
+.catalog-embedded {
+  --catalog-vw: 80rem; /* => gutter karosel = 2rem, sama dengan lg:px-8 */
+}
+.catalog-embedded .max-w-7xl {
+  max-width: none;
+}
+/* Judul halaman tiap menu admin (di atas breadcrumb) */
+.admin-compact .admin-page-title {
+  font-size: 1.75rem;
+}
+@media (width >= 64rem) {
+  .admin-compact .admin-page-title {
+    font-size: 2rem;
+  }
+}
 .admin-compact .type-section {
   font-size: 1.0625rem;
 }

@@ -379,7 +379,7 @@ export const PublicInvitationPage: React.FC = () => {
   const frameSrc = `${window.location.pathname}${window.location.search}#/u/${slug}?${frameParams.toString()}`;
 
   return (
-    <div className="relative min-h-screen w-full overflow-x-hidden">
+    <div className="relative min-h-screen w-full overflow-x-clip">
       {/* Draft Status Banner if status === 'draf' */}
       {effectiveStatus === 'draf' && (
         <div className="sticky top-0 z-40 bg-[#D9773A] text-[#2B2320] px-4 py-2 text-center text-xs font-medium flex items-center justify-center gap-2">
@@ -389,7 +389,9 @@ export const PublicInvitationPage: React.FC = () => {
       )}
 
       {/* Desktop Device View Mode Switcher (HP vs Layar Lebar) */}
-      <div className={`hidden lg:flex fixed ${isDraft ? 'top-12' : 'top-3'} left-1/2 -translate-x-1/2 z-50 items-center gap-1 bg-[#1A1A1E]/85 backdrop-blur-md border border-white/10 rounded-full p-1 shadow-lg text-xs select-none`}>
+      <div className={`hidden lg:flex fixed ${isDraft ? 'top-12' : 'top-3'} ${
+        desktopDeviceView === 'desktop' ? 'left-3/4 xl:left-[70.8333%]' : 'left-1/2'
+      } -translate-x-1/2 z-50 items-center gap-1 bg-[#1A1A1E]/85 backdrop-blur-md border border-white/10 rounded-full p-1 shadow-lg text-xs select-none`}>
         <button
           type="button"
           onClick={() => setDesktopDeviceView('phone')}

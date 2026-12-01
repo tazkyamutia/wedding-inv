@@ -1,6 +1,6 @@
 # Undangin Backend API
 
-REST API untuk platform undangan pernikahan digital Undangin. Dibangun dengan Express + TypeScript, dengan penyimpanan permanen di PostgreSQL (mis. Supabase) bila `DATABASE_URL` diisi. Bila kosong, server memakai SQLite bawaan Node (`node:sqlite`, Node ≥ 22.5) untuk pengembangan lokal tanpa server database.
+REST API untuk platform undangan pernikahan digital Undangin. Dibangun dengan Express + TypeScript, dengan penyimpanan permanen di MySQL (≥ 8.0, mis. Laragon/XAMPP untuk lokal).
 
 Alur penggunaan web dari sisi pengguna ada di [`../ALUR_PENGGUNAAN.md`](../ALUR_PENGGUNAAN.md).
 
@@ -14,16 +14,13 @@ npm run dev            # http://localhost:5000
 
 Produksi: `npm run build`, lalu `npm start`.
 
-### Database Supabase
+### Database MySQL
 
-1. Buat project di [supabase.com](https://supabase.com), lalu buka **Connect** → **Session pooler** dan salin connection string-nya (mode ini mendukung IPv4; koneksi *Direct* hanya IPv6).
-2. Isi `DATABASE_URL` di `backend/.env` dengan string tersebut, ganti `[YOUR-PASSWORD]` dengan kata sandi database.
-3. Jalankan `npm run dev`. Tabel, indeks, unique key, dan foreign key dibuat otomatis, Row Level Security diaktifkan tanpa policy sehingga tabel tidak bisa dibaca lewat Data API/anon key, hanya lewat server ini.
+1. Nyalakan MySQL (mis. Laragon). Bawaan lokal: user `root`, kata sandi kosong.
+2. Isi `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` di `backend/.env` (bawaan database `weddinginv_db`).
+3. Jalankan `npm run dev`. Database (bila user punya hak `CREATE`), tabel, indeks, unique key, dan foreign key dibuat otomatis; kolom baru di `src/store.ts` ditambahkan otomatis ke tabel yang sudah ada.
 
-   Setiap tabel berbentuk kolom & baris biasa (mis. `users.email`, `orders.jumlah`, `wishes.waktu`); hanya isi yang bersarang (konfigurasi undangan, daftar fitur, palet warna) disimpan sebagai kolom `jsonb`. Skema kolom tiap tabel ada di `src/store.ts`. Database format lama (`id + data` JSON) dipindahkan otomatis saat server menyala, dan tabel lamanya disimpan sebagai `<nama>_lama`; hapus tabel `_lama` itu bila data sudah dicek.
-4. Punya data lama di SQLite? Pindahkan sekali dengan `npm run db:migrate` (dokumen yang sudah ada di Supabase dilewati; tambahkan `-- --timpa` untuk menimpa).
-
-Di Node 22.5–23.x, mode SQLite dan `db:migrate` butuh `NODE_OPTIONS=--experimental-sqlite`. Mode PostgreSQL tidak butuh flag ini.
+   Setiap tabel berbentuk kolom & baris biasa (mis. `users.email`, `orders.jumlah`, `wishes.waktu`); hanya isi yang bersarang (konfigurasi undangan, daftar fitur, palet warna) disimpan sebagai kolom `JSON`. Waktu disimpan dalam UTC. Skema kolom tiap tabel ada di `src/store.ts`. Lihat isinya dengan HeidiSQL (bawaan Laragon), phpMyAdmin, atau MySQL Workbench.
 
 Foto unggahan dikirim ke CDN Kroombox bila `CDN_API_URL` dan `CDN_API_KEY` (atau `CDN_JWT_TOKEN`) terisi; alamat fotonya `<CDN_PUBLIC_URL>/api/bridge/view/<fileId>`. Audio, dan foto saat CDN tidak aktif, disimpan di disk server (`UPLOAD_DIR`), bukan di database. Status CDN dicetak saat server mulai (`[cdn] Penyimpanan foto: …`).
 
@@ -36,10 +33,11 @@ Saat pertama kali jalan, server mengisi katalog template, paket harga, kode prom
 | `PORT` | Port server (bawaan `5000`) |
 | `CLIENT_URL` | Origin frontend untuk CORS; boleh beberapa, pisahkan dengan koma |
 | `JWT_SECRET` | Kunci penandatangan token sesi (wajib, minimal 16 karakter) |
-| `DATABASE_URL` | Connection string PostgreSQL/Supabase (Session pooler). Kosong = SQLite lokal |
-| `DATABASE_SSL` | Kosong: TLS tanpa verifikasi sertifikat (cocok untuk Supabase; mati otomatis untuk localhost). `verify` = verifikasi sertifikat, `disable` = tanpa TLS |
-| `DB_POOL_MAX` | Jumlah maksimum koneksi pool PostgreSQL (bawaan `10`) |
-| `DB_FILE` | Lokasi file SQLite bila `DATABASE_URL` kosong (bawaan `data/undangin.db`) |
+| `DB_HOST`, `DB_PORT` | Alamat server MySQL (bawaan `127.0.0.1:3306`) |
+| `DB_USER`, `DB_PASSWORD` | Akun MySQL (bawaan `root`, kata sandi kosong) |
+| `DB_NAME` | Nama database (bawaan `weddinginv_db`) |
+| `DB_SSL` | Kosong = tanpa TLS (lokal), `require` = terenkripsi tanpa verifikasi sertifikat, `verify` = verifikasi sertifikat |
+| `DB_POOL_MAX` | Jumlah maksimum koneksi pool MySQL (bawaan `10`) |
 | `UPLOAD_DIR` | Folder file unggahan lokal: sambutan suara & musik, juga foto bila CDN tidak aktif (bawaan `data/uploads`) |
 | `CDN_API_URL` | Alamat API CDN Kroombox, mis. `https://api-cdn.kroombox.com`. Kosong = foto disimpan di disk |
 | `CDN_PUBLIC_URL` | Alamat publik untuk menampilkan foto (custom domain CDN). Kosong = `CDN_API_URL` |
@@ -50,7 +48,7 @@ Saat pertama kali jalan, server mengisi katalog template, paket harga, kode prom
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Akun admin yang dibuat otomatis bila belum ada |
 | `GOOGLE_CLIENT_ID` | OAuth Client ID (Web) untuk tombol "Lanjutkan dengan Google"; tambahkan origin frontend ke *Authorized JavaScript origins* |
 | `PAYMENT_MODE` | `simulasi` (bayar langsung lunas) atau `manual` (diverifikasi admin). Kosong: `simulasi` hanya bila `NODE_ENV=development`. Produksi selalu `manual` |
-| `SEED_DEMO_ACCOUNTS` | `true` untuk membuat akun demo berkata sandi bawaan (bukan di produksi; di produksi akun lama berkata sandi bawaan ditangguhkan) |
+| `TEST_USER_EMAIL`, `TEST_USER_PASSWORD` | Opsional: akun pasangan untuk pengujian lokal, dibuat bila belum ada |
 | `PAYMENT_ACCOUNTS` | Rekening tujuan transfer mode manual: `Bank\|Nomor\|Atas Nama;...` |
 | `DATA_SECRET` | Kunci enkripsi kata sandi undangan (bawaan: `JWT_SECRET`). Jangan diganti setelah dipakai |
 | `APP_URL` | Alamat aplikasi web untuk tautan reset sandi dan `/s/<slug>` (bawaan: alamat pertama `CLIENT_URL`) |
@@ -64,8 +62,8 @@ Saat pertama kali jalan, server mengisi katalog template, paket harga, kode prom
 src/
   server.ts        titik masuk (seed + listen)
   app.ts           middleware, routing, error handler
-  db.ts            lapisan tabel berkolom (PostgreSQL atau SQLite), skema tiap tabel di store.ts
-  scripts/         migrate-sqlite-to-postgres.ts (npm run db:migrate)
+  db.ts            lapisan tabel berkolom (MySQL), skema tiap tabel di store.ts
+  scripts/         create-admin.ts (npm run admin:create)
   store.ts         daftar koleksi + seed awal
   auth.ts          hash kata sandi (scrypt), token JWT, middleware peran
   http.ts          helper error & validasi

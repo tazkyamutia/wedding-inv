@@ -102,7 +102,8 @@ function matchesColorGroup(warnaDominan: string[], groupId: string): boolean {
   }
 }
 
-export const CatalogPage: React.FC = () => {
+/** `embedded`: tampil di dalam ruang pengguna (header 64px), bukan di halaman publik. */
+export const CatalogPage: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
 
@@ -190,7 +191,7 @@ export const CatalogPage: React.FC = () => {
   );
 
   return (
-    <div className="relative pb-16">
+    <div className={`relative pb-16 ${embedded ? 'catalog-embedded' : ''}`}>
       {loading ? (
         <div className="mx-auto grid max-w-7xl gap-6 px-4 py-10 sm:px-6 md:grid-cols-2 lg:px-8">
           <div className="space-y-4">
@@ -207,7 +208,7 @@ export const CatalogPage: React.FC = () => {
       {/* ================= Bar filter (sticky mulai layar sm) =================
           Satu baris di desktop: tab gaya (bisa digeser) di kiri, cari di kanan.
           Di HP: cari di atas, tab gaya di bawah. */}
-      <div className="relative z-30 border-y border-[#EFE6DC] bg-[#FFFDF9]/95 backdrop-blur-md sm:sticky sm:top-[72px]">
+      <div className={`relative z-30 border-y border-[#EFE6DC] bg-[#FFFDF9]/95 backdrop-blur-md sm:sticky ${embedded ? 'sm:top-16' : 'sm:top-[72px]'}`}>
         <div className="mx-auto flex max-w-7xl flex-col px-4 sm:px-6 md:h-14 md:flex-row md:items-stretch md:gap-8 lg:px-8">
           <label className="relative order-1 mt-3 block md:order-2 md:mt-0 md:flex md:w-64 md:shrink-0 md:items-center">
             <Search className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A7565]" aria-hidden="true" />

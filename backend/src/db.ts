@@ -1,24 +1,17 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { mkdirSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import type { Pool, PoolClient } from 'pg';
+import mysql, { type Pool, type PoolConnection, type PoolOptions, type ResultSetHeader } from 'mysql2/promise';
 
 /**
- * Penyimpanan permanen. Setiap koleksi adalah satu tabel relasional biasa:
+ * Penyimpanan permanen di MySQL. Setiap koleksi adalah satu tabel relasional biasa:
  * satu properti tingkat atas = satu kolom bertipe (teks, angka, boolean, tanggal).
  * Hanya isi yang memang bersarang (mis. konfigurasi undangan, daftar fitur) yang
  * disimpan sebagai kolom JSON.
  *
- *  - DATABASE_URL diisi (mis. Supabase) → PostgreSQL.
- *  - DATABASE_URL kosong → SQLite bawaan Node (node:sqlite) di file DB_FILE,
- *    praktis untuk pengembangan lokal tanpa server database.
- *
- * Tabel format lama (`id + data` JSON) otomatis dipindahkan ke format kolom saat
- * server menyala; tabel lama disimpan sebagai `<nama>_lama` sebagai cadangan.
+ * Koneksi diatur lewat DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME (lihat .env.example).
+ * Tabel dibuat otomatis saat server menyala; kolom baru di skema ditambahkan otomatis.
  */
 
 type Row = Record<string, unknown>;
-type DriverKind = 'postgres' | 'sqlite';
 
 export type ColumnType = 'text' | 'int' | 'real' | 'bool' | 'json' | 'date' | 'timestamp';
 
@@ -41,235 +34,135 @@ export interface CollectionSchema<T> {
   columns: { [K in keyof T]-?: ColumnSpec };
 }
 
-interface Driver {
-  readonly kind: DriverKind;
-  /** SQL ditulis dengan placeholder `?`; driver Postgres menggantinya menjadi $1, $2, … */
-  query(sql: string, params?: unknown[]): Promise<Row[]>;
-  run(sql: string, params?: unknown[]): Promise<number>;
-  transaction<R>(fn: () => Promise<R>): Promise<R>;
-  /** Nama kolom tabel yang sudah ada (kosong bila tabel belum ada). */
-  columnsOf(table: string): Promise<string[]>;
-  /** Ganti nama tabel format lama menjadi `<table>_lama` beserta indeksnya. */
-  retireTable(table: string): Promise<string>;
-  close(): Promise<void>;
-}
-
 // ---------------------------------------------------------------------------
-// PostgreSQL (Supabase)
+// Koneksi
 // ---------------------------------------------------------------------------
 
-async function createPostgresDriver(url: string): Promise<Driver> {
-  const { default: pg } = await import('pg');
-  const host = (() => {
-    try {
-      return new URL(url).hostname;
-    } catch {
-      return '';
-    }
-  })();
-  const local = ['localhost', '127.0.0.1', '::1'].includes(host);
-  const sslMode = (process.env.DATABASE_SSL || '').trim().toLowerCase();
-  // Supabase mewajibkan TLS. Sertifikatnya tidak ditandatangani CA publik bawaan Node,
-  // jadi koneksi dienkripsi tanpa verifikasi rantai kecuali DATABASE_SSL=verify.
-  const ssl =
-    sslMode === 'disable' || (local && sslMode === '')
-      ? false
-      : { rejectUnauthorized: sslMode === 'verify' };
-
-  // Aplikasi memakai string ISO untuk tanggal: DATE dibiarkan "YYYY-MM-DD",
-  // TIMESTAMPTZ dikembalikan sebagai "YYYY-MM-DDTHH:mm:ss.sssZ".
-  const parseTimestamp = pg.types.getTypeParser(pg.types.builtins.TIMESTAMPTZ);
-  const types = {
-    getTypeParser: ((oid: number, format?: 'text' | 'binary') => {
-      if (oid === pg.types.builtins.DATE) return (v: string) => v;
-      if (oid === pg.types.builtins.TIMESTAMPTZ) return (v: string) => (parseTimestamp(v) as Date).toISOString();
-      return pg.types.getTypeParser(oid, format as 'text');
-    }) as typeof pg.types.getTypeParser,
-  };
-
-  const pool: Pool = new pg.Pool({
-    connectionString: url,
-    ssl,
-    max: Number(process.env.DB_POOL_MAX) || 10,
-    types,
-  });
-  pool.on('error', (err) => console.error('[db] Koneksi PostgreSQL terputus:', err.message));
-
-  const txClient = new AsyncLocalStorage<PoolClient>();
-  const toPg = (sql: string) => {
-    let i = 0;
-    return sql.replace(/\?/g, () => `$${++i}`);
-  };
-  const exec = (sql: string, params: unknown[] = []) => (txClient.getStore() ?? pool).query(toPg(sql), params);
-
-  const columnsOf = async (table: string) => {
-    const { rows } = await exec(
-      `SELECT column_name FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = ?`,
-      [table]
-    );
-    return rows.map((r) => String(r.column_name));
-  };
-
-  return {
-    kind: 'postgres',
-    async query(sql, params) {
-      return (await exec(sql, params)).rows as Row[];
-    },
-    async run(sql, params) {
-      return (await exec(sql, params)).rowCount ?? 0;
-    },
-    columnsOf,
-    async retireTable(table) {
-      const legacy = `${table}_lama`;
-      if ((await columnsOf(legacy)).length) {
-        throw new Error(`Tabel ${legacy} sudah ada. Hapus atau ganti namanya dulu sebelum memindahkan ${table}.`);
-      }
-      await exec(`ALTER TABLE ${table} RENAME TO ${legacy}`);
-      // Nama indeks & sequence berlaku untuk seluruh skema: ganti juga agar tabel baru bisa memakainya.
-      const { rows } = await exec(`SELECT indexname FROM pg_indexes WHERE schemaname = current_schema() AND tablename = ?`, [legacy]);
-      for (const r of rows) await exec(`ALTER INDEX "${r.indexname}" RENAME TO "${r.indexname}_lama"`);
-      await exec(`ALTER SEQUENCE IF EXISTS ${table}_seq_seq RENAME TO ${legacy}_seq_seq`);
-      return legacy;
-    },
-    async transaction(fn) {
-      if (txClient.getStore()) return fn();
-      const client = await pool.connect();
-      try {
-        await client.query('BEGIN');
-        const result = await txClient.run(client, fn);
-        await client.query('COMMIT');
-        return result;
-      } catch (err) {
-        await client.query('ROLLBACK').catch(() => undefined);
-        throw err;
-      } finally {
-        client.release();
-      }
-    },
-    close: () => pool.end(),
-  };
-}
-
-// ---------------------------------------------------------------------------
-// SQLite (pengembangan lokal)
-// ---------------------------------------------------------------------------
-
-async function createSqliteDriver(file: string): Promise<Driver> {
-  const { DatabaseSync } = await import('node:sqlite');
-  mkdirSync(dirname(file), { recursive: true });
-  const sqlite = new DatabaseSync(file);
-  sqlite.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
-
-  // SQLite sinkron: transaksi tidak bisa bersarang dengan query lain di tengah await,
-  // jadi semua transaksi diantrikan satu per satu.
-  let queue: Promise<unknown> = Promise.resolve();
-  const inTx = new AsyncLocalStorage<boolean>();
-  const all = (sql: string, params: unknown[] = []) => sqlite.prepare(sql).all(...(params as never[])) as Row[];
-  const columnsOf = async (table: string) => all(`SELECT name FROM pragma_table_info(?)`, [table]).map((r) => String(r.name));
-
-  return {
-    kind: 'sqlite',
-    async query(sql, params) {
-      return all(sql, params);
-    },
-    async run(sql, params = []) {
-      return Number(sqlite.prepare(sql).run(...(params as never[])).changes);
-    },
-    columnsOf,
-    async retireTable(table) {
-      const legacy = `${table}_lama`;
-      if ((await columnsOf(legacy)).length) {
-        throw new Error(`Tabel ${legacy} sudah ada. Hapus atau ganti namanya dulu sebelum memindahkan ${table}.`);
-      }
-      sqlite.exec(`ALTER TABLE ${table} RENAME TO ${legacy}`);
-      for (const r of all(`SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = ? AND sql IS NOT NULL`, [legacy])) {
-        sqlite.exec(`DROP INDEX "${r.name}"`);
-      }
-      return legacy;
-    },
-    async transaction(fn) {
-      if (inTx.getStore()) return fn();
-      const task = queue.then(async () => {
-        sqlite.exec('BEGIN');
-        try {
-          const result = await inTx.run(true, fn);
-          sqlite.exec('COMMIT');
-          return result;
-        } catch (err) {
-          sqlite.exec('ROLLBACK');
-          throw err;
-        }
-      });
-      queue = task.catch(() => undefined);
-      return task;
-    },
-    close: async () => sqlite.close(),
-  };
-}
-
-// ---------------------------------------------------------------------------
-// Inisialisasi
-// ---------------------------------------------------------------------------
-
-let driver: Driver | undefined;
+let pool: Pool | undefined;
+const txConn = new AsyncLocalStorage<PoolConnection>();
 const registered: { ensure(): Promise<void> }[] = [];
 
-function current(): Driver {
-  if (!driver) throw new Error('Database belum diinisialisasi. Panggil initDb() saat server menyala.');
-  return driver;
+function current(): Pool {
+  if (!pool) throw new Error('Database belum diinisialisasi. Panggil initDb() saat server menyala.');
+  return pool;
 }
 
-/** Hubungkan ke database dan buat tabel semua koleksi yang terdaftar (urutan pendaftaran = urutan foreign key). */
-export async function initDb(): Promise<DriverKind> {
-  if (driver) return driver.kind;
-  const url = (process.env.DATABASE_URL || '').trim();
-  driver = url
-    ? await createPostgresDriver(url)
-    : await createSqliteDriver(resolve(process.env.DB_FILE || 'data/undangin.db'));
+async function exec(sql: string, params: unknown[] = []): Promise<Row[] | ResultSetHeader> {
+  const [result] = await (txConn.getStore() ?? current()).query(sql, params);
+  return result as Row[] | ResultSetHeader;
+}
+
+async function query(sql: string, params: unknown[] = []): Promise<Row[]> {
+  return (await exec(sql, params)) as Row[];
+}
+
+async function run(sql: string, params: unknown[] = []): Promise<number> {
+  return ((await exec(sql, params)) as ResultSetHeader).affectedRows ?? 0;
+}
+
+function connectionOptions(): PoolOptions & { database: string } {
+  const sslMode = (process.env.DB_SSL || '').trim().toLowerCase();
+  return {
+    host: (process.env.DB_HOST || '127.0.0.1').trim(),
+    port: Number(process.env.DB_PORT) || 3306,
+    user: (process.env.DB_USER || 'root').trim(),
+    password: process.env.DB_PASSWORD || '',
+    database: safe((process.env.DB_NAME || 'weddinginv_db').trim()),
+    // Kosong = tanpa TLS (MySQL lokal). require = terenkripsi tanpa verifikasi, verify = verifikasi sertifikat.
+    ssl: sslMode === 'require' || sslMode === 'verify' ? { rejectUnauthorized: sslMode === 'verify' } : undefined,
+    charset: 'utf8mb4',
+    timezone: 'Z',
+    // affectedRows UPDATE = baris yang cocok (bukan hanya yang berubah), dipakai put().
+    flags: ['+FOUND_ROWS'],
+    // Tanggal dikembalikan sebagai teks; JSON sebagai teks mentah lalu di-parse decode().
+    dateStrings: true,
+    typeCast: (field, next) => (field.type === 'JSON' ? field.string('utf8') : next()),
+  };
+}
+
+/** Hubungkan ke MySQL dan buat tabel semua koleksi yang terdaftar (urutan pendaftaran = urutan foreign key). */
+export async function initDb(): Promise<string> {
+  const options = connectionOptions();
+  const label = `MySQL ${options.host}:${options.port}/${options.database}`;
+  if (pool) return label;
+
+  // Buat database bila belum ada (butuh hak CREATE; di hosting biasanya sudah dibuat dari panel).
+  try {
+    const { database, ...server } = options;
+    const conn = await mysql.createConnection(server);
+    await conn.query(`CREATE DATABASE IF NOT EXISTS \`${database}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_bin`);
+    await conn.end();
+  } catch (err) {
+    console.warn(`[db] Tidak bisa memastikan database ${options.database} ada:`, (err as Error).message);
+  }
+
+  pool = mysql.createPool({ ...options, connectionLimit: Number(process.env.DB_POOL_MAX) || 10 });
   for (const c of registered) await c.ensure();
-  return driver.kind;
+  return label;
 }
 
 export async function closeDb(): Promise<void> {
-  await driver?.close();
-  driver = undefined;
+  await pool?.end();
+  pool = undefined;
 }
 
+/** Jalankan beberapa perubahan sekaligus (semua atau tidak sama sekali). */
+export async function transaction<R>(fn: () => Promise<R>): Promise<R> {
+  if (txConn.getStore()) return fn();
+  const conn = await current().getConnection();
+  try {
+    await conn.beginTransaction();
+    const result = await txConn.run(conn, fn);
+    await conn.commit();
+    return result;
+  } catch (err) {
+    await conn.rollback().catch(() => undefined);
+    throw err;
+  } finally {
+    conn.release();
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Skema & konversi nilai
+// ---------------------------------------------------------------------------
+
 const SAFE_NAME = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
-const safe = (name: string) => {
+function safe(name: string): string {
   if (!SAFE_NAME.test(name)) throw new Error(`Nama kolom/tabel tidak valid: ${name}`);
   return name;
-};
+}
+const q = (name: string) => `\`${name}\``;
 const snake = (name: string) => name.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
-
-const SQL_TYPES: Record<DriverKind, Record<ColumnType, string>> = {
-  postgres: {
-    text: 'TEXT',
-    int: 'INTEGER',
-    real: 'DOUBLE PRECISION',
-    bool: 'BOOLEAN',
-    json: 'JSONB',
-    date: 'DATE',
-    timestamp: 'TIMESTAMPTZ',
-  },
-  sqlite: {
-    text: 'TEXT',
-    int: 'INTEGER',
-    real: 'REAL',
-    bool: 'INTEGER',
-    json: 'TEXT',
-    date: 'TEXT',
-    timestamp: 'TEXT',
-  },
-};
 
 interface Column extends ColumnSpec {
   prop: string;
   name: string;
+  /** Kolom kunci, unik, terindeks, atau foreign key (teksnya harus VARCHAR agar bisa diindeks). */
+  keyed: boolean;
+}
+
+function sqlType(col: Column): string {
+  switch (col.type) {
+    case 'text':
+      return col.keyed ? 'VARCHAR(191)' : 'MEDIUMTEXT';
+    case 'int':
+      return 'BIGINT';
+    case 'real':
+      return 'DOUBLE';
+    case 'bool':
+      return 'TINYINT(1)';
+    case 'json':
+      return 'JSON';
+    case 'date':
+      return 'DATE';
+    case 'timestamp':
+      return 'DATETIME(3)';
+  }
 }
 
 /** Ubah nilai properti menjadi nilai kolom; nilai yang tidak sesuai tipe menjadi NULL. */
-function encode(col: Column, value: unknown, kind: DriverKind): unknown {
+function encode(col: Column, value: unknown): unknown {
   if (value === undefined || value === null) return null;
   switch (col.type) {
     case 'text':
@@ -283,7 +176,7 @@ function encode(col: Column, value: unknown, kind: DriverKind): unknown {
       return Number.isFinite(n) ? n : null;
     }
     case 'bool':
-      return kind === 'sqlite' ? (value ? 1 : 0) : Boolean(value);
+      return value ? 1 : 0;
     case 'json':
       return JSON.stringify(value);
     case 'date': {
@@ -292,7 +185,8 @@ function encode(col: Column, value: unknown, kind: DriverKind): unknown {
     }
     case 'timestamp': {
       const d = new Date(String(value));
-      return Number.isNaN(d.getTime()) ? null : d.toISOString();
+      // Disimpan dalam UTC: "YYYY-MM-DD HH:mm:ss.sss".
+      return Number.isNaN(d.getTime()) ? null : d.toISOString().slice(0, 23).replace('T', ' ');
     }
   }
 }
@@ -306,10 +200,21 @@ function decode(col: Column, value: unknown): unknown {
     case 'int':
     case 'real':
       return Number(value);
+    case 'date':
+      return String(value).slice(0, 10);
+    case 'timestamp': {
+      // Aplikasi memakai string ISO: "YYYY-MM-DDTHH:mm:ss.sssZ".
+      const d = new Date(`${String(value).replace(' ', 'T')}Z`);
+      return Number.isNaN(d.getTime()) ? value : d.toISOString();
+    }
     default:
       return value;
   }
 }
+
+// ---------------------------------------------------------------------------
+// Koleksi
+// ---------------------------------------------------------------------------
 
 export class Collection<T extends object> {
   readonly keyField: keyof T & string;
@@ -328,6 +233,7 @@ export class Collection<T extends object> {
       ...spec,
       prop,
       name: safe(spec.column ?? snake(prop)),
+      keyed: prop === schema.key || Boolean(spec.unique || spec.index || spec.references),
     }));
     for (const c of this.columns) this.byProp.set(c.prop, c);
     const key = this.byProp.get(schema.key);
@@ -342,62 +248,48 @@ export class Collection<T extends object> {
     return col;
   }
 
-  /** Dipanggil initDb(): buat tabel & indeks, dan pindahkan tabel format lama bila ada. */
+  private needsIndex(c: Column): boolean {
+    return Boolean(c.index || c.references) && !c.unique && c !== this.key;
+  }
+
+  /** Dipanggil initDb(): buat tabel bila belum ada, atau tambahkan kolom baru di skema. */
   async ensure(): Promise<void> {
-    const d = current();
-    const existing = await d.columnsOf(this.table);
-    const isLegacy = existing.includes('data') && !this.columns.some((c) => c.name === 'data');
-    const legacy = isLegacy ? await d.retireTable(this.table) : undefined;
-    // Tabel sudah format kolom tetapi skemanya bertambah: tambahkan kolom yang belum ada.
-    if (!isLegacy && existing.length) {
+    const t = this.table;
+    const existing = (
+      await query(`SELECT COLUMN_NAME AS name FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ?`, [t])
+    ).map((r) => String(r.name));
+
+    if (existing.length) {
+      // Tabel sudah ada: hanya tambahkan kolom yang belum ada (tanpa DDL lain setiap server menyala).
       for (const c of this.columns.filter((c) => !existing.includes(c.name))) {
-        await d.run(`ALTER TABLE ${this.table} ADD COLUMN ${c.name} ${SQL_TYPES[d.kind][c.type]}`);
+        const parts = [`ADD COLUMN ${q(c.name)} ${sqlType(c)}`];
+        if (c.unique) parts.push(`ADD UNIQUE KEY ${q(`uq_${t}_${c.name}`)} (${q(c.name)})`);
+        else if (this.needsIndex(c)) parts.push(`ADD KEY ${q(`idx_${t}_${c.name}`)} (${q(c.name)})`);
+        await run(`ALTER TABLE ${q(t)} ${parts.join(', ')}`);
+        console.log(`[db] ${t}: kolom ${c.name} ditambahkan`);
       }
+      return;
     }
 
     const defs = this.columns.map((c) => {
-      const parts = [c.name, SQL_TYPES[d.kind][c.type]];
-      if (c === this.key) parts.push('PRIMARY KEY');
-      else {
-        if (c.notNull) parts.push('NOT NULL');
-        if (c.unique) parts.push('UNIQUE');
-      }
-      if (c.references) parts.push(`REFERENCES ${c.references}`);
+      const parts = [q(c.name), sqlType(c)];
+      if (c === this.key || c.notNull) parts.push('NOT NULL');
       return parts.join(' ');
     });
-    // Postgres: kolom seq menjaga urutan sisip (SQLite memakai rowid).
-    if (d.kind === 'postgres') defs.push('seq BIGSERIAL');
-    await d.run(`CREATE TABLE IF NOT EXISTS ${this.table} (\n  ${defs.join(',\n  ')}\n)`);
-    if (d.kind === 'postgres') {
-      // Supabase membuka skema public lewat Data API (anon key). Aktifkan RLS tanpa
-      // policy agar tabel hanya bisa diakses server ini (pemilik tabel melewati RLS).
-      await d.run(`ALTER TABLE ${this.table} ENABLE ROW LEVEL SECURITY`);
-      await d.run(`CREATE INDEX IF NOT EXISTS idx_${this.table}_seq ON ${this.table} (seq)`);
-    }
+    // Kolom seq menjaga urutan sisip (data terbaru tampil lebih dulu).
+    defs.push('`seq` BIGINT NOT NULL AUTO_INCREMENT');
+    defs.push(`PRIMARY KEY (${q(this.key.name)})`);
+    defs.push(`UNIQUE KEY ${q(`uq_${t}_seq`)} (\`seq\`)`);
     for (const c of this.columns) {
-      if ((c.index || c.references) && !c.unique && c !== this.key) {
-        await d.run(`CREATE INDEX IF NOT EXISTS idx_${this.table}_${c.name} ON ${this.table} (${c.name})`);
-      }
+      if (c.unique && c !== this.key) defs.push(`UNIQUE KEY ${q(`uq_${t}_${c.name}`)} (${q(c.name)})`);
+      else if (this.needsIndex(c)) defs.push(`KEY ${q(`idx_${t}_${c.name}`)} (${q(c.name)})`);
+      // Foreign key MySQL harus ditulis di tingkat tabel (REFERENCES di definisi kolom diabaikan).
+      if (c.references) defs.push(`CONSTRAINT ${q(`fk_${t}_${c.name}`)} FOREIGN KEY (${q(c.name)}) REFERENCES ${c.references}`);
     }
-
-    if (legacy) await this.importLegacy(legacy);
-  }
-
-  /** Salin dokumen dari tabel format lama (`id + data` JSON) ke tabel kolom. */
-  private async importLegacy(legacy: string): Promise<void> {
-    const d = current();
-    const rows = await d.query(`SELECT data FROM ${legacy} ORDER BY ${d.kind === 'postgres' ? 'seq' : 'rowid'} ASC`);
-    let copied = 0;
-    for (const row of rows) {
-      const doc = (typeof row.data === 'string' ? JSON.parse(row.data) : row.data) as T;
-      try {
-        await this.put(doc);
-        copied++;
-      } catch (err) {
-        console.warn(`[db] ${this.table}: dokumen ${String(doc[this.keyField])} dilewati —`, (err as Error).message);
-      }
-    }
-    console.log(`[db] ${this.table}: ${copied} dari ${rows.length} baris dipindahkan ke format kolom (cadangan: ${legacy})`);
+    await run(
+      `CREATE TABLE IF NOT EXISTS ${q(t)} (\n  ${defs.join(',\n  ')}\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin`
+    );
+    console.log(`[db] Tabel ${t} dibuat`);
   }
 
   /** Ubah satu baris database menjadi dokumen. Kolom NULL tidak dimunculkan sebagai properti. */
@@ -411,10 +303,8 @@ export class Collection<T extends object> {
   }
 
   private async select(where = '', params: unknown[] = []): Promise<T[]> {
-    const d = current();
-    const order = d.kind === 'postgres' ? 'seq' : 'rowid';
-    const cols = this.columns.map((c) => c.name).join(', ');
-    const rows = await d.query(`SELECT ${cols} FROM ${this.table} ${where} ORDER BY ${order} DESC`, params);
+    const cols = this.columns.map((c) => q(c.name)).join(', ');
+    const rows = await query(`SELECT ${cols} FROM ${q(this.table)} ${where} ORDER BY \`seq\` DESC`, params);
     return rows.map((r) => this.fromRow(r));
   }
 
@@ -425,7 +315,7 @@ export class Collection<T extends object> {
   /** Semua dokumen dengan properti = value. */
   where(field: string, value: string | number): Promise<T[]> {
     const col = this.column(field);
-    return this.select(`WHERE ${col.name} = ?`, [encode(col, value, current().kind)]);
+    return this.select(`WHERE ${q(col.name)} = ?`, [encode(col, value)]);
   }
 
   async findOne(field: string, value: string | number): Promise<T | undefined> {
@@ -433,45 +323,45 @@ export class Collection<T extends object> {
   }
 
   async get(id: string): Promise<T | undefined> {
-    return (await this.select(`WHERE ${this.key.name} = ?`, [id]))[0];
+    return (await this.select(`WHERE ${q(this.key.name)} = ?`, [id]))[0];
   }
 
   /** Sisipkan atau ganti dokumen berdasarkan primary key. */
   async put(doc: T): Promise<T> {
-    const d = current();
     for (const prop of Object.keys(doc)) {
       if (!this.byProp.has(prop) && !this.warned.has(prop)) {
         this.warned.add(prop);
         console.warn(`[db] ${this.table}: properti "${prop}" tidak punya kolom dan tidak disimpan`);
       }
     }
-    const values = this.columns.map((c) => encode(c, (doc as Record<string, unknown>)[c.prop], d.kind));
-    const placeholders = this.columns.map((c) => (d.kind === 'postgres' && c.type === 'json' ? '?::jsonb' : '?'));
-    const updates = this.columns.filter((c) => c !== this.key).map((c) => `${c.name} = excluded.${c.name}`);
-    await d.run(
-      `INSERT INTO ${this.table} (${this.columns.map((c) => c.name).join(', ')}) VALUES (${placeholders.join(', ')}) ` +
-        `ON CONFLICT (${this.key.name}) DO UPDATE SET ${updates.join(', ')}`,
-      values
+    const value = (c: Column) => encode(c, (doc as Record<string, unknown>)[c.prop]);
+    const rest = this.columns.filter((c) => c !== this.key);
+    // UPDATE lalu INSERT (bukan ON DUPLICATE KEY UPDATE): bentrok di kolom unik lain
+    // (mis. email/slug) tetap ditolak, bukan diam-diam menimpa baris lain.
+    const updated = await run(
+      `UPDATE ${q(this.table)} SET ${rest.map((c) => `${q(c.name)} = ?`).join(', ')} WHERE ${q(this.key.name)} = ?`,
+      [...rest.map(value), value(this.key)]
     );
+    if (!updated) {
+      await run(
+        `INSERT INTO ${q(this.table)} (${this.columns.map((c) => q(c.name)).join(', ')}) VALUES (${this.columns.map(() => '?').join(', ')})`,
+        this.columns.map(value)
+      );
+    }
     return doc;
   }
 
   async delete(id: string): Promise<boolean> {
-    return (await current().run(`DELETE FROM ${this.table} WHERE ${this.key.name} = ?`, [id])) > 0;
+    return (await run(`DELETE FROM ${q(this.table)} WHERE ${q(this.key.name)} = ?`, [id])) > 0;
   }
 
   deleteWhere(field: string, value: string): Promise<number> {
     const col = this.column(field);
-    return current().run(`DELETE FROM ${this.table} WHERE ${col.name} = ?`, [encode(col, value, current().kind)]);
+    return run(`DELETE FROM ${q(this.table)} WHERE ${q(col.name)} = ?`, [encode(col, value)]);
   }
 
   async count(): Promise<number> {
-    const rows = await current().query(`SELECT COUNT(*) AS n FROM ${this.table}`);
+    const rows = await query(`SELECT COUNT(*) AS n FROM ${q(this.table)}`);
     return Number(rows[0]?.n ?? 0);
   }
-}
-
-/** Jalankan beberapa perubahan sekaligus (semua atau tidak sama sekali). */
-export function transaction<R>(fn: () => Promise<R>): Promise<R> {
-  return current().transaction(fn);
 }

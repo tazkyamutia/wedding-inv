@@ -302,9 +302,9 @@ export const DesignCard: React.FC<{ template: Template; className?: string; rank
 /* ------------------------------------------------------------------ */
 /* Baris koleksi                                                       */
 /* ------------------------------------------------------------------ */
-/** Padding kiri sejajar konten max-w-7xl, tapi gulirannya tembus ke tepi layar. */
-const GUTTER = 'pl-4 sm:pl-6 lg:pl-8 xl:pl-[calc((100vw-80rem)/2+2rem)]';
-const GUTTER_R = 'pr-4 sm:pr-6 lg:pr-8 xl:pr-[calc((100vw-80rem)/2+2rem)]';
+/** Padding kiri sejajar konten max-w-7xl, tapi gulirannya tembus ke tepi layar. `--catalog-vw` = lebar area konten (di ruang pengguna, layar dikurangi sidebar). */
+const GUTTER = 'pl-4 sm:pl-6 lg:pl-8 xl:pl-[calc((var(--catalog-vw,100vw)-80rem)/2+2rem)]';
+const GUTTER_R = 'pr-4 sm:pr-6 lg:pr-8 xl:pr-[calc((var(--catalog-vw,100vw)-80rem)/2+2rem)]';
 
 export const DesignRow: React.FC<{
   title: string;
@@ -371,7 +371,7 @@ export const DesignRow: React.FC<{
       <div
         ref={scroller}
         onScroll={sync}
-        className={`flex snap-x snap-mandatory gap-5 overflow-x-auto pb-3 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${GUTTER} pr-4 scroll-pl-4 sm:scroll-pl-6 lg:scroll-pl-8 xl:scroll-pl-[calc((100vw-80rem)/2+2rem)]`}
+        className={`flex snap-x snap-mandatory gap-5 overflow-x-auto pb-3 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${GUTTER} pr-4 scroll-pl-4 sm:scroll-pl-6 lg:scroll-pl-8 xl:scroll-pl-[calc((var(--catalog-vw,100vw)-80rem)/2+2rem)]`}
       >
         {templates.map((t, i) => (
           <DesignCard key={t.id} template={t} rank={ranked ? i + 1 : undefined} className="w-[255px] shrink-0 snap-start sm:w-[285px]" />

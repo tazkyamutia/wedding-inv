@@ -1,7 +1,7 @@
 {
   "name": "backend",
   "version": "1.0.0",
-  "description": "REST API Undangin (Express + PostgreSQL/Supabase, SQLite untuk lokal)",
+  "description": "REST API Undangin (Express + MySQL)",
   "main": "dist/server.js",
   "type": "module",
   "engines": {
@@ -12,21 +12,20 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "lint": "tsc --noEmit",
-    "db:migrate": "node --experimental-sqlite --import tsx src/scripts/migrate-sqlite-to-postgres.ts"
+    "admin:create": "tsx src/scripts/create-admin.ts"
   },
   "dependencies": {
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
-    "nodemailer": "^10.6.0",
-    "pg": "^8.23.1"
+    "mysql2": "^3.26.0",
+    "nodemailer": "^10.6.0"
   },
   "devDependencies": {
     "@types/cors": "^2.8.17",
     "@types/express": "^4.17.21",
     "@types/node": "^22.10.2",
     "@types/nodemailer": "^8.0.2",
-    "@types/pg": "^8.23.1",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"
   }

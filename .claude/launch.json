@@ -18,12 +18,6 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["--prefix", "backend", "run", "dev"],
       "port": 5000
-    },
-    {
-      "name": "backend-sqlite-flag",
-      "runtimeExecutable": "cmd",
-      "runtimeArgs": ["/c", "set NODE_OPTIONS=--experimental-sqlite&& npm --prefix backend run dev"],
-      "port": 5000
     }
   ]
 }

@@ -1,4 +1,4 @@
-import { Plan, PlanTier } from '../types';
+import { Order, Plan, PlanTier } from '../types';
 
 /**
  * Urutan tingkatan paket dan aturan akses varian sampul berdasarkan paket.
@@ -9,6 +9,46 @@ export const PLAN_TIER_RANK: Record<PlanTier, number> = {
   premium: 2,
   eksklusif: 3,
 };
+
+const isPlanTier = (v: unknown): v is PlanTier => typeof v === 'string' && v in PLAN_TIER_RANK;
+
+/** Tingkat akses paket; paket lama tanpa `tingkat` memakai id-nya. */
+export const planTierOf = (plan: Pick<Plan, 'id' | 'tingkat'>): PlanTier =>
+  isPlanTier(plan.tingkat) ? plan.tingkat : isPlanTier(plan.id) ? plan.id : 'basic';
+
+/** Tingkat akses yang dibeli lewat sebuah pesanan. */
+export const orderTierOf = (order: Pick<Order, 'planId' | 'tingkat'>): PlanTier =>
+  planTierOf({ id: order.planId, tingkat: order.tingkat });
+
+/** Tanggal berakhirnya masa aktif paket sebuah pesanan (null bila tak diketahui). */
+export function planEndOf(order: Order, plans: Plan[]): Date | null {
+  const m = String(plans.find((p) => p.id === order.planId)?.batas.masaAktif || '').match(/(\d+)\s*(hari|minggu|bulan|tahun)/i);
+  const start = Date.parse(order.dibayarPada || order.waktu);
+  if (!m || Number.isNaN(start)) return null;
+  const unit = m[2].toLowerCase();
+  const days = Number(m[1]) * (unit === 'hari' ? 1 : unit === 'minggu' ? 7 : unit === 'bulan' ? 30 : 365);
+  return new Date(start + days * 86_400_000);
+}
+
+/**
+ * Satu akun hanya boleh punya satu paket aktif (cermin accountActivePlans di server):
+ * pesanan lunas yang masih berlaku dan undangannya masih ada, tingkat tertinggi lalu
+ * terbaru dibayar. Pesanan lunas lain dianggap tidak aktif.
+ */
+export function primaryActiveOrder(orders: Order[], invitationIds: string[], plans: Plan[]): Order | undefined {
+  const now = Date.now();
+  return orders
+    .filter((o) => o.status === 'lunas' && invitationIds.includes(o.invitationId))
+    .filter((o) => {
+      const end = planEndOf(o, plans);
+      return !end || end.getTime() >= now;
+    })
+    .sort(
+      (a, b) =>
+        PLAN_TIER_RANK[orderTierOf(b)] - PLAN_TIER_RANK[orderTierOf(a)] ||
+        (b.dibayarPada || b.waktu).localeCompare(a.dibayarPada || a.waktu)
+    )[0];
+}
 
 export const COVER_VARIANT_MIN_PLAN: Record<string, PlanTier> = {
   classic: 'basic',

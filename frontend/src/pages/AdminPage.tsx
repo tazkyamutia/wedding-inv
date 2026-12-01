@@ -20,10 +20,15 @@ import {
   Search,
   Sparkles,
   LogOut,
-  ArrowUpRight,
   AlertTriangle,
+  Mail,
+  TicketPercent,
+  Pencil,
+  KeyRound,
+  Shuffle,
 } from 'lucide-react';
 import {
+  AlertDialog,
   Button,
   Drawer,
   Input,
@@ -33,10 +38,10 @@ import {
 } from '../components/ui';
 import {
   dataLayer,
-  ModerationReport,
   PromoCodeRecord,
 } from '../lib/dataLayer';
 import { adminData } from '../lib/adminApi';
+import { planTierOf } from '../data/plans';
 import {
   Invitation,
   Order,
@@ -45,22 +50,25 @@ import {
   Template,
   TemplateCategory,
   User,
-  Wish,
+  UserRole,
+  UserStatus,
 } from '../types';
 import { formatRupiah, formatTanggalSingkat } from '../lib/date';
-import { salinTeks } from '../lib/clipboard';
 import { BrandLogo } from '../legacy/components/BrandLogo';
+import { SidebarToggle } from '../components/ui/SidebarToggle';
+import { useSidebarCollapsed } from '../lib/useSidebarCollapsed';
 import { TemplateThumb } from '../components/marketing/DesignShowcase';
 import { NotificationBell } from '../components/system/NotificationBell';
 import { AdminSupportPanel } from '../components/support/AdminSupportPanel';
 import { supportApi } from '../lib/supportApi';
 import { AdminProfileMenu } from '../components/admin/AdminProfileMenu';
 import { PaymentSettingsPanel } from '../components/admin/PaymentSettingsPanel';
+import { AdminDashboard } from '../components/admin/AdminDashboard';
 
-type AdminTab = 'statistik' | 'template' | 'paket' | 'direktori' | 'pembayaran' | 'bantuan';
-/** Menu sidebar admin. "pengguna" & "transaksi" sama-sama memakai tab direktori. */
-type AdminMenu = 'dashboard' | 'paket' | 'template' | 'pengguna' | 'transaksi' | 'pembayaran' | 'bantuan';
-const ADMIN_MENUS: AdminMenu[] = ['dashboard', 'paket', 'template', 'pengguna', 'transaksi', 'pembayaran', 'bantuan'];
+type AdminTab = 'statistik' | 'template' | 'paket' | 'promo' | 'direktori' | 'pembayaran' | 'bantuan';
+/** Menu sidebar admin. "pengguna", "undangan" & "transaksi" sama-sama memakai tab direktori. */
+type AdminMenu = 'dashboard' | 'paket' | 'promo' | 'template' | 'pengguna' | 'undangan' | 'transaksi' | 'pembayaran' | 'bantuan';
+const ADMIN_MENUS: AdminMenu[] = ['dashboard', 'paket', 'promo', 'template', 'pengguna', 'undangan', 'transaksi', 'pembayaran', 'bantuan'];
 type DirectorySubTab = 'pengguna' | 'undangan' | 'transaksi';
 
 const ALL_COVER_VARIANTS: { id: string; label: string }[] = [
@@ -76,6 +84,7 @@ export const AdminPage: React.FC = () => {
 
   const [activeTab, setActiveTab] = useState<AdminTab>('statistik');
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [sidebarCollapsed, toggleSidebar] = useSidebarCollapsed('undangin_sidebar_admin');
   const [searchParams, setSearchParams] = useSearchParams();
   const ticketId = searchParams.get('tiket');
   const [openTickets, setOpenTickets] = useState(0);
@@ -87,8 +96,6 @@ export const AdminPage: React.FC = () => {
   const [invitations, setInvitations] = useState<Invitation[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [promos, setPromos] = useState<PromoCodeRecord[]>([]);
-  const [reports, setReports] = useState<ModerationReport[]>([]);
-  const [allWishes, setAllWishes] = useState<(Wish & { invitationSlug?: string })[]>([]);
 
   /**
    * Jalankan aksi admin; galat dari backend (mis. slug ganda, harga tidak valid)
@@ -105,14 +112,13 @@ export const AdminPage: React.FC = () => {
     };
 
   const loadAllAdminData = async () => {
-    const [tpls, plns, usrs, invs, ords, prms, rpts] = await Promise.all([
+    const [tpls, plns, usrs, invs, ords, prms] = await Promise.all([
       adminData.getTemplates(),
       adminData.getPlans(),
       adminData.listUsers(),
       adminData.listInvitations(),
       adminData.listOrders(),
       adminData.listPromoCodes(),
-      adminData.listModerationReports(),
     ]);
     setTemplates(tpls);
     setPlans(plns);
@@ -120,15 +126,6 @@ export const AdminPage: React.FC = () => {
     setInvitations(invs);
     setOrders(ords);
     setPromos(prms);
-    setReports(rpts);
-
-    // Load wishes across invitations for moderation
-    const wishesList: (Wish & { invitationSlug?: string })[] = [];
-    for (const inv of invs) {
-      const wList = await adminData.listWishes(inv.id);
-      wList.forEach((w) => wishesList.push({ ...w, invitationSlug: inv.slug }));
-    }
-    setAllWishes(wishesList);
   };
 
   // Sambungkan ke backend dulu (fallback ke data lokal bila backend mati), lalu muat data.
@@ -175,7 +172,6 @@ export const AdminPage: React.FC = () => {
     const maxUsage = Math.max(0, ...Object.values(usageCount));
 
     const pendingOrders = orders.filter((o) => o.status === 'menunggu').length;
-    const pendingReports = reports.filter((r) => r.status === 'menunggu').length;
     const suspendedUsers = users.filter((u) => u.status === 'ditangguhkan').length;
     const recentOrders = [...orders]
       .sort((a, b) => new Date(b.waktu).getTime() - new Date(a.waktu).getTime())
@@ -193,11 +189,10 @@ export const AdminPage: React.FC = () => {
       maxUsage,
       usageCount,
       pendingOrders,
-      pendingReports,
       suspendedUsers,
       recentOrders,
     };
-  }, [users, invitations, orders, templates, reports]);
+  }, [users, invitations, orders, templates]);
 
   // --- 2. TEMPLATE FORM & SIMULASI UNGGAH PAKET TEMA ---
   const [templateModalOpen, setTemplateModalOpen] = useState(false);
@@ -340,8 +335,19 @@ export const AdminPage: React.FC = () => {
     };
   }, [uploadedFileNames]);
 
-  // --- 3. PAKET & HARGA + KODE PROMO ---
+  // --- 3. PAKET & HARGA ---
+  const TINGKAT_OPTIONS: { label: string; value: PlanTier }[] = [
+    { label: 'Basic', value: 'basic' },
+    { label: 'Premium', value: 'premium' },
+    { label: 'Eksklusif', value: 'eksklusif' },
+  ];
+  const tingkatLabel = (t: PlanTier) => TINGKAT_OPTIONS.find((o) => o.value === t)?.label || t;
   const [editingPlan, setEditingPlan] = useState<Plan | null>(null);
+  /** true = modal paket sedang menambah paket baru (bukan mengubah). */
+  const [planIsNew, setPlanIsNew] = useState(false);
+  const [planTingkat, setPlanTingkat] = useState<PlanTier>('basic');
+  const [deletePlanTarget, setDeletePlanTarget] = useState<Plan | null>(null);
+  const [deletePlanBusy, setDeletePlanBusy] = useState(false);
   // Disimpan sebagai teks agar kolom angka bisa dikosongkan saat mengetik
   const [planHarga, setPlanHarga] = useState('0');
   const [planHargaCoret, setPlanHargaCoret] = useState('0');
@@ -355,11 +361,9 @@ export const AdminPage: React.FC = () => {
   const [planPopuler, setPlanPopuler] = useState(false);
   const [planAktif, setPlanAktif] = useState(true);
 
-  const [newPromoKode, setNewPromoKode] = useState('');
-  const [newPromoPersen, setNewPromoPersen] = useState(15);
-  const [newPromoKet, setNewPromoKet] = useState('');
-
   const openEditPlan = (plan: Plan) => {
+    setPlanIsNew(false);
+    setPlanTingkat(planTierOf(plan));
     setEditingPlan(plan);
     setPlanHarga(String(plan.harga));
     setPlanHargaCoret(String(plan.hargaCoret));
@@ -375,6 +379,22 @@ export const AdminPage: React.FC = () => {
     setPlanAktif(plan.aktif !== false);
   };
 
+  const openCreatePlan = () => {
+    openEditPlan({
+      id: '',
+      nama: '',
+      deskripsi: '',
+      harga: 0,
+      hargaCoret: 0,
+      populer: false,
+      aktif: true,
+      batas: { tamu: 100, foto: 10, masaAktif: '6 Bulan' },
+      fitur: [{ nama: '', termasuk: true }],
+    });
+    setPlanTingkat('basic');
+    setPlanIsNew(true);
+  };
+
   const handleSavePlan = safely(async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingPlan) return;
@@ -382,6 +402,7 @@ export const AdminPage: React.FC = () => {
     if (!nama) throw new Error('Nama paket wajib diisi.');
     const updated: Plan = {
       ...editingPlan,
+      tingkat: planTingkat,
       nama,
       harga: Number(planHarga) || 0,
       hargaCoret: Number(planHargaCoret) || 0,
@@ -396,11 +417,32 @@ export const AdminPage: React.FC = () => {
         masaAktif: planMasaAktif.trim() || '6 Bulan',
       },
     };
-    await adminData.savePlan(updated);
+    if (planIsNew) {
+      const { id: _id, ...baru } = updated;
+      await adminData.createPlan(baru);
+    } else {
+      await adminData.savePlan(updated);
+    }
     await loadAllAdminData();
     setEditingPlan(null);
-    showToast({ judul: `Paket ${updated.nama} berhasil diperbarui.`, tipe: 'success' });
+    showToast({ judul: `Paket ${updated.nama} berhasil ${planIsNew ? 'ditambahkan' : 'diperbarui'}.`, tipe: 'success' });
   });
+
+  const handleDeletePlan = async () => {
+    if (!deletePlanTarget) return;
+    setDeletePlanBusy(true);
+    try {
+      await adminData.deletePlan(deletePlanTarget.id);
+      setPlans((prev) => prev.filter((p) => p.id !== deletePlanTarget.id));
+      showToast({ judul: `Paket ${deletePlanTarget.nama} dihapus.`, tipe: 'success' });
+      setDeletePlanTarget(null);
+      setEditingPlan(null);
+    } catch (err) {
+      showToast({ judul: err instanceof Error ? err.message : 'Paket gagal dihapus.', tipe: 'error' });
+    } finally {
+      setDeletePlanBusy(false);
+    }
+  };
 
   /** Tampilkan / sembunyikan paket dari beranda, halaman harga, dan pilihan paket pengguna. */
   const handleTogglePlan = safely(async (plan: Plan) => {
@@ -421,25 +463,80 @@ export const AdminPage: React.FC = () => {
     showToast({ judul: terima ? `Pesanan ${ord.id} ditandai lunas` : `Pesanan ${ord.id} ditolak`, tipe: 'success' });
   });
 
-  const handleCreatePromo = safely(async (e: React.FormEvent) => {
+  // --- KODE PROMO ---
+  const [promoForm, setPromoForm] = useState<{
+    original?: PromoCodeRecord;
+    kode: string;
+    diskon: string;
+    deskripsi: string;
+    batasPakai: string;
+    aktif: boolean;
+  } | null>(null);
+  const [promoFormError, setPromoFormError] = useState('');
+  const [promoSaving, setPromoSaving] = useState(false);
+  const [deletePromoTarget, setDeletePromoTarget] = useState<PromoCodeRecord | null>(null);
+  const [deletePromoBusy, setDeletePromoBusy] = useState(false);
+
+  /** Jumlah pemakaian kode promo pada transaksi lunas. */
+  const promoUsage = (kode: string) => orders.filter((o) => o.status === 'lunas' && o.kodePromo === kode).length;
+
+  const openPromoForm = (promo?: PromoCodeRecord) => {
+    setPromoFormError('');
+    setPromoForm({
+      original: promo,
+      kode: promo?.kode || '',
+      diskon: String(promo?.diskonPersen ?? 10),
+      deskripsi: promo?.deskripsi || '',
+      batasPakai: promo?.batasPakai ? String(promo.batasPakai) : '',
+      aktif: promo ? promo.aktif : true,
+    });
+  };
+
+  const handleSavePromo = async (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanCode = newPromoKode.trim().toUpperCase().replace(/\s+/g, '');
-    if (!cleanCode) {
-      showToast({ judul: 'Masukkan kode promo terlebih dahulu.', tipe: 'error' });
-      return;
-    }
+    if (!promoForm) return;
+    const kode = promoForm.kode.trim().toUpperCase();
+    const diskon = Number(promoForm.diskon);
+    const batas = promoForm.batasPakai.trim() ? Number(promoForm.batasPakai) : 0;
+    if (!/^[A-Z0-9_-]{3,30}$/.test(kode)) return setPromoFormError('Kode 3–30 karakter: huruf, angka, - atau _.');
+    if (!Number.isInteger(diskon) || diskon < 1 || diskon > 100) return setPromoFormError('Diskon harus bilangan bulat 1–100%.');
+    if (!Number.isInteger(batas) || batas < 0) return setPromoFormError('Batas pemakaian harus bilangan bulat (kosongkan bila tanpa batas).');
     const promo: PromoCodeRecord = {
-      kode: cleanCode,
-      diskonPersen: Math.min(90, Math.max(1, Number(newPromoPersen) || 10)),
-      aktif: true,
-      deskripsi: newPromoKet.trim() || `Potongan ${newPromoPersen}%`,
+      kode,
+      diskonPersen: diskon,
+      deskripsi: promoForm.deskripsi.trim() || `Potongan ${diskon}%`,
+      aktif: promoForm.aktif,
+      ...(batas > 0 ? { batasPakai: batas } : {}),
     };
-    await adminData.savePromoCode(promo);
-    await loadAllAdminData();
-    setNewPromoKode('');
-    setNewPromoKet('');
-    showToast({ judul: `Kode promo ${cleanCode} berhasil ditambahkan.`, tipe: 'success' });
-  });
+    setPromoSaving(true);
+    setPromoFormError('');
+    try {
+      if (promoForm.original) await adminData.savePromoCode(promo);
+      else await adminData.createPromoCode(promo);
+      await loadAllAdminData();
+      showToast({ judul: `Kode promo ${kode} ${promoForm.original ? 'diperbarui' : 'ditambahkan'}.`, tipe: 'success' });
+      setPromoForm(null);
+    } catch (err) {
+      setPromoFormError(err instanceof Error ? err.message : 'Kode promo gagal disimpan.');
+    } finally {
+      setPromoSaving(false);
+    }
+  };
+
+  const handleDeletePromo = async () => {
+    if (!deletePromoTarget) return;
+    setDeletePromoBusy(true);
+    try {
+      await adminData.deletePromoCode(deletePromoTarget.kode);
+      setPromos((prev) => prev.filter((p) => p.kode !== deletePromoTarget.kode));
+      showToast({ judul: `Kode promo ${deletePromoTarget.kode} dihapus.`, tipe: 'success' });
+      setDeletePromoTarget(null);
+    } catch (err) {
+      showToast({ judul: err instanceof Error ? err.message : 'Kode promo gagal dihapus.', tipe: 'error' });
+    } finally {
+      setDeletePromoBusy(false);
+    }
+  };
 
   const handleTogglePromo = safely(async (promo: PromoCodeRecord) => {
     await adminData.savePromoCode({ ...promo, aktif: !promo.aktif });
@@ -520,18 +617,11 @@ export const AdminPage: React.FC = () => {
   };
 
   const activeMenu: AdminMenu =
-    activeTab === 'statistik'
-      ? 'dashboard'
-      : activeTab === 'direktori'
-        ? dirSubTab === 'transaksi'
-          ? 'transaksi'
-          : 'pengguna'
-        : activeTab;
+    activeTab === 'statistik' ? 'dashboard' : activeTab === 'direktori' ? dirSubTab : activeTab;
 
   const goMenu = (menu: AdminMenu) => {
     if (menu === 'dashboard') setActiveTab('statistik');
-    else if (menu === 'pengguna') openDirectory(dirSubTab === 'transaksi' ? 'pengguna' : dirSubTab);
-    else if (menu === 'transaksi') openDirectory('transaksi');
+    else if (menu === 'pengguna' || menu === 'undangan' || menu === 'transaksi') openDirectory(menu);
     else setActiveTab(menu);
   };
 
@@ -561,29 +651,120 @@ export const AdminPage: React.FC = () => {
   const onTicketCount = useCallback((n: number) => setOpenTickets(n), []);
 
   // --- 5. MODERASI & MODAL KONFIRMASI TAKEDOWN ---
-  const [modFilter, setModFilter] = useState<'semua' | 'menunggu' | 'ditindak' | 'diabaikan'>('menunggu');
-  const [wishFilter, setWishFilter] = useState<'semua' | 'tampil' | 'disembunyikan'>('semua');
-  const [showAllWishes, setShowAllWishes] = useState(false);
-  // --- Tautan reset kata sandi (dibuat admin, dikirim manual ke pengguna) ---
-  const [resetLinkState, setResetLinkState] = useState<{
-    user: User;
-    loading: boolean;
-    url?: string;
-    berlakuSampai?: string;
-    error?: string;
-  } | null>(null);
+  // --- Tambah / ubah / hapus pengguna ---
+  const me = dataLayer.getSessionSync();
+  type UserForm = {
+    original?: User;
+    nama: string;
+    email: string;
+    whatsapp: string;
+    peran: UserRole;
+    status: UserStatus;
+    password: string;
+  };
+  const [userForm, setUserForm] = useState<UserForm | null>(null);
+  const [userFormError, setUserFormError] = useState('');
+  const [userFormSaving, setUserFormSaving] = useState(false);
+  const [showUserPw, setShowUserPw] = useState(false);
 
-  const handleCreateResetLink = async (u: User) => {
-    setResetLinkState({ user: u, loading: true });
+  /** Kata sandi acak 14 karakter (tanpa huruf mirip seperti l/1/O/0) dari crypto.getRandomValues. */
+  const generatePassword = () => {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+    const bytes = new Uint32Array(14);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, (b) => chars[b % chars.length]).join('');
+  };
+
+  const openUserForm = (u?: User) => {
+    setUserFormError('');
+    setShowUserPw(false);
+    setUserForm(
+      u
+        ? { original: u, nama: u.nama, email: u.email, whatsapp: u.whatsapp || '', peran: u.peran, status: u.status, password: '' }
+        : { nama: '', email: '', whatsapp: '', peran: 'pasangan', status: 'aktif', password: '' }
+    );
+  };
+
+  const handleSaveUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!userForm || userFormSaving) return;
+    const nama = userForm.nama.trim();
+    const email = userForm.email.trim().toLowerCase();
+    const whatsapp = userForm.whatsapp.trim();
+    if (!nama || !email) return setUserFormError('Nama dan email wajib diisi.');
+    setUserFormSaving(true);
+    setUserFormError('');
     try {
-      const { url, berlakuSampai } = await adminData.createResetLink(u.id);
-      setResetLinkState({ user: u, loading: false, url, berlakuSampai });
+      const o = userForm.original;
+      if (o) {
+        // Kirim hanya field yang berubah.
+        const patch: Parameters<typeof adminData.updateUser>[1] = {};
+        if (nama !== o.nama) patch.nama = nama;
+        if (email !== o.email) patch.email = email;
+        if (whatsapp !== (o.whatsapp || '')) patch.whatsapp = whatsapp;
+        if (userForm.peran !== o.peran) patch.peran = userForm.peran;
+        if (userForm.status !== o.status) patch.status = userForm.status;
+        const newPassword = userForm.password;
+        if (newPassword && newPassword.length < 8) {
+          setUserFormSaving(false);
+          return setUserFormError('Kata sandi baru minimal 8 karakter.');
+        }
+        if (Object.keys(patch).length > 0) await adminData.updateUser(o.id, patch);
+        if (newPassword) {
+          await adminData.resetUserPassword(o.id, newPassword);
+          showToast({
+            judul: `Kata sandi ${nama} diatur ulang.`,
+            deskripsi: 'Sampaikan kata sandi baru secara pribadi. Pengguna sudah dikeluarkan dari semua perangkat.',
+            tipe: 'success',
+          });
+        } else {
+          showToast({ judul: `Data ${nama} disimpan.`, tipe: 'success' });
+        }
+      } else {
+        if (userForm.password.length < 8) {
+          setUserFormSaving(false);
+          return setUserFormError('Kata sandi awal minimal 8 karakter.');
+        }
+        await adminData.createUser({
+          nama,
+          email,
+          password: userForm.password,
+          peran: userForm.peran,
+          ...(whatsapp ? { whatsapp } : {}),
+        });
+        showToast({ judul: `Pengguna ${nama} ditambahkan.`, tipe: 'success' });
+      }
+      await loadAllAdminData();
+      setUserForm(null);
     } catch (err) {
-      setResetLinkState({
-        user: u,
-        loading: false,
-        error: err instanceof Error ? err.message : 'Gagal membuat tautan reset. Coba lagi.',
-      });
+      setUserFormError(err instanceof Error ? err.message : 'Gagal menyimpan pengguna. Coba lagi.');
+    } finally {
+      setUserFormSaving(false);
+    }
+  };
+
+  const [deleteUserTarget, setDeleteUserTarget] = useState<User | null>(null);
+  const [deleteUserError, setDeleteUserError] = useState('');
+  const [deleteUserBusy, setDeleteUserBusy] = useState(false);
+
+  const openDeleteUser = (u: User) => {
+    setDeleteUserError('');
+    setDeleteUserTarget(u);
+  };
+
+  const handleDeleteUser = async () => {
+    if (!deleteUserTarget || deleteUserBusy) return;
+    setDeleteUserBusy(true);
+    setDeleteUserError('');
+    try {
+      await adminData.deleteUser(deleteUserTarget.id);
+      showToast({ judul: `${deleteUserTarget.nama} dihapus.`, tipe: 'info' });
+      setDeleteUserTarget(null);
+      await loadAllAdminData();
+    } catch (err) {
+      setDeleteUserError(err instanceof Error ? err.message : 'Gagal menghapus pengguna. Coba lagi.');
+    } finally {
+      setDeleteUserBusy(false);
     }
   };
 
@@ -593,10 +774,6 @@ export const AdminPage: React.FC = () => {
     reportId?: string;
   } | null>(null);
   const [takedownReason, setTakedownReason] = useState('');
-
-  const filteredReports = useMemo(() => {
-    return reports.filter((r) => modFilter === 'semua' || r.status === modFilter);
-  }, [reports, modFilter]);
 
   const handleConfirmTakedown = safely(async (e: React.FormEvent) => {
     e.preventDefault();
@@ -621,28 +798,6 @@ export const AdminPage: React.FC = () => {
     });
   });
 
-  const handleHideReportedWish = safely(async (report: ModerationReport) => {
-    if (report.tipe !== 'ucapan') return;
-    await adminData.hideWish(report.targetId, false);
-    await adminData.resolveModerationReport(
-      report.id,
-      'ditindak',
-      'Ucapan disembunyikan oleh moderator.'
-    );
-    await loadAllAdminData();
-    showToast({ judul: 'Ucapan disembunyikan dan laporan ditandai selesai.', tipe: 'success' });
-  });
-
-  const handleIgnoreReport = safely(async (report: ModerationReport) => {
-    await adminData.resolveModerationReport(
-      report.id,
-      'diabaikan',
-      'Laporan ditinjau dan tidak ditemukan pelanggaran.'
-    );
-    await loadAllAdminData();
-    showToast({ judul: 'Laporan ditandai diabaikan.', tipe: 'info' });
-  });
-
   const handleLogout = async () => {
     await dataLayer.logout();
     showToast({ judul: 'Anda telah keluar dari sesi Admin.', tipe: 'info' });
@@ -652,8 +807,10 @@ export const AdminPage: React.FC = () => {
   const navItems: { id: AdminMenu; label: string; icon: React.ReactNode; badge?: number }[] = [
     { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
     { id: 'paket', label: 'Kelola Paket', icon: <CreditCard className="w-4 h-4" /> },
+    { id: 'promo', label: 'Kode Promo', icon: <TicketPercent className="w-4 h-4" /> },
     { id: 'template', label: 'Kelola Template', icon: <LayoutGrid className="w-4 h-4" /> },
     { id: 'pengguna', label: 'Kelola Pengguna', icon: <Users className="w-4 h-4" /> },
+    { id: 'undangan', label: 'Kelola Undangan', icon: <Mail className="w-4 h-4" /> },
     {
       id: 'transaksi',
       label: 'Kelola Transaksi',
@@ -665,7 +822,7 @@ export const AdminPage: React.FC = () => {
       id: 'bantuan',
       label: 'Bantuan',
       icon: <LifeBuoy className="w-4 h-4" />,
-      badge: openTickets + reports.filter((r) => r.status === 'menunggu').length,
+      badge: openTickets,
     },
   ];
 
@@ -680,47 +837,57 @@ export const AdminPage: React.FC = () => {
   const breadcrumb: { label: string; onClick?: () => void }[] = [
     { label: 'Panel Admin', onClick: () => goMenuFromNav('dashboard') },
     ...(activeMenu === 'dashboard' ? [] : [{ label: activeLabel, onClick: () => goMenuFromNav(activeMenu) }]),
-    ...(activeMenu === 'pengguna' ? [{ label: dirSubTab === 'undangan' ? 'Undangan' : 'Pengguna' }] : []),
     ...(activeMenu === 'bantuan' && ticketId ? [{ label: `Tiket #${ticketId.replace(/^tkt-/, '').toUpperCase()}` }] : []),
   ];
 
-  const renderSidebarContent = () => (
+  /** Sidebar penuh, atau hanya ikon saat dilipat (desktop). Di laci ponsel selalu penuh. */
+  const renderSidebarContent = (mini: boolean) => (
     <div className="flex flex-col h-full justify-between">
       <div className="space-y-6">
-        <div className="px-3 space-y-1">
-          <Link to="/" className="flex items-center gap-2.5">
-            <BrandLogo size="sm" variant="light" withTagline={false} />
+        <div className={mini ? 'flex justify-center' : 'px-3 space-y-1'}>
+          <Link to="/admin" className="flex items-center gap-2.5" title={mini ? 'Panel Admin' : undefined}>
+            <BrandLogo size="sm" variant="light" withTagline={false} iconOnly={mini} />
           </Link>
-          <span className="block text-[11px] sm:text-[10px] uppercase tracking-[0.14em] text-[#C4652A]">Panel Admin</span>
+          {!mini && (
+            <span className="block text-[11px] sm:text-[10px] uppercase tracking-[0.14em] text-[#C4652A]">Panel Admin</span>
+          )}
         </div>
 
         <nav aria-label="Menu Admin" className="space-y-1">
           {navItems.map((item) => {
             const isActive = activeMenu === item.id;
+            const hasBadge = item.badge !== undefined && item.badge > 0;
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => goMenuFromNav(item.id)}
-                className={`w-full min-h-[42px] px-4 py-2.5 rounded-full text-[13px] font-semibold flex items-center justify-between transition-colors cursor-pointer ${
-                  isActive
-                    ? 'bg-[#3B2418] text-[#FCF6EE]'
-                    : 'text-[#7A6455] hover:bg-[#FCEBDD]'
-                }`}
+                title={mini ? (hasBadge ? `${item.label} (${item.badge})` : item.label) : undefined}
+                aria-current={isActive ? 'page' : undefined}
+                className={`relative w-full min-h-[42px] py-2.5 rounded-full text-[13px] font-semibold flex items-center transition-colors cursor-pointer ${
+                  mini ? 'justify-center px-0' : 'justify-between px-4'
+                } ${isActive ? 'bg-[#3B2418] text-[#FCF6EE]' : 'text-[#7A6455] hover:bg-[#FCEBDD]'}`}
               >
                 <span className="flex items-center gap-2.5">
                   {item.icon}
-                  <span>{item.label}</span>
+                  <span className={mini ? 'sr-only' : undefined}>{item.label}</span>
                 </span>
-                {item.badge !== undefined && item.badge > 0 && (
-                  <span
-                    className={`px-2 py-0.5 text-xs rounded-full font-semibold ${
-                      isActive ? 'bg-white text-[#3B2418]' : 'bg-[#EBE0D3] text-[#3B2418]'
-                    }`}
-                  >
-                    {item.badge}
-                  </span>
-                )}
+                {hasBadge &&
+                  (mini ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-1.5 right-2.5 w-2 h-2 rounded-full bg-[#C4652A] ring-2 ring-white"
+                    />
+                  ) : (
+                    <span
+                      className={`px-2 py-0.5 text-xs rounded-full font-semibold ${
+                        isActive ? 'bg-white text-[#3B2418]' : 'bg-[#EBE0D3] text-[#3B2418]'
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  ))}
+                {hasBadge && mini && <span className="sr-only">({item.badge})</span>}
               </button>
             );
           })}
@@ -728,20 +895,16 @@ export const AdminPage: React.FC = () => {
       </div>
 
       <div className="pt-6 border-t border-[#EBE0D3] space-y-2">
-        <Link
-          to="/app"
-          className="w-full min-h-[42px] px-4 py-2.5 rounded-full text-xs font-semibold text-[#7A6455] hover:bg-[#FCF6EE] flex items-center justify-between"
-        >
-          <span>Lihat Dasbor Pasangan</span>
-          <ArrowUpRight className="w-4 h-4 text-[#3B2418]" />
-        </Link>
         <button
           type="button"
           onClick={handleLogout}
-          className="w-full min-h-[42px] px-4 py-2.5 rounded-full text-xs font-semibold text-[#3B2418] hover:bg-[#FCEBDD] flex items-center gap-2 cursor-pointer"
+          title={mini ? 'Keluar Sesi Admin' : undefined}
+          className={`w-full min-h-[42px] py-2.5 rounded-full text-xs font-semibold text-[#3B2418] hover:bg-[#FCEBDD] flex items-center gap-2 cursor-pointer ${
+            mini ? 'justify-center px-0' : 'px-4'
+          }`}
         >
           <LogOut className="w-4 h-4" />
-          <span>Keluar Sesi Admin</span>
+          <span className={mini ? 'sr-only' : undefined}>Keluar Sesi Admin</span>
         </button>
       </div>
     </div>
@@ -750,8 +913,12 @@ export const AdminPage: React.FC = () => {
   return (
     <div className="admin-compact min-h-screen bg-[#FFFDF9] text-[#2B1A11] flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col border-r border-[#EBE0D3] bg-white p-5 sticky top-0 h-screen">
-        {renderSidebarContent()}
+      <aside
+        className={`hidden lg:flex lg:shrink-0 lg:flex-col border-r border-[#EBE0D3] bg-white sticky top-0 h-screen overflow-hidden transition-[width,padding] duration-300 ${
+          sidebarCollapsed ? 'lg:w-[76px] px-3 py-5' : 'lg:w-64 p-5'
+        }`}
+      >
+        {renderSidebarContent(sidebarCollapsed)}
       </aside>
 
       {/* Mobile Drawer */}
@@ -760,13 +927,13 @@ export const AdminPage: React.FC = () => {
         onClose={() => setMobileDrawerOpen(false)}
         title="Navigasi Admin"
       >
-        {renderSidebarContent()}
+        {renderSidebarContent(false)}
       </Drawer>
 
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Header */}
-        <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-[#EBE0D3] px-4 sm:px-8 h-16 flex items-center justify-between lg:justify-end">
+        <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-[#EBE0D3] px-4 sm:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -776,6 +943,7 @@ export const AdminPage: React.FC = () => {
             >
               <Menu className="w-5 h-5 text-[#3B2418]" />
             </button>
+            <SidebarToggle collapsed={sidebarCollapsed} onToggle={toggleSidebar} />
             <span className="lg:hidden text-[13px] font-semibold text-[#2B1A11]">{activeLabel}</span>
           </div>
 
@@ -788,7 +956,7 @@ export const AdminPage: React.FC = () => {
         <main className="p-4 sm:p-8 max-w-6xl w-full mx-auto space-y-8">
           {/* Judul fitur + breadcrumb */}
           <div className="space-y-1.5">
-            <h1 className="type-title text-[#2B1A11]">{activeLabel}</h1>
+            <h1 className="type-title admin-page-title text-[#2B1A11]">{activeLabel}</h1>
             <nav aria-label="Breadcrumb">
               <ol className="flex flex-wrap items-center gap-1 text-[12.5px] text-[#7A6455]">
                 {breadcrumb.map((b, i) => {
@@ -813,157 +981,21 @@ export const AdminPage: React.FC = () => {
           </div>
 
           {activeTab === 'pembayaran' && <PaymentSettingsPanel />}
-          {/* TAB 1: STATISTIK PLATFORM */}
+          {/* TAB 1: DASHBOARD RINGKASAN PLATFORM */}
           {activeTab === 'statistik' && (
-            <div className="space-y-6">
-              {/* Angka utama: satu baris, bisa diklik ke tab terkait */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 rounded-[1.5rem] bg-white border border-[#EBE0D3]/80 divide-[#EBE0D3]/80 [&>*]:border-[#EBE0D3]/80 overflow-hidden">
-                {[
-                  {
-                    label: 'Pengguna',
-                    value: stats.totalUsers,
-                    note: `${stats.activeUsers} aktif`,
-                    tab: 'direktori' as AdminTab,
-                  },
-                  {
-                    label: 'Undangan Terbit',
-                    value: stats.publishedInvitations,
-                    note: `dari ${invitations.length} dibuat`,
-                    tab: 'direktori' as AdminTab,
-                  },
-                  {
-                    label: 'Pendapatan',
-                    value: formatRupiah(stats.totalRevenue),
-                    note: `${stats.paidOrdersCount} transaksi lunas`,
-                    tab: 'direktori' as AdminTab,
-                  },
-                  {
-                    label: 'Template Aktif',
-                    value: templates.filter((t) => t.aktif).length,
-                    note: `dari ${templates.length} template`,
-                    tab: 'template' as AdminTab,
-                  },
-                ].map((kpi, i) => (
-                  <button
-                    key={kpi.label}
-                    type="button"
-                    onClick={() => setActiveTab(kpi.tab)}
-                    className={`text-left p-4 sm:p-5 hover:bg-[#FFFDF9] transition-colors cursor-pointer ${
-                      i % 2 === 1 ? 'border-l' : ''
-                    } ${i >= 2 ? 'border-t lg:border-t-0' : ''} ${i === 2 ? 'lg:border-l' : ''}`}
-                  >
-                    <p className="text-[11px] sm:text-[10.5px] uppercase tracking-[0.14em] text-[#7A6455]">{kpi.label}</p>
-                    <p className="type-stat text-[#2B1A11] mt-1.5 truncate">{kpi.value}</p>
-                    <p className="text-[11.5px] text-[#7A6455] mt-1">{kpi.note}</p>
-                  </button>
-                ))}
-              </div>
-
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-                {/* Template teratas */}
-                <section className="lg:col-span-2 bg-white rounded-[1.5rem] border border-[#EBE0D3]/80 p-5 sm:p-6">
-                  <div className="flex items-center justify-between gap-3 mb-4">
-                    <h2 className="type-section text-[#2B1A11]">Template Teratas</h2>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('template')}
-                      className="tap-target text-xs text-[#3B2418] hover:underline cursor-pointer"
-                    >
-                      Lihat semua
-                    </button>
-                  </div>
-                  <ol className="divide-y divide-[#EBE0D3]/60">
-                    {stats.topTemplates.map((tpl, idx) => {
-                      const count = stats.usageCount[tpl.id] || 0;
-                      const pct =
-                        stats.maxUsage > 0
-                          ? Math.max(count > 0 ? 6 : 0, Math.round((count / stats.maxUsage) * 100))
-                          : Math.max(6, Math.round((tpl.populer / stats.maxPopuler) * 100));
-                      return (
-                        <li key={tpl.id} className="py-3 flex items-center gap-4">
-                          <span className="w-5 text-[13px] text-[#A8968A] tabular-nums">{idx + 1}</span>
-                          <div className="flex-1 min-w-0 space-y-1.5">
-                            <div className="flex items-baseline justify-between gap-3">
-                              <p className="text-[13px] text-[#2B1A11] truncate">
-                                {tpl.nama}
-                                <span className="ml-2 text-[11px] text-[#A8968A]">{tpl.kategori}</span>
-                              </p>
-                              <p className="text-[11.5px] text-[#7A6455] tabular-nums shrink-0">
-                                {count} undangan
-                              </p>
-                            </div>
-                            <div className="h-1 bg-[#FCEBDD] rounded-full overflow-hidden">
-                              <div className="h-full bg-[#3B2418] rounded-full" style={{ width: `${pct}%` }} />
-                            </div>
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ol>
-                </section>
-
-                <div className="space-y-6">
-                  {/* Perlu tindakan */}
-                  <section className="bg-white rounded-[1.5rem] border border-[#EBE0D3]/80 p-5 sm:p-6">
-                    <h2 className="type-section text-[#2B1A11] mb-3">Perlu Tindakan</h2>
-                    <ul className="space-y-1">
-                      {[
-                        { label: 'Transaksi menunggu', count: stats.pendingOrders, go: () => openDirectory('transaksi', 'menunggu') },
-                        { label: 'Laporan konten', count: stats.pendingReports, go: () => setActiveTab('bantuan') },
-                        { label: 'Akun ditangguhkan', count: stats.suspendedUsers, go: () => openDirectory('pengguna', 'ditangguhkan') },
-                      ].map((item) => (
-                        <li key={item.label}>
-                          <button
-                            type="button"
-                            onClick={item.go}
-                            className="w-full flex items-center justify-between gap-3 px-3 py-2.5 -mx-3 rounded-xl text-[13px] text-[#2B1A11] hover:bg-[#FCEBDD] transition-colors cursor-pointer"
-                          >
-                            <span className="flex items-center gap-2.5">
-                              <span
-                                className={`w-1.5 h-1.5 rounded-full ${item.count > 0 ? 'bg-[#D9773A]' : 'bg-[#EBE0D3]'}`}
-                              />
-                              {item.label}
-                            </span>
-                            <span className={`tabular-nums ${item.count > 0 ? 'text-[#3B2418]' : 'text-[#A8968A]'}`}>
-                              {item.count}
-                            </span>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-
-                  {/* Transaksi terbaru */}
-                  <section className="bg-white rounded-[1.5rem] border border-[#EBE0D3]/80 p-5 sm:p-6">
-                    <h2 className="type-section text-[#2B1A11] mb-3">Transaksi Terbaru</h2>
-                    {stats.recentOrders.length === 0 ? (
-                      <p className="text-xs text-[#7A6455]">Belum ada transaksi.</p>
-                    ) : (
-                      <ul className="divide-y divide-[#EBE0D3]/60">
-                        {stats.recentOrders.map((o) => (
-                          <li key={o.id} className="py-2.5 flex items-center justify-between gap-3">
-                            <div className="min-w-0">
-                              <p className="text-[13px] text-[#2B1A11] truncate">
-                                {users.find((u) => u.id === o.userId)?.nama || 'Pengguna dihapus'}
-                              </p>
-                              <p className="text-[11px] text-[#A8968A] truncate">
-                                <span className="uppercase tracking-[0.08em]">{o.planId}</span> · {orderInvitationLabel(o)}
-                              </p>
-                            </div>
-                            <div className="text-right shrink-0">
-                              <p className="text-[13px] text-[#2B1A11] tabular-nums">{formatRupiah(o.jumlah)}</p>
-                              <p className={`text-[11px] ${o.status === 'lunas' ? 'text-[#1E7145]' : 'text-[#3B2418]'}`}>
-                                {o.status === 'lunas' ? 'Lunas' : o.status === 'menunggu' ? 'Menunggu' : 'Gagal'}
-                              </p>
-                            </div>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </section>
-                </div>
-              </div>
-            </div>
+            <AdminDashboard
+              adminName={me?.nama || 'Admin'}
+              users={users}
+              invitations={invitations}
+              orders={orders}
+              templates={templates}
+              plans={plans}
+              promos={promos}
+              openTickets={openTickets}
+              onOpenDirectory={(target, status) => openDirectory(target, status)}
+              onOpenTab={(tab) => setActiveTab(tab)}
+              invitationLabel={orderInvitationLabel}
+            />
           )}
 
           {/* TAB 2: MANAJEMEN TEMPLATE & SIMULASI UNGGAH PAKET TEMA */}
@@ -1214,21 +1246,27 @@ export const AdminPage: React.FC = () => {
             </div>
           )}
 
-          {/* TAB 3: PAKET & HARGA + KODE PROMO */}
+          {/* TAB 3: PAKET & HARGA */}
           {activeTab === 'paket' && (
             <div className="space-y-6">
               {/* Paket harga: satu tabel ringkas */}
               <section className="bg-white rounded-[1.5rem] border border-[#EBE0D3]/80 overflow-hidden">
-                <div className="px-5 sm:px-6 pt-5 pb-3">
-                  <h2 className="type-section text-[#2B1A11]">Daftar Paket</h2>
-                  <p className="text-[12px] text-[#7A6455]">
-                    Paket yang ditampilkan muncul di beranda, halaman harga, dan pilihan paket pengguna. Sembunyikan paket yang sedang tidak dijual.
-                  </p>
+                <div className="px-5 sm:px-6 pt-5 pb-3 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                  <div>
+                    <h2 className="type-section text-[#2B1A11]">Daftar Paket</h2>
+                    <p className="text-[12px] text-[#7A6455]">
+                      Paket yang ditampilkan muncul di beranda, halaman harga, dan pilihan paket pengguna. Tingkat akses menentukan template dan fitur yang terbuka.
+                    </p>
+                  </div>
+                  <Button type="button" variant="primary" size="sm" className="shrink-0 self-start" leftIcon={<Plus className="w-4 h-4" />} onClick={openCreatePlan}>
+                    Tambah Paket
+                  </Button>
                 </div>
                 <table className="hidden md:table w-full text-left text-[13px]">
                   <thead>
                     <tr className="border-y border-[#EBE0D3]/80 text-[11px] sm:text-[10.5px] uppercase tracking-[0.14em] text-[#7A6455]">
                       <th className="py-3 px-6 font-medium">Paket</th>
+                      <th className="py-3 px-3 font-medium">Tingkat</th>
                       <th className="py-3 px-3 font-medium">Harga</th>
                       <th className="py-3 px-3 font-medium">Foto</th>
                       <th className="py-3 px-3 font-medium">Tamu</th>
@@ -1247,6 +1285,7 @@ export const AdminPage: React.FC = () => {
                             <span className="ml-2 text-[11px] sm:text-[10px] uppercase tracking-[0.12em] text-[#C4652A]">Rekomendasi</span>
                           )}
                         </td>
+                        <td className="py-3 px-3 text-[#7A6455]">{tingkatLabel(planTierOf(plan))}</td>
                         <td className="py-3 px-3 tabular-nums">
                           <span className="text-[#2B1A11]">{formatRupiah(plan.harga)}</span>
                           {plan.hargaCoret > plan.harga && (
@@ -1276,9 +1315,16 @@ export const AdminPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => openEditPlan(plan)}
-                            className="tap-target text-xs font-semibold text-[#3B2418] hover:underline cursor-pointer"
+                            className="tap-target text-xs font-semibold text-[#3B2418] hover:underline cursor-pointer mr-3"
                           >
                             Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeletePlanTarget(plan)}
+                            className="tap-target text-xs text-rose-700 hover:underline cursor-pointer"
+                          >
+                            Hapus
                           </button>
                         </td>
                       </tr>
@@ -1300,6 +1346,7 @@ export const AdminPage: React.FC = () => {
                           </p>
                           <p className="text-[11px] text-[#A8968A] truncate">
                             {plan.aktif === false ? 'Disembunyikan · ' : ''}
+                            {tingkatLabel(planTierOf(plan))} · 
                             {plan.batas.foto} foto · {plan.batas.tamu} tamu · {plan.batas.masaAktif}
                           </p>
                         </div>
@@ -1310,82 +1357,74 @@ export const AdminPage: React.FC = () => {
                 </ul>
               </section>
 
-              {/* Kode promo */}
-              <section className="bg-white rounded-[1.5rem] border border-[#EBE0D3]/80 overflow-hidden">
-                <div className="px-5 sm:px-6 pt-5 pb-4 space-y-4">
-                  <div className="flex items-baseline justify-between gap-3">
-                    <h2 className="type-section text-[#2B1A11]">Kode Promo</h2>
-                    <span className="text-xs text-[#7A6455] tabular-nums">
-                      {promos.filter((p) => p.aktif).length} aktif dari {promos.length}
-                    </span>
-                  </div>
-
-                  {/* Buat kode baru: satu baris */}
-                  <form onSubmit={handleCreatePromo} className="grid grid-cols-2 sm:grid-cols-[1fr_96px_2fr_auto] gap-2">
-                    <input
-                      aria-label="Kode promo"
-                      placeholder="KODE"
-                      value={newPromoKode}
-                      onChange={(e) => setNewPromoKode(e.target.value.toUpperCase())}
-                      className="h-10 px-4 rounded-full bg-white border border-[#EBE0D3] text-[13px] text-[#2B1A11] placeholder:text-[#A8968A] focus:outline-none focus:border-[#3B2418]/50 font-mono uppercase"
-                    />
-                    <div className="relative">
-                      <input
-                        aria-label="Potongan persen"
-                        type="number"
-                        min={1}
-                        max={90}
-                        value={String(newPromoPersen)}
-                        onChange={(e) => setNewPromoPersen(Number(e.target.value))}
-                        className="h-10 px-4 rounded-full bg-white border border-[#EBE0D3] text-[13px] text-[#2B1A11] placeholder:text-[#A8968A] focus:outline-none focus:border-[#3B2418]/50 w-full pr-8 tabular-nums"
-                      />
-                      <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[13px] text-[#A8968A] pointer-events-none">%</span>
-                    </div>
-                    <input
-                      aria-label="Keterangan"
-                      placeholder="Keterangan (opsional)"
-                      value={newPromoKet}
-                      onChange={(e) => setNewPromoKet(e.target.value)}
-                      className="h-10 px-4 rounded-full bg-white border border-[#EBE0D3] text-[13px] text-[#2B1A11] placeholder:text-[#A8968A] focus:outline-none focus:border-[#3B2418]/50 col-span-2 sm:col-span-1"
-                    />
-                    <Button type="submit" variant="primary" size="sm" className="col-span-2 sm:col-span-1 !min-h-[40px]" leftIcon={<Plus className="w-4 h-4" />}>
-                      Buat
-                    </Button>
-                  </form>
-                </div>
-
-                {promos.length === 0 ? (
-                  <p className="px-6 pb-6 text-[13px] text-[#7A6455]">Belum ada kode promo.</p>
-                ) : (
-                  <ul className="divide-y divide-[#EBE0D3]/60 border-t border-[#EBE0D3]/80">
-                    {promos.map((p) => (
-                      <li key={p.kode} className={`flex items-center gap-4 px-5 sm:px-6 py-3 ${p.aktif ? '' : 'opacity-60'}`}>
-                        <span className="font-mono text-[13px] text-[#2B1A11] w-28 sm:w-36 truncate">{p.kode}</span>
-                        <span className="text-[13px] text-[#3B2418] tabular-nums w-12 shrink-0">{p.diskonPersen}%</span>
-                        <span className="flex-1 min-w-0 text-xs text-[#7A6455] truncate hidden sm:block">{p.deskripsi}</span>
-                        <span className="flex-1 sm:hidden" />
-                        <button
-                                type="button"
-                                role="switch"
-                                aria-checked={p.aktif}
-                                aria-label={`${p.aktif ? 'Nonaktifkan' : 'Aktifkan'} kode ${p.kode}`}
-                                onClick={() => handleTogglePromo(p)}
-                                className={`relative w-9 h-5 rounded-full transition-colors cursor-pointer shrink-0 ${
-                                  p.aktif ? 'bg-[#3B2418]' : 'bg-[#EBE0D3]'
-                                }`}
-                              >
-                                <span
-                                  className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-all ${
-                                    p.aktif ? 'left-[18px]' : 'left-0.5'
-                                  }`}
-                                />
-                              </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
             </div>
+          )}
+
+          {/* TAB: KODE PROMO */}
+          {activeTab === 'promo' && (
+            <section className="bg-white rounded-[1.5rem] border border-[#EBE0D3]/80 overflow-hidden">
+              <div className="px-5 sm:px-6 pt-5 pb-3 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                <div>
+                  <h2 className="type-section text-[#2B1A11]">Kode Promo</h2>
+                  <p className="text-[12px] text-[#7A6455]">
+                    {promos.filter((p) => p.aktif).length} aktif dari {promos.length} kode. Kode aktif bisa dipakai pengguna di halaman pembayaran; satu pengguna hanya bisa memakai tiap kode sekali.
+                  </p>
+                </div>
+                <Button type="button" variant="primary" size="sm" className="shrink-0 self-start" leftIcon={<Plus className="w-4 h-4" />} onClick={() => openPromoForm()}>
+                  Tambah Kode Promo
+                </Button>
+              </div>
+              {promos.length === 0 ? (
+                <p className="px-6 pb-6 text-[13px] text-[#7A6455]">Belum ada kode promo.</p>
+              ) : (
+                <ul className="divide-y divide-[#EBE0D3]/60 border-t border-[#EBE0D3]/80">
+                  {promos.map((p) => {
+                    const dipakai = promoUsage(p.kode);
+                    return (
+                      <li key={p.kode} className="flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-2 px-5 sm:px-6 py-3">
+                        <div className={`min-w-0 flex-1 ${p.aktif ? '' : 'opacity-60'}`}>
+                          <p className="flex items-baseline gap-3">
+                            <span className="font-mono text-[13px] text-[#2B1A11]">{p.kode}</span>
+                            <span className="text-[13px] text-[#3B2418] tabular-nums">{p.diskonPersen}%</span>
+                          </p>
+                          <p className="text-[11.5px] text-[#7A6455] truncate">
+                            {p.deskripsi || 'Tanpa keterangan'} · Dipakai {dipakai}
+                            {p.batasPakai ? ` / ${p.batasPakai}` : ' (tanpa batas)'}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={p.aktif}
+                          aria-label={`${p.aktif ? 'Nonaktifkan' : 'Aktifkan'} kode ${p.kode}`}
+                          title={p.aktif ? 'Aktif' : 'Nonaktif'}
+                          onClick={() => handleTogglePromo(p)}
+                          className={`relative w-9 h-5 rounded-full transition-colors cursor-pointer shrink-0 ${p.aktif ? 'bg-[#3B2418]' : 'bg-[#EBE0D3]'}`}
+                        >
+                          <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-all ${p.aktif ? 'left-[18px]' : 'left-0.5'}`} />
+                        </button>
+                        <div className="flex items-center gap-3 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => openPromoForm(p)}
+                            className="tap-target text-xs font-semibold text-[#3B2418] hover:underline cursor-pointer inline-flex items-center gap-1"
+                          >
+                            <Pencil className="w-3.5 h-3.5" /> Ubah
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeletePromoTarget(p)}
+                            className="tap-target text-xs text-rose-700 hover:underline cursor-pointer inline-flex items-center gap-1"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" /> Hapus
+                          </button>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
           )}
 
           {/* TAB 4: DIREKTORI PENGGUNA, UNDANGAN, TRANSAKSI */}
@@ -1414,12 +1453,32 @@ export const AdminPage: React.FC = () => {
             const ownerOf = (userId: string) => users.find((u) => u.id === userId);
             const invCount = (userId: string) => invitations.filter((i) => i.ownerId === userId).length;
             const tplName = (id: string) => templates.find((t) => t.id === id || t.slug === id)?.nama || id;
-            const toggleUser = safely(async (u: User) => {
-              const nextStatus = u.status === 'aktif' ? 'ditangguhkan' : 'aktif';
-              await adminData.updateUserStatus(u.id, nextStatus);
-              await loadAllAdminData();
-              showToast({ judul: `${u.nama} ${nextStatus === 'aktif' ? 'diaktifkan' : 'ditangguhkan'}.`, tipe: 'info' });
-            });
+            const ICON_BTN =
+              'inline-flex items-center justify-center w-9 h-9 rounded-full border border-[#EBE0D3] bg-white transition-colors cursor-pointer';
+            const userActions = (u: User) => (
+              <div className="inline-flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => openUserForm(u)}
+                  aria-label={`Ubah ${u.nama}`}
+                  title="Ubah"
+                  className={`${ICON_BTN} text-[#3B2418] hover:bg-[#FCF6EE]`}
+                >
+                  <Pencil className="w-4 h-4" />
+                </button>
+                {u.id !== me?.id && (
+                  <button
+                    type="button"
+                    onClick={() => openDeleteUser(u)}
+                    aria-label={`Hapus ${u.nama}`}
+                    title="Hapus"
+                    className={`${ICON_BTN} text-rose-700 hover:bg-rose-50 hover:border-rose-200`}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+            );
             const empty = <p className="p-8 text-center text-[13px] text-[#7A6455]">Tidak ada data yang cocok.</p>;
             const TH = 'py-3 px-3 font-medium';
             const TD = 'py-3 px-3';
@@ -1427,32 +1486,6 @@ export const AdminPage: React.FC = () => {
 
             return (
               <div className="space-y-5">
-                {/* Sub-tab (Kelola Pengguna: akun & undangan mereka) */}
-                {dirSubTab !== 'transaksi' && (
-                <div className="flex items-center p-1 rounded-full bg-white border border-[#EBE0D3] text-[13px] w-full sm:w-fit" role="tablist">
-                  {([
-                    ['pengguna', 'Pengguna', users.length],
-                    ['undangan', 'Undangan', invitations.length],
-                  ] as Array<[DirectorySubTab, string, number]>).map(([id, label, count]) => (
-                    <button
-                      key={id}
-                      type="button"
-                      role="tab"
-                      aria-selected={dirSubTab === id}
-                      onClick={() => {
-                        setDirSubTab(id);
-                        setDirFilterStatus('semua');
-                      }}
-                      className={`flex-1 sm:flex-none px-4 h-9 rounded-full transition-colors cursor-pointer whitespace-nowrap ${
-                        dirSubTab === id ? 'bg-[#3B2418] text-[#FCF6EE]' : 'text-[#7A6455] hover:text-[#3B2418]'
-                      }`}
-                    >
-                      {label} <span className="opacity-70 tabular-nums">{count}</span>
-                    </button>
-                  ))}
-                </div>
-                )}
-
                 {/* Cari + filter status */}
                 <div className="flex flex-col lg:flex-row lg:items-center gap-3">
                   <div className="relative flex-1">
@@ -1487,6 +1520,17 @@ export const AdminPage: React.FC = () => {
                         {label} {count}
                       </button>
                     ))}
+                    {dirSubTab === 'pengguna' && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        leftIcon={<Plus className="w-3.5 h-3.5" />}
+                        onClick={() => openUserForm()}
+                        className="ml-auto lg:ml-2 !min-h-0 h-8 !py-0 px-3.5"
+                      >
+                        Tambah Pengguna
+                      </Button>
+                    )}
                   </div>
                 </div>
 
@@ -1534,16 +1578,7 @@ export const AdminPage: React.FC = () => {
                                     {u.status === 'aktif' ? 'Aktif' : 'Ditangguhkan'}
                                   </span>
                                 </td>
-                                <td className={`${TD} pr-6 text-right whitespace-nowrap`}>
-                                  <button type="button" onClick={() => handleCreateResetLink(u)} className={LINK}>
-                                    Buat tautan reset sandi
-                                  </button>
-                                  {u.peran !== 'admin' && (
-                                    <button type="button" onClick={() => toggleUser(u)} className={`${LINK} ml-4`}>
-                                      {u.status === 'aktif' ? 'Tangguhkan' : 'Aktifkan'}
-                                    </button>
-                                  )}
-                                </td>
+                                <td className={`${TD} pr-6 text-right whitespace-nowrap`}>{userActions(u)}</td>
                               </tr>
                             ))}
                           </tbody>
@@ -1556,18 +1591,7 @@ export const AdminPage: React.FC = () => {
                                 <p className="text-[13px] text-[#2B1A11] truncate">{u.nama}</p>
                                 <p className="text-[11px] text-[#A8968A] truncate">{u.email}</p>
                               </div>
-                              <div className="flex flex-col items-end gap-1 shrink-0">
-                                {u.peran !== 'admin' ? (
-                                  <button type="button" onClick={() => toggleUser(u)} className={LINK}>
-                                    {u.status === 'aktif' ? 'Tangguhkan' : 'Aktifkan'}
-                                  </button>
-                                ) : (
-                                  <span className="text-[11px] sm:text-[10px] uppercase tracking-[0.1em] text-[#A8968A]">Admin</span>
-                                )}
-                                <button type="button" onClick={() => handleCreateResetLink(u)} className={LINK}>
-                                  Tautan reset sandi
-                                </button>
-                              </div>
+                              <div className="shrink-0">{userActions(u)}</div>
                             </li>
                           ))}
                         </ul>
@@ -1731,175 +1755,10 @@ export const AdminPage: React.FC = () => {
             );
           })()}
 
-          {/* TAB 5: BANTUAN — tiket pengguna + moderasi laporan & ucapan */}
+          {/* TAB 5: BANTUAN — tiket pengguna */}
           {activeTab === 'bantuan' && (
             <AdminSupportPanel ticketId={ticketId} onOpenTicket={openTicket} onCountChange={onTicketCount} />
           )}
-          {activeTab === 'bantuan' && (() => {
-            const visibleWishes = allWishes.filter((w) =>
-              wishFilter === 'semua' ? true : wishFilter === 'tampil' ? w.tampil : !w.tampil
-            );
-            const shownWishes = showAllWishes ? visibleWishes : visibleWishes.slice(0, 8);
-            const toggleWish = safely(async (w: (typeof allWishes)[number]) => {
-              await adminData.hideWish(w.id, !w.tampil);
-              await loadAllAdminData();
-              showToast({ judul: w.tampil ? 'Ucapan disembunyikan.' : 'Ucapan ditampilkan kembali.', tipe: 'info' });
-            });
-            const pill = (active: boolean) =>
-              `h-8 px-3 rounded-full text-xs border transition-colors cursor-pointer tabular-nums ${
-                active
-                  ? 'border-[#3B2418] bg-[#FCEBDD] text-[#3B2418]'
-                  : 'border-[#EBE0D3] bg-white text-[#7A6455] hover:text-[#3B2418]'
-              }`;
-            const LINK = 'tap-target text-xs text-[#3B2418] hover:underline cursor-pointer';
-            const MUTED_LINK = 'tap-target text-xs text-[#7A6455] hover:text-[#3B2418] hover:underline cursor-pointer';
-
-            return (
-              <div className="space-y-6">
-                {/* ---------- Antrean laporan ---------- */}
-                <section className="bg-white rounded-[1.5rem] border border-[#EBE0D3]/80 overflow-hidden">
-                  <div className="px-5 sm:px-6 pt-5 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <h2 className="type-section text-[#2B1A11]">Laporan</h2>
-                    <div className="flex flex-wrap gap-1.5">
-                      {([
-                        ['menunggu', 'Menunggu'],
-                        ['ditindak', 'Ditindak'],
-                        ['diabaikan', 'Diabaikan'],
-                        ['semua', 'Semua'],
-                      ] as const).map(([st, label]) => (
-                        <button key={st} type="button" onClick={() => setModFilter(st)} className={pill(modFilter === st)}>
-                          {label} {st === 'semua' ? reports.length : reports.filter((r) => r.status === st).length}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {filteredReports.length === 0 ? (
-                    <p className="px-6 pb-8 pt-2 text-center text-[13px] text-[#7A6455]">
-                      {modFilter === 'menunggu' ? 'Semua laporan sudah ditinjau.' : 'Tidak ada laporan.'}
-                    </p>
-                  ) : (
-                    <ul className="divide-y divide-[#EBE0D3]/60 border-t border-[#EBE0D3]/80">
-                      {filteredReports.map((rep) => (
-                        <li key={rep.id} className="px-5 sm:px-6 py-4 flex flex-col md:flex-row md:items-start gap-3 md:gap-6">
-                          <div className="flex-1 min-w-0 space-y-1">
-                            <div className="flex items-center gap-2 text-[11px] sm:text-[10.5px] uppercase tracking-[0.12em]">
-                              <span
-                                className={`w-1.5 h-1.5 rounded-full ${
-                                  rep.status === 'menunggu'
-                                    ? 'bg-[#D9773A]'
-                                    : rep.status === 'ditindak'
-                                    ? 'bg-[#1E7145]'
-                                    : 'bg-[#A8968A]'
-                                }`}
-                              />
-                              <span className="text-[#3B2418]/80">{rep.tipe}</span>
-                              <span className="text-[#A8968A] normal-case tracking-normal text-[11px]">
-                                {rep.pelapor} · {formatTanggalSingkat(rep.waktu)}
-                              </span>
-                            </div>
-                            <p className="text-[13px] text-[#2B1A11]">{rep.targetRingkasan}</p>
-                            <p className="text-xs text-[#7A6455]">{rep.alasan}</p>
-                            {rep.catatanTindakan && (
-                              <p className="text-xs text-[#A8968A] italic">Catatan: {rep.catatanTindakan}</p>
-                            )}
-                          </div>
-
-                          {rep.status === 'menunggu' && (
-                            <div className="flex items-center gap-4 shrink-0 md:pt-5">
-                              {rep.tipe === 'ucapan' && (
-                                <button type="button" onClick={() => handleHideReportedWish(rep)} className={LINK}>
-                                  Sembunyikan
-                                </button>
-                              )}
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setTakedownTarget({
-                                    invitationId: rep.tipe === 'undangan' ? rep.targetId : 'inv-laras-bima',
-                                    invitationTitle: rep.targetRingkasan,
-                                    reportId: rep.id,
-                                  })
-                                }
-                                className={LINK}
-                              >
-                                Takedown
-                              </button>
-                              <button type="button" onClick={() => handleIgnoreReport(rep)} className={MUTED_LINK}>
-                                Abaikan
-                              </button>
-                            </div>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </section>
-
-                {/* ---------- Ucapan tamu ---------- */}
-                <section className="bg-white rounded-[1.5rem] border border-[#EBE0D3]/80 overflow-hidden">
-                  <div className="px-5 sm:px-6 pt-5 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <h2 className="type-section text-[#2B1A11]">Ucapan Tamu</h2>
-                    <div className="flex flex-wrap gap-1.5">
-                      {([
-                        ['semua', 'Semua', allWishes.length],
-                        ['tampil', 'Tampil', allWishes.filter((w) => w.tampil).length],
-                        ['disembunyikan', 'Disembunyikan', allWishes.filter((w) => !w.tampil).length],
-                      ] as const).map(([key, label, count]) => (
-                        <button key={key} type="button" onClick={() => setWishFilter(key)} className={pill(wishFilter === key)}>
-                          {label} {count}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {visibleWishes.length === 0 ? (
-                    <p className="px-6 pb-8 pt-2 text-center text-[13px] text-[#7A6455]">Tidak ada ucapan.</p>
-                  ) : (
-                    <ul className="divide-y divide-[#EBE0D3]/60 border-t border-[#EBE0D3]/80">
-                      {shownWishes.map((w) => (
-                        <li key={w.id} className={`px-5 sm:px-6 py-3 flex items-center gap-4 ${w.tampil ? '' : 'opacity-60'}`}>
-                          <div className="flex-1 min-w-0">
-                            <p className="text-[13px] text-[#2B1A11] truncate">
-                              {w.nama}
-                              {w.invitationSlug && (
-                                <span className="ml-2 text-[11px] text-[#A8968A] font-mono">/u/{w.invitationSlug}</span>
-                              )}
-                            </p>
-                            <p className="text-xs text-[#7A6455] line-clamp-1">{w.isi}</p>
-                          </div>
-                          <button
-                            type="button"
-                            role="switch"
-                            aria-checked={w.tampil}
-                            aria-label={`${w.tampil ? 'Sembunyikan' : 'Tampilkan'} ucapan dari ${w.nama}`}
-                            title={w.tampil ? 'Tampil' : 'Disembunyikan'}
-                            onClick={() => toggleWish(w)}
-                            className={`relative w-9 h-5 rounded-full transition-colors cursor-pointer shrink-0 ${
-                              w.tampil ? 'bg-[#3B2418]' : 'bg-[#EBE0D3]'
-                            }`}
-                          >
-                            <span
-                              className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-all ${
-                                w.tampil ? 'left-[18px]' : 'left-0.5'
-                              }`}
-                            />
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {visibleWishes.length > 8 && (
-                    <div className="border-t border-[#EBE0D3]/80 px-6 py-3 text-center">
-                      <button type="button" onClick={() => setShowAllWishes((v) => !v)} className={LINK}>
-                        {showAllWishes ? 'Tampilkan lebih sedikit' : `Lihat semua (${visibleWishes.length})`}
-                      </button>
-                    </div>
-                  )}
-                </section>
-              </div>
-            );
-          })()}
         </main>
       </div>
 
@@ -2032,10 +1891,19 @@ export const AdminPage: React.FC = () => {
       <Modal
         open={Boolean(editingPlan)}
         onClose={() => setEditingPlan(null)}
-        title={`Edit Paket ${editingPlan?.nama || ''}`}
+        title={planIsNew ? 'Tambah Paket' : `Edit Paket ${editingPlan?.nama || ''}`}
       >
         <form onSubmit={handleSavePlan} className="space-y-4">
-          <Input label="Nama Paket" value={planNama} maxLength={40} onChange={(e) => setPlanNama(e.target.value)} />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Input label="Nama Paket" value={planNama} maxLength={40} required onChange={(e) => setPlanNama(e.target.value)} />
+            <Select
+              label="Tingkat Akses"
+              value={planTingkat}
+              options={TINGKAT_OPTIONS}
+              onChange={(e) => setPlanTingkat(e.target.value as PlanTier)}
+              helperText="Menentukan template & fitur yang terbuka."
+            />
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input
               label="Harga Jual (Rp)"
@@ -2161,12 +2029,17 @@ export const AdminPage: React.FC = () => {
               </span>
             </label>
           </div>
-          <div className="flex justify-end gap-2 pt-3 border-t border-stone-200">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-stone-200">
+            {!planIsNew && editingPlan && (
+              <Button type="button" variant="ghost" className="mr-auto !text-rose-700" onClick={() => setDeletePlanTarget(editingPlan)}>
+                <Trash2 className="w-4 h-4" /> Hapus
+              </Button>
+            )}
             <Button type="button" variant="ghost" onClick={() => setEditingPlan(null)}>
               Batal
             </Button>
             <Button type="submit" variant="primary">
-              Simpan Perubahan
+              {planIsNew ? 'Tambah Paket' : 'Simpan Perubahan'}
             </Button>
           </div>
         </form>
@@ -2220,69 +2093,312 @@ export const AdminPage: React.FC = () => {
         </form>
       </Modal>
 
-      {/* MODAL TAUTAN RESET KATA SANDI */}
+      {/* MODAL TAMBAH / UBAH PENGGUNA */}
       <Modal
-        open={Boolean(resetLinkState)}
-        onClose={() => setResetLinkState(null)}
-        judul="Tautan Reset Kata Sandi"
-        deskripsi={resetLinkState ? `Untuk ${resetLinkState.user.nama} (${resetLinkState.user.email})` : undefined}
+        open={Boolean(userForm)}
+        onClose={() => !userFormSaving && setUserForm(null)}
+        judul={userForm?.original ? 'Ubah Pengguna' : 'Tambah Pengguna'}
+        deskripsi={userForm?.original ? userForm.original.email : 'Akun baru langsung aktif dan bisa dipakai masuk.'}
         ukuran="md"
       >
-        {resetLinkState && (
-          <div className="space-y-4 text-sm">
-            {resetLinkState.loading ? (
-              <p className="text-[#7A6455]" aria-live="polite">Membuat tautan…</p>
-            ) : resetLinkState.error ? (
-              <p role="alert" className="text-rose-700">{resetLinkState.error}</p>
-            ) : resetLinkState.url ? (
-              <>
-                <p className="text-[#7A6455] text-xs">
-                  Kirim tautan ini ke pengguna secara pribadi (mis. lewat WhatsApp). Tautan hanya bisa dipakai
-                  sekali; setelah dipakai, semua sesi lama pengguna akan keluar.
-                </p>
-                <div className="flex items-stretch gap-2">
-                  <input
-                    readOnly
-                    value={resetLinkState.url}
-                    aria-label="Tautan reset kata sandi"
-                    onFocus={(e) => e.currentTarget.select()}
-                    className="flex-1 min-w-0 rounded-xl bg-[#FFFDF9] border border-[#EBE0D3] px-3 py-2 text-xs font-mono text-[#2B1A11]"
+        {userForm && (() => {
+          const isSelf = userForm.original?.id === me?.id;
+          const set = (patch: Partial<UserForm>) => setUserForm((f) => (f ? { ...f, ...patch } : f));
+          const roleOptions = [
+            { value: 'pasangan', label: 'Pasangan' },
+            { value: 'admin', label: 'Admin' },
+            ...(userForm.original?.peran === 'kreator' ? [{ value: 'kreator', label: 'Kreator' }] : []),
+          ];
+          return (
+            <form onSubmit={handleSaveUser} className="space-y-4" noValidate>
+              <Input
+                label="Nama"
+                value={userForm.nama}
+                onChange={(e) => set({ nama: e.target.value })}
+                maxLength={80}
+                required
+                autoComplete="off"
+              />
+              <Input
+                label="Email"
+                type="email"
+                value={userForm.email}
+                onChange={(e) => set({ email: e.target.value })}
+                maxLength={120}
+                required
+                autoComplete="off"
+                helperText={userForm.original ? 'Mengganti email atau peran membuat pengguna keluar dari sesi lamanya.' : undefined}
+              />
+              <Input
+                label="WhatsApp (opsional)"
+                type="tel"
+                inputMode="tel"
+                placeholder="08xxxxxxxxxx"
+                value={userForm.whatsapp}
+                onChange={(e) => set({ whatsapp: e.target.value })}
+                maxLength={20}
+                autoComplete="off"
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Select
+                  label="Peran"
+                  value={userForm.peran}
+                  onChange={(e) => set({ peran: e.target.value as UserRole })}
+                  options={roleOptions}
+                  disabled={isSelf}
+                  helperText={isSelf ? 'Peran akun sendiri tidak bisa diubah.' : undefined}
+                />
+                {userForm.original && (
+                  <Select
+                    label="Status"
+                    value={userForm.status}
+                    onChange={(e) => set({ status: e.target.value as UserStatus })}
+                    options={[
+                      { value: 'aktif', label: 'Aktif' },
+                      { value: 'ditangguhkan', label: 'Ditangguhkan' },
+                    ]}
+                    disabled={isSelf}
                   />
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={async () => {
-                      const ok = await salinTeks(resetLinkState.url || '');
-                      showToast({
-                        judul: ok ? 'Tautan reset disalin.' : 'Gagal menyalin. Salin manual dari kolom tautan.',
-                        tipe: ok ? 'success' : 'error',
-                      });
-                    }}
-                  >
-                    Salin
-                  </Button>
-                </div>
-                {resetLinkState.berlakuSampai && (
-                  <p className="text-xs text-[#7A6455]">
-                    Berlaku sampai{' '}
-                    <strong className="text-[#2B1A11]">
-                      {new Date(resetLinkState.berlakuSampai).toLocaleString('id-ID', {
-                        dateStyle: 'medium',
-                        timeStyle: 'short',
-                      })}
-                    </strong>
-                  </p>
                 )}
-              </>
-            ) : null}
-            <div className="flex justify-end pt-2 border-t border-stone-200">
-              <Button type="button" variant="ghost" onClick={() => setResetLinkState(null)}>
-                Tutup
+              </div>
+              {!userForm.original && (
+                <Input
+                  label="Kata sandi awal"
+                  type="password"
+                  value={userForm.password}
+                  onChange={(e) => set({ password: e.target.value })}
+                  minLength={8}
+                  maxLength={128}
+                  required
+                  autoComplete="new-password"
+                  helperText="Minimal 8 karakter. Sampaikan secara pribadi dan minta pengguna menggantinya setelah masuk."
+                />
+              )}
+              {userForm.original && isSelf && (
+                <p className="text-xs text-[#7A6455]">
+                  Kata sandi akun sendiri diganti lewat menu profil → Keamanan Akun.
+                </p>
+              )}
+              {userForm.original && !isSelf && (
+                <fieldset className="rounded-2xl border border-[#EBE0D3] bg-[#FCF8F3] p-4 space-y-3">
+                  <legend className="sr-only">Reset kata sandi</legend>
+                  <div className="flex items-start gap-3">
+                    <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white border border-[#EBE0D3] text-[#3B2418]" aria-hidden="true">
+                      <KeyRound className="w-4 h-4" />
+                    </span>
+                    <div>
+                      <p className="text-sm font-medium text-[#2B1A11]">Reset kata sandi</p>
+                      <p className="text-xs text-[#7A6455] mt-0.5">
+                        Kosongkan bila tidak diganti. Bila diisi, pengguna langsung keluar dari semua perangkat dan harus masuk
+                        dengan kata sandi baru ini.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-end gap-2">
+                    <div className="flex-1 min-w-0">
+                      <Input
+                        label="Kata sandi baru"
+                        type={showUserPw ? 'text' : 'password'}
+                        value={userForm.password}
+                        onChange={(e) => set({ password: e.target.value })}
+                        minLength={8}
+                        maxLength={128}
+                        autoComplete="new-password"
+                        placeholder="Minimal 8 karakter"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowUserPw((v) => !v)}
+                      aria-label={showUserPw ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                      aria-pressed={showUserPw}
+                      title={showUserPw ? 'Sembunyikan' : 'Tampilkan'}
+                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#EBE0D3] bg-white text-[#3B2418] hover:bg-[#FCF6EE] cursor-pointer"
+                    >
+                      {showUserPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        set({ password: generatePassword() });
+                        setShowUserPw(true);
+                      }}
+                      className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-[#EBE0D3] bg-white px-4 text-xs font-medium text-[#3B2418] hover:bg-[#FCF6EE] cursor-pointer"
+                    >
+                      <Shuffle className="w-4 h-4" aria-hidden="true" /> Buat acak
+                    </button>
+                  </div>
+                </fieldset>
+              )}
+              {userFormError && (
+                <p role="alert" className="text-xs text-rose-700">{userFormError}</p>
+              )}
+              <div className="flex justify-end gap-2 pt-2 border-t border-stone-200">
+                <Button type="button" variant="ghost" onClick={() => setUserForm(null)} disabled={userFormSaving}>
+                  Batal
+                </Button>
+                <Button type="submit" variant="primary" disabled={userFormSaving}>
+                  {userFormSaving ? 'Menyimpan…' : userForm.original ? 'Simpan Perubahan' : 'Tambah Pengguna'}
+                </Button>
+              </div>
+            </form>
+          );
+        })()}
+      </Modal>
+
+      {/* MODAL KONFIRMASI HAPUS PAKET */}
+      <Modal
+        open={Boolean(deletePlanTarget)}
+        onClose={() => !deletePlanBusy && setDeletePlanTarget(null)}
+        judul="Hapus Paket"
+        ukuran="md"
+      >
+        {deletePlanTarget && (
+          <div className="space-y-4">
+            <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 flex items-start gap-3 text-xs">
+              <AlertTriangle className="w-5 h-5 text-rose-700 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-medium">Hapus paket {deletePlanTarget.nama}?</p>
+                <p className="mt-0.5">
+                  Paket hilang dari beranda, halaman harga, dan pilihan paket pengguna. Paket yang sudah pernah dipesan
+                  tidak bisa dihapus agar riwayat transaksi tetap utuh; sembunyikan saja. Tindakan ini tidak bisa dibatalkan.
+                </p>
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-2 border-t border-stone-200">
+              <Button type="button" variant="ghost" onClick={() => setDeletePlanTarget(null)} disabled={deletePlanBusy}>
+                Batal
+              </Button>
+              <Button type="button" variant="danger" onClick={handleDeletePlan} disabled={deletePlanBusy}>
+                <Trash2 className="w-4 h-4" /> {deletePlanBusy ? 'Menghapus…' : 'Hapus Paket'}
               </Button>
             </div>
           </div>
         )}
       </Modal>
+
+      {/* MODAL TAMBAH / UBAH KODE PROMO */}
+      <Modal
+        open={Boolean(promoForm)}
+        onClose={() => !promoSaving && setPromoForm(null)}
+        judul={promoForm?.original ? `Ubah Kode ${promoForm.original.kode}` : 'Tambah Kode Promo'}
+        ukuran="md"
+      >
+        {promoForm && (
+          <form onSubmit={handleSavePromo} className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-[1fr_140px] gap-3">
+              <Input
+                label="Kode"
+                value={promoForm.kode}
+                maxLength={30}
+                required
+                disabled={Boolean(promoForm.original)}
+                helperText={promoForm.original ? 'Kode tidak bisa diganti; buat kode baru bila perlu.' : 'Huruf, angka, - atau _.'}
+                onChange={(e) => setPromoForm({ ...promoForm, kode: e.target.value.toUpperCase().replace(/\s+/g, '') })}
+                className="font-mono uppercase"
+              />
+              <Input
+                label="Diskon (%)"
+                type="number"
+                min={1}
+                max={100}
+                required
+                value={promoForm.diskon}
+                onChange={(e) => setPromoForm({ ...promoForm, diskon: e.target.value })}
+              />
+            </div>
+            <Input
+              label="Keterangan"
+              value={promoForm.deskripsi}
+              maxLength={200}
+              placeholder={`Potongan ${promoForm.diskon || 0}%`}
+              onChange={(e) => setPromoForm({ ...promoForm, deskripsi: e.target.value })}
+            />
+            <Input
+              label="Batas Pemakaian"
+              type="number"
+              min={0}
+              value={promoForm.batasPakai}
+              placeholder="Tanpa batas"
+              helperText="Jumlah transaksi lunas maksimal. Kosongkan bila tanpa batas."
+              onChange={(e) => setPromoForm({ ...promoForm, batasPakai: e.target.value })}
+            />
+            <label className="flex items-center gap-2 text-sm text-stone-800 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={promoForm.aktif}
+                onChange={(e) => setPromoForm({ ...promoForm, aktif: e.target.checked })}
+                className="h-4 w-4 accent-[#3B2418]"
+              />
+              Aktif (bisa dipakai pengguna)
+            </label>
+            {promoFormError && (
+              <p role="alert" className="text-xs text-rose-700">{promoFormError}</p>
+            )}
+            <div className="flex justify-end gap-2 pt-3 border-t border-stone-200">
+              <Button type="button" variant="ghost" onClick={() => setPromoForm(null)} disabled={promoSaving}>
+                Batal
+              </Button>
+              <Button type="submit" variant="primary" disabled={promoSaving}>
+                {promoSaving ? 'Menyimpan…' : promoForm.original ? 'Simpan Perubahan' : 'Tambah Kode'}
+              </Button>
+            </div>
+          </form>
+        )}
+      </Modal>
+
+      {/* MODAL KONFIRMASI HAPUS KODE PROMO */}
+      <Modal
+        open={Boolean(deletePromoTarget)}
+        onClose={() => !deletePromoBusy && setDeletePromoTarget(null)}
+        judul="Hapus Kode Promo"
+        ukuran="md"
+      >
+        {deletePromoTarget && (
+          <div className="space-y-4">
+            <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 flex items-start gap-3 text-xs">
+              <AlertTriangle className="w-5 h-5 text-rose-700 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-medium">Hapus kode {deletePromoTarget.kode}?</p>
+                <p className="mt-0.5">
+                  Kode tidak bisa dipakai lagi. Transaksi yang sudah memakai kode ini tetap tersimpan. Tindakan ini tidak
+                  bisa dibatalkan; nonaktifkan saja bila hanya ingin menghentikan sementara.
+                </p>
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-2 border-t border-stone-200">
+              <Button type="button" variant="ghost" onClick={() => setDeletePromoTarget(null)} disabled={deletePromoBusy}>
+                Batal
+              </Button>
+              <Button type="button" variant="danger" onClick={handleDeletePromo} disabled={deletePromoBusy}>
+                <Trash2 className="w-4 h-4" /> {deletePromoBusy ? 'Menghapus…' : 'Hapus Kode'}
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* ALERT DIALOG HAPUS PENGGUNA */}
+      <AlertDialog
+        open={Boolean(deleteUserTarget)}
+        onCancel={() => setDeleteUserTarget(null)}
+        onConfirm={handleDeleteUser}
+        busy={deleteUserBusy}
+        busyLabel="Menghapus…"
+        confirmLabel="Hapus"
+        error={deleteUserError}
+        judul={`Hapus ${deleteUserTarget?.nama ?? 'pengguna'}?`}
+        deskripsi={
+          deleteUserTarget && (
+            <>
+              Akun <strong className="text-ink">{deleteUserTarget.email}</strong> beserta{' '}
+              {invitations.filter((i) => i.ownerId === deleteUserTarget.id).length} undangan, tiket bantuan, dan pesanannya
+              akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.
+            </>
+          )
+        }
+      />
+
     </div>
   );
 };

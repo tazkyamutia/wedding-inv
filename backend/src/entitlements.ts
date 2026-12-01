@@ -15,6 +15,19 @@ export const isPlanTier = (value: unknown): value is PlanTier =>
 
 export const tierRank = (tier: PlanTier | undefined): number => (tier ? TIER_RANK[tier] ?? 0 : 0);
 
+/** Tingkat akses paket; paket lama tanpa kolom tingkat memakai id-nya. */
+export const planTier = (plan: Pick<Plan, 'id' | 'tingkat'>): PlanTier =>
+  isPlanTier(plan.tingkat) ? plan.tingkat : isPlanTier(plan.id) ? plan.id : 'basic';
+
+/** Paket untuk satu tingkat: utamakan yang tampil dan termurah. */
+export async function planForTier(tier: PlanTier): Promise<Plan | undefined> {
+  const list = (await db.plans.all()).filter((p) => planTier(p) === tier);
+  list.sort((a, b) => Number(a.aktif === false) - Number(b.aktif === false) || a.harga - b.harga);
+  return list[0];
+}
+
+const tierName = async (tier: PlanTier) => (await planForTier(tier))?.nama || tier;
+
 /** Paket minimal yang dibutuhkan template undangan ini. */
 export async function requiredTier(templateId: string): Promise<PlanTier> {
   return (await db.templates.get(templateId))?.paketMinimal || 'basic';
@@ -47,8 +60,22 @@ function planEndDate(order: Order, plan: Plan): string | undefined {
   return new Date(start + days * 864e5).toISOString();
 }
 
-/** Paket lunas dengan tingkat tertinggi untuk undangan ini (yang terbaru bila setara). */
+const isExpired = (active: ActivePlan) => Boolean(active.berlakuSampai && Date.parse(active.berlakuSampai) < Date.now());
+
+/**
+ * Paket lunas tertinggi untuk undangan ini — hanya bila paket itu adalah paket aktif
+ * akun (lihat accountActivePlans). Paket lunas lain yang masih berlaku (data dari
+ * sebelum aturan satu paket aktif) dianggap tidak aktif, jadi tidak memberi hak terbit.
+ */
 export async function activePlan(invitationId: string): Promise<ActivePlan | undefined> {
+  const best = await bestPaidPlan(invitationId);
+  if (!best || isExpired(best)) return best;
+  const primary = (await accountActivePlans(best.order.userId))[0];
+  return primary && primary.order.invitationId !== invitationId ? undefined : best;
+}
+
+/** Paket lunas dengan tingkat tertinggi untuk undangan ini (yang terbaru bila setara). */
+async function bestPaidPlan(invitationId: string): Promise<ActivePlan | undefined> {
   let best: ActivePlan | undefined;
   for (const order of await db.orders.where('invitationId', invitationId)) {
     if (order.status !== 'lunas') continue;
@@ -57,8 +84,8 @@ export async function activePlan(invitationId: string): Promise<ActivePlan | und
     const candidate: ActivePlan = { order, plan, berlakuSampai: planEndDate(order, plan) };
     if (
       !best ||
-      tierRank(plan.id) > tierRank(best.plan.id) ||
-      (plan.id === best.plan.id && (order.dibayarPada || '') > (best.order.dibayarPada || ''))
+      tierRank(planTier(plan)) > tierRank(planTier(best.plan)) ||
+      (planTier(plan) === planTier(best.plan) && (order.dibayarPada || '') > (best.order.dibayarPada || ''))
     ) {
       best = candidate;
     }
@@ -66,11 +93,66 @@ export async function activePlan(invitationId: string): Promise<ActivePlan | und
   return best;
 }
 
+const formatTanggal = (iso: string) =>
+  new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+/**
+ * Paket aktif sebuah akun: pesanan lunas yang masa aktifnya belum habis dan
+ * undangannya masih ada. Aturan bisnis: satu akun hanya boleh punya SATU paket
+ * aktif. Bila (data lama) ada lebih dari satu, yang pertama — tingkat tertinggi,
+ * lalu yang terbaru dibayar — adalah paket aktif akun; sisanya dianggap tidak aktif.
+ */
+export async function accountActivePlans(userId: string, exceptOrderId?: string): Promise<ActivePlan[]> {
+  const result: ActivePlan[] = [];
+  for (const order of await db.orders.where('userId', userId)) {
+    if (order.status !== 'lunas' || order.id === exceptOrderId) continue;
+    const plan = await db.plans.get(order.planId);
+    if (!plan || !(await db.invitations.get(order.invitationId))) continue;
+    const active: ActivePlan = { order, plan, berlakuSampai: planEndDate(order, plan) };
+    if (!isExpired(active)) result.push(active);
+  }
+  return result.sort(
+    (a, b) =>
+      tierRank(planTier(b.plan)) - tierRank(planTier(a.plan)) ||
+      (b.order.dibayarPada || b.order.waktu).localeCompare(a.order.dibayarPada || a.order.waktu)
+  );
+}
+
+/**
+ * Tolak pesanan yang akan membuat akun punya lebih dari satu paket aktif.
+ * Yang masih boleh: meningkatkan paket undangan yang sama ke tingkat lebih tinggi,
+ * atau membeli lagi setelah masa aktif paket sebelumnya habis.
+ */
+export async function assertSingleActivePlan(
+  userId: string,
+  invitationId: string,
+  plan: Plan,
+  exceptOrderId?: string
+): Promise<void> {
+  const active = (await accountActivePlans(userId, exceptOrderId))[0];
+  if (active) {
+    const sampai = active.berlakuSampai ? ` (berlaku sampai ${formatTanggal(active.berlakuSampai)})` : '';
+    if (active.order.invitationId !== invitationId) {
+      const untuk = active.order.judulUndangan ? ` untuk undangan ${active.order.judulUndangan}` : '';
+      throw new HttpError(
+        409,
+        `Satu akun hanya bisa memiliki satu paket aktif. Paket ${active.plan.nama}${untuk} masih aktif${sampai}.`
+      );
+    }
+    if (tierRank(planTier(plan)) <= tierRank(planTier(active.plan))) {
+      throw new HttpError(
+        409,
+        `Undangan ini sudah memakai paket ${active.plan.nama} yang masih aktif${sampai}. Pilih paket yang lebih tinggi untuk meningkatkan.`
+      );
+    }
+  }
+}
+
 /** Tolak paket yang lebih rendah dari kebutuhan template. */
-export async function assertPlanFitsTemplate(planId: PlanTier, templateId: string): Promise<void> {
+export async function assertPlanFitsTemplate(plan: Plan, templateId: string): Promise<void> {
   const needed = await requiredTier(templateId);
-  if (tierRank(planId) < tierRank(needed)) {
-    const nama = (await db.plans.get(needed))?.nama || needed;
+  if (tierRank(planTier(plan)) < tierRank(needed)) {
+    const nama = await tierName(needed);
     throw new HttpError(400, `Template ini membutuhkan paket minimal ${nama}.`);
   }
 }
@@ -79,11 +161,17 @@ export async function assertPlanFitsTemplate(planId: PlanTier, templateId: strin
 export async function assertCanPublish(inv: Invitation, templateId: string): Promise<void> {
   const active = await activePlan(inv.id);
   if (!active) {
+    if (await bestPaidPlan(inv.id)) {
+      throw new HttpError(
+        402,
+        'Paket undangan ini tidak aktif karena akun Anda sudah memakai paket aktif di undangan lain. Satu akun hanya bisa memiliki satu paket aktif.'
+      );
+    }
     throw new HttpError(402, 'Selesaikan pembayaran paket terlebih dahulu untuk menerbitkan undangan ini.');
   }
   const needed = await requiredTier(templateId);
-  if (tierRank(active.plan.id) < tierRank(needed)) {
-    const nama = (await db.plans.get(needed))?.nama || needed;
+  if (tierRank(planTier(active.plan)) < tierRank(needed)) {
+    const nama = await tierName(needed);
     throw new HttpError(
       402,
       `Template ini membutuhkan paket ${nama}, sedangkan paket Anda ${active.plan.nama}. Tingkatkan paket untuk menerbitkan.`
@@ -105,7 +193,7 @@ export async function isPlanExpired(inv: Invitation): Promise<boolean> {
  * template agar pasangan bisa menyiapkan daftar tamu lebih dulu.
  */
 export async function guestQuota(inv: Invitation): Promise<{ batas: number | null; namaPaket: string }> {
-  const plan = (await activePlan(inv.id))?.plan || (await db.plans.get(await requiredTier(inv.templateId)));
+  const plan = (await activePlan(inv.id))?.plan || (await planForTier(await requiredTier(inv.templateId)));
   if (!plan) return { batas: null, namaPaket: '' };
   const batas = typeof plan.batas.tamu === 'number' ? plan.batas.tamu : null;
   return { batas, namaPaket: plan.nama };

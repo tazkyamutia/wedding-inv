@@ -8,8 +8,8 @@ export interface AccountSecurityModalProps {
 }
 
 /**
- * Keamanan akun ringkas di dasbor: ganti kata sandi dan keluar dari semua perangkat lain.
- * Keduanya mencabut sesi lain; token baru untuk perangkat ini disimpan oleh dataLayer.
+ * Keamanan akun ringkas di dasbor: ganti kata sandi.
+ * Mengganti sandi mencabut sesi lain; token baru untuk perangkat ini disimpan oleh dataLayer.
  */
 export const AccountSecurityModal: React.FC<AccountSecurityModalProps> = ({ open, onClose }) => {
   const { showToast } = useToast();
@@ -18,7 +18,6 @@ export const AccountSecurityModal: React.FC<AccountSecurityModalProps> = ({ open
   const [ulangiSandi, setUlangiSandi] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
-  const [signingOut, setSigningOut] = useState(false);
 
   const reset = () => {
     setSandiLama('');
@@ -58,32 +57,12 @@ export const AccountSecurityModal: React.FC<AccountSecurityModalProps> = ({ open
     }
   };
 
-  const handleLogoutOthers = async () => {
-    setSigningOut(true);
-    try {
-      await dataLayer.logoutOtherDevices();
-      showToast({
-        judul: 'Berhasil keluar dari perangkat lain',
-        deskripsi: 'Hanya perangkat ini yang masih masuk ke akun Anda.',
-        tipe: 'success',
-      });
-    } catch (err) {
-      showToast({
-        judul: 'Gagal keluar dari perangkat lain',
-        deskripsi: err instanceof Error ? err.message : 'Silakan coba lagi.',
-        tipe: 'error',
-      });
-    } finally {
-      setSigningOut(false);
-    }
-  };
-
   return (
     <Modal
       open={open}
       onClose={handleClose}
       judul="Keamanan Akun"
-      deskripsi="Ganti kata sandi atau keluarkan akun Anda dari perangkat lain."
+      deskripsi="Ganti kata sandi akun Anda. Perangkat lain akan otomatis dikeluarkan."
       ukuran="sm"
     >
       <div className="space-y-6">
@@ -123,19 +102,6 @@ export const AccountSecurityModal: React.FC<AccountSecurityModalProps> = ({ open
             </Button>
           </div>
         </form>
-
-        <div className="pt-4 border-t border-border-warm space-y-2">
-          <h3 className="text-sm font-medium text-ink">Keluar dari semua perangkat</h3>
-          <p className="text-xs text-ink-muted">
-            Akun Anda akan dikeluarkan dari semua perangkat lain (HP, laptop, browser lain). Perangkat ini
-            tetap masuk.
-          </p>
-          <div className="flex justify-end">
-            <Button type="button" size="sm" variant="outline" loading={signingOut} onClick={handleLogoutOthers}>
-              Keluar dari perangkat lain
-            </Button>
-          </div>
-        </div>
       </div>
     </Modal>
   );

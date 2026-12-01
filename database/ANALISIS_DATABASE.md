@@ -88,7 +88,7 @@ users ─┬─< invitations >── templates >── plans ──< plan_featur
 
 ## Keputusan desain
 
-- **Dinormalisasi, bukan satu kolom JSON.** Backend sekarang (SQLite) menyimpan seluruh undangan sebagai satu dokumen JSON. Di MySQL, bagian yang berulang (acara, galeri, kisah cinta, rekening, subtitle, section) dipecah jadi tabel sendiri supaya bisa di-query, dihitung (mis. batas foto per paket), dan dijaga foreign key. Pengaturan bernilai tunggal (tampilan, musik, teks) cukup jadi kolom di `invitations`.
+- **Dinormalisasi, bukan satu kolom JSON.** Backend sekarang (MySQL, lewat `backend/src/db.ts`) menyimpan isi undangan sebagai satu kolom JSON `config`. Di MySQL, bagian yang berulang (acara, galeri, kisah cinta, rekening, subtitle, section) dipecah jadi tabel sendiri supaya bisa di-query, dihitung (mis. batas foto per paket), dan dijaga foreign key. Pengaturan bernilai tunggal (tampilan, musik, teks) cukup jadi kolom di `invitations`.
 - **JSON hanya untuk dua hal:** daftar warna/varian sampul template (array kecil yang tidak pernah dicari) dan snapshot `invitation_versions` (memang harus utuh agar bisa dipulihkan).
 - **Kata sandi selalu di-hash.** `users.password_hash` dan `invitations.kata_sandi_hash` diisi dengan `password_hash()` dan dicek dengan `password_verify()` di PHP. Kolom 255 karakter sesuai rekomendasi PHP.
 - **Harga dibekukan di pesanan.** `orders.harga_paket`, `diskon`, `jumlah` menyimpan nilai saat transaksi, jadi perubahan harga paket nanti tidak mengubah riwayat.

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
-  Eye, Check, Send, Copy, ExternalLink, Mail, MailOpen, CalendarHeart, Heart,
+  Eye, Check, Send, Copy, ExternalLink, Mail, MailOpen, CalendarHeart, Heart, ShieldCheck,
 } from 'lucide-react';
 import { motion, MotionConfig } from 'motion/react';
 import { Navbar } from '../components/Navbar';
@@ -17,7 +17,7 @@ import { dataLayer } from '../../lib/dataLayer';
 import { planToPricingPackage } from '../../lib/planCards';
 import { useToast } from '../components/Toast';
 import { mockTemplates } from '../../data/templates';
-import { TemplateCard } from '../../components/marketing/TemplateCard';
+import { DesignCard } from '../../components/marketing/DesignShowcase';
 import { TiltCard3D } from '../../components/three-d';
 import { LottiePlayer } from '../../components/marketing/LottiePlayer';
 import {
@@ -50,7 +50,6 @@ export const LandingPage: React.FC = () => {
   /** Pemicu bersama ikon keunggulan: ketiganya mulai saat baris ini terlihat, berjeda 150ms. */
   const pillarsRef = useRef<HTMLDivElement>(null);
   const [demoGuestName, setDemoGuestName] = useState('Bpk. Prof. Hendra & Istri');
-  const [simulatedWaNumber, setSimulatedWaNumber] = useState('081234567890');
   const [copiedWaMessage, setCopiedWaMessage] = useState(false);
   const [selectedPackageId, setSelectedPackageId] = useState<string | null>(null);
   // Harga & fitur paket dari server; cadangan lokal disamakan dengan data server.
@@ -271,7 +270,7 @@ export const LandingPage: React.FC = () => {
         </section>
 
         {/* ================= KEUNGGULAN (BENTO) ================= */}
-        <section className={`${SECTION} bg-[#FBF5EF]`}>
+        <section id="keunggulan" className={`${SECTION} bg-[#FBF5EF] scroll-mt-20`}>
           <div className={CONTAINER}>
             <SectionHeader
               title="Kenapa Sakralin"
@@ -297,7 +296,7 @@ export const LandingPage: React.FC = () => {
         </section>
 
         {/* ================= PRATINJAU PESAN WHATSAPP ================= */}
-        <section className={`${SECTION} bg-[#FFFDF9]`}>
+        <section id="fitur" className={`${SECTION} bg-[#FFFDF9] scroll-mt-20`}>
           <div className={CONTAINER}>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-14 items-center">
               <div className="space-y-6">
@@ -318,15 +317,10 @@ export const LandingPage: React.FC = () => {
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[#EBE0D3] bg-[#FFFDF9] text-[13px] text-[#2B1A11] focus:outline-none focus:border-[#3B2418] transition-colors"
                     />
                   </Field>
-                  <Field label="Nomor WhatsApp (opsional)">
-                    <input
-                      type="tel"
-                      value={simulatedWaNumber}
-                      onChange={(e) => setSimulatedWaNumber(e.target.value)}
-                      placeholder="081234567890"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#EBE0D3] bg-[#FFFDF9] text-[13px] text-[#2B1A11] focus:outline-none focus:border-[#3B2418] transition-colors"
-                    />
-                  </Field>
+                  <p className="flex items-start gap-2 text-[12px] leading-relaxed text-[#7A6455]">
+                    <ShieldCheck className="w-4 h-4 mt-0.5 shrink-0 text-[#1E7145]" aria-hidden="true" />
+                    <span>Tidak perlu nomor HP tamu, cukup pilih kontaknya langsung di WhatsApp Anda.</span>
+                  </p>
                   <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
                     <button
                       type="button"
@@ -392,7 +386,7 @@ export const LandingPage: React.FC = () => {
         </section>
 
         {/* ================= KATALOG ================= */}
-        <section className={`${SECTION} bg-[#FBF5EF]`}>
+        <section id="katalog" className={`${SECTION} bg-[#FBF5EF] scroll-mt-20`}>
           <div className={CONTAINER}>
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
               <SectionHeader
@@ -412,10 +406,10 @@ export const LandingPage: React.FC = () => {
               </Reveal>
             </div>
 
-            <Stagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" stagger={0.12}>
-              {mockTemplates.slice(0, 3).map((template) => (
+            <Stagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-7" stagger={0.1}>
+              {mockTemplates.slice(0, 4).map((template) => (
                 <StaggerItem key={template.id}>
-                  <TemplateCard template={template} mode="landing" />
+                  <DesignCard template={template} />
                 </StaggerItem>
               ))}
             </Stagger>
@@ -446,11 +440,21 @@ export const LandingPage: React.FC = () => {
                 </StaggerItem>
               ))}
             </Stagger>
+
+            <div className="mt-8 flex justify-center">
+              <Link
+                to="/harga"
+                className="tap-target group inline-flex items-center gap-1.5 text-[13px] font-medium text-[#3B2418] hover:text-[#2E1C12] transition-colors"
+              >
+                <span>Bandingkan paket lengkap</span>
+                <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+              </Link>
+            </div>
           </div>
         </section>
 
         {/* ================= FAQ ================= */}
-        <section className={`${SECTION} bg-[#FBF5EF]`}>
+        <section id="faq" className={`${SECTION} bg-[#FBF5EF] scroll-mt-20`}>
           <div className="relative max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
             <SectionHeader title="Pertanyaan Umum" />
             <Reveal delay={0.1} className="mt-8">

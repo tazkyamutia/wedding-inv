@@ -19,7 +19,7 @@ const FAQ = [
     id: 'template',
     pertanyaan: 'Bagaimana cara mengganti template undangan?',
     jawaban:
-      'Buka menu Kelola Undangan, pilih undangan, lalu masuk ke Editor. Di panel Tema Anda bisa mengganti template tanpa kehilangan data mempelai, acara, maupun daftar tamu. Template premium membutuhkan paket yang sesuai sebelum diterbitkan.',
+      'Buka menu Undangan Saya, pilih undangan, lalu masuk ke Editor. Di panel Tema Anda bisa mengganti template tanpa kehilangan data mempelai, acara, maupun daftar tamu. Template premium membutuhkan paket yang sesuai sebelum diterbitkan.',
   },
   {
     id: 'tamu',

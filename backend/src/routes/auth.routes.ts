@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { Router } from 'express';
-import { hashPassword, requireAuth, signToken, toPublicUser, verifyPassword } from '../auth.js';
+import { hashPassword, isKnownDefaultPassword, requireAuth, signToken, toPublicUser, verifyPassword } from '../auth.js';
+
 import { transaction } from '../db.js';
 import { badRequest, handle, HttpError, newId, requireString } from '../http.js';
 import { appUrl, sendMail } from '../mailer.js';
@@ -10,7 +11,36 @@ import { db } from '../store.js';
 import type { UserRecord } from '../types.js';
 
 const router = Router();
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const WEAK_PASSWORD_MSG = 'Kata sandi ini terlalu umum. Gunakan kata sandi lain.';
+
+/** Normalisasi WhatsApp opsional (08…, 628…, +628…) → +628…; '' bila kosong. Melempar 400 bila tidak valid. */
+export function normalizeWhatsapp(value: unknown): string {
+  const raw = typeof value === 'string' ? value.replace(/[\s-]/g, '') : '';
+  if (!raw) return '';
+  const lokal = raw.replace(/^(?:\+?62|0)/, '');
+  if (!/^8\d{7,11}$/.test(lokal)) throw badRequest('Nomor WhatsApp tidak valid');
+  return `+62${lokal}`;
+}
+
+/** Hapus pengguna beserta undangan (tamu, RSVP, ucapan), pesanan, tiket, dan notifikasinya. */
+export async function deleteUserCascade(userId: string): Promise<void> {
+  await transaction(async () => {
+    for (const inv of await db.invitations.where('ownerId', userId)) {
+      await db.guests.deleteWhere('invitationId', inv.id);
+      await db.rsvps.deleteWhere('invitationId', inv.id);
+      await db.wishes.deleteWhere('invitationId', inv.id);
+      await db.invitations.delete(inv.id);
+    }
+    for (const t of await db.tickets.where('userId', userId)) {
+      await db.ticketMessages.deleteWhere('ticketId', t.id);
+      await db.tickets.delete(t.id);
+    }
+    await db.notifications.deleteWhere('userId', userId);
+    await db.orders.deleteWhere('userId', userId);
+    await db.users.delete(userId);
+  });
+}
 const RESET_TTL_MS = HOUR;
 
 const session = (record: UserRecord) => ({ token: signToken(record.id, record.tokenVersion || 0), user: toPublicUser(record) });
@@ -35,6 +65,7 @@ router.post(
     const password = typeof req.body?.password === 'string' ? req.body.password : '';
     if (!EMAIL_RE.test(email)) throw badRequest('Format email tidak valid');
     if (password.length < 8) throw badRequest('Kata sandi minimal 8 karakter');
+    if (isKnownDefaultPassword(password)) throw badRequest(WEAK_PASSWORD_MSG);
     // WhatsApp opsional: terima 08…, 628…, +628…, simpan seragam sebagai +628…
     const waRaw = typeof req.body?.whatsapp === 'string' ? req.body.whatsapp.replace(/[\s-]/g, '') : '';
     const waLokal = waRaw.replace(/^(?:\+?62|0)/, '');
@@ -74,6 +105,10 @@ router.post(
     clearLimit(failKey);
     if (record.status === 'ditangguhkan') {
       throw new HttpError(403, 'Akun ini sedang ditangguhkan oleh administrator.');
+    }
+    // Di produksi, kata sandi bawaan yang sudah publik tidak boleh dipakai masuk.
+    if (process.env.NODE_ENV === 'production' && isKnownDefaultPassword(password)) {
+      throw new HttpError(403, 'Kata sandi akun ini tidak aman lagi. Atur ulang lewat "Lupa kata sandi".');
     }
     res.json(session(record));
   })
@@ -154,14 +189,25 @@ router.get(
   })
 );
 
+/**
+ * Ubah profil sendiri. Hanya `nama` dan `whatsapp` yang boleh diubah di sini;
+ * email, peran, dan status sengaja tidak diterima (email dipakai untuk masuk & reset sandi).
+ */
 router.patch(
   '/me',
+  rateLimit('profil', 30, 15 * MINUTE),
   handle(async (req, res) => {
     const user = requireAuth(req);
     const record = (await db.users.get(user.id))!;
-    if (req.body?.nama !== undefined) record.nama = requireString(req.body.nama, 'Nama', 80);
-    await db.users.put(record);
-    res.json({ user: toPublicUser(record) });
+    const next: UserRecord = { ...record };
+    if (req.body?.nama !== undefined) next.nama = requireString(req.body.nama, 'Nama', 80);
+    if (req.body?.whatsapp !== undefined) {
+      const wa = normalizeWhatsapp(req.body.whatsapp);
+      if (wa) next.whatsapp = wa;
+      else delete next.whatsapp;
+    }
+    const saved = await db.users.put(next);
+    res.json({ user: toPublicUser(saved) });
   })
 );
 
@@ -201,6 +247,7 @@ router.post(
     const token = typeof req.body?.token === 'string' ? req.body.token.trim() : '';
     const password = typeof req.body?.password === 'string' ? req.body.password : '';
     if (password.length < 8) throw badRequest('Kata sandi minimal 8 karakter');
+    if (isKnownDefaultPassword(password)) throw badRequest(WEAK_PASSWORD_MSG);
     const invalid = badRequest('Tautan reset tidak valid atau sudah kedaluwarsa. Minta tautan baru.');
     if (!token) throw invalid;
     const record = await db.users.findOne('resetTokenHash', hashToken(token));
@@ -222,6 +269,7 @@ router.post(
     const baru = typeof req.body?.sandiBaru === 'string' ? req.body.sandiBaru : '';
     if (!verifyPassword(lama, record.passwordHash)) throw badRequest('Kata sandi lama salah');
     if (baru.length < 8) throw badRequest('Kata sandi baru minimal 8 karakter');
+    if (isKnownDefaultPassword(baru)) throw badRequest(WEAK_PASSWORD_MSG);
     const updated = await db.users.put({ ...revokeSessions(record), passwordHash: hashPassword(baru) });
     res.json(session(updated));
   })
@@ -242,16 +290,7 @@ router.delete(
   '/me',
   handle(async (req, res) => {
     const user = requireAuth(req);
-    await transaction(async () => {
-      for (const inv of await db.invitations.where('ownerId', user.id)) {
-        await db.guests.deleteWhere('invitationId', inv.id);
-        await db.rsvps.deleteWhere('invitationId', inv.id);
-        await db.wishes.deleteWhere('invitationId', inv.id);
-        await db.invitations.delete(inv.id);
-      }
-      await db.orders.deleteWhere('userId', user.id);
-      await db.users.delete(user.id);
-    });
+    await deleteUserCascade(user.id);
     res.status(204).end();
   })
 );

@@ -57,9 +57,9 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
             <Button
               type="button"
               variant="outline"
-              onClick={() => navigate('/app')}
+              onClick={() => navigate(sessionUser.peran === 'admin' ? '/admin' : '/app')}
             >
-              Ke Dasbor Pasangan
+              {sessionUser.peran === 'admin' ? 'Ke Panel Admin' : 'Ke Dasbor Pasangan'}
             </Button>
             <Button
               type="button"
