@@ -275,4 +275,31 @@ export interface Order {
   dibayarPada?: string;
   /** Cuplikan judul undangan saat pesanan dibuat (mis. "Sari & Bima"); tetap ada walau undangan dihapus. */
   judulUndangan?: string;
+  /** Tagihan pembayaran online (Kroomoney) terakhir. */
+  gateway?: GatewayPayment;
+}
+
+export interface GatewayPayment {
+  ref: string;
+  percobaan: number;
+  jumlah: number;
+  metode?: string;
+  metodeNama?: string;
+  url?: string;
+  biaya?: number;
+  total?: number;
+  kedaluwarsa?: string;
+  sandbox?: boolean;
+  status: string;
+  dibuatPada: string;
+}
+
+/** Metode bayar dari Kroomoney (fee & total sudah dihitung untuk nominal pesanan). */
+export interface GatewayMethod {
+  code: string;
+  name: string;
+  image?: string;
+  group: string | null;
+  fee: number;
+  total: number;
 }

@@ -5,6 +5,10 @@ import { db } from '../store.js';
 import { notify, notifyAdmins } from '../notify.js';
 import { assertPlanFitsTemplate, assertSingleActivePlan, isPlanTier, planForTier, planTier } from '../entitlements.js';
 import type { Invitation, Order, Plan } from '../types.js';
+import { kroomoneyEnabled } from '../kroomoney.js';
+import { checkGatewayStatus, createGatewayPayment, gatewayMethods, toHttpError } from '../gateway.js';
+import { appUrl } from '../mailer.js';
+import { MINUTE, rateLimit } from '../rateLimit.js';
 
 const router = Router();
 
@@ -179,6 +183,67 @@ router.post(
       });
     }
     res.json(confirmed);
+  })
+);
+
+// ---------------------------------------------------------------------------
+// Pembayaran online (Kroomoney). Semua panggilan ke Kroomoney dari server.
+// ---------------------------------------------------------------------------
+
+const gatewayLimit = rateLimit('gateway', 30, MINUTE);
+
+/** Pesanan milik pengguna yang masih bisa dibayar lewat gateway. */
+async function loadPayableOrder(req: Request): Promise<Order> {
+  if (!kroomoneyEnabled()) throw new HttpError(503, 'Pembayaran online belum aktif. Silakan bayar lewat QRIS/transfer manual.');
+  const order = await loadOrder(req);
+  if (order.status !== 'menunggu') throw badRequest('Pesanan ini sudah diproses');
+  return order;
+}
+
+/** Daftar metode pembayaran online untuk nominal pesanan ini. */
+router.get(
+  '/:id/gateway/metode',
+  gatewayLimit,
+  handle(async (req, res) => {
+    const order = await loadPayableOrder(req);
+    try {
+      res.json(await gatewayMethods(order.jumlah));
+    } catch (err) {
+      throw toHttpError(err);
+    }
+  })
+);
+
+/** Buat tagihan online lalu kembalikan pesanan berisi URL bayar (gateway.url). */
+router.post(
+  '/:id/gateway',
+  gatewayLimit,
+  handle(async (req, res) => {
+    const order = await loadPayableOrder(req);
+    await assertSingleActivePlan(order.userId, order.invitationId, await loadPlan(order.planId), order.id);
+    if (order.kodePromo) await price(await loadPlan(order.planId), order.kodePromo, order.userId);
+    // Kembali ke halaman checkout. Ini hanya tujuan kembali pembeli, BUKAN bukti bayar.
+    const returnUrl = `${appUrl()}/app/checkout/${encodeURIComponent(order.id)}?kembali=1`;
+    try {
+      res.json(await createGatewayPayment(order, req.body?.metode, returnUrl));
+    } catch (err) {
+      throw toHttpError(err);
+    }
+  })
+);
+
+/** Cek status tagihan online ke Kroomoney (mis. setelah pembeli kembali dari halaman bayar). */
+router.post(
+  '/:id/gateway/cek',
+  gatewayLimit,
+  handle(async (req, res) => {
+    const order = await loadOrder(req);
+    if (!order.gateway || order.status === 'lunas' || !kroomoneyEnabled()) return res.json(order);
+    try {
+      res.json((await checkGatewayStatus(order)) || order);
+    } catch (err) {
+      throw toHttpError(err);
+    }
   })
 );
 

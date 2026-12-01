@@ -3,6 +3,7 @@ import { hashPassword } from './auth.js';
 import { newId } from './http.js';
 import { isSealed, sealSecret } from './secrets.js';
 import type {
+  GatewayEvent,
   Guest,
   Invitation,
   ModerationReport,
@@ -154,6 +155,16 @@ export const db = {
       waktu: { type: 'timestamp' },
       konfirmasiPada: { type: 'timestamp' },
       dibayarPada: { type: 'timestamp' },
+      gateway: { type: 'json' },
+    },
+  }),
+  gatewayEvents: new Collection<GatewayEvent>('gateway_events', {
+    key: 'id',
+    columns: {
+      id: { type: 'text' },
+      event: { type: 'text' },
+      ref: { type: 'text', index: true },
+      diterimaPada: { type: 'timestamp' },
     },
   }),
   reports: new Collection<ModerationReport>('moderation_reports', {

@@ -273,6 +273,37 @@ export interface Order {
   dibayarPada?: string;
   /** Nama pasangan saat pesanan dibuat, agar riwayat tetap terbaca walau undangan dihapus. */
   judulUndangan?: string;
+  /** Tagihan pembayaran online (Kroomoney) terakhir untuk pesanan ini. */
+  gateway?: GatewayPayment;
+}
+
+/** Tagihan payment gateway. `ref` = external_transaction_id di Kroomoney. */
+export interface GatewayPayment {
+  ref: string;
+  /** Nomor percobaan; ref baru dibuat bila nominal atau metode berubah. */
+  percobaan: number;
+  /** Nominal tagihan (tanpa biaya gateway) saat tagihan dibuat. */
+  jumlah: number;
+  metode?: string;
+  metodeNama?: string;
+  url?: string;
+  biaya?: number;
+  total?: number;
+  kedaluwarsa?: string;
+  sandbox?: boolean;
+  /** pending | paid | expired | failed | cancelled | ... (dari Kroomoney). */
+  status: string;
+  dibuatPada: string;
+  /** Ref tagihan sebelumnya, agar webhook untuk tagihan lama tetap dikenali. */
+  refLama?: string[];
+}
+
+/** Webhook Kroomoney yang sudah diproses (penanda dedupe). */
+export interface GatewayEvent {
+  id: string;
+  event: string;
+  ref: string;
+  diterimaPada: string;
 }
 
 // ---------------------------------------------------------------------------

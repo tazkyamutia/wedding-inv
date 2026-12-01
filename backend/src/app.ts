@@ -11,6 +11,8 @@ import catalogRoutes from './routes/catalog.routes.js';
 import invitationRoutes, { guestRouter, wishRouter } from './routes/invitations.routes.js';
 import orderRoutes, { paymentAccounts, paymentMode } from './routes/orders.routes.js';
 import { getPaymentSettings } from './settings.js';
+import { callbackSecret, kroomoneyEnabled, verifyCallbackSignature } from './kroomoney.js';
+import { handleGatewayEvent } from './gateway.js';
 import adminRoutes from './routes/admin.routes.js';
 import mediaRoutes from './routes/media.routes.js';
 import shareRoutes from './routes/share.routes.js';
@@ -53,6 +55,36 @@ export const createApp = (): Express => {
       origin: (process.env.CLIENT_URL || 'http://localhost:3000').split(',').map((s) => s.trim()),
     })
   );
+  // Webhook Kroomoney: dipasang SEBELUM express.json karena tanda tangan dihitung
+  // atas body mentah. Tidak memakai CORS/token sesi; keasliannya dari X-Callback-Signature.
+  app.post(
+    '/api/payments/kroomoney/webhook',
+    express.raw({ type: () => true, limit: '64kb' }),
+    async (req: Request, res: Response) => {
+      const secret = callbackSecret();
+      if (!secret) return res.status(503).json({ received: false });
+      const raw = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+      if (!verifyCallbackSignature(raw, String(req.get('X-Callback-Signature') || ''), secret)) {
+        return res.status(401).json({ received: false, message: 'invalid signature' });
+      }
+      let payload: unknown;
+      try {
+        payload = JSON.parse(raw.toString('utf8'));
+      } catch {
+        return res.status(400).json({ received: false });
+      }
+      if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return res.status(400).json({ received: false });
+      try {
+        const hasil = await handleGatewayEvent(payload as Record<string, unknown>);
+        res.status(200).json({ received: true, hasil });
+      } catch (err) {
+        // Bukan 2xx: Kroomoney mencoba lagi (30 dtk, lalu 120 dtk).
+        console.error('[kroomoney] webhook gagal diproses:', (err as Error).message);
+        res.status(500).json({ received: false });
+      }
+    }
+  );
+
   // Unggahan media (foto ≤5 MB, audio ≤8 MB) dikirim sebagai base64 (+33%).
   // Foto di dalam undangan otomatis dipindah ke file media, lihat externalizeDataUrls.
   app.use(express.json({ limit: '12mb' }));
@@ -75,6 +107,8 @@ export const createApp = (): Express => {
       const { qris } = await getPaymentSettings();
       res.json({
         paymentMode: paymentMode(),
+        // Pembayaran online Kroomoney tersedia (di samping QRIS/transfer manual).
+        gatewayOnline: kroomoneyEnabled(),
         rekening: paymentAccounts(),
         // Gambar QRIS hanya dikirim bila admin mengaktifkannya.
         qris: qris.aktif && qris.gambarUrl ? qris : null,

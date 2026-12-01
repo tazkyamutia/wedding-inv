@@ -2,6 +2,7 @@ import type {
   Guest,
   GuestStatusKirim,
   Invitation,
+  GatewayMethod,
   Order,
   PaymentSettings,
   Plan,
@@ -54,6 +55,8 @@ export type PaymentMode = 'simulasi' | 'manual';
 
 export interface PaymentConfig {
   paymentMode: PaymentMode;
+  /** Pembayaran online (Kroomoney) tersedia. */
+  gatewayOnline?: boolean;
   rekening: Array<{ bank: string; nomor: string; atasNama: string }>;
   /** QRIS yang diunggah admin; null bila belum diatur/aktif. */
   qris?: QrisSettings | null;
@@ -540,6 +543,21 @@ export const dataLayer = {
   /** Mode simulasi: langsung lunas. Mode manual: tercatat "sudah transfer", menunggu verifikasi admin. */
   async markOrderPaid(orderId: string): Promise<Order | null> {
     return api<Order>('POST', `/orders/${encodeURIComponent(orderId)}/bayar`);
+  },
+
+  /** Metode pembayaran online yang tersedia untuk nominal pesanan ini. */
+  async getGatewayMethods(orderId: string): Promise<{ sandbox: boolean; methods: GatewayMethod[] }> {
+    return api('GET', `/orders/${encodeURIComponent(orderId)}/gateway/metode`);
+  },
+
+  /** Buat tagihan online; pesanan yang dikembalikan berisi gateway.url untuk dibuka. */
+  async createGatewayPayment(orderId: string, metode: string): Promise<Order> {
+    return api<Order>('POST', `/orders/${encodeURIComponent(orderId)}/gateway`, { metode });
+  },
+
+  /** Minta server mengecek status tagihan online ke Kroomoney. */
+  async checkGatewayPayment(orderId: string): Promise<Order> {
+    return api<Order>('POST', `/orders/${encodeURIComponent(orderId)}/gateway/cek`);
   },
 
   /** Admin: terima (lunas) atau tolak pembayaran manual. */

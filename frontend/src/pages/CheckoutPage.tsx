@@ -1,8 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Check, CheckCircle2, Clock, FileEdit, Printer, Sparkles, Tag } from 'lucide-react';
-import { Invitation, Order, Plan, PlanTier, User } from '../types';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, Check, CheckCircle2, Clock, CreditCard, ExternalLink, FileEdit, Printer, RefreshCw, Sparkles, Tag } from 'lucide-react';
+import { GatewayMethod, Invitation, Order, Plan, PlanTier, User } from '../types';
 import { dataLayer, PaymentConfig } from '../lib/dataLayer';
 import { PLAN_TIER_RANK, planTierOf } from '../data/plans';
 import { formatRupiah, formatTanggalLengkap } from '../lib/date';
@@ -25,6 +25,18 @@ export const CheckoutPage: React.FC = () => {
 
   const [promoCodeInput, setPromoCodeInput] = useState('');
   const [busy, setBusy] = useState(false);
+
+  // Pembayaran online (Kroomoney)
+  const [searchParams] = useSearchParams();
+  const kembaliDariGateway = searchParams.get('kembali') === '1';
+  const [gwMethods, setGwMethods] = useState<GatewayMethod[]>([]);
+  const [gwSandbox, setGwSandbox] = useState(false);
+  const [gwLoading, setGwLoading] = useState(false);
+  const [gwError, setGwError] = useState<string | null>(null);
+  const [gwMetode, setGwMetode] = useState<string>('');
+  const [gwBusy, setGwBusy] = useState(false);
+  const [cekBusy, setCekBusy] = useState(false);
+  const sudahCek = useRef(false);
 
   useEffect(() => {
     let mounted = true;
@@ -59,6 +71,103 @@ export const CheckoutPage: React.FC = () => {
       mounted = false;
     };
   }, [orderId]);
+
+  const gatewayAktif =
+    Boolean(payment.gatewayOnline) && order?.status === 'menunggu' && !order?.konfirmasiPada && (order?.jumlah || 0) > 0;
+
+  // Daftar metode bayar online; dimuat ulang bila nominal pesanan berubah (paket/promo).
+  useEffect(() => {
+    if (!gatewayAktif || !order) return;
+    let mounted = true;
+    setGwLoading(true);
+    setGwError(null);
+    dataLayer
+      .getGatewayMethods(order.id)
+      .then((res) => {
+        if (!mounted) return;
+        setGwMethods(res.methods);
+        setGwSandbox(res.sandbox);
+        setGwMetode((cur) =>
+          res.methods.some((m) => m.code === cur)
+            ? cur
+            : res.methods.find((m) => m.code === order.gateway?.metode)?.code || res.methods[0]?.code || ''
+        );
+      })
+      .catch((err) => mounted && setGwError(err instanceof Error ? err.message : 'Gagal memuat metode pembayaran.'))
+      .finally(() => mounted && setGwLoading(false));
+    return () => {
+      mounted = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gatewayAktif, order?.id, order?.jumlah]);
+
+  /** Tanyakan status tagihan online ke server (server yang mengecek ke Kroomoney). */
+  const cekPembayaran = useCallback(
+    async (orderId: string, diam = false): Promise<Order | null> => {
+      setCekBusy(true);
+      try {
+        const updated = await dataLayer.checkGatewayPayment(orderId);
+        setOrder(updated);
+        if (updated.status === 'lunas') {
+          showToast({ judul: 'Pembayaran diterima', deskripsi: 'Paket aktif. Sekarang Anda bisa menerbitkan undangan.', tipe: 'success' });
+        } else if (!diam) {
+          showToast({ judul: 'Pembayaran belum diterima', deskripsi: 'Bila sudah membayar, tunggu sebentar lalu cek lagi.', tipe: 'info' });
+        }
+        return updated;
+      } catch (err) {
+        if (!diam) showToast({ judul: err instanceof Error ? err.message : 'Gagal mengecek pembayaran', tipe: 'error' });
+        return null;
+      } finally {
+        setCekBusy(false);
+      }
+    },
+    [showToast]
+  );
+
+  // Saat halaman dibuka (mis. kembali dari halaman bayar) status lunas tetap ditentukan
+  // server lewat webhook / cek status, bukan dari URL ini. Bila baru kembali, cek beberapa
+  // kali karena notifikasi bisa datang sedikit terlambat.
+  useEffect(() => {
+    if (sudahCek.current || !order || order.status !== 'menunggu' || !order.gateway || !payment.gatewayOnline) return;
+    sudahCek.current = true;
+    const id = order.id;
+    let percobaan = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let batal = false;
+    const jalan = async () => {
+      if (batal) return;
+      const hasil = await cekPembayaran(id, true);
+      percobaan += 1;
+      if (!batal && kembaliDariGateway && hasil?.status === 'menunggu' && percobaan < 6) timer = setTimeout(jalan, 5000);
+    };
+    void jalan();
+    return () => {
+      batal = true;
+      if (timer) clearTimeout(timer);
+    };
+    // Hanya sekali per kunjungan halaman.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [order?.id, payment.gatewayOnline]);
+
+  const handleBayarOnline = async () => {
+    if (!order || !gwMetode) return;
+    setGwBusy(true);
+    try {
+      const updated = await dataLayer.createGatewayPayment(order.id, gwMetode);
+      setOrder(updated);
+      if (updated.status === 'lunas') {
+        showToast({ judul: 'Pesanan ini sudah lunas', tipe: 'success' });
+      } else if (updated.gateway?.url && /^https:\/\//i.test(updated.gateway.url)) {
+        window.location.href = updated.gateway.url;
+        return; // tetap "sibuk" sampai halaman berpindah
+      } else {
+        showToast({ judul: 'Halaman pembayaran tidak tersedia. Coba lagi.', tipe: 'error' });
+      }
+    } catch (err) {
+      showToast({ judul: err instanceof Error ? err.message : 'Gagal membuat tagihan', tipe: 'error' });
+    }
+    setGwBusy(false);
+  };
 
   const selectedPlan = useMemo(() => plans.find((p) => p.id === order?.planId) || plans[0], [plans, order]);
 
@@ -159,6 +268,120 @@ export const CheckoutPage: React.FC = () => {
               </p>
             </div>
 
+            {gatewayAktif && (
+              <div className="rounded-2xl bg-ivory border border-border-warm p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-sm font-medium text-ink inline-flex items-center gap-2">
+                    <CreditCard className="w-4 h-4 text-rose-clay" />
+                    Bayar Online
+                  </span>
+                  {gwSandbox && <Badge tone="rose">Mode sandbox (uji)</Badge>}
+                </div>
+                <p className="text-xs text-ink-muted leading-relaxed">
+                  Pilih metode, lalu selesaikan pembayaran di halaman Kroomoney. Status pesanan otomatis menjadi{' '}
+                  <strong>Lunas</strong> setelah pembayaran terkonfirmasi.
+                </p>
+
+                {order.gateway?.status === 'pending' && order.gateway.jumlah === order.jumlah && (
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl bg-warning/10 border border-warning/30 p-3.5">
+                    <Clock className="w-4 h-4 text-warning shrink-0" />
+                    <p className="text-xs text-ink flex-1">
+                      Ada tagihan {order.gateway.metodeNama || 'online'} yang menunggu pembayaran
+                      {order.gateway.total ? (
+                        <>
+                          {' '}sebesar <strong className="font-mono">{formatRupiah(order.gateway.total)}</strong>
+                        </>
+                      ) : null}
+                      .
+                    </p>
+                    <div className="flex gap-2 shrink-0">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        loading={cekBusy}
+                        leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
+                        onClick={() => void cekPembayaran(order.id)}
+                      >
+                        Cek status
+                      </Button>
+                      {order.gateway.url && /^https:\/\//i.test(order.gateway.url) && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          leftIcon={<ExternalLink className="w-3.5 h-3.5" />}
+                          onClick={() => {
+                            if (order.gateway?.url) window.location.href = order.gateway.url;
+                          }}
+                        >
+                          Lanjut bayar
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {gwLoading ? (
+                  <div className="space-y-2">
+                    <Skeleton className="h-12 w-full" />
+                    <Skeleton className="h-12 w-full" />
+                  </div>
+                ) : gwError ? (
+                  <p className="text-xs text-danger">{gwError}</p>
+                ) : gwMethods.length === 0 ? (
+                  <p className="text-xs text-ink-muted">Belum ada metode pembayaran online untuk nominal ini.</p>
+                ) : (
+                  <div role="radiogroup" aria-label="Metode pembayaran online" className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {gwMethods.map((m) => {
+                      const dipilih = gwMetode === m.code;
+                      return (
+                        <button
+                          key={m.code}
+                          type="button"
+                          role="radio"
+                          aria-checked={dipilih}
+                          disabled={gwBusy}
+                          onClick={() => setGwMetode(m.code)}
+                          className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-colors cursor-pointer disabled:cursor-not-allowed ${
+                            dipilih ? 'border-ink bg-surface ring-1 ring-ink' : 'border-border-warm bg-surface hover:border-ink-muted'
+                          }`}
+                        >
+                          {m.image ? (
+                            <img src={m.image} alt="" className="w-10 h-7 object-contain shrink-0" loading="lazy" referrerPolicy="no-referrer" />
+                          ) : (
+                            <CreditCard className="w-5 h-5 text-ink-muted shrink-0" />
+                          )}
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-xs font-medium text-ink truncate">{m.name}</span>
+                            <span className="block text-[11px] text-ink-muted">
+                              {m.fee > 0 ? `Biaya ${formatRupiah(m.fee)}` : 'Tanpa biaya'}
+                            </span>
+                          </span>
+                          <span className="font-mono text-xs tabular-nums text-ink shrink-0">{formatRupiah(m.total)}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <Button
+                  type="button"
+                  fullWidth
+                  size="lg"
+                  loading={gwBusy}
+                  disabled={!gwMetode || gwLoading || busy}
+                  leftIcon={<ExternalLink className="w-4 h-4" />}
+                  onClick={handleBayarOnline}
+                >
+                  Bayar {formatRupiah(gwMethods.find((m) => m.code === gwMetode)?.total ?? order.jumlah)}
+                </Button>
+              </div>
+            )}
+
+            {gatewayAktif && payment.paymentMode === 'manual' && (
+              <p className="text-[11px] uppercase tracking-wider text-ink-muted text-center">atau bayar manual</p>
+            )}
+
             {payment.paymentMode === 'simulasi' ? (
               <div className="rounded-2xl bg-ivory border border-border-warm p-5 space-y-4">
                 <Badge tone="rose">Mode uji coba</Badge>
@@ -240,7 +463,7 @@ export const CheckoutPage: React.FC = () => {
                   <button
                     key={p.id}
                     type="button"
-                    disabled={busy || waitingVerification || tooLow}
+                    disabled={busy || gwBusy || waitingVerification || tooLow}
                     title={tooLow ? 'Template ini membutuhkan paket yang lebih tinggi' : undefined}
                     onClick={() => updateOrder({ planId: p.id })}
                     className={`py-2 px-2.5 rounded-xl text-xs font-medium uppercase border transition-colors cursor-pointer disabled:cursor-not-allowed ${
