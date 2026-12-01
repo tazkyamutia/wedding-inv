@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, ImageUp, QrCode, Trash2 } from 'lucide-react';
+import { CheckCircle2, CreditCard, ImageUp, QrCode, Trash2 } from 'lucide-react';
 import { Button, Input, Skeleton, useToast } from '../ui';
 import { adminData } from '../../lib/adminApi';
+import { dataLayer } from '../../lib/dataLayer';
 import type { QrisSettings } from '../../types';
 import { formatTanggalSingkat } from '../../lib/date';
 
@@ -28,6 +29,15 @@ export const PaymentSettingsPanel: React.FC = () => {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  /** null = sedang dicek. Aktif bila env KROOMONEY_* di server lengkap. */
+  const [gatewayOnline, setGatewayOnline] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    dataLayer
+      .getPaymentConfig()
+      .then((c) => setGatewayOnline(Boolean(c.gatewayOnline)))
+      .catch(() => setGatewayOnline(false));
+  }, []);
 
   useEffect(() => {
     adminData
@@ -112,10 +122,32 @@ export const PaymentSettingsPanel: React.FC = () => {
               </p>
             </div>
           </div>
-          <div className="rounded-2xl border border-dashed border-[#EBE0D3] p-4 opacity-70">
-            <p className="text-[13px] font-semibold text-[#7A6455]">Payment gateway otomatis</p>
-            <p className="text-[12px] text-[#A8968A]">Segera hadir (Midtrans / Xendit).</p>
-          </div>
+          {gatewayOnline ? (
+            <div className="rounded-2xl border-2 border-[#3B2418] bg-[#FCF6EE] p-4 flex items-start gap-3">
+              <CreditCard className="w-5 h-5 text-[#3B2418] mt-0.5" />
+              <div className="flex-1">
+                <p className="text-[13px] font-semibold text-[#2B1A11] flex items-center gap-1.5">
+                  Online — Kroomoney <CheckCircle2 className="w-4 h-4 text-[#1E7145]" />
+                </p>
+                <p className="text-[12px] text-[#7A6455]">
+                  Aktif. Pengguna memilih metode di checkout dan membayar di halaman Kroomoney; pesanan otomatis lunas
+                  setelah pembayaran terkonfirmasi, tanpa verifikasi manual.
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-dashed border-[#EBE0D3] p-4 flex items-start gap-3">
+              <CreditCard className="w-5 h-5 text-[#A8968A] mt-0.5" />
+              <div className="flex-1">
+                <p className="text-[13px] font-semibold text-[#7A6455]">Online — Kroomoney</p>
+                <p className="text-[12px] text-[#A8968A]">
+                  {gatewayOnline === null
+                    ? 'Memeriksa status…'
+                    : 'Belum aktif. Isi KROOMONEY_BASE_URL, KROOMONEY_API_KEY, KROOMONEY_API_SECRET, dan KROOMONEY_CALLBACK_SECRET di env server, lalu restart aplikasi.'}
+                </p>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
