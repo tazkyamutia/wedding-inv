@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { primaryButtonStyle } from '../../themes/button';
 import { MailOpen } from 'lucide-react';
 import { CoverProps } from './registry';
@@ -10,9 +10,14 @@ import { useInkAccent } from '../contrastInk';
 
 /**
  * Varian Sampul 2: "gate3d" (CSS 3D tanpa library 3D eksternal)
- * Dua daun pintu/gerbang simetris berputar terbuka pada rotateY saat "Buka Undangan" ditekan,
- * kamera maju sedikit (scale + translateZ), dan isi undangan muncul dari baliknya.
+ * Dua tahap, seperti membuka gerbang sungguhan:
+ *  1. Tamu mengetuk gerbang (tombol terlihat di tengah daun pintu) → kedua daun pintu
+ *     berputar terbuka pada rotateY, kamera maju sedikit, sampul muncul dari baliknya.
+ *     Setelah animasi selesai daun pintu dilepas dari DOM agar tidak menutupi sampul.
+ *  2. Tombol "Buka Undangan" pada kartu tamu membuka isi undangan.
  */
+const GATE_SWING_MS = 950;
+
 export const Gate3DCover: React.FC<CoverProps> = ({
   config,
   theme,
@@ -22,6 +27,8 @@ export const Gate3DCover: React.FC<CoverProps> = ({
   reducedMotion,
 }) => {
   const [gateSwinging, setGateSwinging] = useState(opened);
+  // Daun pintu dilepas setelah terbuka penuh supaya tidak tersisa menutupi sampul.
+  const [gateRemoved, setGateRemoved] = useState(opened);
 
   const dict = engineDictionaries[config.bahasa || 'id'];
   const accentColor = config.tampilan.warnaAksen || theme.colors.accent;
@@ -33,16 +40,14 @@ export const Gate3DCover: React.FC<CoverProps> = ({
 
   const isGateOpen = opened || gateSwinging;
 
-  const handleTriggerOpen = () => {
-    if (reducedMotion) {
-      setGateSwinging(true);
-      onOpen();
-      return;
-    }
+  useEffect(() => {
+    if (!isGateOpen || gateRemoved) return;
+    const t = window.setTimeout(() => setGateRemoved(true), reducedMotion ? 260 : GATE_SWING_MS + 50);
+    return () => window.clearTimeout(t);
+  }, [isGateOpen, gateRemoved, reducedMotion]);
+
+  const handleOpenGate = () => {
     setGateSwinging(true);
-    window.setTimeout(() => {
-      onOpen();
-    }, 650);
   };
 
   return (
@@ -151,10 +156,11 @@ export const Gate3DCover: React.FC<CoverProps> = ({
             {guestName}
           </p>
 
-          {!isGateOpen ? (
+          {!opened ? (
             <button
               type="button"
-              onClick={handleTriggerOpen}
+              onClick={onOpen}
+              tabIndex={isGateOpen ? 0 : -1}
               style={primaryButtonStyle(theme, accentColor)}
               className="w-full min-h-[44px] px-5 py-2.5 text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-2 transition-opacity hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-current"
             >
@@ -170,10 +176,10 @@ export const Gate3DCover: React.FC<CoverProps> = ({
       </div>
 
       {/* Two 3D Gate Doors Overlay (Left & Right Wings) */}
+      {!gateRemoved && (
       <div
-        aria-hidden="true"
         style={{ perspective: '1200px', transformStyle: 'preserve-3d' }}
-        className="pointer-events-none absolute inset-0 z-20 flex"
+        className={`absolute inset-0 z-20 flex overflow-hidden ${isGateOpen ? 'pointer-events-none' : ''}`}
       >
         {/* Left Gate Door */}
         <div
@@ -182,11 +188,12 @@ export const Gate3DCover: React.FC<CoverProps> = ({
             borderColor: accentColor,
             transformOrigin: 'left center',
             transform: isGateOpen ? 'rotateY(-105deg)' : 'rotateY(0deg)',
-            opacity: isGateOpen ? 0.15 : 0.96,
+            opacity: isGateOpen ? 0 : 0.97,
             transition: reducedMotion
               ? 'opacity 250ms ease'
-              : 'transform 950ms cubic-bezier(0.22, 1, 0.36, 1), opacity 950ms ease',
+              : `transform ${GATE_SWING_MS}ms cubic-bezier(0.22, 1, 0.36, 1), opacity ${GATE_SWING_MS}ms ease-in`,
           }}
+          aria-hidden="true"
           className="w-1/2 h-full border-r-2 flex flex-col items-end justify-center pr-3 sm:pr-6 shadow-2xl"
         >
           <svg
@@ -217,11 +224,12 @@ export const Gate3DCover: React.FC<CoverProps> = ({
             borderColor: accentColor,
             transformOrigin: 'right center',
             transform: isGateOpen ? 'rotateY(105deg)' : 'rotateY(0deg)',
-            opacity: isGateOpen ? 0.15 : 0.96,
+            opacity: isGateOpen ? 0 : 0.97,
             transition: reducedMotion
               ? 'opacity 250ms ease'
-              : 'transform 950ms cubic-bezier(0.22, 1, 0.36, 1), opacity 950ms ease',
+              : `transform ${GATE_SWING_MS}ms cubic-bezier(0.22, 1, 0.36, 1), opacity ${GATE_SWING_MS}ms ease-in`,
           }}
+          aria-hidden="true"
           className="w-1/2 h-full border-l-2 flex flex-col items-start justify-center pl-3 sm:pl-6 shadow-2xl"
         >
           <svg
@@ -244,7 +252,36 @@ export const Gate3DCover: React.FC<CoverProps> = ({
             <circle cx="116" cy="180" r="10" stroke="currentColor" strokeWidth="2" />
           </svg>
         </div>
+
+        {/* Tombol ketuk gerbang — terlihat di atas daun pintu selama gerbang tertutup */}
+        <div
+          style={{
+            opacity: isGateOpen ? 0 : 1,
+            transition: reducedMotion ? 'none' : 'opacity 300ms ease',
+          }}
+          className="absolute inset-x-0 bottom-[12%] flex flex-col items-center gap-3 px-6"
+        >
+          <p
+            style={{ fontFamily: headingFont, color: theme.colors.text }}
+            className="text-2xl sm:text-3xl font-medium tracking-tight text-center break-words"
+          >
+            {config.mempelai.wanita.namaPanggilan}{' '}
+            <span style={{ fontFamily: theme.fonts.script, color: inkAccent }}>{dict.dan}</span>{' '}
+            {config.mempelai.pria.namaPanggilan}
+          </p>
+          <button
+            type="button"
+            onClick={handleOpenGate}
+            disabled={isGateOpen}
+            style={primaryButtonStyle(theme, accentColor)}
+            className="min-h-[48px] px-7 py-3 text-sm font-medium inline-flex items-center justify-center gap-2 shadow-lg transition-opacity hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-current"
+          >
+            <MailOpen className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{dict.ketukBukaGerbang}</span>
+          </button>
+        </div>
       </div>
+      )}
     </section>
   );
 };

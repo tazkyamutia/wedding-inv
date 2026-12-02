@@ -133,9 +133,21 @@ const EngineInvitationRenderer: React.FC<InvitationRendererProps> = ({
     setOpened(true);
     const firstNonCover = config.sections.find((s) => s.aktif && s.id !== 'cover');
     if (firstNonCover) {
-      setTimeout(() => {
-        scrollToSection(firstNonCover.id);
-      }, 120);
+      // Bagian isi dimuat lazy (Suspense): tunggu elemennya ada sebelum menggulir,
+      // kalau tidak pengguliran gagal diam-diam dan tamu tetap di sampul.
+      let attempts = 0;
+      const tryScroll = () => {
+        const container = scrollContainerRef.current;
+        const el = container
+          ? container.querySelector(`#section-${firstNonCover.id}`)
+          : document.getElementById(`section-${firstNonCover.id}`);
+        if (el) {
+          scrollToSection(firstNonCover.id);
+        } else if (attempts++ < 30) {
+          window.setTimeout(tryScroll, 100);
+        }
+      };
+      window.setTimeout(tryScroll, 120);
     }
   };
 

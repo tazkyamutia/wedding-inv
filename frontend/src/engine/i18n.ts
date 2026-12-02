@@ -4,6 +4,7 @@ export interface EngineDictionary {
   tamuDefault: string;
   bukaUndangan: string;
   sudahDibuka: string;
+  ketukBukaGerbang: string;
   mempelaiJudul: string;
   dan: string;
   hitungMundurJudul: string;
@@ -68,6 +69,7 @@ export const engineDictionaries: Record<'id' | 'en', EngineDictionary> = {
     tamuDefault: 'Tamu Undangan',
     bukaUndangan: 'Buka Undangan',
     sudahDibuka: 'Gulir untuk melihat rangkaian acara',
+    ketukBukaGerbang: 'Ketuk untuk membuka',
     mempelaiJudul: 'Pasangan Mempelai',
     dan: '&',
     hitungMundurJudul: 'Menghitung Hari Bahagia',
@@ -132,6 +134,7 @@ export const engineDictionaries: Record<'id' | 'en', EngineDictionary> = {
     tamuDefault: 'Honored Guest',
     bukaUndangan: 'Open Invitation',
     sudahDibuka: 'Scroll down to view wedding details',
+    ketukBukaGerbang: 'Tap to open',
     mempelaiJudul: 'The Bride & Groom',
     dan: '&',
     hitungMundurJudul: 'Counting Down to Forever',
