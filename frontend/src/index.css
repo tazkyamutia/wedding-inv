@@ -57,6 +57,19 @@
 }
 
 @layer base {
+  /*
+   * Skala ringkas di desktop: semua ukuran berbasis rem (teks, padding, radius,
+   * lebar kontainer, card) ikut mengecil ~10% agar tampilan tidak terasa terlalu
+   * besar pada zoom browser 100%. Kelas dipasang oleh CompactUiScope (router);
+   * halaman undangan layar penuh tidak memakainya. Breakpoint media query tidak
+   * terpengaruh karena rem di media query selalu mengacu ke 16px bawaan.
+   */
+  @media (width >= 64rem) {
+    html.ui-compact {
+      font-size: 90%;
+    }
+  }
+
   ::selection {
     background-color: #EBE0D3;
     color: #3B2418;

@@ -1,5 +1,5 @@
 import React, { Suspense, useEffect, useState } from 'react';
-import { HashRouter, Navigate, Outlet, Route, Routes, useParams } from 'react-router-dom';
+import { HashRouter, Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { PlatformLayout } from './layout';
 import { UserLayout } from './UserLayout';
 import { ProtectedRoute } from '../components/auth/ProtectedRoute';
@@ -30,6 +30,26 @@ const LegacyLanding = React.lazy(() =>
 const RedirectToWorkspace: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   return <Navigate to={`/app/undangan/${id}/kelola`} replace />;
+};
+/**
+ * Skala UI ringkas untuk layar desktop (lihat `html.ui-compact` di index.css).
+ * Halaman undangan & pratinjau template layar penuh dikecualikan agar desain
+ * undangan tetap tampil sesuai ukuran aslinya.
+ */
+const FULL_INVITATION_ROUTE = /^\/(u|s|template|premium)\//;
+const CompactUiScope: React.FC = () => {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    document.documentElement.classList.toggle('ui-compact', !FULL_INVITATION_ROUTE.test(pathname));
+  }, [pathname]);
+  return null;
+};
+
+/** Tautan bagikan /#/s/<slug> (mis. disalin dari pratinjau) → halaman undangan publik. */
+const RedirectShareLink: React.FC = () => {
+  const { slug } = useParams<{ slug: string }>();
+  const { search } = useLocation();
+  return <Navigate to={`/u/${slug}${search}`} replace />;
 };
 const CatalogPage = React.lazy(() =>
   import('../pages/CatalogPage').then((m) => ({ default: m.CatalogPage }))
@@ -96,6 +116,7 @@ const RouteLoadingFallback: React.FC = () => (
 export const AppRouter: React.FC = () => {
   return (
     <HashRouter>
+      <CompactUiScope />
       <Suspense fallback={<RouteLoadingFallback />}>
         <Routes>
           {/* Rute Beranda dan Dasbor Legacy (membawa Navbar/Footer sendiri, dibungkus LegacyShell) */}
@@ -115,6 +136,7 @@ export const AppRouter: React.FC = () => {
 
           {/* Rute undangan publik, editor layar penuh, & panel admin dengan sidebar khusus */}
           <Route path="/u/:slug" element={<PublicInvitationPage />} />
+          <Route path="/s/:slug" element={<RedirectShareLink />} />
           {/* Pratinjau template layar penuh — sengaja di luar PlatformLayout (tanpa Navbar/Footer) */}
           <Route path="/template/:slug" element={<TemplateDetailPage />} />
           {/* Template premium beranimasi 2D (pratinjau mandiri, nama tamu via ?to=) */}
