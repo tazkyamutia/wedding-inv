@@ -83,7 +83,7 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
               }
         }
         className={`flex items-center justify-center flex-nowrap ${
-          embedded ? 'gap-1 p-1' : 'gap-1 p-1 sm:p-1.5'
+          embedded ? 'gap-1 p-1' : 'gap-1 sm:gap-1.5 p-1.5 sm:p-2'
         } rounded-full border backdrop-blur-md no-scrollbar scrollbar-none`}
       >
         {activeItems.map(({ id, label, Icon }) => {
@@ -105,12 +105,12 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
                   : theme.colors.textMuted,
               }}
               className={`${
-                embedded ? 'w-7 h-7' : 'w-8 h-8 sm:w-8.5 sm:h-8.5'
+                embedded ? 'w-8 h-8' : 'w-10 h-10 sm:w-11 sm:h-11'
               } rounded-full flex items-center justify-center transition-all shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-current ${
                 isCurrent ? 'scale-105 shadow-xs font-medium' : 'hover:opacity-85'
               }`}
             >
-              <Icon className={`${embedded ? 'w-3 h-3' : 'w-3.5 h-3.5 sm:w-4 sm:h-4'} shrink-0`} />
+              <Icon className={`${embedded ? 'w-3.5 h-3.5' : 'w-[18px] h-[18px] sm:w-5 sm:h-5'} shrink-0`} />
             </button>
           );
         })}

@@ -370,12 +370,16 @@ export const PublicInvitationPage: React.FC = () => {
           guestName={sanitizedGuest}
           invitationId={invitation.id}
           embedded={false}
+          hide3DToggle
         />
       </div>
     );
   }
 
   const isDraft = effectiveStatus === 'draf';
+  // Alat uji (Mode HP/Layar Lebar, uji tema & sampul) hanya untuk pemilik/admin saat
+  // pratinjau draf. Undangan yang sudah terbit tampil bersih sesuai pengaturan pembuat.
+  const showOwnerTools = isOwnerView && isDraft;
   const frameParams = new URLSearchParams(searchParams);
   frameParams.set('frame', '1');
   const frameSrc = `/u/${encodeURIComponent(slug ?? "")}?${frameParams.toString()}`;
@@ -390,8 +394,8 @@ export const PublicInvitationPage: React.FC = () => {
         </div>
       )}
 
-      {/* Pengalih HP vs Layar Lebar: hanya untuk pemilik/admin; tamu otomatis mengikuti perangkat */}
-      <div className={`hidden ${isOwnerView ? 'lg:flex' : ''} fixed ${isDraft ? 'top-12' : 'top-3'} ${
+      {/* Pengalih HP vs Layar Lebar: hanya pemilik/admin saat draf; tamu otomatis mengikuti perangkat */}
+      <div className={`hidden ${showOwnerTools ? 'lg:flex' : ''} fixed ${isDraft ? 'top-12' : 'top-3'} ${
         desktopDeviceView === 'desktop' ? 'left-3/4 xl:left-[70.8333%]' : 'left-1/2'
       } -translate-x-1/2 z-50 items-center gap-1 bg-[#1A1A1E]/85 backdrop-blur-md border border-white/10 rounded-full p-1 shadow-lg text-xs select-none`}>
         <button
@@ -420,8 +424,8 @@ export const PublicInvitationPage: React.FC = () => {
         </button>
       </div>
 
-      {/* Panel tema cepat, sampul 3D & bahasa: hanya untuk pemilik (kiri bawah agar tidak bentrok dengan tombol musik) */}
-      <div className={`fixed bottom-4 left-4 z-40 ${isOwnerView ? '' : 'hidden'}`}>
+      {/* Panel tema cepat, sampul 3D & bahasa: hanya pemilik saat draf (kiri bawah agar tidak bentrok dengan tombol musik) */}
+      <div className={`fixed bottom-4 left-4 z-40 ${showOwnerTools ? '' : 'hidden'}`}>
         {!switcherOpen ? (
           <button
             type="button"
@@ -565,6 +569,7 @@ export const PublicInvitationPage: React.FC = () => {
           guestName={sanitizedGuest}
           invitationId={invitation.id}
           embedded={false}
+          hide3DToggle
         />
       </div>
 
@@ -591,6 +596,7 @@ export const PublicInvitationPage: React.FC = () => {
             guestName={sanitizedGuest}
             invitationId={invitation.id}
             embedded={false}
+            hide3DToggle
           />
         </div>
       )}
