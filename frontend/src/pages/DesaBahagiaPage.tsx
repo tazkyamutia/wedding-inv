@@ -10,7 +10,7 @@ import { DB_MSG_DATA, DB_MSG_READY } from '../templates/desa-bahagia/Host';
 
 /**
  * Halaman template Desa Bahagia 3D.
- * - Pratinjau mandiri dengan data contoh: #/premium/desa-bahagia?to=Nama+Tamu
+ * - Pratinjau mandiri dengan data contoh: /premium/desa-bahagia?to=Nama+Tamu
  * - Mode tertanam (?embed=1): data diterima dari jendela induk lewat postMessage.
  */
 export const DesaBahagiaPage: React.FC = () => {

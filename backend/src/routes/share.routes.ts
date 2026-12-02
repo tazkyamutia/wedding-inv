@@ -6,8 +6,8 @@ import { db } from '../store.js';
 
 /**
  * Tautan bagikan undangan: /s/<slug>?to=Nama.
- * Aplikasi web memakai HashRouter, jadi crawler WhatsApp/Facebook tidak bisa
- * membaca judul undangan dari /#/u/<slug>. Halaman ini mengirim tag Open Graph
+ * Halaman undangan /u/<slug> adalah SPA, jadi crawler WhatsApp/Facebook tidak
+ * bisa membaca judul undangannya. Halaman ini mengirim tag Open Graph
  * per undangan, lalu langsung mengarahkan tamu ke halaman undangan.
  */
 const router = Router();
@@ -38,7 +38,7 @@ router.get(
   handle(async (req, res) => {
     const slug = String(req.params.slug || '').toLowerCase();
     const to = typeof req.query.to === 'string' ? req.query.to.slice(0, 100) : '';
-    const target = `${appUrl()}/#/u/${encodeURIComponent(slug)}${to ? `?to=${encodeURIComponent(to).replace(/%20/g, '+')}` : ''}`;
+    const target = `${appUrl()}/u/${encodeURIComponent(slug)}${to ? `?to=${encodeURIComponent(to).replace(/%20/g, '+')}` : ''}`;
 
     const inv = await db.invitations.findOne('slug', slug);
     const available = inv && inv.status === 'terbit' && !(await isPlanExpired(inv));

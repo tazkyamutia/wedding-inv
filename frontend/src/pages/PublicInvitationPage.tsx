@@ -50,7 +50,9 @@ export const PublicInvitationPage: React.FC = () => {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [coupleLabel, setCoupleLabel] = useState('');
   const [switcherOpen, setSwitcherOpen] = useState<boolean>(false);
-  const [desktopDeviceView, setDesktopDeviceView] = useState<'phone' | 'desktop'>('phone');
+  // Tampilan mengikuti perangkat: layar lebar di laptop/desktop (>= 1024px),
+  // tampilan HP asli di ponsel. Bingkai HP hanya pratinjau opsional pemilik.
+  const [desktopDeviceView, setDesktopDeviceView] = useState<'phone' | 'desktop'>('desktop');
 
   // Alat uji tema/sampul hanya untuk pemilik undangan, bukan untuk tamu.
   const viewer = dataLayer.getSessionSync();
@@ -376,7 +378,7 @@ export const PublicInvitationPage: React.FC = () => {
   const isDraft = effectiveStatus === 'draf';
   const frameParams = new URLSearchParams(searchParams);
   frameParams.set('frame', '1');
-  const frameSrc = `${window.location.pathname}${window.location.search}#/u/${slug}?${frameParams.toString()}`;
+  const frameSrc = `/u/${encodeURIComponent(slug ?? "")}?${frameParams.toString()}`;
 
   return (
     <div className="relative min-h-screen w-full overflow-x-clip">
@@ -388,8 +390,8 @@ export const PublicInvitationPage: React.FC = () => {
         </div>
       )}
 
-      {/* Desktop Device View Mode Switcher (HP vs Layar Lebar) */}
-      <div className={`hidden lg:flex fixed ${isDraft ? 'top-12' : 'top-3'} ${
+      {/* Pengalih HP vs Layar Lebar: hanya untuk pemilik/admin; tamu otomatis mengikuti perangkat */}
+      <div className={`hidden ${isOwnerView ? 'lg:flex' : ''} fixed ${isDraft ? 'top-12' : 'top-3'} ${
         desktopDeviceView === 'desktop' ? 'left-3/4 xl:left-[70.8333%]' : 'left-1/2'
       } -translate-x-1/2 z-50 items-center gap-1 bg-[#1A1A1E]/85 backdrop-blur-md border border-white/10 rounded-full p-1 shadow-lg text-xs select-none`}>
         <button

@@ -42,7 +42,7 @@ const DesaBahagiaHost: React.FC<DesaBahagiaHostProps> = ({ config, mode = 'previ
 
   const src = useMemo(() => {
     const q = new URLSearchParams({ embed: '1', to: guest });
-    return `${window.location.pathname}${window.location.search}#/premium/desa-bahagia?${q.toString()}`;
+    return `/premium/desa-bahagia?${q.toString()}`;
   }, [guest]);
 
   useEffect(() => {

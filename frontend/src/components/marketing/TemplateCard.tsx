@@ -8,10 +8,10 @@ import { DepthLayer3D, TiltCard } from '../three-d';
 import { ThemeMiniRender } from './ThemeMiniRender';
 import { startInvitationPath } from '../../lib/flow';
 
-// Buat base URL absolut agar window.open bisa buka tab baru dengan HashRouter
+// Buat base URL absolut agar window.open bisa membuka rute aplikasi di tab baru
 const makeAbsoluteUrl = (path: string) => {
   const cleanPath = path.startsWith('/') ? path : `/${path}`;
-  return `${window.location.origin}/#${cleanPath}`;
+  return `${window.location.origin}${cleanPath}`;
 };
 
 export interface TemplateCardProps {

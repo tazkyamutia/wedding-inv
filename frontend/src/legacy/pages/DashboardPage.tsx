@@ -50,7 +50,7 @@ export const DashboardPage: React.FC = () => {
   });
 
   const handleCopyPersonalLink = (guest: Guest) => {
-    const personalUrl = `${window.location.origin}${window.location.pathname}#/u/laras-bima?to=${encodeURIComponent(guest.name)}`;
+    const personalUrl = `${window.location.origin}/u/laras-bima?to=${encodeURIComponent(guest.name)}`;
     navigator.clipboard?.writeText(personalUrl);
     setCopiedGuestId(guest.id);
     showToast(`Tautan personal untuk "${guest.name}" berhasil disalin!`, 'success');
@@ -58,7 +58,7 @@ export const DashboardPage: React.FC = () => {
   };
 
   const handleSendWhatsApp = (guest: Guest) => {
-    const personalUrl = `${window.location.origin}${window.location.pathname}#/u/laras-bima?to=${encodeURIComponent(guest.name)}`;
+    const personalUrl = `${window.location.origin}/u/laras-bima?to=${encodeURIComponent(guest.name)}`;
     const text = encodeURIComponent(
       `Yth. ${guest.name},\n\nTanpa mengurangi rasa hormat, perkenankan kami mengundang Anda untuk hadir dan memberikan doa restu pada pernikahan kami:\n\nLaras Wulandari & Bima Pratama\nSabtu, 20 Desember 2026\n\nUntuk informasi acara lengkap silakan buka tautan undangan digital Anda berikut:\n${personalUrl}\n\nMerupakan suatu kehormatan bagi kami atas kehadiran Anda.`
     );

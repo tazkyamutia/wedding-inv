@@ -15,9 +15,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cinzel:wght@400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Dancing+Script:wght@500;700&family=Fredoka:wght@500;600;700&family=Great+Vibes&family=Inter:wght@300;400;500;600;700&family=Pixelify+Sans:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700;800&family=Press+Start+2P&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <script>
       (function() {
-        var p = window.location.pathname;
-        if (p && p !== '/' && !window.location.hash) {
-          window.location.replace('/#' + p + window.location.search);
+        // Tautan lama ber-hash (/#/u/slug?to=...) diubah menjadi URL bersih (/u/slug?to=...).
+        var h = window.location.hash;
+        if (h.indexOf('#/') === 0) {
+          window.history.replaceState(null, '', h.slice(1));
         }
       })();
     </script>

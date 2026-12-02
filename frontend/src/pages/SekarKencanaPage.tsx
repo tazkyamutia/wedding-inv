@@ -9,7 +9,7 @@ import { SK_MSG_DATA, SK_MSG_READY } from '../templates/sekar-kencana/Host';
 
 /**
  * Halaman template Sekar Kencana.
- * - Pratinjau mandiri dengan data contoh: #/premium/sekar-kencana?to=Nama+Tamu
+ * - Pratinjau mandiri dengan data contoh: /premium/sekar-kencana?to=Nama+Tamu
  * - Mode tertanam (?embed=1): dipakai iframe pratinjau editor; data undangan
  *   diterima dari jendela induk lewat postMessage (origin yang sama saja).
  */

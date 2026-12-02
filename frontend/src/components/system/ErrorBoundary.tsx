@@ -66,7 +66,7 @@ export class AppErrorBoundary extends React.Component<
                 Coba Muat Ulang
               </button>
               <a
-                href="#/"
+                href="/"
                 onClick={this.handleReset}
                 className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl border border-stone-300 text-stone-800 text-sm font-medium inline-flex items-center justify-center gap-2 hover:bg-stone-100 transition-colors"
               >

@@ -1,5 +1,5 @@
 import React, { Suspense, useEffect, useState } from 'react';
-import { HashRouter, Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-router-dom';
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { PlatformLayout } from './layout';
 import { UserLayout } from './UserLayout';
 import { ProtectedRoute } from '../components/auth/ProtectedRoute';
@@ -45,7 +45,7 @@ const CompactUiScope: React.FC = () => {
   return null;
 };
 
-/** Tautan bagikan /#/s/<slug> (mis. disalin dari pratinjau) → halaman undangan publik. */
+/** Tautan bagikan /s/<slug>?to=... yang disajikan frontend → halaman undangan publik. */
 const RedirectShareLink: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const { search } = useLocation();
@@ -66,7 +66,7 @@ const PublicInvitationPage = React.lazy(() =>
 const InvitationEditorPage = React.lazy(() =>
   import('../pages/InvitationEditorPage').then((m) => ({ default: m.InvitationEditorPage }))
 );
-// Satu komponen untuk #/masuk dan #/daftar agar pindah tab tidak memasang ulang halaman.
+// Satu komponen untuk /masuk dan /daftar agar pindah tab tidak memasang ulang halaman.
 const AuthPage = React.lazy(() =>
   import('../pages/AuthPages').then((m) => ({ default: m.AuthPage }))
 );
@@ -115,7 +115,7 @@ const RouteLoadingFallback: React.FC = () => (
 
 export const AppRouter: React.FC = () => {
   return (
-    <HashRouter>
+    <BrowserRouter>
       <CompactUiScope />
       <Suspense fallback={<RouteLoadingFallback />}>
         <Routes>
@@ -196,6 +196,6 @@ export const AppRouter: React.FC = () => {
           </Route>
         </Routes>
       </Suspense>
-    </HashRouter>
+    </BrowserRouter>
   );
 };

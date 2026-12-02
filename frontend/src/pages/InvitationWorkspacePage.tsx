@@ -608,7 +608,7 @@ export const InvitationWorkspacePage: React.FC = () => {
             leftIcon={<FileEdit className="w-4 h-4" />}
             onClick={() =>
               window.open(
-                `/#/app/undangan/${invitation.id}/editor`,
+                `/app/undangan/${invitation.id}/editor`,
                 '_blank',
                 'noopener,noreferrer'
               )
@@ -897,7 +897,7 @@ export const InvitationWorkspacePage: React.FC = () => {
                   size="sm"
                   onClick={() =>
                     window.open(
-                      `/#/app/undangan/${invitation.id}/editor`,
+                      `/app/undangan/${invitation.id}/editor`,
                       '_blank',
                       'noopener,noreferrer'
                     )
@@ -1462,7 +1462,7 @@ export const InvitationWorkspacePage: React.FC = () => {
             </div>
 
             <Input
-              label="Slug Tautan Publik (sakralin.id/#/u/...)"
+              label="Slug Tautan Publik (sakralin.id/u/...)"
               required
               value={slugInput}
               onChange={(e) => setSlugInput(e.target.value)}

@@ -50,7 +50,7 @@ const SekarKencanaHost: React.FC<SekarKencanaHostProps> = ({
 
   const src = useMemo(() => {
     const q = new URLSearchParams({ embed: '1', to: guest });
-    return `${window.location.pathname}${window.location.search}#/premium/sekar-kencana?${q.toString()}`;
+    return `/premium/sekar-kencana?${q.toString()}`;
   }, [guest]);
 
   // Kirim data saat iframe siap, dan setiap kali data berubah.

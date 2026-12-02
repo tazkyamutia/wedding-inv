@@ -23,10 +23,10 @@ Prinsipnya: **gratis untuk mencoba dan mendesain, bayar hanya saat siap terbit.*
 
 | Halaman | Alamat | Yang bisa dilakukan |
 |---|---|---|
-| Beranda | `/#/` | Mengenal fitur, melihat contoh undangan |
-| Katalog Desain | `/#/template` | Mencari template berdasarkan gaya, adat, atau warna |
-| Pratinjau Template | `/#/template/<slug>` | Mencoba template layar penuh dengan data contoh, mengganti sampul 3D |
-| Paket & Biaya | `/#/harga` | Membandingkan paket, mengecek kode promo |
+| Beranda | `/` | Mengenal fitur, melihat contoh undangan |
+| Katalog Desain | `/template` | Mencari template berdasarkan gaya, adat, atau warna |
+| Pratinjau Template | `/template/<slug>` | Mencoba template layar penuh dengan data contoh, mengganti sampul 3D |
+| Paket & Biaya | `/harga` | Membandingkan paket, mengecek kode promo |
 
 Data contoh di pratinjau (pasangan "Laras & Bima") hanya untuk peragaan dan **tidak** disimpan ke database.
 
@@ -35,14 +35,14 @@ Data contoh di pratinjau (pasangan "Laras & Bima") hanya untuk peragaan dan **ti
 1. Di halaman pratinjau atau katalog, tekan **Pakai Template**.
 2. Bila belum masuk, Anda diarahkan ke **Masuk**. Ada keterangan bahwa setelah masuk Anda langsung lanjut membuat undangan.
    - Belum punya akun → **Daftar gratis**: nama, email, dan kata sandi (minimal 8 karakter). Cukup satu langkah, tanpa kode OTP.
-3. Setelah masuk/daftar Anda kembali otomatis ke **Dasbor** (`/#/app`) dengan form **Buat Undangan** yang sudah terbuka, dan template yang tadi dipilih sudah terpilih.
+3. Setelah masuk/daftar Anda kembali otomatis ke **Dasbor** (`/app`) dengan form **Buat Undangan** yang sudah terbuka, dan template yang tadi dipilih sudah terpilih.
 4. Isi **nama panggilan wanita**, **nama panggilan pria**, dan **tanggal acara**, lalu tekan **Buat & Buka Editor**.
 
 > Pengguna baru yang mendaftar tanpa memilih template juga langsung diajak membuat undangan pertama.
 
 ## 3. Mendesain di editor
 
-Alamat: `/#/app/undangan/<id>/editor`
+Alamat: `/app/undangan/<id>/editor`
 
 - Panel kiri adalah formulir: mempelai, acara, kisah cinta, galeri, musik, amplop digital, tampilan, dan pengaturan tautan.
 - Panel kanan adalah pratinjau langsung (desktop atau ponsel).
@@ -59,7 +59,7 @@ Alamat: `/#/app/undangan/<id>/editor`
 1. Tekan **Terbitkan** di editor. Muncul checklist:
    - **Kelengkapan data wajib**: klik item yang masih kurang untuk langsung lompat ke kolomnya.
    - **Status paket**: bila belum dibayar, tekan **Bayar Paket …**.
-2. Halaman **Pembayaran** (`/#/app/checkout/<id>`):
+2. Halaman **Pembayaran** (`/app/checkout/<id>`):
    - Paket bisa diganti (Basic / Premium / Eksklusif); harga dihitung ulang oleh server.
    - Kode promo opsional (contoh bawaan: `HEMAT10`).
    - Cara bayar mengikuti pengaturan server (lihat bagian *Mode pembayaran* di bawah).
@@ -69,7 +69,7 @@ Undangan hanya bisa terbit bila ada pesanan berstatus **lunas** untuk undangan t
 
 ## 5. Mengelola tamu, RSVP, dan ucapan
 
-Dari Dasbor tekan **Kelola & Tamu** (`/#/app/undangan/<id>/kelola`):
+Dari Dasbor tekan **Kelola & Tamu** (`/app/undangan/<id>/kelola`):
 
 | Tab | Fungsi |
 |---|---|
@@ -83,7 +83,7 @@ Kartu undangan di Dasbor menampilkan jumlah **Tamu / RSVP / Ucapan** asli dari d
 
 ## 6. Tamu membuka undangan
 
-- Tautan: `/#/u/<slug>?to=Nama+Tamu`. Nama tamu tampil di sampul dan otomatis terisi di form.
+- Tautan: `/u/<slug>?to=Nama+Tamu`. Nama tamu tampil di sampul dan otomatis terisi di form.
 - Bila pengantin merekam sambutan, setelah tamu menekan **Buka Undangan** muncul layar sambutan: foto pasangan dengan cincin progres, tulisan "Pesan suara untuk <nama tamu>", dan suara pengantin langsung diputar. Undangan terbuka otomatis saat sambutan selesai, atau lebih cepat lewat **Lanjut ke undangan**. Musik latar baru mulai setelahnya. Berlaku di semua template; di Sekar Kencana sambutan muncul setelah animasi amplop terbuka, di Nusa 3D setelah tombol **Masuk ke Desa**. Subtitle tampil bergantian mengikuti suara.
 - Tamu tidak perlu akun. Mereka bisa **RSVP** (hadir / tidak / ragu + jumlah orang) dan **mengirim ucapan**, dan keduanya langsung masuk ke database.
 - Bila undangan diberi **kata sandi**, tamu harus memasukkannya dulu. Kata sandi dicek di server dan tidak pernah dikirim ke peramban.
@@ -92,7 +92,7 @@ Kartu undangan di Dasbor menampilkan jumlah **Tamu / RSVP / Ucapan** asli dari d
 
 ## 7. Administrator
 
-Masuk dengan akun admin (dibuat otomatis dari `ADMIN_EMAIL` / `ADMIN_PASSWORD`) → diarahkan ke **Panel Admin** (`/#/admin`):
+Masuk dengan akun admin (dibuat otomatis dari `ADMIN_EMAIL` / `ADMIN_PASSWORD`) → diarahkan ke **Panel Admin** (`/admin`):
 
 - Statistik platform (pengguna, undangan terbit, pendapatan).
 - Kelola template, harga paket, dan kode promo.

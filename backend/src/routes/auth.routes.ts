@@ -53,7 +53,7 @@ export async function issueResetLink(record: UserRecord): Promise<{ url: string;
   const { token, hash } = newOneTimeToken();
   const berlakuSampai = new Date(Date.now() + RESET_TTL_MS).toISOString();
   await db.users.put({ ...record, resetTokenHash: hash, resetBerlakuSampai: berlakuSampai });
-  return { url: `${appUrl()}/#/reset-sandi?token=${token}`, berlakuSampai };
+  return { url: `${appUrl()}/reset-sandi?token=${token}`, berlakuSampai };
 }
 
 router.post(

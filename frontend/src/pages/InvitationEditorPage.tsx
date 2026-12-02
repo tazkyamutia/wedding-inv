@@ -810,7 +810,7 @@ export const InvitationEditorPage: React.FC = () => {
               <RotateCw className="w-4 h-4" />
             </button>
             <a
-              href={`/#/u/${formValue.undanganMeta.slug}`}
+              href={`/u/${formValue.undanganMeta.slug}`}
               target="_blank"
               rel="noopener noreferrer"
               title="Buka undangan di tab browser baru"
@@ -1362,7 +1362,7 @@ export const InvitationEditorPage: React.FC = () => {
 
             <div className="flex items-center gap-2">
               <a
-                href={`/#/u/${formValue.undanganMeta.slug}`}
+                href={`/u/${formValue.undanganMeta.slug}`}
                 target="_blank"
                 rel="noreferrer"
                 className="hidden md:inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-medium text-ivory transition-colors"

@@ -79,7 +79,7 @@ Header `Authorization: Bearer <token>` diperlukan kecuali ditandai **publik**.
 - `POST /api/auth/register` — `{ nama, email, password }` → `{ token, user }` (publik)
 - `POST /api/auth/login` — `{ email, password }` → `{ token, user }` (publik)
 - `GET /api/auth/me` · `PATCH /api/auth/me` · `DELETE /api/auth/me` (hapus akun + semua data)
-- `POST /api/auth/lupa-sandi` — `{ email }` → selalu 200 (tidak membocorkan email terdaftar); tautan `<APP_URL>/#/reset-sandi?token=…` berlaku 1 jam (publik)
+- `POST /api/auth/lupa-sandi` — `{ email }` → selalu 200 (tidak membocorkan email terdaftar); tautan `<APP_URL>/reset-sandi?token=…` berlaku 1 jam (publik)
 - `POST /api/auth/reset-sandi` — `{ token, password }` → `{ token, user }`; semua sesi lain dicabut (publik)
 - `POST /api/auth/ganti-sandi` — `{ sandiLama, sandiBaru }` → `{ token, user }` · `POST /api/auth/keluar-semua` → `{ token }`
 - Batas percobaan: masuk (10 kali salah per akun+IP / 15 menit), daftar, lupa sandi, RSVP, ucapan, unggahan, dan kata sandi undangan → 429 dengan header `Retry-After`
@@ -98,7 +98,7 @@ Header `Authorization: Bearer <token>` diperlukan kecuali ditandai **publik**.
 - Undangan yang melewati `privasi.kedaluwarsa` tidak lagi disajikan ke tamu (410).
 - Isi `config` divalidasi bentuknya (400 bila rusak); foto/audio base64 di dalamnya otomatis dipindah menjadi alamat CDN (foto, bila CDN aktif) atau file `/api/media/…`.
 - `POST /api/invitations/:id/takedown` (admin)
-- `GET /s/:slug?to=Nama` — halaman bagikan berisi tag Open Graph (judul & foto undangan untuk pratinjau WhatsApp), lalu diarahkan ke `/#/u/:slug` (publik)
+- `GET /s/:slug?to=Nama` — halaman bagikan berisi tag Open Graph (judul & foto undangan untuk pratinjau WhatsApp), lalu diarahkan ke `/u/:slug` (publik)
 - Mengubah status menjadi `terbit` ditolak (402) bila belum ada pesanan lunas, paket lunas di bawah `paketMinimal` template, atau masa aktif paket sudah habis; ditolak (400) bila rekening/QRIS amplop masih data contoh.
 - Kuota tamu mengikuti `batas.tamu` paket lunas (sebelum bayar: paket minimal template); melebihi kuota → 403.
 - Undangan yang masa aktif paketnya habis tidak lagi disajikan ke tamu (410).

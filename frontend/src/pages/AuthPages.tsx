@@ -439,9 +439,9 @@ export const AuthPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const panelId = useId();
 
-  // Tab mengikuti URL: #/masuk atau #/daftar (query redirect/template/plan dipertahankan).
+  // Tab mengikuti URL: /masuk atau /daftar (query redirect/template/plan dipertahankan).
   const tab: Tab = location.pathname.startsWith('/daftar') ? 'register' : 'login';
-  // #/lupa-sandi langsung membuka form lupa kata sandi.
+  // /lupa-sandi langsung membuka form lupa kata sandi.
   const isForgotRoute = location.pathname.startsWith('/lupa-sandi');
   const templateSlug = searchParams.get('template');
   const fromCreate = Boolean(templateSlug) || (searchParams.get('redirect') || '').includes('buat=');
@@ -477,7 +477,7 @@ export const AuthPage: React.FC = () => {
   const redirectTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(redirectTimer.current), []);
 
-  // Admin yang sudah masuk lalu membuka #/masuk atau #/daftar langsung ke panel admin.
+  // Admin yang sudah masuk lalu membuka /masuk atau /daftar langsung ke panel admin.
   useEffect(() => {
     if (dataLayer.getSessionSync()?.peran === 'admin') navigate(nextPath(searchParams, true), { replace: true });
     // Hanya saat halaman dibuka.
@@ -939,7 +939,7 @@ export const AuthPage: React.FC = () => {
 };
 
 /* ==========================================================================
-   Atur ulang kata sandi (#/reset-sandi?token=...)
+   Atur ulang kata sandi (/reset-sandi?token=...)
    ========================================================================== */
 
 export const ResetPasswordPage: React.FC = () => {

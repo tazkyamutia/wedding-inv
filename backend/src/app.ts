@@ -146,7 +146,7 @@ export const createApp = (): Express => {
       express.static(path.join(frontendDist, 'assets'), { immutable: true, maxAge: '1y', fallthrough: true })
     );
     app.use(express.static(frontendDist, { index: false, maxAge: '1h' }));
-    // Aplikasi memakai hash routing; jalur lain yang meminta HTML dijawab index.html.
+    // Aplikasi memakai BrowserRouter (URL bersih); jalur lain yang meminta HTML dijawab index.html.
     app.get('*', (req: Request, res: Response, next: NextFunction) => {
       if (/^\/(api|s)(\/|$)/.test(req.path) || !req.accepts('html')) return next();
       res.setHeader('Cache-Control', 'no-cache');

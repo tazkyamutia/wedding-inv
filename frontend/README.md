@@ -35,7 +35,7 @@ src/
 ├── app/
 │   ├── layout.tsx          # Navbar sticky, mobile drawer, & footer marketing
 │   ├── providers.tsx       # AppErrorBoundary, ToastProvider, & OfflineBanner
-│   └── router.tsx          # HashRouter + React.lazy route-level code splitting
+│   └── router.tsx          # BrowserRouter + React.lazy route-level code splitting
 ├── components/
 │   ├── auth/               # ProtectedRoute guard (user & admin)
 │   ├── editor/             # SchemaForm, VersionHistoryModal, TemplateSwitchModal, PublishModal
@@ -199,4 +199,4 @@ Sesuai spesifikasi arsitektur tahap ini, fitur-fitur berikut sengaja disimulasik
 4. **Pengiriman WhatsApp Massal Otomatis (WhatsApp Business API)**: Pengiriman undangan dilakukan secara aman per tamu melalui tautan resmi `https://wa.me` agar nomor pasangan tidak terkena blokir spam.
 5. **QR Check-in Buku Tamu Fisik di Gedung**: Belum mencakup aplikasi pemindai kamera untuk meja penerima tamu di lokasi resepsi.
 6. **Manajemen Denah Meja (Seating Chart Interaktif)**: Pengelompokan tamu saat ini berbasis kategori/label (`Keluarga`, `Teman Kantor`, `VIP`, `Umum`).
-7. **Konfigurasi Domain Kustom Otomatis (DNS / SSL Provisioning)**: Format URL publik menggunakan pola `/#/u/:slug`.
+7. **Konfigurasi Domain Kustom Otomatis (DNS / SSL Provisioning)**: Format URL publik menggunakan pola `/u/:slug`.

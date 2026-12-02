@@ -2,7 +2,7 @@
  * Tautan undangan yang DIKIRIM ke tamu (WhatsApp, salin tautan, kode QR).
  *
  * Mengarah ke rute backend `/s/:slug` yang menyajikan tag Open Graph (judul
- * "Sari & Bima" + gambar sampul) lalu meneruskan browser ke `#/u/:slug`.
+ * "Sari & Bima" + gambar sampul) lalu meneruskan browser ke `/u/:slug`.
  * Dengan begitu pratinjau WhatsApp menampilkan nama pasangan, bukan
  * pratinjau umum aplikasi.
  *

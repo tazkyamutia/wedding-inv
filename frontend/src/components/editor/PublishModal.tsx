@@ -280,7 +280,7 @@ export const PublishModal: React.FC<PublishModalProps> = ({
                   Tautan Undangan Publik Aktif
                 </span>
                 <a
-                  href={`#/u/${encodeURIComponent(slug)}?to=Tamu+Kehormatan`}
+                  href={`/u/${encodeURIComponent(slug)}?to=Tamu+Kehormatan`}
                   target="_blank"
                   rel="noreferrer"
                   className="text-xs font-medium text-rose-clay hover:underline inline-flex items-center gap-1"

@@ -27,7 +27,7 @@ export const isBaru = (t: Template) => Date.now() - new Date(t.dibuatPada).getTi
 
 export const openInNewTab = (path: string) => {
   const clean = path.startsWith('/') ? path : `/${path}`;
-  window.open(`${window.location.origin}${window.location.pathname}#${clean}`, '_blank', 'noopener,noreferrer');
+  window.open(`${window.location.origin}${clean}`, '_blank', 'noopener,noreferrer');
 };
 
 /* ------------------------------------------------------------------ */
