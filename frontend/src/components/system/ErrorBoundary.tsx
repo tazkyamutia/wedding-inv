@@ -2,6 +2,7 @@ import React from 'react';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
 import { CoverProps } from '../../engine/covers/registry';
 import { ClassicCover } from '../../engine/covers/ClassicCover';
+import { isStaleChunkError, reloadForStaleChunk } from '../../lib/staleChunk';
 
 interface AppErrorBoundaryState {
   hasError: boolean;
@@ -25,6 +26,11 @@ export class AppErrorBoundary extends React.Component<
       hasError: true,
       errorMessage: error instanceof Error ? error.message : 'Terjadi kesalahan tidak terduga.',
     };
+  }
+
+  componentDidCatch(error: unknown) {
+    // Tab lama setelah deploy: chunk lama sudah dihapus → muat ulang ke versi terbaru.
+    if (isStaleChunkError(error)) reloadForStaleChunk();
   }
 
   handleReset = () => {
